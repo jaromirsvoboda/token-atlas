@@ -8,13 +8,44 @@
 
   // Pure local lookup — re-derives whenever text or encoding changes.
   const tokens = $derived(tokenize(text, encoding))
+
+  let hovered = $state<number | null>(null)
+  const active = $derived(hovered === null ? null : (tokens[hovered] ?? null))
+
+  const toHex = (bytes: number[]) =>
+    bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ')
 </script>
 
 <span class="tokenized" data-testid="tokenized">{#each tokens as token, i (i)}<span
       class="token"
       class:token--alt={i % 2 === 1}
+      class:token--hover={hovered === i}
       data-token-id={token.id}
-      title={`token id ${token.id}`}>{token.text}</span>{/each}</span>
+      role="button"
+      tabindex="0"
+      onmouseenter={() => (hovered = i)}
+      onmouseleave={() => {
+        if (hovered === i) hovered = null
+      }}
+      onfocus={() => (hovered = i)}
+      onblur={() => {
+        if (hovered === i) hovered = null
+      }}>{token.text}</span>{/each}</span>
+
+{#if active}
+  <div class="token-tooltip" data-testid="token-tooltip" role="tooltip">
+    <div class="row">id <strong>{active.id}</strong></div>
+    <div class="row">
+      {active.bytes.length} byte{active.bytes.length === 1 ? '' : 's'}:
+      <code>{toHex(active.bytes)}</code>
+    </div>
+    {#if active.text !== ''}
+      <div class="row">text <code>{JSON.stringify(active.text)}</code></div>
+    {:else}
+      <div class="row">partial UTF-8 byte sequence</div>
+    {/if}
+  </div>
+{/if}
 
 <style>
   /* Minimal, neutral styling — cohesive cartography pass comes later. */
@@ -28,8 +59,26 @@
     border-radius: 3px;
     padding: 0.05em 0.1em;
     background: rgba(0, 0, 0, 0.06);
+    cursor: help;
   }
   .token--alt {
     background: rgba(0, 0, 0, 0.13);
+  }
+  .token--hover {
+    outline: 1px solid currentColor;
+  }
+  .token-tooltip {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+    font-size: 0.85rem;
+    width: fit-content;
+  }
+  .token-tooltip .row + .row {
+    margin-top: 0.15rem;
+  }
+  code {
+    font-family: ui-monospace, monospace;
   }
 </style>

@@ -36,6 +36,30 @@ describe('tokenize', () => {
     }
   })
 
+  it('attaches exact UTF-8 bytes to each token (ASCII)', () => {
+    const [t] = tokenize('hello', 'cl100k')
+    expect(t.bytes).toEqual([104, 101, 108, 108, 111])
+  })
+
+  it('gives every token of a split multibyte char its REAL bytes (not 0)', () => {
+    // 🍓 is one grapheme spread across 3 cl100k tokens. The naive
+    // "bytes of the decoded text" approach would wrongly assign 0 bytes
+    // to the leading partial tokens. Exact bytes must be non-empty.
+    const tokens = tokenize('🍓', 'cl100k')
+    expect(tokens.length).toBeGreaterThan(1)
+    for (const t of tokens) expect(t.bytes.length).toBeGreaterThan(0)
+    expect(tokens.flatMap((t) => t.bytes)).toEqual([240, 159, 141, 147])
+  })
+
+  it('per-token bytes concatenate to the input UTF-8 bytes (all encodings)', () => {
+    const input = 'café 🍓 世界 — test'
+    const expected = [...new TextEncoder().encode(input)]
+    for (const enc of ENCODINGS) {
+      const bytes = tokenize(input, enc).flatMap((t) => t.bytes)
+      expect(bytes).toEqual(expected)
+    }
+  })
+
   it('produces one token per id, each with a numeric id', () => {
     const tokens = tokenize('hello world', 'cl100k')
     expect(tokens.length).toBe(countTokens('hello world', 'cl100k'))

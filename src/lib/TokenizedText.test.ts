@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/svelte'
+import { render, fireEvent } from '@testing-library/svelte'
 import TokenizedText from './TokenizedText.svelte'
 import { tokenize } from './tokenize'
 
@@ -38,5 +38,44 @@ describe('TokenizedText', () => {
     await rerender({ text: 'hello world, this is longer', encoding: 'cl100k' })
     const after = container.querySelectorAll('.token').length
     expect(after).toBeGreaterThan(before)
+  })
+
+  it('shows no tooltip until a token is hovered', () => {
+    const { queryByTestId } = render(TokenizedText, { text: 'hello', encoding: 'cl100k' })
+    expect(queryByTestId('token-tooltip')).toBeNull()
+  })
+
+  it('shows a tooltip with the token id and hex bytes on hover', async () => {
+    const { container, findByTestId } = render(TokenizedText, {
+      text: ' strawberry',
+      encoding: 'cl100k',
+    })
+    await fireEvent.mouseEnter(container.querySelector('.token')!)
+    const tip = await findByTestId('token-tooltip')
+    expect(tip).toHaveTextContent('73700') // the verified single-token id
+    expect(tip).toHaveTextContent('20') // leading-space byte (0x20) in hex
+  })
+
+  it('reveals the tooltip on keyboard focus too (a11y)', async () => {
+    const { container, findByTestId } = render(TokenizedText, {
+      text: ' strawberry',
+      encoding: 'cl100k',
+    })
+    const span = container.querySelector('.token')!
+    expect(span.getAttribute('tabindex')).toBe('0') // reachable by keyboard
+    await fireEvent.focus(span)
+    expect(await findByTestId('token-tooltip')).toHaveTextContent('73700')
+  })
+
+  it('hides the tooltip again on mouse leave', async () => {
+    const { container, findByTestId, queryByTestId } = render(TokenizedText, {
+      text: 'hello',
+      encoding: 'cl100k',
+    })
+    const span = container.querySelector('.token')!
+    await fireEvent.mouseEnter(span)
+    await findByTestId('token-tooltip')
+    await fireEvent.mouseLeave(span)
+    expect(queryByTestId('token-tooltip')).toBeNull()
   })
 })
