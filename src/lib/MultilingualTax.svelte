@@ -1,6 +1,6 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
-  import { tokenStats } from './taxStats'
+  import { tokenStats, type LangStats } from './taxStats'
   import { UDHR_ARTICLE1, UDHR_SOURCE } from './data/udhr'
   import type { EncodingName } from './tokenize'
 
@@ -14,7 +14,21 @@
   ]
 
   const lang = $derived(UDHR_ARTICLE1.find((l) => l.code === selected)!)
-  const stats = $derived(tokenStats(selected, encoding))
+
+  // Stats are async (token counts lazy-load the encoding); recompute on change.
+  let stats = $state<LangStats | null>(null)
+  $effect(() => {
+    const code = selected
+    const enc = encoding
+    let cancelled = false
+    tokenStats(code, enc).then((s) => {
+      if (!cancelled) stats = s
+    })
+    return () => {
+      cancelled = true
+    }
+  })
+
   const fmtRatio = (r: number) => `${r.toFixed(1)}×`
 </script>
 
@@ -44,22 +58,24 @@
     <TokenizedText text={lang.text} {encoding} />
   </div>
 
-  <p class="stats">
-    <strong data-testid="tax-tokens">{stats.tokens}</strong> tokens
-    <span class="muted">· {stats.chars} characters · {stats.script}</span>
-  </p>
+  {#if stats}
+    <p class="stats">
+      <strong data-testid="tax-tokens">{stats.tokens}</strong> tokens
+      <span class="muted">· {stats.chars} characters · {stats.script}</span>
+    </p>
 
-  <p class="ratio">
-    {#if selected === 'en'}
-      English is the baseline:
-      <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>.
-    {:else}
-      {stats.name} costs
-      <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>
-      as many tokens as English for the same sentence — so it costs that much
-      more to send, and fills the context window that much faster.
-    {/if}
-  </p>
+    <p class="ratio">
+      {#if selected === 'en'}
+        English is the baseline:
+        <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>.
+      {:else}
+        {stats.name} costs
+        <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>
+        as many tokens as English for the same sentence — so it costs that much
+        more to send, and fills the context window that much faster.
+      {/if}
+    </p>
+  {/if}
 
   <p class="source muted">{UDHR_SOURCE}</p>
 </div>

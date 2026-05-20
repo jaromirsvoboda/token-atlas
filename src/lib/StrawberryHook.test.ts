@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { render, fireEvent } from '@testing-library/svelte'
+import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import StrawberryHook from './StrawberryHook.svelte'
 
 describe('StrawberryHook (§1)', () => {
-  it('renders the default demo prompt, tokenized', () => {
+  it('renders the default demo prompt, tokenized', async () => {
     const { getByTestId } = render(StrawberryHook)
-    expect(getByTestId('tokenized').textContent).toContain('strawberry')
+    await waitFor(() =>
+      expect(getByTestId('tokenized').textContent).toContain('strawberry'),
+    )
   })
 
   it('exposes an editable prompt field seeded with the demo prompt', () => {
@@ -14,9 +16,9 @@ describe('StrawberryHook (§1)', () => {
     expect(input.value).toContain('strawberry')
   })
 
-  it('explains that GPT-4 sees strawberry as a single token (#73700)', () => {
-    const { getByTestId } = render(StrawberryHook)
-    const callout = getByTestId('hook-callout')
+  it('explains that GPT-4 sees strawberry as a single token (#73700)', async () => {
+    const { findByTestId } = render(StrawberryHook)
+    const callout = await findByTestId('hook-callout')
     expect(callout).toHaveTextContent('single token')
     expect(callout).toHaveTextContent('73700')
     expect(callout).toHaveTextContent('3') // the three R's it cannot see
@@ -26,13 +28,16 @@ describe('StrawberryHook (§1)', () => {
     const { getByTestId } = render(StrawberryHook)
     const input = getByTestId('prompt-input') as HTMLTextAreaElement
     await fireEvent.input(input, { target: { value: 'blueberry pancakes' } })
-    expect(getByTestId('tokenized').textContent).toBe('blueberry pancakes')
+    await waitFor(() =>
+      expect(getByTestId('tokenized').textContent).toBe('blueberry pancakes'),
+    )
   })
 
   it('drops the single-token claim when the prompt has no "strawberry"', async () => {
-    const { getByTestId, queryByTestId } = render(StrawberryHook)
+    const { getByTestId, findByTestId, queryByTestId } = render(StrawberryHook)
+    await findByTestId('hook-callout') // present initially
     const input = getByTestId('prompt-input') as HTMLTextAreaElement
     await fireEvent.input(input, { target: { value: 'blueberry pancakes' } })
-    expect(queryByTestId('hook-callout')).toBeNull()
+    await waitFor(() => expect(queryByTestId('hook-callout')).toBeNull())
   })
 })

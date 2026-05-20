@@ -1,13 +1,26 @@
 <script lang="ts">
-  import { tokenize, type EncodingName } from './tokenize'
+  import { tokenize, type EncodingName, type Token } from './tokenize'
 
   let {
     text,
     encoding = 'cl100k',
   }: { text: string; encoding?: EncodingName } = $props()
 
-  // Pure local lookup — re-derives whenever text or encoding changes.
-  const tokens = $derived(tokenize(text, encoding))
+  // Tokenizing is now async (encodings lazy-load on first use). Recompute
+  // whenever text/encoding change; ignore stale results if they change again
+  // before the promise resolves.
+  let tokens = $state<Token[]>([])
+  $effect(() => {
+    const currentText = text
+    const currentEncoding = encoding
+    let cancelled = false
+    tokenize(currentText, currentEncoding).then((result) => {
+      if (!cancelled) tokens = result
+    })
+    return () => {
+      cancelled = true
+    }
+  })
 
   let hovered = $state<number | null>(null)
   const active = $derived(hovered === null ? null : (tokens[hovered] ?? null))

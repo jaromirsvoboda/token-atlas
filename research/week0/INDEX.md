@@ -40,7 +40,7 @@ Pre-work research for token-atlas, completed 2026-05-20 while deliberately stayi
 
 ## Unverified / needs a real measurement before citing
 
-- **`gpt-tokenizer` "~50KB"** — MEASURED 2026-05-20 (Week 1 `vite build`): "~50KB" is core-code-only. Importing all three encodings (gpt2/cl100k/o200k) PLUS their rank tables yields one **3.4 MB raw / 1.6 MB gzipped** chunk. Confirms the eager-load bloat DESIGN.md §3 warns of; **lazy-load per-encoding is now a required Week 1 optimization** (§1 needs only cl100k). Tracked as the next build task.
+- **`gpt-tokenizer` "~50KB"** — MEASURED 2026-05-20 (Week 1 `vite build`): "~50KB" is core-code-only. Eager-importing all three encodings + rank tables = one **3.4 MB raw / 1.6 MB gzipped** chunk. **RESOLVED via lazy-loading refactor (dynamic `import()` per encoding):** initial bundle is now **~20 KB gzipped**; rank tables are separate on-demand chunks — cl100k 438 KB gzip, o200k 1.0 MB, r50k(GPT-2) 203 KB — each fetched only when that tokenizer is first used. The core API (`tokenize`/`countTokens`) is now async; `loadEncoding()` can preload.
 - **`llama3-tokenizer-js` "~1MB gzipped"** — README only states 3MB pre-gzip; gzipped figure unconfirmed. Zero-deps confirmed.
 - **Xenova Claude "~68% accurate"** — now sourced to a Mar-2026 community benchmark (68% of samples within ±10%, MAE 12.48%), but it's a small community benchmark, not an Anthropic figure. Cut justification stands.
 - **"Tuesday 8–10am Pacific" HN timing** — folklore, not data-backed. Don't present as fact.

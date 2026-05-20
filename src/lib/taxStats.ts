@@ -20,21 +20,27 @@ export interface LangStats {
 const find = (code: string): UdhrLanguage | undefined =>
   UDHR_ARTICLE1.find((l) => l.code === code)
 
-export function tokenStats(code: string, encoding: EncodingName): LangStats {
+export async function tokenStats(
+  code: string,
+  encoding: EncodingName,
+): Promise<LangStats> {
   const lang = find(code)
   if (!lang) throw new Error(`Unknown language code: ${code}`)
   const english = find('en')! // present by construction
-  const tokens = countTokens(lang.text, encoding)
+  const [tokens, englishTokens] = await Promise.all([
+    countTokens(lang.text, encoding),
+    countTokens(english.text, encoding),
+  ])
   return {
     code: lang.code,
     name: lang.name,
     script: lang.script,
     chars: [...lang.text].length,
     tokens,
-    ratioVsEnglish: tokens / countTokens(english.text, encoding),
+    ratioVsEnglish: tokens / englishTokens,
   }
 }
 
-export function allStats(encoding: EncodingName): LangStats[] {
-  return UDHR_ARTICLE1.map((l) => tokenStats(l.code, encoding))
+export async function allStats(encoding: EncodingName): Promise<LangStats[]> {
+  return Promise.all(UDHR_ARTICLE1.map((l) => tokenStats(l.code, encoding)))
 }

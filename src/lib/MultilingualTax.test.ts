@@ -1,37 +1,56 @@
 import { describe, it, expect } from 'vitest'
-import { render, fireEvent } from '@testing-library/svelte'
+import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import MultilingualTax from './MultilingualTax.svelte'
+import { countTokens } from './tokenize'
+import { UDHR_ARTICLE1 } from './data/udhr'
+
+const zhText = UDHR_ARTICLE1.find((l) => l.code === 'zh-Hans')!.text
 
 describe('MultilingualTax (§5)', () => {
-  it('renders the passage tokenized and shows a token count', () => {
-    const { getByTestId } = render(MultilingualTax)
+  it('renders the passage tokenized and shows a token count', async () => {
+    const { getByTestId, findByTestId } = render(MultilingualTax)
     expect(getByTestId('tokenized')).toBeInTheDocument()
-    expect(Number(getByTestId('tax-tokens').textContent)).toBeGreaterThan(0)
+    const tokensEl = await findByTestId('tax-tokens')
+    expect(Number(tokensEl.textContent)).toBeGreaterThan(0)
   })
 
-  it('shows a cost multiplier formatted with × for the default language', () => {
-    const { getByTestId } = render(MultilingualTax)
-    expect(getByTestId('tax-ratio').textContent).toMatch(/[\d.]+×/)
+  it('shows a cost multiplier formatted with × for the default language', async () => {
+    const { findByTestId } = render(MultilingualTax)
+    expect((await findByTestId('tax-ratio')).textContent).toMatch(/[\d.]+×/)
   })
 
   it('updates the stats when the language changes', async () => {
-    const { getByTestId } = render(MultilingualTax)
-    const before = getByTestId('tax-tokens').textContent
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    const before = (await findByTestId('tax-tokens')).textContent
     await fireEvent.click(getByTestId('lang-zh-Hans'))
-    expect(getByTestId('tax-tokens').textContent).not.toBe(before)
+    await waitFor(() =>
+      expect(getByTestId('tax-tokens').textContent).not.toBe(before),
+    )
   })
 
   it('shows English at the 1.0× baseline (no tax)', async () => {
-    const { getByTestId } = render(MultilingualTax)
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-ratio')
     await fireEvent.click(getByTestId('lang-en'))
-    expect(getByTestId('tax-ratio').textContent).toContain('1.0×')
+    await waitFor(() =>
+      expect(getByTestId('tax-ratio').textContent).toContain('1.0×'),
+    )
   })
 
   it('switching to GPT-4o (o200k) lowers the Chinese token cost — the headline improvement', async () => {
-    const { getByTestId } = render(MultilingualTax)
+    const cl100kCount = await countTokens(zhText, 'cl100k')
+    const o200kCount = await countTokens(zhText, 'o200k')
+    expect(o200kCount).toBeLessThan(cl100kCount) // sanity: the improvement is real
+
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-tokens')
     await fireEvent.click(getByTestId('lang-zh-Hans'))
-    const cl100k = Number(getByTestId('tax-tokens').textContent)
+    await waitFor(() =>
+      expect(getByTestId('tax-tokens').textContent).toBe(String(cl100kCount)),
+    )
     await fireEvent.click(getByTestId('enc-o200k'))
-    expect(Number(getByTestId('tax-tokens').textContent)).toBeLessThan(cl100k)
+    await waitFor(() =>
+      expect(getByTestId('tax-tokens').textContent).toBe(String(o200kCount)),
+    )
   })
 })

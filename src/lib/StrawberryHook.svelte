@@ -1,6 +1,6 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
-  import { tokenize } from './tokenize'
+  import { tokenize, type Token } from './tokenize'
 
   // The famous prompt. "strawberry" appears mid-sentence (preceded by a
   // space) so it is the single cl100k token #73700 — see DESIGN.md §1.
@@ -8,11 +8,22 @@
 
   let prompt = $state(DEFAULT_PROMPT)
 
+  // Tokenizing is async (cl100k lazy-loads); recompute on prompt change.
+  let tokens = $state<Token[]>([])
+  $effect(() => {
+    const current = prompt
+    let cancelled = false
+    tokenize(current, 'cl100k').then((t) => {
+      if (!cancelled) tokens = t
+    })
+    return () => {
+      cancelled = true
+    }
+  })
+
   // The single token covering the word "strawberry", if present as one unit.
   const strawberryToken = $derived(
-    tokenize(prompt, 'cl100k').find(
-      (t) => t.text.trim().toLowerCase() === 'strawberry',
-    ) ?? null,
+    tokens.find((t) => t.text.trim().toLowerCase() === 'strawberry') ?? null,
   )
 
   // How many R's live inside that one indivisible token (the model can't see them).

@@ -3,15 +3,15 @@ import { render } from '@testing-library/svelte'
 import App from './App.svelte'
 
 describe('App', () => {
-  it('renders the §1 strawberry hook section', () => {
-    const { getByTestId } = render(App)
+  it('renders the §1 strawberry hook section', async () => {
+    const { getByTestId, findByTestId } = render(App)
     expect(getByTestId('section-strawberry')).toBeInTheDocument()
-    expect(getByTestId('hook-callout')).toBeInTheDocument()
+    expect(await findByTestId('hook-callout')).toBeInTheDocument()
   })
 
-  it('renders the §5 multilingual tax section', () => {
-    const { getByTestId } = render(App)
+  it('renders the §5 multilingual tax section', async () => {
+    const { getByTestId, findByTestId } = render(App)
     expect(getByTestId('section-multilingual')).toBeInTheDocument()
-    expect(getByTestId('tax-ratio')).toBeInTheDocument()
+    expect(await findByTestId('tax-ratio')).toBeInTheDocument()
   })
 })
