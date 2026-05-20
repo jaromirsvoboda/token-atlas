@@ -82,6 +82,8 @@ Fallback / section-level alternative aesthetic: "muddy field-naturalist's specim
 
 **Hero hook**: strawberry is the iconic LLM-weirdness meme of 2024-2026 — use it as the 5-second attention grab, but pivot quickly to the practical-cost substance.
 
+> **Verified nuance for §1 (gpt-tokenizer 3.4.0, 2026-05-20 — regression-tested in `src/lib/tokenize.test.ts`):** the single-token claim holds only for the **in-sentence** form ` strawberry` (with a leading space) — that is ONE token in gpt2/cl100k/o200k (cl100k id 73700, o200k 101830, gpt2 41236). The **bare word** `strawberry` is THREE tokens (`str`/`aw`/`berry`) in every encoding. So the hook must highlight the word *as it appears in the prompt sentence* ("…in the word strawberry?"), never the standalone word, or the "one token" claim is false.
+
 ---
 
 ## 6. Demo prompt set
