@@ -2,6 +2,7 @@
   import StrawberryHook from './lib/StrawberryHook.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
+  import CostCalculator from './lib/CostCalculator.svelte'
 </script>
 
 <main class="atlas">
@@ -37,6 +38,15 @@
         a hidden surcharge on non-English text, in both money and context.
       </p>
       <MultilingualTax />
+    </section>
+
+    <section id="cost" data-testid="section-cost">
+      <h2>7 · What It Costs You</h2>
+      <p class="lede">
+        Tokens are the unit of the bill. The same text, priced across models —
+        and the gap between them is enormous.
+      </p>
+      <CostCalculator />
     </section>
   </article>
 </main>

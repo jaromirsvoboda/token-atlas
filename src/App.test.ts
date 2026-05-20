@@ -20,4 +20,10 @@ describe('App', () => {
     expect(getByTestId('section-multilingual')).toBeInTheDocument()
     expect(await findByTestId('tax-ratio')).toBeInTheDocument()
   })
+
+  it('renders the §7 cost calculator section', async () => {
+    const { getByTestId, findByTestId } = render(App)
+    expect(getByTestId('section-cost')).toBeInTheDocument()
+    expect(await findByTestId('cost-gpt-4o')).toBeInTheDocument()
+  })
 })
