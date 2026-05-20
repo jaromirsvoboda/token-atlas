@@ -75,7 +75,7 @@ Fallback / section-level alternative aesthetic: "muddy field-naturalist's specim
 | 1 | The Strawberry Hook | 45s | Model can't count R's because it sees one token, not letters | Type "How many R's in strawberry?" → "strawberry" highlights as a SINGLE token in GPT-4 |
 | 2 | What Is a Token? | 2min | Tokens ≠ words ≠ characters | Hover any token → tooltip: ID, bytes, frequency |
 | 3 | Where Do Tokens Come From? (BPE Training) | 4min | Animated playback of BPE merges on a small corpus | Scrub merge history; speed control; pause to inspect any merge |
-| 4 | How Do GPT-4, GPT-4o, LLaMA-3 See the Same Text? | 4min | Side-by-side reveals dramatic differences | Paste text → 3-column simultaneous tokenization; switch input |
+| 4 | How Do GPT-2, GPT-4, GPT-4o, LLaMA-3 See the Same Text? | 4min | Side-by-side reveals dramatic differences (incl. the GPT-2 → modern progression) | Paste text → 4-column simultaneous tokenization (GPT-2 / cl100k / o200k / LLaMA-3); switch input |
 | 5 | The Multilingual Tokenization Tax | 3min | Non-English pays 2-3× tokens; the cost story | Switch language (Korean/Chinese/Arabic/Russian/English) → token counts + "you're paying 2.4× more" callout |
 | 6 | Anomalous Tokens — Terra Incognita | 4min | SolidGoldMagikarp etc. gallery + embedding cloud | Click a token in the gallery → highlight in 2D UMAP cloud; show neighbors; explain origin |
 | 7 | Why This Matters (cost & context) | 2min | Practical implications: cost, context window | Cost calculator: same text in N languages × N models |
@@ -172,7 +172,7 @@ Academic citations for the essay:
 - Curated anomalous tokens gallery; **verify IDs against tiktoken**
 
 ### Week 4 (15-20h) — multi-tokenizer comparison + polish + launch
-- §4 3-column side-by-side (GPT-2 vs cl100k vs LLaMA-3)
+- §4 4-column side-by-side: GPT-2 vs cl100k (GPT-4) vs o200k (GPT-4o) vs LLaMA-3 — shows the full 2019→modern progression. Mind the narrow/mobile layout for 4 columns (collapse to stacked or horizontal-scroll).
 - §7 cost calculator
 - Distill-quality prose writing (allocate 3-4 days — writing is load-bearing, not polish)
 - README (link Karpathy minbpe issue #11) + HN post draft
