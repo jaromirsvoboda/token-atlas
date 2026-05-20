@@ -1,0 +1,38 @@
+import { describe, it, expect } from 'vitest'
+import { render, fireEvent } from '@testing-library/svelte'
+import StrawberryHook from './StrawberryHook.svelte'
+
+describe('StrawberryHook (§1)', () => {
+  it('renders the default demo prompt, tokenized', () => {
+    const { getByTestId } = render(StrawberryHook)
+    expect(getByTestId('tokenized').textContent).toContain('strawberry')
+  })
+
+  it('exposes an editable prompt field seeded with the demo prompt', () => {
+    const { getByTestId } = render(StrawberryHook)
+    const input = getByTestId('prompt-input') as HTMLTextAreaElement
+    expect(input.value).toContain('strawberry')
+  })
+
+  it('explains that GPT-4 sees strawberry as a single token (#73700)', () => {
+    const { getByTestId } = render(StrawberryHook)
+    const callout = getByTestId('hook-callout')
+    expect(callout).toHaveTextContent('single token')
+    expect(callout).toHaveTextContent('73700')
+    expect(callout).toHaveTextContent('3') // the three R's it cannot see
+  })
+
+  it('re-tokenizes live when the prompt is edited', async () => {
+    const { getByTestId } = render(StrawberryHook)
+    const input = getByTestId('prompt-input') as HTMLTextAreaElement
+    await fireEvent.input(input, { target: { value: 'blueberry pancakes' } })
+    expect(getByTestId('tokenized').textContent).toBe('blueberry pancakes')
+  })
+
+  it('drops the single-token claim when the prompt has no "strawberry"', async () => {
+    const { getByTestId, queryByTestId } = render(StrawberryHook)
+    const input = getByTestId('prompt-input') as HTMLTextAreaElement
+    await fireEvent.input(input, { target: { value: 'blueberry pancakes' } })
+    expect(queryByTestId('hook-callout')).toBeNull()
+  })
+})

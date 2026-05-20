@@ -1,0 +1,67 @@
+<script lang="ts">
+  import TokenizedText from './TokenizedText.svelte'
+  import { tokenize } from './tokenize'
+
+  // The famous prompt. "strawberry" appears mid-sentence (preceded by a
+  // space) so it is the single cl100k token #73700 — see DESIGN.md §1.
+  const DEFAULT_PROMPT = 'How many R’s are in the word strawberry?'
+
+  let prompt = $state(DEFAULT_PROMPT)
+
+  // The single token covering the word "strawberry", if present as one unit.
+  const strawberryToken = $derived(
+    tokenize(prompt, 'cl100k').find(
+      (t) => t.text.trim().toLowerCase() === 'strawberry',
+    ) ?? null,
+  )
+
+  // How many R's live inside that one indivisible token (the model can't see them).
+  const hiddenRs = $derived(
+    strawberryToken ? (strawberryToken.text.match(/r/gi) ?? []).length : 0,
+  )
+</script>
+
+<section class="hook">
+  <label class="field">
+    <span class="label">Ask GPT-4:</span>
+    <textarea data-testid="prompt-input" rows="2" bind:value={prompt}></textarea>
+  </label>
+
+  <div class="display">
+    <TokenizedText text={prompt} encoding="cl100k" />
+  </div>
+
+  {#if strawberryToken}
+    <p class="callout" data-testid="hook-callout">
+      GPT-4 reads <strong>strawberry</strong> as a
+      <strong>single token</strong> (#{strawberryToken.id}) — one indivisible
+      unit, not the letters s·t·r·a·w·b·e·r·r·y. It never sees the
+      <strong>{hiddenRs}</strong> R's inside, so it can't count them.
+    </p>
+  {/if}
+</section>
+
+<style>
+  /* Minimal, neutral styling — cohesive cartography pass comes later. */
+  .field {
+    display: block;
+  }
+  .label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  textarea {
+    width: 100%;
+    font: inherit;
+    padding: 0.5rem;
+    box-sizing: border-box;
+  }
+  .display {
+    margin: 1rem 0;
+  }
+  .callout {
+    margin: 0;
+    line-height: 1.5;
+  }
+</style>

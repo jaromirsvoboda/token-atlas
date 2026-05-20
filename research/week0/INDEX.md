@@ -40,7 +40,7 @@ Pre-work research for token-atlas, completed 2026-05-20 while deliberately stayi
 
 ## Unverified / needs a real measurement before citing
 
-- **`gpt-tokenizer` "~50KB"** — could not verify (bundlephobia/packagephobia 403'd). Plausible only as core code excluding BPE rank tables. Measure a real bundle before citing.
+- **`gpt-tokenizer` "~50KB"** — MEASURED 2026-05-20 (Week 1 `vite build`): "~50KB" is core-code-only. Importing all three encodings (gpt2/cl100k/o200k) PLUS their rank tables yields one **3.4 MB raw / 1.6 MB gzipped** chunk. Confirms the eager-load bloat DESIGN.md §3 warns of; **lazy-load per-encoding is now a required Week 1 optimization** (§1 needs only cl100k). Tracked as the next build task.
 - **`llama3-tokenizer-js` "~1MB gzipped"** — README only states 3MB pre-gzip; gzipped figure unconfirmed. Zero-deps confirmed.
 - **Xenova Claude "~68% accurate"** — now sourced to a Mar-2026 community benchmark (68% of samples within ±10%, MAE 12.48%), but it's a small community benchmark, not an Anthropic figure. Cut justification stands.
 - **"Tuesday 8–10am Pacific" HN timing** — folklore, not data-backed. Don't present as fact.
