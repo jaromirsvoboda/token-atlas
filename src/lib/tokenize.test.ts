@@ -7,7 +7,7 @@ import {
   type EncodingName,
 } from './tokenize'
 
-const ENCODINGS: EncodingName[] = ['gpt2', 'cl100k', 'o200k']
+const ENCODINGS: EncodingName[] = ['gpt2', 'cl100k', 'o200k', 'llama3']
 
 describe('lazy loading', () => {
   it('loadEncoding makes an encoding available and is idempotent', async () => {

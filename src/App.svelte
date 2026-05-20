@@ -1,5 +1,6 @@
 <script lang="ts">
   import StrawberryHook from './lib/StrawberryHook.svelte'
+  import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
 </script>
 
@@ -17,6 +18,16 @@
         never sees the letters — it sees tokens.
       </p>
       <StrawberryHook />
+    </section>
+
+    <section id="comparison" data-testid="section-comparison">
+      <h2>4 · The Same Text, Four Mapmakers</h2>
+      <p class="lede">
+        GPT-2, GPT-4, GPT-4o and LLaMA-3 carve the same string into different
+        pieces. Watch the token counts diverge — especially on numbers and
+        non-English text.
+      </p>
+      <TokenizerComparison />
     </section>
 
     <section id="multilingual" data-testid="section-multilingual">

@@ -7,11 +7,11 @@ import { svelteTesting } from '@testing-library/svelte/vite'
 export default defineConfig({
   plugins: [svelte(), svelteTesting()],
   build: {
-    // The per-encoding rank tables are intentionally large but lazy-loaded
-    // (their own chunks, fetched on first use) — the initial bundle is ~20 KB
-    // gzipped. Raise the warning ceiling so these expected big data chunks
-    // don't trip the 500 KB alarm.
-    chunkSizeWarningLimit: 2100,
+    // The per-tokenizer data tables are intentionally large but lazy-loaded
+    // (their own chunks, fetched on first use) — the initial bundle is ~21 KB
+    // gzipped. The biggest is LLaMA-3's baked vocab (~3.2 MB raw). Raise the
+    // warning ceiling so these expected big data chunks don't trip the alarm.
+    chunkSizeWarningLimit: 3300,
   },
   test: {
     environment: 'jsdom',

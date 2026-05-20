@@ -2,43 +2,102 @@
 // open tokenizer lookup tables. NO API calls — tokenizers are not models;
 // this is a pure local function (see DESIGN.md §2).
 //
-// Lazy-loaded: each encoding's encoder + rank table (~1.6 MB gzipped for all
-// three) is pulled in via dynamic import() the first time it is used, so Vite
-// code-splits them into separate chunks and the initial page load only pays
-// for the encodings it actually touches. Results are cached after first load.
+// Lazy-loaded: each tokenizer's tables are pulled in via dynamic import() the
+// first time it is used, so Vite code-splits them into separate chunks and the
+// initial page load only pays for the encodings it touches (cached after load).
+//
+// Unified shape: every loader exposes encode() + bytesOf(id) (exact bytes for a
+// token). Per-token text is then derived uniformly by streaming those bytes
+// through a UTF-8 TextDecoder, which correctly emits a multibyte character only
+// once its final byte arrives (so split chars round-trip and partial tokens get
+// empty text but real bytes).
 
 /** The tokenizers shipped in v1. `gpt2` is tiktoken's `r50k_base`. */
-export type EncodingName = 'gpt2' | 'cl100k' | 'o200k'
+export type EncodingName = 'gpt2' | 'cl100k' | 'o200k' | 'llama3'
 
-/** Minimal structural view of gpt-tokenizer's encoding object that we use. */
-interface Encoder {
+/** A loaded tokenizer: how to encode text and how to get a token's exact bytes. */
+interface Loaded {
   encode(text: string): number[]
-  decodeGenerator(tokens: Iterable<number>): Generator<string, void, void>
+  bytesOf(id: number): number[]
 }
 
-/** id -> bytes table: each entry is the token's text or a raw byte array. */
+const utf8 = new TextEncoder()
+
+// --- tiktoken family (gpt-tokenizer): id -> bytes via the rank table, whose
+// entries are either the token's text or a raw byte array. ---
 type RankTable = readonly (string | number[])[]
 
-interface Loaded {
-  encoder: Encoder
-  ranks: RankTable
+async function tiktokenLoaded(
+  importEncoder: () => Promise<{ default: { encode(t: string): number[] } }>,
+  importRanks: () => Promise<{ default: RankTable }>,
+): Promise<Loaded> {
+  const [{ default: encoder }, { default: ranks }] = await Promise.all([
+    importEncoder(),
+    importRanks(),
+  ])
+  return {
+    encode: (text) => encoder.encode(text),
+    bytesOf: (id) => {
+      const entry = ranks[id]
+      if (entry === undefined) return [] // special tokens are outside the table
+      return typeof entry === 'string' ? [...utf8.encode(entry)] : entry.slice()
+    },
+  }
 }
 
-// Dynamic importers — each is its own async boundary, so Vite emits one lazy
-// chunk per encoding (the encoder module already pulls in its rank table).
+// --- LLaMA-3 (llama3-tokenizer-js): vocabById holds the GPT-2-style
+// byte->unicode-remapped string; invert that mapping to recover real bytes. ---
+const UNICODE_TO_BYTE: ReadonlyMap<string, number> = (() => {
+  const bs: number[] = []
+  const range = (a: string, b: string) => {
+    for (let i = a.codePointAt(0)!; i <= b.codePointAt(0)!; i++) bs.push(i)
+  }
+  range('!', '~')
+  range('¡', '¬')
+  range('®', 'ÿ')
+  const cs = [...bs]
+  let n = 0
+  for (let b = 0; b < 256; b++) {
+    if (!bs.includes(b)) {
+      bs.push(b)
+      cs.push(256 + n++)
+    }
+  }
+  const inv = new Map<string, number>()
+  bs.forEach((b, i) => inv.set(String.fromCodePoint(cs[i]), b))
+  return inv
+})()
+
+async function llamaLoaded(): Promise<Loaded> {
+  const llama = (await import('llama3-tokenizer-js')).default
+  return {
+    // bos/eos are sentinels, not part of the text — exclude them.
+    encode: (text) => llama.encode(text, { bos: false, eos: false }),
+    bytesOf: (id) => {
+      const remapped = llama.vocabById[id]
+      if (remapped === undefined) return []
+      return [...remapped].map((ch) => UNICODE_TO_BYTE.get(ch) ?? 0)
+    },
+  }
+}
+
 const loaders: Record<EncodingName, () => Promise<Loaded>> = {
-  gpt2: async () => ({
-    encoder: (await import('gpt-tokenizer/encoding/r50k_base')).default,
-    ranks: (await import('gpt-tokenizer/bpeRanks/r50k_base')).default,
-  }),
-  cl100k: async () => ({
-    encoder: (await import('gpt-tokenizer/encoding/cl100k_base')).default,
-    ranks: (await import('gpt-tokenizer/bpeRanks/cl100k_base')).default,
-  }),
-  o200k: async () => ({
-    encoder: (await import('gpt-tokenizer/encoding/o200k_base')).default,
-    ranks: (await import('gpt-tokenizer/bpeRanks/o200k_base')).default,
-  }),
+  gpt2: () =>
+    tiktokenLoaded(
+      () => import('gpt-tokenizer/encoding/r50k_base'),
+      () => import('gpt-tokenizer/bpeRanks/r50k_base'),
+    ),
+  cl100k: () =>
+    tiktokenLoaded(
+      () => import('gpt-tokenizer/encoding/cl100k_base'),
+      () => import('gpt-tokenizer/bpeRanks/cl100k_base'),
+    ),
+  o200k: () =>
+    tiktokenLoaded(
+      () => import('gpt-tokenizer/encoding/o200k_base'),
+      () => import('gpt-tokenizer/bpeRanks/o200k_base'),
+    ),
+  llama3: () => llamaLoaded(),
 }
 
 const cache = new Map<EncodingName, Loaded>()
@@ -59,23 +118,14 @@ function ensure(name: EncodingName): Promise<Loaded> {
   return pending
 }
 
-/** Preload an encoding's tables (e.g. on tab hover) so later calls are instant. */
+/** Preload a tokenizer's tables (e.g. on tab hover) so later calls are instant. */
 export function loadEncoding(name: EncodingName): Promise<void> {
   return ensure(name).then(() => undefined)
 }
 
-/** Whether an encoding's tables are already loaded (a sync call would be instant). */
+/** Whether a tokenizer's tables are already loaded (a call would be instant). */
 export function isEncodingLoaded(name: EncodingName): boolean {
   return cache.has(name)
-}
-
-const utf8 = new TextEncoder()
-
-/** Exact byte sequence backing a single token id, from the rank table. */
-function tokenBytes(id: number, ranks: RankTable): number[] {
-  const entry = ranks[id]
-  if (entry === undefined) return [] // special tokens live outside the rank table
-  return typeof entry === 'string' ? [...utf8.encode(entry)] : entry.slice()
 }
 
 export interface Token {
@@ -96,14 +146,14 @@ export async function tokenize(
   text: string,
   encoding: EncodingName,
 ): Promise<Token[]> {
-  const { encoder, ranks } = await ensure(encoding)
-  const ids = encoder.encode(text)
-  const pieces = [...encoder.decodeGenerator(ids)]
-  return ids.map((id, i) => ({
-    id,
-    text: pieces[i] ?? '',
-    bytes: tokenBytes(id, ranks),
-  }))
+  const { encode, bytesOf } = await ensure(encoding)
+  const ids = encode(text)
+  const decoder = new TextDecoder('utf-8', { fatal: false })
+  return ids.map((id) => {
+    const bytes = bytesOf(id)
+    const piece = decoder.decode(Uint8Array.from(bytes), { stream: true })
+    return { id, text: piece, bytes }
+  })
 }
 
 /** Count tokens without materializing per-token text. */
@@ -111,6 +161,6 @@ export async function countTokens(
   text: string,
   encoding: EncodingName,
 ): Promise<number> {
-  const { encoder } = await ensure(encoding)
-  return encoder.encode(text).length
+  const { encode } = await ensure(encoding)
+  return encode(text).length
 }
