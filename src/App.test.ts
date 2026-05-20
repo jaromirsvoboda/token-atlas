@@ -9,6 +9,12 @@ describe('App', () => {
     expect(await findByTestId('hook-callout')).toBeInTheDocument()
   })
 
+  it('renders the §3 BPE animation section', () => {
+    const { getByTestId } = render(App)
+    expect(getByTestId('section-bpe')).toBeInTheDocument()
+    expect(getByTestId('bpe-scrubber')).toBeInTheDocument()
+  })
+
   it('renders the §4 tokenizer comparison section', async () => {
     const { getByTestId } = render(App)
     expect(getByTestId('section-comparison')).toBeInTheDocument()

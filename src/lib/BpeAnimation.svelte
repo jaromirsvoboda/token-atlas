@@ -1,0 +1,129 @@
+<script lang="ts">
+  import bpe from './data/bpe-merges.json'
+  import { applyMerges, type BpeTraining } from './bpeTrain'
+
+  const data = bpe as unknown as BpeTraining
+
+  let step = $state(0)
+  let playing = $state(false)
+
+  const current = $derived(step > 0 ? data.steps[step - 1] : null)
+  const tokens = $derived(applyMerges(data.corpus, data.steps.slice(0, step)))
+  const vocabSize = $derived(data.initialVocab.length + step)
+
+  // Make whitespace visible in chips/labels.
+  const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
+
+  function togglePlay() {
+    if (step >= data.steps.length) step = 0 // replay from the start
+    playing = !playing
+  }
+
+  $effect(() => {
+    if (!playing) return
+    const id = setInterval(() => {
+      step += 1
+      if (step >= data.steps.length) playing = false
+    }, 600)
+    return () => clearInterval(id)
+  })
+</script>
+
+<div class="bpe">
+  <div class="controls">
+    <button data-testid="bpe-playpause" onclick={togglePlay}>
+      {playing ? 'Pause' : 'Play'}
+    </button>
+    <input
+      data-testid="bpe-scrubber"
+      type="range"
+      min="0"
+      max={data.steps.length}
+      bind:value={step}
+      aria-label="merge step"
+    />
+    <span class="step" data-testid="bpe-step">{step} / {data.steps.length}</span>
+  </div>
+
+  <div class="stats">
+    <span>vocab <strong data-testid="bpe-vocabsize">{vocabSize}</strong></span>
+    <span>tokens <strong data-testid="bpe-tokencount">{tokens.length}</strong></span>
+    <span class="merge" data-testid="bpe-merge">
+      {#if current}
+        merged <code>{vis(current.a)}</code> + <code>{vis(current.b)}</code> →
+        <code class="new">{vis(current.merged)}</code>
+        <span class="muted">(seen {current.count}×)</span>
+      {:else}
+        drag or press play to merge the most frequent pair
+      {/if}
+    </span>
+  </div>
+
+  <div class="tokens">
+    {#each tokens as tok, i (i)}<span
+        class="tok"
+        class:tok--new={current !== null && tok === current.merged}>{vis(tok)}</span
+      >{/each}
+  </div>
+
+  <p class="source muted">{bpe.source}</p>
+</div>
+
+<style>
+  /* Minimal, neutral styling — cohesive cartography pass comes later. */
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .controls input[type='range'] {
+    flex: 1;
+  }
+  button {
+    font: inherit;
+    padding: 0.2rem 0.8rem;
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .step {
+    font-variant-numeric: tabular-nums;
+    color: #6b6354;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.9rem;
+    margin-bottom: 0.75rem;
+  }
+  .tokens {
+    line-height: 2.2;
+    font-family: ui-monospace, monospace;
+    font-size: 0.95rem;
+  }
+  .tok {
+    border-radius: 3px;
+    padding: 0.05em 0.15em;
+    background: rgba(0, 0, 0, 0.06);
+    margin: 0 1px;
+    white-space: pre;
+  }
+  .tok--new {
+    background: #d8c39a;
+  }
+  code.new {
+    background: #d8c39a;
+    padding: 0 0.2em;
+    border-radius: 2px;
+  }
+  .muted {
+    color: #6b6354;
+  }
+  .source {
+    font-size: 0.8rem;
+    margin-top: 1rem;
+  }
+</style>

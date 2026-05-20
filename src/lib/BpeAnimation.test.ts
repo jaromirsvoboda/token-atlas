@@ -1,0 +1,46 @@
+import { describe, it, expect } from 'vitest'
+import { render, fireEvent, waitFor } from '@testing-library/svelte'
+import BpeAnimation from './BpeAnimation.svelte'
+import bpe from './data/bpe-merges.json'
+
+const charCount = [...bpe.corpus].length
+
+describe('BpeAnimation (§3)', () => {
+  it('starts at step 0 with the raw character sequence', () => {
+    const { getByTestId } = render(BpeAnimation)
+    expect(Number(getByTestId('bpe-tokencount').textContent)).toBe(charCount)
+    expect(Number(getByTestId('bpe-vocabsize').textContent)).toBe(
+      bpe.initialVocab.length,
+    )
+  })
+
+  it('scrubber spans all merges', () => {
+    const { getByTestId } = render(BpeAnimation)
+    expect(getByTestId('bpe-scrubber').getAttribute('max')).toBe(
+      String(bpe.steps.length),
+    )
+  })
+
+  it('scrubbing to step k shows that merge and the recorded token count', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    const k = 3
+    await fireEvent.input(getByTestId('bpe-scrubber'), { target: { value: String(k) } })
+    await waitFor(() => {
+      expect(Number(getByTestId('bpe-tokencount').textContent)).toBe(
+        bpe.steps[k - 1].tokensRemaining,
+      )
+    })
+    expect(getByTestId('bpe-merge')).toHaveTextContent(bpe.steps[k - 1].merged.trim() || '␣')
+    expect(Number(getByTestId('bpe-vocabsize').textContent)).toBe(
+      bpe.initialVocab.length + k,
+    )
+  })
+
+  it('play/pause button toggles its label', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    const btn = getByTestId('bpe-playpause')
+    expect(btn).toHaveTextContent(/play/i)
+    await fireEvent.click(btn)
+    expect(btn).toHaveTextContent(/pause/i)
+  })
+})

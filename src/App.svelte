@@ -1,5 +1,6 @@
 <script lang="ts">
   import StrawberryHook from './lib/StrawberryHook.svelte'
+  import BpeAnimation from './lib/BpeAnimation.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
@@ -19,6 +20,16 @@
         never sees the letters — it sees tokens.
       </p>
       <StrawberryHook />
+    </section>
+
+    <section id="bpe" data-testid="section-bpe">
+      <h2>3 · Where Tokens Come From</h2>
+      <p class="lede">
+        Tokens aren't designed — they're <em>learned</em>. Byte-pair encoding
+        starts from bare characters and repeatedly fuses the most frequent
+        adjacent pair. Scrub through it building a vocabulary from scratch.
+      </p>
+      <BpeAnimation />
     </section>
 
     <section id="comparison" data-testid="section-comparison">
