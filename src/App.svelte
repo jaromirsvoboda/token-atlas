@@ -1,5 +1,6 @@
 <script lang="ts">
   import StrawberryHook from './lib/StrawberryHook.svelte'
+  import MultilingualTax from './lib/MultilingualTax.svelte'
 </script>
 
 <main class="atlas">
@@ -16,6 +17,15 @@
         never sees the letters — it sees tokens.
       </p>
       <StrawberryHook />
+    </section>
+
+    <section id="multilingual" data-testid="section-multilingual">
+      <h2>5 · The Multilingual Tax</h2>
+      <p class="lede">
+        The same sentence costs far more tokens in some languages than others —
+        a hidden surcharge on non-English text, in both money and context.
+      </p>
+      <MultilingualTax />
     </section>
   </article>
 </main>

@@ -8,4 +8,10 @@ describe('App', () => {
     expect(getByTestId('section-strawberry')).toBeInTheDocument()
     expect(getByTestId('hook-callout')).toBeInTheDocument()
   })
+
+  it('renders the §5 multilingual tax section', () => {
+    const { getByTestId } = render(App)
+    expect(getByTestId('section-multilingual')).toBeInTheDocument()
+    expect(getByTestId('tax-ratio')).toBeInTheDocument()
+  })
 })
