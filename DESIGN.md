@@ -35,8 +35,8 @@ We are NEVER generating text (which would need a model + API). We are only *toke
 
 - **Frontend**: Svelte 5 (runes) + Vite + TypeScript. Scaffold with `npm create vite@latest . -- --template svelte-ts`.
 - **Tokenizers (all local, all open)**:
-  - `gpt-tokenizer` (npm, ~50KB pure JS) — GPT-2 + cl100k (GPT-3.5/4) + o200k (GPT-4o)
-  - `llama3-tokenizer-js` (~1MB gzipped, zero deps) — LLaMA-3
+  - `gpt-tokenizer` (npm, pure JS, 0 deps) — GPT-2 + cl100k (GPT-3.5/4) + o200k (GPT-4o). Size "~50KB" UNVERIFIED (registry blocked at research time; likely core-code-only, excludes BPE rank tables) — measure a real build in Week 1.
+  - `llama3-tokenizer-js` (zero deps) — LLaMA-3. Size "~1MB gzipped" UNVERIFIED (README states 3MB pre-gzip) — measure in Week 1.
   - Lazy-load: one tokenizer eager, the rest on tab-switch/click (loading all eagerly = 5-8MB, freezes page)
   - **CUT from v1**: Claude (Xenova port ~68% accurate — embarrassing), Gemma/Qwen/Phi (defer to v2)
 - **Visualization**: D3 (merge trees, charts) + custom Canvas (50K-token embedding cloud)
@@ -101,12 +101,12 @@ Ship these as the default examples:
 
 ## 7. Anomalous tokens gallery
 
-Curated list (NOT programmatic detection — that needs model inference, out of scope). Ship as JSON with stories. **VERIFY ALL IDs against Python `tiktoken` before shipping** — some are flagged uncertain.
+Curated list (NOT programmatic detection — that needs model inference, out of scope). Ship as JSON with stories. **All IDs below verified against Python `tiktoken` 0.13.0 on 2026-05-20** (full log in [research/week0/anomalous-tokens.md](./research/week0/anomalous-tokens.md)); re-verify if the curated list changes.
 
-GPT-2 anomalous token IDs (from LessWrong Glitch Token Catalog — verify): 43453, 37444, 42090, 36173, 30906, 30212, 23282
-GPT-4o unreachable token IDs (from Sander Land's Substack — verify): 147008, 99494, 182292, 193819, 3914, 24091
-SmartyHeaderCode: cl100k 98K-99K range (verify exact ID)
-"davidjl" ID 23282 — flagged: confirm whether GPT-2 or cl100k vocabulary
+GPT-2 anomalous token IDs (encoding `gpt2`; from LessWrong Glitch Token Catalog — all verified): 43453 ` SolidGoldMagikarp`, 37444 ` petertodd`, 42090 ` TheNitromeFan`, 36173 ` RandomRedditor`, 30906 `rawdownloadcloneembedreportprint`, 30212 ` externalToEVA`, 23282 ` davidjl`
+GPT-4o unreachable token IDs (encoding `o200k_base`; from Sander Land's Substack — all verified, decode→re-encode round-trip confirmed unreachable): 147008 `无码AV`, 99494 ` 亚洲AV`, 182292 ` 天天中彩票APP`, 193819 `亚洲AV`, 3914 `\n//`, 24091 `\r\n//`
+SmartyHeaderCode: cl100k ID **99168** (verified; no leading space — ` SmartyHeaderCode` is NOT a single token)
+"davidjl" ID 23282 — **GPT-2 vocabulary ONLY** (resolved: in cl100k 23282=`821`, in o200k 23282=`erten`). Note ` davidjl` also survives as cl100k token 99944, but use GPT-2 23282 for the classic story.
 
 Definitely-include tokens with known stories:
 - " SolidGoldMagikarp" — the original; a Reddit r/counting username
@@ -137,14 +137,14 @@ Tokens-per-word fertility, using Ukrainian as a Slavic proxy (from Frontiers 202
 
 Story arc: GPT-2 = horror; GPT-4 cl100k still 3× worse than English; GPT-4o improved to 2× but CJK got the attention, not Slavic. The "tokenization tax" is real and still mostly unfixed in 2026.
 
-CJK improvements (cl100k → o200k): Chinese 56→18 tokens (~68% reduction), Arabic 70→21 tokens (~70%), Korean similar. These are the headline languages for §5 (audience width). Slavic = footnote ("the o200k improvements were CJK-focused, not pan-multilingual").
+Cross-script improvements (cl100k → o200k), per OpenAI's official "Hello GPT-4o" table (May 2024): **Indic ~2.9–4.4× fewer tokens** (Gujarati best, ~4.4×), **Arabic ~2×**, **CJK + Vietnamese ~1.4–1.7×**, Latin/European minimal. The earlier "Chinese 56→18 (~68%)" / "Arabic 70→21 (~70%)" figures were illustrative blog numbers, NOT OpenAI's, and contradict the official multipliers — do not use them; if concrete counts are wanted, recompute them locally with `gpt-tokenizer` and cite our own measurement. Accurate framing: o200k's gains concentrated on **non-Latin scripts (Indic largest, then Arabic, then CJK)**; Slavic/Cyrillic barely moved (Ukrainian only 3.32→1.98). Headline languages for §5 stay CJK/Arabic for audience width, with Indic as the biggest-win callout and Slavic as the "still-unfixed" footnote.
 
 Academic citations for the essay:
 - "Language Model Tokenizers Introduce Unfairness Between Languages" — arXiv 2305.15425 (2023)
 - "Tokenization efficiency for the Ukrainian language" — Frontiers 2025
 - "The Token Tax: Systematic Bias in Multilingual Tokenization" — arXiv 2509.05486 (2025)
-- EACL 2026 Workshop "Measuring the Script Tax" — directly on tokenizer fragmentation across writing systems
-- Occiglot EU Tokenizer Performance (2023)
+- "The Script Tax: Measuring Tokenization-Driven Efficiency and Latency Disparities in Multilingual Language Models" — Dixit & Dixit, arXiv 2602.11174 (2026). NOTE: replaces the previously-listed "EACL 2026 Workshop 'Measuring the Script Tax'", which DOES NOT EXIST (no such venue/title — verified against EACL 2026 program). This standalone preprint is the real source; it reports ~3.4× fertility and ~16.5× inference slowdown for a higher-fragmentation script.
+- Occiglot "Tokenizer Evaluation on European Languages" (project BLOG post, 2023 — not peer-reviewed; use for European framing only, pair with a paper for load-bearing claims): https://occiglot.eu/posts/eu_tokenizer_perfomance/
 
 ---
 

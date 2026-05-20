@@ -1,0 +1,68 @@
+# Week 0 Research — Index & Synthesis
+
+Pre-work research for token-atlas, completed 2026-05-20 while deliberately staying in Week 0 (app not yet scaffolded). Every claim in the per-domain notes is sourced; factual details (token IDs, arXiv IDs, vocab sizes, HN counts) were verified against primary sources, not blogs. Items that could not be verified are flagged `UNVERIFIED:` inline.
+
+## Notes files
+- [bpe-fundamentals.md](./bpe-fundamentals.md) — BPE / byte-level BPE / WordPiece / unigram-SentencePiece algorithms, pre-tokenization, minbpe.
+- [modern-tokenizers.md](./modern-tokenizers.md) — gpt2 / cl100k / o200k / LLaMA-3 specs + the JS libraries.
+- [anomalous-tokens.md](./anomalous-tokens.md) — glitch-token gallery with **tiktoken-verified** IDs.
+- [multilingual-tax.md](./multilingual-tax.md) — fertility data + academic citation audit.
+- [prior-art.md](./prior-art.md) — competitor landscape + launch-data verification.
+- [aesthetic-refs.md](./aesthetic-refs.md) — Distill/scrollytelling refs + cartography palette/fonts/techniques.
+
+---
+
+## What checked out (safe to ship as written)
+
+- **All anomalous-token IDs verified correct** via a working `tiktoken` install (vocab files downloaded live). GPT-2: 43453 ` SolidGoldMagikarp`, 37444 ` petertodd`, 42090 ` TheNitromeFan`, 36173 ` RandomRedditor`, 30906 `rawdownloadcloneembedreportprint`, 30212 ` externalToEVA`, 23282 ` davidjl`. GPT-4o/o200k unreachable: 147008, 99494, 182292, 193819, 3914, 24091 — all confirmed genuinely unreachable (decode→re-encode splits differently).
+- **All vocab sizes correct**: gpt2 50,257 · cl100k 100,277 · o200k 200,019 · LLaMA-3 128,256.
+- **Digit-handling claim confirmed** by the regex diff: gpt2 `\p{N}+` (greedy) → cl100k/o200k `\p{N}{1,3}` (3-digit cap).
+- **Ukrainian fertility table matches its source exactly** (Frontiers 2025): GPT-2 6.31 · cl100k 3.32 · o200k 1.98 · LLaMA-3 1.88 · Claude-3 ~3.45 (paper labels Claude "approximated").
+- **HN counts exact**: Karpathy tokenizer video 640 pts (2024-02-20); Willison "Understanding GPT tokenizers" 432 pts (2023-06-08).
+- **minbpe issue #11 is OPEN**, created 2024-02-18 — confirmed it requests token-step visualization.
+- **tiktokenizer**: MIT, 1,601 stars (~1.6k claim dead-on).
+- **arXiv IDs confirmed**: Sennrich BPE 1508.07909 · Kudo subword-reg 1804.10959 · SentencePiece 1808.06226 · Petrov unfairness 2305.15425 · "Token Tax" 2509.05486.
+- **Karpathy video runtime** 2h13m confirmed; **Distill** confirmed dormant (last articles 2021-09) and never covered tokenization.
+
+---
+
+## ⚠️ CORRECTIONS NEEDED IN DESIGN.md (anti-embarrassment)
+
+1. **FABRICATED CITATION — remove/replace.** DESIGN.md §8 cites `EACL 2026 Workshop "Measuring the Script Tax"`. **No such workshop or paper exists.** The only real "Script Tax" work is a standalone preprint, Dixit & Dixit, arXiv:2602.11174 (Feb 2026), different title, no EACL venue. Do NOT ship the citation as written. (Source: multilingual-tax.md)
+
+2. **CJK reduction numbers are wrong/unofficial.** DESIGN.md §8 claims "Chinese 56→18 (~68%), Arabic 70→21 (~70%)". These are not OpenAI's figures and contradict them. OpenAI's official "Hello GPT-4o" multipliers: CJK ~1.4–1.7×, Arabic ~2×, Indic ~2.9–4.4×. The real story: o200k's gains concentrated on **non-Latin scripts, Indic largest (not CJK)**; Slavic/Cyrillic stayed ~2–3×. Rewrite §8's headline numbers.
+
+3. **Occiglot is a blog post, not a peer-reviewed paper** — CLAUDE.md's "cite papers not blogs" rule means it should be labeled as a project blog, not listed alongside arXiv papers.
+
+4. **`davidjl` (23282) must be labeled GPT-2 vocabulary**, resolving DESIGN.md §7's open flag. In cl100k that ID = `821`, in o200k = `erten`. (Separately, ` davidjl` survives as cl100k token 99944 — a footnote, not the classic glitch.)
+
+5. **`SmartyHeaderCode` exact ID = 99168 in cl100k** (no leading space). Resolves DESIGN.md §7's "verify exact ID" flag.
+
+## Unverified / needs a real measurement before citing
+
+- **`gpt-tokenizer` "~50KB"** — could not verify (bundlephobia/packagephobia 403'd). Plausible only as core code excluding BPE rank tables. Measure a real bundle before citing.
+- **`llama3-tokenizer-js` "~1MB gzipped"** — README only states 3MB pre-gzip; gzipped figure unconfirmed. Zero-deps confirmed.
+- **Xenova Claude "~68% accurate"** — now sourced to a Mar-2026 community benchmark (68% of samples within ±10%, MAE 12.48%), but it's a small community benchmark, not an Anthropic figure. Cut justification stands.
+- **"Tuesday 8–10am Pacific" HN timing** — folklore, not data-backed. Don't present as fact.
+
+## Wording caution (not an error)
+
+- minbpe issue #11 is titled "Steal token visualisation code" and is framed around adopting tiktoken's `_educational.py`, not commissioning a standalone web app. The "the companion you asked for in Feb 2024" launch pitch is fair but should be worded so it doesn't overclaim.
+
+---
+
+## Critical verification pass — outcome (2026-05-20, independent re-check)
+
+Three independent agents re-verified the above. Results:
+- **Cold `tiktoken` re-run** (computed before reading the notes): all 16 token IDs, 3 vocab sizes, 7 special-token IDs, the 1,110 cl100k digit-token count, the unreachability round-trips, and the `\p{N}+` vs `\p{N}{1,3}` digit regex all reproduced **exactly — zero discrepancies.** Anomalous-token IDs are safe to ship as written.
+- **Citation re-audit** (re-fetched primary sources): all 8 load-bearing citations confirmed (5 arXiv IDs, Frontiers DOI + all 5 fertility numbers, both HN counts, minbpe #11, tiktokenizer 1,601 stars). The "EACL 2026 'Measuring the Script Tax' is fabricated" finding was **independently re-confirmed** against the ACL Anthology EACL-2026 program. Cosmetic note: arXiv 2602.11174's page lists submission "19 Jan 2026" under a Feb-implying ID — an arXiv announcement-date artifact, the ID is genuinely valid and distinct.
+- **Verdict: PROCEED to Week 1 scaffolding.** No live contradictions remain; all hard constraints (no backend, precompute-offline, Svelte-5-runes) are respected by the research.
+
+## Open buildability gaps (NOT blockers for scaffolding — resolve before the named week)
+
+1. **[Week 3 / §6] GPT-2 token-embedding extraction pipeline is unresearched.** DESIGN.md says "extract GPT-2 embeddings → UMAP → 2D JSON + L2 norms" but no note specifies *how*: which checkpoint, the `wte` 50,257×768 matrix, dims before UMAP, umap-js vs umap-learn params. This is the single real research hole — the §6 embedding cloud can't be built without it. (The anomalous-token gallery half of §6 is fully ready.)
+2. **[Week 4 / §7] No per-model pricing data anywhere.** The cost calculator can ship in *relative* mode (token-count ratios, "2.4× more" — fully grounded today) but any absolute $ figure needs a current per-model $/token table that does not yet exist. Decide scope.
+3. **[§2] "frequency" tooltip has no data source.** Tokenizers give ID + bytes for free; per-token frequency needs a corpus count or should be dropped.
+4. **[§4] Column-lineup inconsistency in DESIGN.md:** §5 storyboard says "GPT-4, GPT-4o, LLaMA-3"; §9 Week 4 says "GPT-2 vs cl100k vs LLaMA-3". Decide which 3 of the 4 available tokenizers go in the comparison.
+5. **[§5] Parallel multilingual sample sentences** (Korean/Chinese/Arabic/Russian/English) not yet sourced — trivial, but needed.
+6. **Secondary-source cautions for prose:** don't attribute "32k merges" to Sennrich; WordPiece merge-criterion formula unverified vs primary source; recompute any concrete CJK token counts locally rather than citing 56→18.
