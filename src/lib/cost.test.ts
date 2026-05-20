@@ -39,4 +39,10 @@ describe('formatUsd', () => {
     expect(formatUsd(2.5)).toBe('$2.50')
     expect(formatUsd(12.3456)).toBe('$12.35')
   })
+
+  it('never falls back to exponential notation for very small costs', () => {
+    const s = formatUsd(0.00000012)
+    expect(s).not.toContain('e')
+    expect(s).toContain('12')
+  })
 })

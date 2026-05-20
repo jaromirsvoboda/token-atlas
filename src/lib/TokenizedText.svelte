@@ -36,6 +36,7 @@
       data-token-id={token.id}
       role="button"
       tabindex="0"
+      aria-label={`token ${token.id}: ${token.text === '' ? 'partial byte' : token.text}`}
       onmouseenter={() => (hovered = i)}
       onmouseleave={() => {
         if (hovered === i) hovered = null

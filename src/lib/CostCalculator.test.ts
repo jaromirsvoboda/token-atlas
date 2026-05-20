@@ -51,4 +51,10 @@ describe('CostCalculator (§7)', () => {
     const { getByTestId } = render(CostCalculator)
     expect(getByTestId('price-disclaimer')).toHaveTextContent('2026-05-20')
   })
+
+  it('flags from-memory (unverified) prices but not confirmed ones', () => {
+    const { getByTestId, queryByTestId } = render(CostCalculator)
+    expect(getByTestId('unverified-gpt-4-turbo')).toBeInTheDocument()
+    expect(queryByTestId('unverified-gpt-4o')).toBeNull()
+  })
 })

@@ -23,6 +23,9 @@ export async function estimateCost(
 export function formatUsd(usd: number): string {
   if (usd === 0) return '$0.00'
   if (usd >= 0.01) return `$${usd.toFixed(2)}`
-  // sub-cent: two significant figures so it isn't shown as $0.00
-  return `$${usd.toPrecision(2)}`
+  // sub-cent: two significant figures so it isn't shown as $0.00,
+  // expanded to plain decimal (toPrecision can emit "1.2e-7").
+  const sig = usd.toPrecision(2)
+  if (!sig.includes('e')) return `$${sig}`
+  return `$${usd.toFixed(20).replace(/0+$/, '')}`
 }

@@ -39,6 +39,7 @@
         <button
           data-testid={`lang-${l.code}`}
           class:active={selected === l.code}
+          aria-pressed={selected === l.code}
           onclick={() => (selected = l.code)}>{l.name}</button
         >
       {/each}
@@ -48,6 +49,7 @@
         <button
           data-testid={`enc-${e.id}`}
           class:active={encoding === e.id}
+          aria-pressed={encoding === e.id}
           onclick={() => (encoding = e.id)}>{e.label}</button
         >
       {/each}

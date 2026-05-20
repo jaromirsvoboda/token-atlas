@@ -43,4 +43,14 @@ describe('BpeAnimation (§3)', () => {
     await fireEvent.click(btn)
     expect(btn).toHaveTextContent(/pause/i)
   })
+
+  it('pressing play at the end replays from step 0', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    await fireEvent.input(getByTestId('bpe-scrubber'), {
+      target: { value: String(bpe.steps.length) },
+    })
+    expect(getByTestId('bpe-step')).toHaveTextContent(`${bpe.steps.length} /`)
+    await fireEvent.click(getByTestId('bpe-playpause'))
+    expect(getByTestId('bpe-step')).toHaveTextContent('0 /')
+  })
 })

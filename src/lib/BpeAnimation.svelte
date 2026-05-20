@@ -50,9 +50,10 @@
     <span>tokens <strong data-testid="bpe-tokencount">{tokens.length}</strong></span>
     <span class="merge" data-testid="bpe-merge">
       {#if current}
-        merged <code>{vis(current.a)}</code> + <code>{vis(current.b)}</code> →
-        <code class="new">{vis(current.merged)}</code>
-        <span class="muted">(seen {current.count}×)</span>
+        most frequent pair <code>{vis(current.a)}</code> +
+        <code>{vis(current.b)}</code>
+        <span class="muted">({current.count} adjacent occurrences)</span> →
+        merged into <code class="new">{vis(current.merged)}</code>
       {:else}
         drag or press play to merge the most frequent pair
       {/if}

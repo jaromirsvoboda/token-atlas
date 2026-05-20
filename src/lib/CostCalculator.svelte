@@ -46,7 +46,9 @@
 
   <table class="models">
     <thead>
-      <tr><th>Model</th><th>Tokens</th><th>Input cost</th></tr>
+      <tr>
+        <th scope="col">Model</th><th scope="col">Tokens</th><th scope="col">Input cost</th>
+      </tr>
     </thead>
     <tbody>
       {#each MODEL_PRICES as m (m.id)}
@@ -55,6 +57,12 @@
           <td>
             {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
             {#if m.legacy}<span class="badge">legacy</span>{/if}
+            {#if m.fromMemory}<span
+                class="badge badge--warn"
+                data-testid={`unverified-${m.id}`}
+                title="Price recalled, not confirmed from a live source — re-verify before relying on it"
+                >unverified</span
+              >{/if}
           </td>
           <td data-testid={`tokens-${m.id}`}>{est ? est.tokens : '…'}</td>
           <td
@@ -125,6 +133,10 @@
     border-radius: 3px;
     padding: 0 0.25rem;
     opacity: 0.7;
+  }
+  .badge--warn {
+    color: #9e391a;
+    opacity: 0.9;
   }
   .muted {
     color: #6b6354;
