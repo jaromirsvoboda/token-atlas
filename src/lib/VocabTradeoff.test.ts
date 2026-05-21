@@ -1,0 +1,38 @@
+import { describe, it, expect } from 'vitest'
+import { render, fireEvent, waitFor } from '@testing-library/svelte'
+import VocabTradeoff from './VocabTradeoff.svelte'
+
+const fert = (row: Element) => Number(row.getAttribute('data-fertility'))
+
+describe('VocabTradeoff', () => {
+  it('lists the four real tokenizers with vocab + fertility', async () => {
+    const { findByTestId } = render(VocabTradeoff)
+    for (const e of ['gpt2', 'cl100k', 'llama3', 'o200k']) {
+      const row = await findByTestId(`vrow-${e}`)
+      await waitFor(() => expect(fert(row)).toBeGreaterThan(0))
+    }
+  })
+
+  it('fertility falls as vocabulary grows (gpt2 worse than o200k) on the default sample', async () => {
+    const { findByTestId, getByTestId } = render(VocabTradeoff)
+    await findByTestId('vrow-o200k')
+    await waitFor(() =>
+      expect(fert(getByTestId('vrow-gpt2'))).toBeGreaterThan(fert(getByTestId('vrow-o200k'))),
+    )
+  })
+
+  it('changing d_model rescales the embedding-matrix cost', async () => {
+    const { getByTestId, findByTestId } = render(VocabTradeoff)
+    const cell = await findByTestId('params-o200k')
+    const before = cell.textContent
+    await fireEvent.input(getByTestId('dmodel-slider'), { target: { value: '8192' } })
+    await waitFor(() => expect(getByTestId('params-o200k').textContent).not.toBe(before))
+  })
+
+  it('cites the vocabulary scaling law and the glitch-token link', () => {
+    const { getByTestId } = render(VocabTradeoff)
+    const note = getByTestId('vocab-note').textContent ?? ''
+    expect(note).toMatch(/arXiv|scaling/i)
+    expect(note).toMatch(/glitch|undertrained|rare/i)
+  })
+})

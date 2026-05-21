@@ -7,6 +7,7 @@
   import NumberTokens from './lib/NumberTokens.svelte'
   import TokenizerInternals from './lib/TokenizerInternals.svelte'
   import RegexPlayground from './lib/RegexPlayground.svelte'
+  import VocabTradeoff from './lib/VocabTradeoff.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
   import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
@@ -70,6 +71,7 @@
       </p>
       <TokenizerInternals />
       <RegexPlayground />
+      <VocabTradeoff />
     </section>
 
     <section id="multilingual" data-testid="section-multilingual">
