@@ -37,6 +37,7 @@
       class="token"
       class:token--alt={i % 2 === 1}
       class:token--hover={hovered === i}
+      class:token--bytes={token.text === ''}
       data-token-id={token.id}
       role="button"
       tabindex="0"
@@ -84,6 +85,26 @@
   }
   .token--alt {
     background: var(--parchment-dark);
+  }
+  /* Byte-fallback fragment: a token whose bytes don't form a whole character on
+   * their own (the tokenizer had no merge for this char, so it spilled to raw
+   * UTF-8 bytes). Marked so the fragmentation is visible. */
+  .token--bytes {
+    min-width: 0.7em;
+    background: repeating-linear-gradient(
+      45deg,
+      var(--parchment-dark),
+      var(--parchment-dark) 3px,
+      transparent 3px,
+      transparent 6px
+    );
+    border-style: dashed;
+    border-color: var(--rust);
+  }
+  .token--bytes::after {
+    content: '◌';
+    color: var(--rust);
+    opacity: 0.7;
   }
   .token--hover {
     border-color: var(--rust);

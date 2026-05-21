@@ -2,6 +2,7 @@
   import StrawberryHook from './lib/StrawberryHook.svelte'
   import BpeAnimation from './lib/BpeAnimation.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
+  import TokenizerInternals from './lib/TokenizerInternals.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
 </script>
@@ -40,6 +41,16 @@
         non-English text.
       </p>
       <TokenizerComparison />
+    </section>
+
+    <section id="internals" data-testid="section-internals">
+      <h2>Under the Hood: Why the Counts Differ</h2>
+      <p class="lede">
+        Two tokenizers from the same lab can split the same text very
+        differently. The reason is mostly the vocabulary — and what happens to
+        characters it never learned.
+      </p>
+      <TokenizerInternals />
     </section>
 
     <section id="multilingual" data-testid="section-multilingual">
