@@ -19,8 +19,8 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
   it('states both vocabulary sizes', () => {
     const { getByTestId } = render(TokenizerInternals)
     const vocab = getByTestId('vocab-sizes').textContent ?? ''
-    expect(vocab).toContain('100,256')
-    expect(vocab).toContain('199,998')
+    expect(vocab).toContain('100,277')
+    expect(vocab).toContain('200,019')
   })
 
   it('shows more byte-fallback fragments in cl100k than o200k for the default', async () => {

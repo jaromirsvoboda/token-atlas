@@ -6,9 +6,9 @@
   // (each vocab × d_model). Measured live on the four real tokenizers we ship.
   const MODELS: { id: EncodingName; label: string; vocab: number }[] = [
     { id: 'gpt2', label: 'GPT-2 (r50k)', vocab: 50_257 },
-    { id: 'cl100k', label: 'GPT-4 (cl100k)', vocab: 100_256 },
+    { id: 'cl100k', label: 'GPT-4 (cl100k)', vocab: 100_277 },
     { id: 'llama3', label: 'Llama 3', vocab: 128_256 },
-    { id: 'o200k', label: 'GPT-4o (o200k)', vocab: 199_998 },
+    { id: 'o200k', label: 'GPT-4o (o200k)', vocab: 200_019 },
   ]
 
   const SAMPLES: Record<string, string> = {

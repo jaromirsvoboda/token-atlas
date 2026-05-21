@@ -126,7 +126,7 @@ Pretty JSON `{\n "name": "value", "count": 42 }` = 16 tok; minified = 9 (~44% of
 2015/16 BPE-for-NMT (Sennrich, **1508.07909**) → 2018 Unigram/subword-regularization
 (Kudo, **1804.10959**) + SentencePiece (Kudo & Richardson, **1808.06226**) → 2019
 byte-level BPE in GPT-2 (Radford et al., OpenAI report) → ~2022 tiktoken/cl100k
-(~100,256) → 2024 o200k (~199,998; adds `\p{Lo}\p{Lm}\p{M}` classes → CJK win).
+(n_vocab 100,277; merge table 100,256) → 2024 o200k (n_vocab 200,019; merge table 199,998; adds `\p{Lo}\p{Lm}\p{M}` classes → CJK win). Use **n_vocab** (the embedding-matrix dimension) as "vocabulary size" in UI: GPT-2 50,257 · cl100k 100,277 · Llama-3 128,256 · o200k 200,019.
 
 ### 3.2 Tokenizer-free / byte- & patch-level frontier (verified to exist)
 CANINE (**2103.06874**, TACL) · ByT5 (**2105.13626**, TACL 2022) · Charformer/GBST

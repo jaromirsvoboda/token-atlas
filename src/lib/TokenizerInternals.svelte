@@ -2,10 +2,11 @@
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens } from './tokenize'
 
-  // Vocabulary sizes are the entry counts of each shipped merge table
-  // (gpt-tokenizer/bpeRanks/{cl100k,o200k}_base), verified at build:
-  //   cl100k_base = 100,256   o200k_base = 199,998
-  const VOCAB = { cl100k: 100_256, o200k: 199_998 }
+  // Vocabulary sizes = tiktoken n_vocab (the embedding-matrix dimension),
+  // verified against Python tiktoken: cl100k_base = 100,277, o200k_base = 200,019.
+  // (The merge-rank tables have 100,256 / 199,998 entries; n_vocab adds the
+  // special tokens / id range.)
+  const VOCAB = { cl100k: 100_277, o200k: 200_019 }
 
   // Default: a short multilingual string (Cyrillic word + emoji + CJK) chosen
   // because it makes the mechanism vivid — cl100k falls back to raw bytes where
@@ -82,15 +83,15 @@
 
   <h3>Difference 1 — the vocabulary, and where its budget was spent</h3>
   <p data-testid="vocab-sizes">
-    <code>cl100k_base</code> has <strong>100,256</strong> tokens;
-    <code>o200k_base</code> has <strong>199,998</strong> — roughly double. But the
-    win isn't the raw size, it's <em>where the extra ~100k slots went</em>:
+    <code>cl100k_base</code> has <strong>{VOCAB.cl100k.toLocaleString()}</strong> tokens;
+    <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong> — roughly double. But the
+    win isn’t the raw size, it’s <em>where the extra ~100k slots went</em>:
     o200k was trained on far more multilingual text, so it learned whole tokens
     for Cyrillic words, more CJK characters, and emoji that cl100k never formed.
   </p>
   <p>
     When a tokenizer has <em>no</em> learned token for a character, it falls back
-    to that character's raw UTF-8 bytes — the base alphabet of all 256 byte
+    to that character’s raw UTF-8 bytes — the base alphabet of all 256 byte
     values guarantees any text is encodable, but at a cost. <code>Спасибо</code>
     is one o200k token and six cl100k tokens; a CJK character (3 bytes) or an
     emoji (4 bytes) is one o200k token but several cl100k byte-fragments — the
