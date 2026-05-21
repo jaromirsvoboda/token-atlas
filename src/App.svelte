@@ -13,6 +13,7 @@
   import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
   import StructuredTax from './lib/StructuredTax.svelte'
+  import CachingSimulator from './lib/CachingSimulator.svelte'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
 </script>
@@ -104,6 +105,7 @@
       </p>
       <CostCalculator />
       <StructuredTax />
+      <CachingSimulator />
     </section>
 
     <section id="frontier" data-testid="section-frontier">
