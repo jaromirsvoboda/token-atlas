@@ -50,10 +50,25 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  it('current OpenAI models use o200k_base', () => {
-    for (const m of MODEL_PRICES.filter((m) => m.provider === 'OpenAI')) {
+  it('current (non-legacy) OpenAI models use o200k_base', () => {
+    for (const m of MODEL_PRICES.filter((m) => m.provider === 'OpenAI' && !m.legacy)) {
       expect(m.encoding, `${m.id}`).toBe('o200k')
     }
+  })
+
+  it('keeps a legacy cl100k generation in view (GPT-3.5)', () => {
+    const legacy = MODEL_PRICES.filter((m) => m.legacy && m.encoding === 'cl100k')
+    expect(legacy.length).toBeGreaterThan(0)
+  })
+
+  it('every model names its real tokenizer for the count column', () => {
+    for (const m of MODEL_PRICES) {
+      expect(m.tokenizerLabel?.length, `${m.id} missing tokenizerLabel`).toBeGreaterThan(0)
+    }
+    // estimated models name their unshipped tokenizer, not the o200k proxy
+    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-4-7')!.tokenizerLabel).not.toBe(
+      'o200k_base',
+    )
   })
 
   it('has positive input and output prices and unique ids', () => {

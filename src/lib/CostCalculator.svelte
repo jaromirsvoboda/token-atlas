@@ -7,9 +7,12 @@
     type Provider,
   } from './data/pricing'
 
-  // UDHR Article 1 (English) — same passage as §5, so costs are comparable.
-  const DEFAULT =
-    'All human beings are born free and equal in dignity and rights. They are endowed with reason and conscience and should act towards one another in a spirit of brotherhood.'
+  // A realistic multilingual support message — chosen because it splits the
+  // tokenizers apart (Spanish + CJK + Cyrillic + emoji): o200k, Llama 3 and the
+  // older cl100k each chop it into a different number of tokens, so the count
+  // column actually varies. (Plain English would read as ~the same count for
+  // every model, since most share o200k.)
+  const DEFAULT = '¿Cómo cancelo mi suscripción? 訂閱を解約したい。Спасибо! 🙏'
   let text = $state(DEFAULT)
 
   const REQUEST_OPTIONS = [1, 1_000, 1_000_000]
@@ -57,27 +60,38 @@
   <table class="models">
     <thead>
       <tr>
-        <th scope="col">Model</th><th scope="col">Tokens</th><th scope="col">Input cost</th>
+        <th scope="col">Model</th><th scope="col">Tokenizer</th><th scope="col"
+          >Tokens</th
+        ><th scope="col">Input cost</th>
       </tr>
     </thead>
     <tbody>
       {#each groups as g (g.provider)}
         <tr class="group">
-          <th scope="colgroup" colspan="3">{g.provider}</th>
+          <th scope="colgroup" colspan="4">{g.provider}</th>
         </tr>
         {#each g.models as m (m.id)}
           {@const est = estimates[m.id]}
           <tr data-testid={`row-${m.id}`}>
             <td>
               {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
+              {#if m.legacy}<span class="badge" title={m.note}>legacy</span>{/if}
               {#if m.estimated}<span
                   class="badge badge--est"
                   data-testid={`estimated-${m.id}`}
                   title={m.note ??
                     'Estimated: this provider ships no client-side tokenizer, so the count is an o200k proxy — not exact.'}
                   >estimated</span
-                >{:else if m.note}<span class="badge" title={m.note}>note</span>{/if}
+                >{/if}
             </td>
+            <td
+              class="tokenizer"
+              class:est={m.estimated}
+              data-testid={`tokenizer-${m.id}`}
+              title={m.estimated
+                ? 'No public tokenizer — counted with o200k as a proxy.'
+                : undefined}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</td
+            >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
               {#if est}{m.estimated ? '≈ ' : ''}{est.tokens}{:else}…{/if}
             </td>
@@ -94,6 +108,13 @@
       {/each}
     </tbody>
   </table>
+
+  <p class="takeaway" data-testid="cost-takeaway">
+    A token count is a property of the <em>tokenizer</em>, not the model — every
+    model sharing OpenAI's <code>o200k</code> reads this text as the same number,
+    while the older <code>cl100k</code> (GPT-3.5) and Llama 3 land elsewhere. The
+    <strong>price per token</strong> swings far more than the count does.
+  </p>
 
   {#if anyEstimated}
     <p class="estimate-note muted" data-testid="estimate-note">
@@ -164,6 +185,20 @@
   .cost {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
+  }
+  .tokenizer {
+    font-family: var(--mono, monospace);
+    font-size: 0.82rem;
+    color: var(--ink-soft, #6b6354);
+    white-space: nowrap;
+  }
+  .takeaway {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin-top: 0.9rem;
+  }
+  .takeaway code {
+    font-size: 0.86em;
   }
   td.est {
     color: var(--ink-soft, #6b6354);

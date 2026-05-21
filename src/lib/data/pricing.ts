@@ -26,6 +26,10 @@ export interface ModelPrice {
   /** Tokenizer used to COUNT tokens — the model's real one when exact, or the
    *  o200k proxy when `estimated`. */
   encoding: EncodingName
+  /** Human label for the model's REAL tokenizer (what the count column groups
+   *  by). For estimated models this names the unshipped tokenizer (e.g.
+   *  "proprietary"), which is why their counts are a proxy. */
+  tokenizerLabel: string
   /** USD per 1,000,000 input tokens. */
   inputPerM: number
   /** USD per 1,000,000 output tokens. */
@@ -35,6 +39,8 @@ export interface ModelPrice {
   /** True when the provider ships no client-side tokenizer, so the token count
    *  (and therefore the cost) is an o200k-proxy ESTIMATE, not exact. */
   estimated?: boolean
+  /** Retired / superseded model, kept to show an older tokenizer generation. */
+  legacy?: boolean
   /** Short caveat surfaced on the row (e.g. tiered pricing, new tokenizer). */
   note?: string
 }
@@ -47,15 +53,30 @@ export const PRICING_DISCLAIMER =
 export const PRICING_SOURCES =
   'OpenAI (openai.com/api/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing). Verified 2026-05-21.'
 
-// Grouped by provider; within a provider, flagship first then cheaper tiers.
+// Grouped by provider; within a provider, flagship first then cheaper/older
+// tiers. `tokenizerLabel` is the model's REAL tokenizer — the count column
+// clusters by it. Most current models share o200k_base; the legacy GPT-3.5 row
+// keeps an older generation (cl100k_base) in view, which splits non-English
+// text into markedly more tokens — the point of the section.
 export const MODEL_PRICES: readonly ModelPrice[] = [
-  // — OpenAI — exact (every current model uses o200k_base) —
-  { id: 'gpt-5', name: 'GPT-5', provider: 'OpenAI', encoding: 'o200k', inputPerM: 1.25, outputPerM: 10 },
-  { id: 'gpt-5-mini', name: 'GPT-5 mini', provider: 'OpenAI', encoding: 'o200k', inputPerM: 0.25, outputPerM: 2 },
-  { id: 'gpt-5-nano', name: 'GPT-5 nano', provider: 'OpenAI', encoding: 'o200k', inputPerM: 0.05, outputPerM: 0.4 },
-  { id: 'gpt-4.1', name: 'GPT-4.1', provider: 'OpenAI', encoding: 'o200k', inputPerM: 2, outputPerM: 8 },
-  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', inputPerM: 2.5, outputPerM: 10 },
-  { id: 'gpt-4o-mini', name: 'GPT-4o mini', provider: 'OpenAI', encoding: 'o200k', inputPerM: 0.15, outputPerM: 0.6 },
+  // — OpenAI — exact (every current model uses o200k_base; GPT-3.5 is cl100k) —
+  { id: 'gpt-5', name: 'GPT-5', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 1.25, outputPerM: 10 },
+  { id: 'gpt-5-mini', name: 'GPT-5 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.25, outputPerM: 2 },
+  { id: 'gpt-5-nano', name: 'GPT-5 nano', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.05, outputPerM: 0.4 },
+  { id: 'gpt-4.1', name: 'GPT-4.1', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2, outputPerM: 8 },
+  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10 },
+  { id: 'gpt-4o-mini', name: 'GPT-4o mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.15, outputPerM: 0.6 },
+  {
+    id: 'gpt-3.5-turbo',
+    name: 'GPT-3.5 Turbo',
+    provider: 'OpenAI',
+    encoding: 'cl100k',
+    tokenizerLabel: 'cl100k_base',
+    inputPerM: 0.5,
+    outputPerM: 1.5,
+    legacy: true,
+    note: 'Older GPT generation: its cl100k tokenizer splits non-English text into many more tokens than o200k.',
+  },
 
   // — Anthropic — ESTIMATED (no client-side tokenizer; o200k proxy) —
   {
@@ -63,6 +84,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Claude Opus 4.7',
     provider: 'Anthropic',
     encoding: 'o200k',
+    tokenizerLabel: 'proprietary',
     inputPerM: 5,
     outputPerM: 25,
     estimated: true,
@@ -73,6 +95,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Claude Sonnet 4.6',
     provider: 'Anthropic',
     encoding: 'o200k',
+    tokenizerLabel: 'proprietary',
     inputPerM: 3,
     outputPerM: 15,
     estimated: true,
@@ -82,6 +105,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Claude Haiku 4.5',
     provider: 'Anthropic',
     encoding: 'o200k',
+    tokenizerLabel: 'proprietary',
     inputPerM: 1,
     outputPerM: 5,
     estimated: true,
@@ -93,6 +117,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Gemini 3.5 Flash',
     provider: 'Google',
     encoding: 'o200k',
+    tokenizerLabel: 'SentencePiece',
     inputPerM: 1.5,
     outputPerM: 9,
     estimated: true,
@@ -102,6 +127,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Gemini 2.5 Pro',
     provider: 'Google',
     encoding: 'o200k',
+    tokenizerLabel: 'SentencePiece',
     inputPerM: 1.25,
     outputPerM: 10,
     estimated: true,
@@ -112,6 +138,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Gemini 2.5 Flash',
     provider: 'Google',
     encoding: 'o200k',
+    tokenizerLabel: 'SentencePiece',
     inputPerM: 0.3,
     outputPerM: 2.5,
     estimated: true,
@@ -121,6 +148,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Gemini 2.5 Flash-Lite',
     provider: 'Google',
     encoding: 'o200k',
+    tokenizerLabel: 'SentencePiece',
     inputPerM: 0.1,
     outputPerM: 0.4,
     estimated: true,
@@ -132,6 +160,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Llama 3.3 70B',
     provider: 'Meta',
     encoding: 'llama3',
+    tokenizerLabel: 'Llama 3',
     inputPerM: 0.59,
     outputPerM: 0.79,
     host: 'Groq',
@@ -141,6 +170,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     name: 'Llama 3.1 8B',
     provider: 'Meta',
     encoding: 'llama3',
+    tokenizerLabel: 'Llama 3',
     inputPerM: 0.05,
     outputPerM: 0.08,
     host: 'Groq',

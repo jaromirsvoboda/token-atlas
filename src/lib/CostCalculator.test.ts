@@ -67,4 +67,22 @@ describe('CostCalculator (§7)', () => {
     const cell = await findByTestId('tokens-claude-opus-4-7')
     expect(cell.textContent).toContain('≈')
   })
+
+  it('names each model tokenizer in its own column', async () => {
+    const { findByTestId, getByTestId } = render(CostCalculator)
+    expect((await findByTestId('tokenizer-gpt-4o')).textContent).toContain('o200k')
+    expect(getByTestId('tokenizer-gpt-3.5-turbo').textContent).toContain('cl100k')
+    expect(getByTestId('tokenizer-llama-3.3-70b-groq').textContent).toContain('Llama')
+  })
+
+  it('the default text actually splits the tokenizers (not one repeated count)', async () => {
+    const { findByTestId, getByTestId } = render(CostCalculator)
+    await findByTestId('tokens-gpt-4o')
+    await waitFor(() => {
+      const o200k = getByTestId('tokens-gpt-4o').textContent // o200k
+      const cl100k = getByTestId('tokens-gpt-3.5-turbo').textContent // cl100k
+      const llama = getByTestId('tokens-llama-3.3-70b-groq').textContent // llama3
+      expect(new Set([o200k, cl100k, llama]).size).toBeGreaterThan(1)
+    })
+  })
 })
