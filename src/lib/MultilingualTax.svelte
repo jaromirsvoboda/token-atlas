@@ -1,7 +1,7 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
-  import { tokenStats, type LangStats } from './taxStats'
-  import { UDHR_ARTICLE1, UDHR_SOURCE, type UdhrLanguage } from './data/udhr'
+  import { tokenStats, allStats, type LangStats } from './taxStats'
+  import { UDHR_ARTICLE1, UDHR_SOURCE } from './data/udhr'
   import type { EncodingName } from './tokenize'
 
   let selected = $state('ko') // open on Korean so the tax is visible immediately
@@ -13,21 +13,33 @@
     { id: 'gpt2', label: 'GPT-2' },
   ]
 
-  // Group languages by writing system — the "same territory, drawn in more or
-  // less detail" framing — preserving the curated order (English/Latin first).
-  const groups = $derived.by(() => {
-    const byScript = new Map<string, UdhrLanguage[]>()
-    for (const l of UDHR_ARTICLE1) {
-      const list = byScript.get(l.script) ?? []
-      list.push(l)
-      byScript.set(l.script, list)
+  // Rank every language by how many tokens it costs vs English, in the current
+  // encoding. The order is the point of the section — cheapest first, then the
+  // climbing "tax". It re-sorts when you switch tokenizers (watch CJK drop with
+  // GPT-4o). Async, so the buttons start in source order until counts arrive.
+  let ranked = $state<LangStats[]>([])
+  $effect(() => {
+    const enc = encoding
+    let cancelled = false
+    allStats(enc).then((all) => {
+      if (!cancelled) {
+        ranked = [...all].sort((a, b) => a.ratioVsEnglish - b.ratioVsEnglish)
+      }
+    })
+    return () => {
+      cancelled = true
     }
-    return [...byScript.entries()].map(([script, langs]) => ({ script, langs }))
   })
+
+  const ordered = $derived(
+    ranked.length
+      ? ranked.map((s) => ({ code: s.code, name: s.name, ratio: s.ratioVsEnglish }))
+      : UDHR_ARTICLE1.map((l) => ({ code: l.code, name: l.name, ratio: null })),
+  )
 
   const lang = $derived(UDHR_ARTICLE1.find((l) => l.code === selected)!)
 
-  // Stats are async (token counts lazy-load the encoding); recompute on change.
+  // Stats for the currently-selected language (drives the read-out below).
   let stats = $state<LangStats | null>(null)
   $effect(() => {
     const code = selected
@@ -47,20 +59,16 @@
 <div class="tax">
   <div class="controls">
     <div class="langs">
-      {#each groups as g (g.script)}
-        <div class="lang-group">
-          <span class="group-label">{g.script}</span>
-          <div class="group-langs">
-            {#each g.langs as l (l.code)}
-              <button
-                data-testid={`lang-${l.code}`}
-                class:active={selected === l.code}
-                aria-pressed={selected === l.code}
-                onclick={() => (selected = l.code)}>{l.name}</button
-              >
-            {/each}
-          </div>
-        </div>
+      {#each ordered as l (l.code)}
+        <button
+          data-testid={`lang-${l.code}`}
+          data-ratio={l.ratio ?? undefined}
+          class:active={selected === l.code}
+          aria-pressed={selected === l.code}
+          onclick={() => (selected = l.code)}
+          >{l.name}{#if l.ratio !== null}<span class="badge">{fmtRatio(l.ratio)}</span
+            >{/if}</button
+        >
       {/each}
     </div>
     <div class="encodings">
@@ -98,7 +106,9 @@
     </p>
   {/if}
 
-  <p class="source muted">{UDHR_SOURCE}</p>
+  <p class="source muted">
+    {UDHR_SOURCE} · ranked by token cost in the selected tokenizer
+  </p>
 </div>
 
 <style>
@@ -109,32 +119,16 @@
     gap: 1.25rem;
     margin-bottom: 1rem;
   }
-  .langs {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-  }
-  .lang-group {
-    display: grid;
-    grid-template-columns: 6.5rem 1fr;
-    gap: 0.5rem;
-    align-items: baseline;
-  }
-  .group-label {
-    font-family: var(--hand, serif);
-    font-style: italic;
-    font-size: 0.85rem;
-    color: var(--ink-soft, #6b6354);
-    text-align: right;
-    white-space: nowrap;
-  }
-  .group-langs,
+  .langs,
   .encodings {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
   }
   button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
     font: inherit;
     font-size: 0.92rem;
     padding: 0.15rem 0.55rem;
@@ -149,6 +143,14 @@
     color: var(--parchment-light, #faf7f0);
     border-color: var(--ink, #2d2a24);
   }
+  .badge {
+    font-family: var(--mono, monospace);
+    font-size: 0.72rem;
+    color: var(--ink-soft, #6b6354);
+  }
+  button.active .badge {
+    color: var(--parchment-dark, #d8c39a);
+  }
   .passage {
     margin: 1rem 0;
   }
@@ -157,14 +159,5 @@
   }
   .muted {
     color: var(--ink-soft, #6b6354);
-  }
-  @media (max-width: 540px) {
-    .lang-group {
-      grid-template-columns: 1fr;
-      gap: 0.2rem;
-    }
-    .group-label {
-      text-align: left;
-    }
   }
 </style>

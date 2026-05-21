@@ -28,6 +28,20 @@ describe('MultilingualTax (§5)', () => {
     )
   })
 
+  it('orders the language buttons by token cost vs English (cheapest first)', async () => {
+    const { container } = render(MultilingualTax)
+    // Wait until the ranking has been computed (buttons gain a data-ratio).
+    await waitFor(() => {
+      const rated = container.querySelectorAll('button[data-testid^="lang-"][data-ratio]')
+      expect(rated.length).toBeGreaterThanOrEqual(40)
+    })
+    const ratios = [...container.querySelectorAll('button[data-testid^="lang-"]')].map(
+      (b) => Number(b.getAttribute('data-ratio')),
+    )
+    const sorted = [...ratios].sort((a, b) => a - b)
+    expect(ratios).toEqual(sorted) // already in ascending cost order
+  })
+
   it('lets you pick one of the newly-added languages (Czech)', async () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     const before = (await findByTestId('tax-tokens')).textContent
