@@ -44,4 +44,16 @@ describe('taxStats', () => {
   it('rejects on an unknown language code', async () => {
     await expect(tokenStats('xx', 'cl100k')).rejects.toThrow()
   })
+
+  it('reports fertility (tokens/word) for space-delimited languages', async () => {
+    const en = await tokenStats('en', 'cl100k')
+    expect(en.words).toBeGreaterThan(0)
+    expect(en.fertility).toBeCloseTo(en.tokens / en.words, 10)
+  })
+
+  it('leaves fertility null for non-segmented scripts (Chinese, Japanese, Thai)', async () => {
+    for (const code of ['zh-Hans', 'ja', 'th']) {
+      expect((await tokenStats(code, 'cl100k')).fertility).toBeNull()
+    }
+  })
 })

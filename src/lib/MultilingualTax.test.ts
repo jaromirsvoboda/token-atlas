@@ -51,6 +51,15 @@ describe('MultilingualTax (§5)', () => {
     )
   })
 
+  it('shows a context-window readout for a non-English language', async () => {
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-tokens')
+    await fireEvent.click(getByTestId('lang-cs')) // Czech (space-delimited)
+    const win = await findByTestId('tax-window')
+    expect(win.textContent).toMatch(/%/)
+    expect(getByTestId('tax-fertility').textContent).toMatch(/tokens\/word/)
+  })
+
   it('shows English at the 1.0× baseline (no tax)', async () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     await findByTestId('tax-ratio')

@@ -5,14 +5,23 @@
 import { countTokens, type EncodingName } from './tokenize'
 import { UDHR_ARTICLE1, type UdhrLanguage } from './data/udhr'
 
+// Scripts without spaces between words — "tokens per word" (fertility) is not
+// well defined for these, so we report it as null and footnote the method.
+const NON_SEGMENTED = new Set(['Han', 'Kana+Han', 'Thai', 'Khmer'])
+
 export interface LangStats {
   code: string
   name: string
   script: string
   /** Unicode code-point count of the passage. */
   chars: number
+  /** Whitespace-delimited word count (informational; ill-defined for CJK/Thai). */
+  words: number
   /** Tokens the passage costs in the given encoding. */
   tokens: number
+  /** tokens/word — the standard cross-lingual efficiency metric. null for
+   *  non-space-delimited scripts where word count is undefined. */
+  fertility: number | null
   /** tokens(lang) / tokens(English) — the cost multiplier vs English. */
   ratioVsEnglish: number
 }
@@ -31,12 +40,16 @@ export async function tokenStats(
     countTokens(lang.text, encoding),
     countTokens(english.text, encoding),
   ])
+  const words = lang.text.trim().split(/\s+/).filter(Boolean).length
+  const fertility = NON_SEGMENTED.has(lang.script) ? null : tokens / words
   return {
     code: lang.code,
     name: lang.name,
     script: lang.script,
     chars: [...lang.text].length,
+    words,
     tokens,
+    fertility,
     ratioVsEnglish: tokens / englishTokens,
   }
 }

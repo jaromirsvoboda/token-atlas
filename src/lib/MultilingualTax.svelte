@@ -54,6 +54,10 @@
   })
 
   const fmtRatio = (r: number) => `${r.toFixed(1)}×`
+
+  // How much of a 128K-token context window the same *meaning* fills, relative
+  // to English: a high-fertility language fills it faster (Petrov et al. 2023).
+  const windowPct = $derived(stats ? Math.round((1 / stats.ratioVsEnglish) * 100) : 100)
 </script>
 
 <div class="tax">
@@ -91,7 +95,21 @@
     <p class="stats">
       <strong data-testid="tax-tokens">{stats.tokens}</strong> tokens
       <span class="muted">· {stats.chars} characters · {stats.script}</span>
+      {#if stats.fertility !== null}
+        <span class="muted" data-testid="tax-fertility">
+          · {stats.fertility.toFixed(2)} tokens/word
+        </span>
+      {/if}
     </p>
+
+    {#if selected !== 'en'}
+      <p class="window muted" data-testid="tax-window">
+        A 128K-token context window holds only about
+        <strong>{windowPct}%</strong> as much {stats.name} text as English — the
+        same window, less meaning. Fertility (tokens/word) predicts both cost and
+        accuracy across languages (Petrov 2023; Ahia 2023; Lundin 2026).
+      </p>
+    {/if}
 
     <p class="ratio">
       {#if selected === 'en'}
