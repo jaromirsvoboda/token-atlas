@@ -4,6 +4,7 @@
   import WhatIsAToken from './lib/WhatIsAToken.svelte'
   import BpeAnimation from './lib/BpeAnimation.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
+  import NumberTokens from './lib/NumberTokens.svelte'
   import TokenizerInternals from './lib/TokenizerInternals.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
   import GlitchTokens from './lib/GlitchTokens.svelte'
@@ -54,6 +55,7 @@
         non-English text.
       </p>
       <TokenizerComparison />
+      <NumberTokens />
     </section>
 
     <section id="internals" data-testid="section-internals">
