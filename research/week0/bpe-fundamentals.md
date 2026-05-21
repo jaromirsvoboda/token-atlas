@@ -113,11 +113,11 @@ during training.)
 (merges learned on the union of source+target). For En↔Ru they transliterate Russian to Latin
 (ISO-9) to learn joint merges, then map back to Cyrillic.
 
-> `UNVERIFIED:` the commonly-cited "32,000 merge operations" figure appears in many secondary
-> summaries but I did not confirm the exact merge counts used in the Sennrich paper's main
-> experiments from the primary text (the paper discusses a range of merge-operation settings rather
-> than a single canonical 32k). Treat 32k as a *typical modern setting*, not as this paper's headline
-> number, until the experiments section is read directly.
+> `RESOLVED 2026-05-21:` read from the primary PDF (arXiv:1508.07909). The experiments use
+> **59,500 merges** (config BPE-60k) and **89,500 joint merges** (BPE-J90k), with a neural vocab
+> shortlist τ = 30,000. The commonly-cited **"32,000 merges" is NOT from this paper** — 32k is the
+> LLaMA-1/2 SentencePiece vocab, a different lineage. Attribute "~60k / 89.5k merges" to Sennrich.
+> See [expansion-research.md](./expansion-research.md) §1.1.
 
 ---
 
@@ -195,11 +195,14 @@ frequency would over-merge boilerplate-common-but-uninformative pairs.
 a `##` prefix. `"hugging"` → `["hug", "##ging"]`. (Contrast with GPT-2's leading-space `Ġ` convention,
 which marks word *starts* instead of continuations.)
 
-> `UNVERIFIED:` I did not pull the original WordPiece primary source in this pass. WordPiece traces to
-> Schuster & Nakajima 2012 ("Japanese and Korean Voice Search") and the criterion is described in the
-> BERT paper (Devlin et al. 2018) and the Google NMT paper (Wu et al. 2016). The
-> `freq(AB)/(freq(A)·freq(B))` formulation above is the widely-reproduced statement of the criterion;
-> verify against Schuster & Nakajima 2012 / the HuggingFace tokenizers docs before quoting verbatim.
+> `RESOLVED 2026-05-21:` Google never open-sourced WordPiece *training*, so present
+> `freq(AB)/(freq(A)·freq(B))` as "the field's reconstruction (HuggingFace), consistent with Wu et al.
+> 2016's stated objective — select wordpieces that maximize corpus LM likelihood (8k–32k recommended)",
+> not as verbatim Google code. **New, visualizable point:** WordPiece also differs from BPE at
+> *inference* — it discards the merge list, keeps the final vocab, and encodes by greedy longest-prefix
+> match (`##` continuation, whole-word `[UNK]` on failure), where BPE replays its ordered merges. Same
+> vocab, `"hugs"` → BPE `["hu","##gs"]` vs WordPiece `["hug","##s"]`. Origin: Schuster & Nakajima 2012.
+> See [expansion-research.md](./expansion-research.md) §1.2.
 
 ---
 
@@ -404,7 +407,7 @@ Secondary sources consulted (for cross-checking, NOT to be cited as authority in
 - Simon Willison notes on the lecture: https://simonwillison.net/2024/Feb/20/lets-build-the-gpt-tokenizer/
 
 ### Still to verify before the essay ships
-- Exact merge-operation count(s) in the Sennrich 2015 experiments (the "32k" figure is secondary).
+- ~~Exact merge-operation count(s) in the Sennrich 2015 experiments~~ **RESOLVED 2026-05-21: 59,500 / 89,500 (BPE-60k / BPE-J90k); "32k" is the LLaMA SentencePiece vocab, not Sennrich's.**
 - WordPiece's merge criterion against its primary source (Schuster & Nakajima 2012 / Wu et al. 2016 /
   Devlin et al. 2018), not just secondary explainers.
 - GPT-4 (cl100k) and GPT-4o (o200k) regex pre-tokenization patterns from `tiktoken` directly — they
