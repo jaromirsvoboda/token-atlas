@@ -14,6 +14,7 @@
   import CostCalculator from './lib/CostCalculator.svelte'
   import StructuredTax from './lib/StructuredTax.svelte'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
+  import FrontierTimeline from './lib/FrontierTimeline.svelte'
 </script>
 
 <main class="atlas">
@@ -112,6 +113,7 @@
         “tokenizer-free” models reads raw bytes instead — so why do we still
         tokenize?
       </p>
+      <FrontierTimeline />
       <ByteVsSubword />
     </section>
   </article>
