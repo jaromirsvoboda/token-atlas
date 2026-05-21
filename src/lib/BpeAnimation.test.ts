@@ -14,6 +14,13 @@ describe('BpeAnimation (§3)', () => {
     )
   })
 
+  it('breaks the rendered corpus into lines at newline tokens', () => {
+    const { container } = render(BpeAnimation)
+    const newlines = [...bpe.corpus].filter((c) => c === '\n').length
+    expect(newlines).toBeGreaterThan(0)
+    expect(container.querySelectorAll('.tokens br').length).toBe(newlines)
+  })
+
   it('scrubber spans all merges', () => {
     const { getByTestId } = render(BpeAnimation)
     expect(getByTestId('bpe-scrubber').getAttribute('max')).toBe(

@@ -64,7 +64,7 @@
     {#each tokens as tok, i (i)}<span
         class="tok"
         class:tok--new={current !== null && tok === current.merged}>{vis(tok)}</span
-      >{/each}
+      >{#if tok.includes('\n')}<br />{/if}{/each}
   </div>
 
   <p class="source muted">{bpe.source}</p>
