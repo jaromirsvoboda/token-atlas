@@ -1,5 +1,6 @@
 <script lang="ts">
   import StrawberryHook from './lib/StrawberryHook.svelte'
+  import SpellItOut from './lib/SpellItOut.svelte'
   import WhatIsAToken from './lib/WhatIsAToken.svelte'
   import BpeAnimation from './lib/BpeAnimation.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
@@ -23,6 +24,7 @@
         never sees the letters — it sees tokens.
       </p>
       <StrawberryHook />
+      <SpellItOut />
     </section>
 
     <section id="what-is-a-token" data-testid="section-what">
