@@ -3,6 +3,7 @@
   import SpellItOut from './lib/SpellItOut.svelte'
   import WhatIsAToken from './lib/WhatIsAToken.svelte'
   import BpeAnimation from './lib/BpeAnimation.svelte'
+  import FourAlgorithms from './lib/FourAlgorithms.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import NumberTokens from './lib/NumberTokens.svelte'
   import TokenizerInternals from './lib/TokenizerInternals.svelte'
@@ -49,6 +50,7 @@
         adjacent pair. Scrub through it building a vocabulary from scratch.
       </p>
       <BpeAnimation />
+      <FourAlgorithms />
     </section>
 
     <section id="comparison" data-testid="section-comparison">
