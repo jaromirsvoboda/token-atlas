@@ -9,6 +9,7 @@
   import MultilingualTax from './lib/MultilingualTax.svelte'
   import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
+  import StructuredTax from './lib/StructuredTax.svelte'
 </script>
 
 <main class="atlas">
@@ -94,6 +95,7 @@
         and the gap between them is enormous.
       </p>
       <CostCalculator />
+      <StructuredTax />
     </section>
   </article>
 </main>
