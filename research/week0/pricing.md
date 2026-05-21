@@ -92,3 +92,40 @@ cost = (input_tokens  / 1e6) × input_price_per_1M
 **Disclaimer text the UI MUST show (fill in the date at build):**
 
 > *Prices as of 2026-05-20 (input/output per 1M tokens). API pricing changes often and models get retired — check the provider's pricing page for current rates before relying on these figures. OpenAI legacy models (GPT-4, GPT-4 Turbo, GPT-3.5) are being retired through 2026.*
+
+---
+
+## 2026-05-21 refresh — full multi-provider verification (3 research agents)
+
+Re-verified for the §7 expansion to Claude / Gemini / current ChatGPT. Sources accessed **2026-05-21**. This supersedes the table above; `src/lib/data/pricing.ts` now reflects these figures, and the legacy FROM-MEMORY GPT-4 Turbo / GPT-3.5 rows were **dropped** (unverifiable on any live page) rather than shipped.
+
+### Tokenizer feasibility — the load-bearing finding
+- **OpenAI:** every *current* chat/reasoning model (GPT-5/5-mini/5-nano, GPT-4.1 family, GPT-4o family, o1/o3/o4-mini) maps to **`o200k_base`**; only legacy `gpt-4-*` / `gpt-3.5-turbo-*` use `cl100k_base`. Verified verbatim from `tiktoken/model.py` (`MODEL_PREFIX_TO_ENCODING`). One non-API exception: open-weight `gpt-oss-` → `o200k_harmony` (we don't list it). → **All current OpenAI counts are EXACT** with our shipped o200k.
+- **Anthropic:** **No client-side exact tokenizer exists, full stop.** The only official open tokenizer (`@anthropic-ai/tokenizer`) predates Claude 3 and its own README says it's inaccurate for Claude 3+. The Xenova community port is **~68% within 10% error** (DEV benchmark vs the real `count_tokens` API on Haiku 4.5; mean abs error 12.5%, worst on non-English/symbols). Exact counts require the **network** `count_tokens` API → forbidden by our $0/no-backend rule. **Opus 4.7 specifically uses a NEW tokenizer that can run ~35% higher** than older Claude. → **Counts ESTIMATED (o200k proxy + loud caveat).**
+- **Google Gemini:** Gemini reuses the **public Gemma SentencePiece** vocab (unigram, 262,144 tokens), so an in-browser port (`@lenml/tokenizer-gemini`, transformers.js + Gemma `tokenizer.json`, ~4 MB) *could* count offline — BUT Google publishes **no byte-exact equivalence guarantee** for current Gemini 3.x, and no validation study exists vs `countTokens` for 3.x. `countTokens`/`@google/generative-ai` counting hits the network. → For now **counts ESTIMATED (o200k proxy + caveat)**; a real Gemma tokenizer is a viable future upgrade if empirically verified first.
+
+### Verified prices (USD per 1M tokens, standard tier)
+| Model | input | output | encoding | count |
+|---|---|---|---|---|
+| GPT-5 | 1.25 | 10 | o200k | exact |
+| GPT-5 mini | 0.25 | 2 | o200k | exact |
+| GPT-5 nano | 0.05 | 0.40 | o200k | exact |
+| GPT-4.1 | 2 | 8 | o200k | exact |
+| GPT-4o | 2.50 | 10 | o200k | exact |
+| GPT-4o mini | 0.15 | 0.60 | o200k | exact |
+| Claude Opus 4.7 | 5 | 25 | o200k (proxy) | **est.** (new tokenizer ~+35%) |
+| Claude Sonnet 4.6 | 3 | 15 | o200k (proxy) | **est.** |
+| Claude Haiku 4.5 | 1 | 5 | o200k (proxy) | **est.** |
+| Gemini 3.5 Flash | 1.50 | 9 | o200k (proxy) | **est.** |
+| Gemini 2.5 Pro | 1.25 | 10 | o200k (proxy) | **est.** (≤200K tier; >200K = 2.50/15) |
+| Gemini 2.5 Flash | 0.30 | 2.50 | o200k (proxy) | **est.** |
+| Gemini 2.5 Flash-Lite | 0.10 | 0.40 | o200k (proxy) | **est.** |
+| Llama 3.3 70B (Groq) | 0.59 | 0.79 | llama3 | exact |
+| Llama 3.1 8B (Groq) | 0.05 | 0.08 | llama3 | exact |
+
+### Sources (accessed 2026-05-21)
+- OpenAI: `tiktoken/model.py` (raw GitHub, encoding map verbatim); openai.com/api/pricing (403 to fetcher) corroborated via developers.openai.com/api/docs/pricing + pricepertoken.com + tldl.io. Medium-confidence flags: GPT-5.4/5.5 flagship tiers (trackers disagree $2.50–5/$15–30) and o4-mini ($1.10/$4.40 vs $4/$16) — **not shipped** pending a clean read of the canonical page.
+- Anthropic: platform.claude.com/docs pricing + model-deprecations; tokenizer status from anthropics/anthropic-tokenizer-typescript README + DEV benchmark (dev.to/jerown) + Xenova/claude-tokenizer.
+- Google: ai.google.dev/gemini-api/docs/pricing + /models + /tokens; Gemma-tokenizer equivalence from glaforge.dev, dejan.ai, developers.googleblog.com Gemma-3 post; @lenml/tokenizer-gemini (npm).
+
+**Anti-embarrassment for next refresh:** pin the medium-confidence OpenAI flagship/o-series numbers against the canonical openai.com page; if Gemini gets promoted to an exact tokenizer, spot-check the JS Gemma output against live `countTokens` for current model ids first.

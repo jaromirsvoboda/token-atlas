@@ -49,12 +49,22 @@ describe('CostCalculator (§7)', () => {
 
   it('shows a dated price disclaimer', () => {
     const { getByTestId } = render(CostCalculator)
-    expect(getByTestId('price-disclaimer')).toHaveTextContent('2026-05-20')
+    expect(getByTestId('price-disclaimer')).toHaveTextContent('2026-05-21')
   })
 
-  it('flags from-memory (unverified) prices but not confirmed ones', () => {
+  it('flags Claude/Gemini token counts as estimated, but not the exact ones', () => {
     const { getByTestId, queryByTestId } = render(CostCalculator)
-    expect(getByTestId('unverified-gpt-4-turbo')).toBeInTheDocument()
-    expect(queryByTestId('unverified-gpt-4o')).toBeNull()
+    // Claude has no client-side tokenizer → count is an o200k-proxy estimate.
+    expect(getByTestId('estimated-claude-opus-4-7')).toBeInTheDocument()
+    expect(getByTestId('estimated-gemini-3.5-flash')).toBeInTheDocument()
+    // OpenAI / Llama counts are exact → no estimate badge.
+    expect(queryByTestId('estimated-gpt-4o')).toBeNull()
+    expect(queryByTestId('estimated-llama-3.1-8b-groq')).toBeNull()
+  })
+
+  it('marks the token cell of an estimated model with the ≈ sign', async () => {
+    const { findByTestId } = render(CostCalculator)
+    const cell = await findByTestId('tokens-claude-opus-4-7')
+    expect(cell.textContent).toContain('≈')
   })
 })

@@ -4,6 +4,7 @@
     MODEL_PRICES,
     PRICING_DISCLAIMER,
     PRICING_SOURCES,
+    type Provider,
   } from './data/pricing'
 
   // UDHR Article 1 (English) — same passage as §5, so costs are comparable.
@@ -13,6 +14,15 @@
 
   const REQUEST_OPTIONS = [1, 1_000, 1_000_000]
   let requests = $state(1_000)
+
+  // Group rows by provider, preserving the dataset's order within each group.
+  const PROVIDER_ORDER: Provider[] = ['OpenAI', 'Anthropic', 'Google', 'Meta']
+  const groups = PROVIDER_ORDER.map((provider) => ({
+    provider,
+    models: MODEL_PRICES.filter((m) => m.provider === provider),
+  })).filter((g) => g.models.length > 0)
+
+  const anyEstimated = MODEL_PRICES.some((m) => m.estimated)
 
   let estimates = $state<Record<string, CostEstimate>>({})
   $effect(() => {
@@ -51,31 +61,50 @@
       </tr>
     </thead>
     <tbody>
-      {#each MODEL_PRICES as m (m.id)}
-        {@const est = estimates[m.id]}
-        <tr data-testid={`row-${m.id}`}>
-          <td>
-            {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
-            {#if m.legacy}<span class="badge">legacy</span>{/if}
-            {#if m.fromMemory}<span
-                class="badge badge--warn"
-                data-testid={`unverified-${m.id}`}
-                title="Price recalled, not confirmed from a live source — re-verify before relying on it"
-                >unverified</span
-              >{/if}
-          </td>
-          <td data-testid={`tokens-${m.id}`}>{est ? est.tokens : '…'}</td>
-          <td
-            class="cost"
-            data-testid={`cost-${m.id}`}
-            data-total-usd={(est?.inputUsd ?? 0) * requests}
-          >
-            {est ? formatUsd(est.inputUsd * requests) : '…'}
-          </td>
+      {#each groups as g (g.provider)}
+        <tr class="group">
+          <th scope="colgroup" colspan="3">{g.provider}</th>
         </tr>
+        {#each g.models as m (m.id)}
+          {@const est = estimates[m.id]}
+          <tr data-testid={`row-${m.id}`}>
+            <td>
+              {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
+              {#if m.estimated}<span
+                  class="badge badge--est"
+                  data-testid={`estimated-${m.id}`}
+                  title={m.note ??
+                    'Estimated: this provider ships no client-side tokenizer, so the count is an o200k proxy — not exact.'}
+                  >estimated</span
+                >{:else if m.note}<span class="badge" title={m.note}>note</span>{/if}
+            </td>
+            <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
+              {#if est}{m.estimated ? '≈ ' : ''}{est.tokens}{:else}…{/if}
+            </td>
+            <td
+              class="cost"
+              class:est={m.estimated}
+              data-testid={`cost-${m.id}`}
+              data-total-usd={(est?.inputUsd ?? 0) * requests}
+            >
+              {#if est}{m.estimated ? '≈ ' : ''}{formatUsd(est.inputUsd * requests)}{:else}…{/if}
+            </td>
+          </tr>
+        {/each}
       {/each}
     </tbody>
   </table>
+
+  {#if anyEstimated}
+    <p class="estimate-note muted" data-testid="estimate-note">
+      <strong>≈ estimated.</strong> Anthropic and Google publish no tokenizer you
+      can run in the browser, and counting tokens through their APIs would mean a
+      network call — which this page never makes. Those counts use OpenAI's
+      o200k tokenizer as a stand-in, so treat them as ballpark, not exact. (The
+      real figures can differ by 10–35%, especially for non-English text.) OpenAI
+      and Llama counts are exact — those tokenizers ship with the page.
+    </p>
+  {/if}
 
   <p class="disclaimer muted" data-testid="price-disclaimer">
     {PRICING_DISCLAIMER}
@@ -116,16 +145,29 @@
   .models td {
     text-align: left;
     padding: 0.35rem 0.5rem;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+    border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.12));
   }
   .models th:nth-child(2),
   .models td:nth-child(2),
   .cost {
     text-align: right;
   }
+  .group th {
+    font-family: var(--display, serif);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft, #6b6354);
+    padding-top: 0.9rem;
+    border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.25));
+  }
   .cost {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
+  }
+  td.est {
+    color: var(--ink-soft, #6b6354);
+    font-weight: 500;
   }
   .badge {
     font-size: 0.7rem;
@@ -133,13 +175,21 @@
     border-radius: 3px;
     padding: 0 0.25rem;
     opacity: 0.7;
+    cursor: help;
   }
-  .badge--warn {
-    color: #9e391a;
+  .badge--est {
+    color: var(--rust, #9e391a);
     opacity: 0.9;
   }
   .muted {
-    color: #6b6354;
+    color: var(--ink-soft, #6b6354);
+  }
+  .estimate-note {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    margin-top: 1rem;
+    padding: 0.6rem 0.8rem;
+    border-left: 2px solid var(--rust, #9e391a);
   }
   .disclaimer {
     font-size: 0.8rem;
