@@ -21,10 +21,11 @@ describe('TokenizedText', () => {
     )
   })
 
-  it('preserves the original text verbatim across the spans', async () => {
+  it('renders the whole input across the spans (whitespace shown as glyphs)', async () => {
     const input = 'Hello, world! café 🍓'
+    const shown = input.replaceAll(' ', '␣').replaceAll('\n', '⏎')
     const { getByTestId } = render(TokenizedText, { text: input, encoding: 'cl100k' })
-    await waitFor(() => expect(getByTestId('tokenized').textContent).toBe(input))
+    await waitFor(() => expect(getByTestId('tokenized').textContent).toBe(shown))
   })
 
   it('tags each span with its vocabulary id', async () => {

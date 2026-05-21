@@ -29,7 +29,7 @@ describe('StrawberryHook (§1)', () => {
     const input = getByTestId('prompt-input') as HTMLTextAreaElement
     await fireEvent.input(input, { target: { value: 'blueberry pancakes' } })
     await waitFor(() =>
-      expect(getByTestId('tokenized').textContent).toBe('blueberry pancakes'),
+      expect(getByTestId('tokenized').textContent).toBe('blueberry␣pancakes'),
     )
   })
 

@@ -27,6 +27,10 @@
 
   const toHex = (bytes: number[]) =>
     bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ')
+
+  // Show whitespace as glyphs so each token reads as one chip (a bordered box
+  // around a bare space looks empty, and pre-wrap would break lines mid-token).
+  const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
 </script>
 
 <span class="tokenized" data-testid="tokenized">{#each tokens as token, i (i)}<span
@@ -44,7 +48,7 @@
       onfocus={() => (hovered = i)}
       onblur={() => {
         if (hovered === i) hovered = null
-      }}>{token.text}</span>{/each}</span>
+      }}>{vis(token.text)}</span>{#if token.text.includes('\n')}<br />{/if}{/each}</span>
 
 {#if active}
   <div class="token-tooltip" data-testid="token-tooltip" role="tooltip">
@@ -64,15 +68,16 @@
 <style>
   /* Minimal, neutral styling — cohesive cartography pass comes later. */
   .tokenized {
-    white-space: pre-wrap;
-    word-break: break-word;
-    font-family: ui-monospace, monospace;
-    line-height: 2;
+    display: block;
+    font-family: var(--mono, ui-monospace, monospace);
+    line-height: 2.1;
   }
   .token {
+    display: inline-block;
+    white-space: pre;
     border-radius: 3px;
-    padding: 0.05em 0.18em;
-    margin: 0 0.5px;
+    padding: 0.05em 0.2em;
+    margin: 0 1.5px;
     background: var(--parchment-light);
     border: 1px solid var(--line);
     cursor: help;
