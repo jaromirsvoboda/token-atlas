@@ -107,16 +107,20 @@
   }
   .tok {
     border-radius: 3px;
-    padding: 0.05em 0.15em;
-    background: rgba(0, 0, 0, 0.06);
-    margin: 0 1px;
+    padding: 0.05em 0.2em;
+    background: var(--parchment-light);
+    border: 1px solid var(--line);
+    margin: 0 1.5px;
     white-space: pre;
   }
   .tok--new {
-    background: #d8c39a;
+    background: var(--parchment-dark);
+    border-color: var(--rust);
+    box-shadow: 0 0 0 1px var(--rust);
   }
   code.new {
-    background: #d8c39a;
+    background: var(--parchment-dark);
+    border: 1px solid var(--rust);
     padding: 0 0.2em;
     border-radius: 2px;
   }

@@ -71,15 +71,18 @@
   }
   .token {
     border-radius: 3px;
-    padding: 0.05em 0.1em;
-    background: rgba(0, 0, 0, 0.06);
+    padding: 0.05em 0.18em;
+    margin: 0 0.5px;
+    background: var(--parchment-light);
+    border: 1px solid var(--line);
     cursor: help;
   }
   .token--alt {
-    background: rgba(0, 0, 0, 0.13);
+    background: var(--parchment-dark);
   }
   .token--hover {
-    outline: 1px solid currentColor;
+    border-color: var(--rust);
+    box-shadow: 0 0 0 1px var(--rust);
   }
   .token-tooltip {
     margin-top: 0.75rem;

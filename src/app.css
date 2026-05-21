@@ -20,7 +20,7 @@
   --hand: 'IM Fell English', var(--serif);
   --mono: ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
 
-  color-scheme: light;
+  color-scheme: light dark;
   font-family: var(--serif);
   font-size: 19px;
   line-height: 1.6;
@@ -36,6 +36,24 @@
   background-position:
     0 0,
     3px 5px;
+}
+
+/* Intentional dark theme — an aged map read by lantern-light: warm cream ink
+ * on dark leather. Only the palette tokens change; every component uses them. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --parchment: #211e18; /* dark leather field */
+    --parchment-light: #2f2a22; /* raised panels / chips */
+    --parchment-dark: #443a29; /* highlight / selection */
+    --ink: #e9dcc4; /* warm cream ink */
+    --ink-soft: #a99d83; /* faded ink */
+    --rust: #d2693f; /* brighter rust, pops on dark */
+    --line: #6a5f49; /* visible hairline on dark */
+
+    background-image:
+      radial-gradient(rgba(230, 215, 180, 0.04) 1px, transparent 1px),
+      radial-gradient(rgba(230, 215, 180, 0.03) 1px, transparent 1px);
+  }
 }
 
 * {
