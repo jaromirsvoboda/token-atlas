@@ -1,5 +1,6 @@
 <script lang="ts">
   import StrawberryHook from './lib/StrawberryHook.svelte'
+  import WhatIsAToken from './lib/WhatIsAToken.svelte'
   import BpeAnimation from './lib/BpeAnimation.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import TokenizerInternals from './lib/TokenizerInternals.svelte'
@@ -21,6 +22,15 @@
         never sees the letters — it sees tokens.
       </p>
       <StrawberryHook />
+    </section>
+
+    <section id="what-is-a-token" data-testid="section-what">
+      <h2>2 · What Is a Token?</h2>
+      <p class="lede">
+        Not a letter, not a word — a chunk the tokenizer learned. Underneath, all
+        of it is just bytes.
+      </p>
+      <WhatIsAToken />
     </section>
 
     <section id="bpe" data-testid="section-bpe">
