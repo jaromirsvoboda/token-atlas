@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "gen:bpe": "node --experimental-strip-types scripts/genBpe.ts"
+    "gen:bpe": "node --experimental-strip-types scripts/genBpe.ts",
+    "gen:udhr": "node --experimental-strip-types scripts/genUdhr.ts"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.1.2",

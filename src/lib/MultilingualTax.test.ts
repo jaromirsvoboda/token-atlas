@@ -28,6 +28,15 @@ describe('MultilingualTax (§5)', () => {
     )
   })
 
+  it('lets you pick one of the newly-added languages (Czech)', async () => {
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    const before = (await findByTestId('tax-tokens')).textContent
+    await fireEvent.click(getByTestId('lang-cs'))
+    await waitFor(() =>
+      expect(getByTestId('tax-tokens').textContent).not.toBe(before),
+    )
+  })
+
   it('shows English at the 1.0× baseline (no tax)', async () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     await findByTestId('tax-ratio')
