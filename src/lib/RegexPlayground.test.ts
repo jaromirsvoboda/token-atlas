@@ -1,0 +1,35 @@
+import { describe, it, expect } from 'vitest'
+import { render, fireEvent, waitFor } from '@testing-library/svelte'
+import RegexPlayground from './RegexPlayground.svelte'
+
+describe('RegexPlayground', () => {
+  it('renders pre-token chunks for all three regexes', async () => {
+    const { getByTestId } = render(RegexPlayground)
+    for (const e of ['gpt2', 'cl100k', 'o200k']) {
+      expect(getByTestId(`chunks-${e}`).querySelectorAll('.pchunk').length).toBeGreaterThan(0)
+    }
+  })
+
+  it('shows GPT-2 chunking the default differently from o200k', () => {
+    const { getByTestId } = render(RegexPlayground)
+    const join = (e: string) =>
+      [...getByTestId(`chunks-${e}`).querySelectorAll('.pchunk')]
+        .map((c) => c.getAttribute('data-chunk'))
+        .join('|')
+    expect(join('gpt2')).not.toBe(join('o200k'))
+  })
+
+  it('re-splits when the text changes', async () => {
+    const { getByTestId } = render(RegexPlayground)
+    const before = getByTestId('chunks-o200k').querySelectorAll('.pchunk').length
+    await fireEvent.input(getByTestId('regex-input'), { target: { value: 'a' } })
+    await waitFor(() =>
+      expect(getByTestId('chunks-o200k').querySelectorAll('.pchunk').length).not.toBe(before),
+    )
+  })
+
+  it('explains that merges never cross these boundaries', () => {
+    const { getByTestId } = render(RegexPlayground)
+    expect(getByTestId('regex-note').textContent ?? '').toMatch(/never cross|boundary|before/i)
+  })
+})

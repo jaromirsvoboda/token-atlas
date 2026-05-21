@@ -6,6 +6,7 @@
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import NumberTokens from './lib/NumberTokens.svelte'
   import TokenizerInternals from './lib/TokenizerInternals.svelte'
+  import RegexPlayground from './lib/RegexPlayground.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
   import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
@@ -68,6 +69,7 @@
         characters it never learned.
       </p>
       <TokenizerInternals />
+      <RegexPlayground />
     </section>
 
     <section id="multilingual" data-testid="section-multilingual">
