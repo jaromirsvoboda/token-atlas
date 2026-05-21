@@ -10,6 +10,7 @@
   import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
   import StructuredTax from './lib/StructuredTax.svelte'
+  import ByteVsSubword from './lib/ByteVsSubword.svelte'
 </script>
 
 <main class="atlas">
@@ -96,6 +97,16 @@
       </p>
       <CostCalculator />
       <StructuredTax />
+    </section>
+
+    <section id="frontier" data-testid="section-frontier">
+      <h2>8 · Is Tokenization on Its Way Out?</h2>
+      <p class="lede">
+        Tokenization is a compression trick, not a law of nature. A wave of
+        “tokenizer-free” models reads raw bytes instead — so why do we still
+        tokenize?
+      </p>
+      <ByteVsSubword />
     </section>
   </article>
 </main>
