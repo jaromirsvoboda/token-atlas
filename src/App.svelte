@@ -5,6 +5,7 @@
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import TokenizerInternals from './lib/TokenizerInternals.svelte'
   import MultilingualTax from './lib/MultilingualTax.svelte'
+  import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
 </script>
 
@@ -70,6 +71,16 @@
         a hidden surcharge on non-English text, in both money and context.
       </p>
       <MultilingualTax />
+    </section>
+
+    <section id="anomalous" data-testid="section-anomalous">
+      <h2>6 · Terra Incognita: Glitch Tokens</h2>
+      <p class="lede">
+        Every map has a ragged edge. Some tokens were learned by the tokenizer
+        but never trained into the model — and the model cannot read its own
+        alphabet there.
+      </p>
+      <GlitchTokens />
     </section>
 
     <section id="cost" data-testid="section-cost">
