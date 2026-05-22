@@ -12,14 +12,15 @@
     [...word.toLowerCase()].filter((c) => c === letter.toLowerCase()).length,
   )
 
-  // What the model is actually fed: the word as o200k tokens, or — when
-  // "spelled out" — the characters separated so each becomes its own token.
+  // What the model is actually fed: the word as cl100k tokens (GPT-4, matching
+  // the #73700 hook above), or — when "spelled out" — the characters separated
+  // so each becomes its own token.
   const fed = $derived(spelled ? [...word].join(' ') : word)
   let tokens = $state<Token[]>([])
   $effect(() => {
     const t = fed
     let cancelled = false
-    tokenize(t, 'o200k').then((r) => {
+    tokenize(t, 'cl100k').then((r) => {
       if (!cancelled) tokens = r
     })
     return () => {
@@ -34,9 +35,13 @@
 
 <div class="spell">
   <p>
-    The model never receives letters — it receives tokens. Pick a word and a
-    letter, and watch how the letter is buried <em>inside</em> chunks the model
-    treats as atomic.
+    Wait — didn’t we just say <strong>strawberry</strong> is <em>one</em> token?
+    It is, but only with its leading space: <code>␣strawberry</code>, exactly as
+    it sits in the sentence above, is the single token #73700. The bare word on
+    its own splits into the subwords below — that leading space is its own
+    tokenization quirk. Either way, the individual letters stay buried
+    <em>inside</em> chunks the model treats as atomic. Pick a word and a letter
+    and see:
   </p>
 
   <div class="controls">

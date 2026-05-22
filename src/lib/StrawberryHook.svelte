@@ -44,8 +44,8 @@
 
   {#if strawberryToken}
     <p class="callout" data-testid="hook-callout">
-      GPT-4 reads <strong>strawberry</strong> as a
-      <strong>single token</strong> (#{strawberryToken.id}) — one indivisible
+      Here, GPT-4 packs <strong>strawberry</strong> (with its leading space) into
+      a <strong>single token</strong> (#{strawberryToken.id}) — one indivisible
       unit, not the letters s·t·r·a·w·b·e·r·r·y. It never sees the
       <strong>{hiddenRs}</strong> R's inside, so it can't count them.
     </p>

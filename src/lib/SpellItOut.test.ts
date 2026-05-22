@@ -32,6 +32,13 @@ describe('SpellItOut (§1 companion)', () => {
     )
   })
 
+  it('reconciles the one-token hook with the multi-token split (leading space, #73700)', () => {
+    const { container } = render(SpellItOut)
+    const txt = container.textContent ?? ''
+    expect(txt).toMatch(/leading space/i)
+    expect(txt).toContain('73700')
+  })
+
   it('frames the cause honestly (representation + counting, with a citation)', () => {
     const { getByTestId } = render(SpellItOut)
     const note = getByTestId('spell-note').textContent ?? ''
