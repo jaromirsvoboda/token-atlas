@@ -1,4 +1,4 @@
-// §5 "tokenization tax": how many tokens the SAME passage costs across
+// §6 "tokenization tax": how many tokens the SAME passage costs across
 // languages, computed live from the local tokenizers. The ratio vs English
 // is the cost/context multiplier a non-English user pays. Backed by the
 // academic fertility evidence in research/week0/multilingual-tax.md.

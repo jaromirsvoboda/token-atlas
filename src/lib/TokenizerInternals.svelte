@@ -108,7 +108,7 @@
     changes chunk boundaries, not whether a script compresses well.
   </p>
   <details>
-    <summary>The actual patterns (verified from the shipped tables)</summary>
+    <summary>The patterns, simplified (faithful to the shipped tables, lightly abridged)</summary>
     <pre><code>cl100k: (?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]?\p&lbrace;L&rbrace;+
         |\p&lbrace;N&rbrace;&lbrace;1,3&rbrace;| ?[^\s\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]+[\r\n]*|\s+
 

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { countTokens } from './tokenize'
 
-  // §7 companion: structured text (JSON, code, indentation) is pure token tax.
+  // §8 companion: structured text (JSON, code, indentation) is pure token tax.
   const PRETTY = `{
     "order": {
         "id": 1234567,

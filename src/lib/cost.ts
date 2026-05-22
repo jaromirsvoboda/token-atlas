@@ -1,4 +1,4 @@
-// §7 cost: turn a token count into dollars. The headline for a tokenization
+// §8 cost: turn a token count into dollars. The headline for a tokenization
 // explainer is INPUT cost — "this text = N tokens = $X to send." Counts come
 // from the local tokenizers (no API call); see research/week0/pricing.md.
 import { countTokens } from './tokenize'

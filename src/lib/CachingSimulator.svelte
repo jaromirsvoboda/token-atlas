@@ -1,7 +1,7 @@
 <script lang="ts">
   import { formatUsd } from './cost'
 
-  // §7 companion: a reused prompt prefix is the biggest real-world cost lever.
+  // §8 companion: a reused prompt prefix is the biggest real-world cost lever.
   // Cache READ ≈ 0.1× input on both OpenAI and Anthropic; OpenAI caching is
   // automatic (no write fee), Anthropic is explicit (write 1.25× at 5-min TTL).
   // Multipliers verified 2026-05-21 (see research/week0/pricing.md). Example

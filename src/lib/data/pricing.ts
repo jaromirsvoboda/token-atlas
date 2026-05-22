@@ -1,4 +1,4 @@
-// Per-model API pricing for the §7 cost calculator. USD per 1M tokens.
+// Per-model API pricing for the §8 cost calculator. USD per 1M tokens.
 //
 // VOLATILE: prices change and models get retired — re-verify against each
 // provider's page before any deploy. Sources + caveats in

@@ -24,7 +24,7 @@
   })
 
   const MARKERS = [
-    { mark: 'Ġ', who: 'GPT-2 / tiktoken', means: 'a leading space (“Ġthe” = “ the”)' },
+    { mark: 'Ġ', who: 'GPT-2 / GPT-style byte-level BPE', means: 'a leading space (“Ġthe” = “ the”)' },
     { mark: '▁', who: 'SentencePiece (T5, LLaMA-1/2)', means: 'a word boundary / space' },
     { mark: '##', who: 'WordPiece (BERT)', means: 'a continuation, glued to the previous piece' },
   ]
@@ -33,7 +33,7 @@
 <div class="what">
   <p>
     A “token” isn’t a letter and isn’t a word — it’s a chunk the tokenizer
-    earned during training. The same text is, at once, a sequence of
+    learned during training. The same text is, at once, a sequence of
     <strong>characters</strong>, a longer sequence of <strong>bytes</strong>,
     and a shorter sequence of <strong>tokens</strong>. Type something and watch
     all three.

@@ -94,7 +94,7 @@
     al. (NeurIPS 2024, arXiv:2407.13623) predict a 70B model deserves a ~216K
     vocabulary, far larger than the 32K it shipped with. And the catch at the top
     end: rarer tokens get less training signal, leaving some embeddings
-    undertrained — the very mechanism behind the glitch tokens of §6.
+    undertrained — the very mechanism behind the glitch tokens of §7.
   </p>
 </div>
 
