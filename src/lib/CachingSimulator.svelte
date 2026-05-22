@@ -34,9 +34,9 @@
 
 <div class="cache">
   <p>
-    The single biggest real-world saving isn’t the model — it’s <strong>prompt
-    caching</strong>. Reading a cached prefix costs about a tenth of a fresh one,
-    so a long system prompt you reuse every call is nearly free after the first.
+    <strong>Prompt caching</strong> saves more than any model choice. Reading a
+    cached prefix costs about a tenth of a fresh one, so a long system prompt you
+    reuse every call is nearly free after the first.
   </p>
 
   <div class="controls">

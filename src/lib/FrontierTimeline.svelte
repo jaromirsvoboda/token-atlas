@@ -63,7 +63,7 @@
       year: '2025',
       title: 'H-Net: learned chunking',
       what: 'Dynamic chunking learns where to split raw bytes end-to-end, beating tokenized pipelines most on hard cases (Chinese, code, DNA). The strongest sign yet that the tokenizer might dissolve into the model.',
-      cite: 'Hwang, Wang, Gu et al. 2025 · arXiv:2507.07955',
+      cite: 'Hwang, Wang & Gu 2025 · arXiv:2507.07955',
       url: 'https://arxiv.org/abs/2507.07955',
     },
   ]
