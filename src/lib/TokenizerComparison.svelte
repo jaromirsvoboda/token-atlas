@@ -11,7 +11,7 @@
     { id: 'gpt2', label: 'GPT-2' },
     { id: 'cl100k', label: 'GPT-4' },
     { id: 'o200k', label: 'GPT-4o' },
-    { id: 'llama3', label: 'LLaMA-3' },
+    { id: 'llama3', label: 'Llama 3' },
   ]
 
   // Token count per column (each encoding lazy-loads independently).

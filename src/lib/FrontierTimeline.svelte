@@ -34,7 +34,7 @@
     {
       year: '2019',
       title: 'Byte-level BPE in GPT-2',
-      what: 'GPT-2 runs BPE over the 256 raw bytes instead of characters, guaranteeing every possible string is encodable — no more [UNK]. The template for cl100k, o200k and LLaMA-3.',
+      what: 'GPT-2 runs BPE over the 256 raw bytes instead of characters, guaranteeing every possible string is encodable — no more [UNK]. The template for cl100k, o200k and Llama 3.',
       cite: 'Radford et al., OpenAI',
       url: 'https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf',
     },
@@ -55,7 +55,7 @@
     {
       year: '2024',
       title: 'o200k — and the Byte Latent Transformer',
-      what: 'GPT-4o ships o200k (~200k vocab, far better at non-English). The same year, Meta’s BLT learns to group bytes into dynamic “patches” by entropy — matching Llama-3 quality with up to 50% fewer inference FLOPs, no fixed tokenizer.',
+      what: 'GPT-4o ships o200k (~200k vocab, far better at non-English). The same year, Meta’s BLT learns to group bytes into dynamic “patches” by entropy — matching Llama 3 quality with up to 50% fewer inference FLOPs, no fixed tokenizer.',
       cite: 'BLT, Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',
     },

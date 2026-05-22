@@ -28,7 +28,7 @@
     <section id="strawberry" data-testid="section-strawberry">
       <h2>1 · The Strawberry</h2>
       <p class="lede">
-        Why can't a frontier model count the R's in “strawberry”? Because it
+        Why can’t a frontier model count the R’s in “strawberry”? Because it
         never sees the letters — it sees tokens.
       </p>
       <StrawberryHook />
@@ -47,9 +47,10 @@
     <section id="bpe" data-testid="section-bpe">
       <h2>3 · Where Tokens Come From</h2>
       <p class="lede">
-        Tokens aren't designed — they're <em>learned</em>. Byte-pair encoding
-        starts from bare characters and repeatedly fuses the most frequent
-        adjacent pair. Scrub through it building a vocabulary from scratch.
+        Tokens aren’t designed — they’re <em>learned</em>. Byte-pair encoding
+        starts from the smallest units — characters here, raw bytes in real GPT
+        tokenizers (see §2) — and repeatedly fuses the most frequent adjacent
+        pair. Scrub through it building a vocabulary from scratch.
       </p>
       <BpeAnimation />
       <FourAlgorithms />
@@ -58,7 +59,7 @@
     <section id="comparison" data-testid="section-comparison">
       <h2>4 · The Same Text, Four Mapmakers</h2>
       <p class="lede">
-        GPT-2, GPT-4, GPT-4o and LLaMA-3 carve the same string into different
+        GPT-2, GPT-4, GPT-4o and Llama 3 carve the same string into different
         pieces. Watch the token counts diverge — especially on numbers and
         non-English text.
       </p>
@@ -67,7 +68,7 @@
     </section>
 
     <section id="internals" data-testid="section-internals">
-      <h2>Under the Hood: Why the Counts Differ</h2>
+      <h2>5 · Under the Hood: Why the Counts Differ</h2>
       <p class="lede">
         Two tokenizers from the same lab can split the same text very
         differently. The reason is mostly the vocabulary — and what happens to
@@ -79,7 +80,7 @@
     </section>
 
     <section id="multilingual" data-testid="section-multilingual">
-      <h2>5 · The Multilingual Tax</h2>
+      <h2>6 · The Multilingual Tax</h2>
       <p class="lede">
         The same sentence costs far more tokens in some languages than others —
         a hidden surcharge on non-English text, in both money and context.
@@ -88,7 +89,7 @@
     </section>
 
     <section id="anomalous" data-testid="section-anomalous">
-      <h2>6 · Terra Incognita: Glitch Tokens</h2>
+      <h2>7 · Terra Incognita: Glitch Tokens</h2>
       <p class="lede">
         Every map has a ragged edge. Some tokens were learned by the tokenizer
         but never trained into the model — and the model cannot read its own
@@ -98,7 +99,7 @@
     </section>
 
     <section id="cost" data-testid="section-cost">
-      <h2>7 · What It Costs You</h2>
+      <h2>8 · What It Costs You</h2>
       <p class="lede">
         Tokens are the unit of the bill. The same text, priced across models —
         and the gap between them is enormous.
@@ -109,7 +110,7 @@
     </section>
 
     <section id="frontier" data-testid="section-frontier">
-      <h2>8 · Is Tokenization on Its Way Out?</h2>
+      <h2>9 · Is Tokenization on Its Way Out?</h2>
       <p class="lede">
         Tokenization is a compression trick, not a law of nature. A wave of
         “tokenizer-free” models reads raw bytes instead — so why do we still
