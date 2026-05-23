@@ -45,13 +45,13 @@ export interface ModelPrice {
   note?: string
 }
 
-export const PRICING_VERIFIED = '2026-05-21'
+export const PRICING_VERIFIED = '2026-05-23'
 
 export const PRICING_DISCLAIMER =
   `Prices as of ${PRICING_VERIFIED}, in USD per 1M tokens (standard tier). Providers change rates and retire models frequently — check each provider's pricing page for current numbers.`
 
 export const PRICING_SOURCES =
-  'OpenAI (openai.com/api/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing). Verified 2026-05-21.'
+  'OpenAI (openai.com/api/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing). Verified 2026-05-23.'
 
 // Grouped by provider; within a provider, flagship first then cheaper/older
 // tiers. `tokenizerLabel` is the model's REAL tokenizer — the count column
@@ -63,7 +63,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
   { id: 'gpt-5', name: 'GPT-5', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 1.25, outputPerM: 10 },
   { id: 'gpt-5-mini', name: 'GPT-5 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.25, outputPerM: 2 },
   { id: 'gpt-5-nano', name: 'GPT-5 nano', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.05, outputPerM: 0.4 },
-  { id: 'gpt-4.1', name: 'GPT-4.1', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2, outputPerM: 8 },
+  { id: 'gpt-4.1', name: 'GPT-4.1', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2, outputPerM: 8, note: 'Deprecated: OpenAI API shutdown scheduled 2026-10-23.' },
   { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10 },
   { id: 'gpt-4o-mini', name: 'GPT-4o mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.15, outputPerM: 0.6 },
   {
@@ -75,7 +75,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     inputPerM: 0.5,
     outputPerM: 1.5,
     legacy: true,
-    note: 'Older GPT generation: its cl100k tokenizer splits non-English text into many more tokens than o200k.',
+    note: 'Older GPT generation: its cl100k tokenizer splits non-English text into many more tokens than o200k. OpenAI API shutdown scheduled 2026-10-23.',
   },
 
   // — Anthropic — ESTIMATED (no client-side tokenizer; o200k proxy) —
