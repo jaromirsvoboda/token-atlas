@@ -18,10 +18,17 @@ describe('CachingSimulator (§7 companion)', () => {
     await waitFor(() => expect(pct()).toBeLessThan(many))
   })
 
-  it('explains the 90% read discount and the tokenization-defines-cache point', () => {
-    const { getByTestId } = render(CachingSimulator)
+  it('explains the cache-read discount and the tokenization-defines-cache point', () => {
+    const { container, getByTestId } = render(CachingSimulator)
+    // Lede lives above the controls; cache-note lives below. The lede now
+    // carries the per-provider discount range (~10% on Anthropic / newer
+    // OpenAI; 50% on GPT-4o); the note explains cache mechanics. Test both
+    // pieces in their actual locations, but assert the rates against the
+    // whole component so a future re-shuffle doesn't break the test.
+    const allText = container.textContent ?? ''
+    expect(allText).toMatch(/10%|0\.1/) // ~10% on Anthropic / newer OpenAI (90% off)
+    expect(allText).toMatch(/50%|0\.5/) // 50% on GPT-4o, the example rate
     const note = getByTestId('cache-note').textContent ?? ''
-    expect(note).toMatch(/90%|0\.1/)
     expect(note).toMatch(/cache key|tokeniz/i)
   })
 })

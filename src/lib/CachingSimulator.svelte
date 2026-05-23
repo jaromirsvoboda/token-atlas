@@ -76,15 +76,13 @@
   </div>
 
   <p class="note muted" data-testid="cache-note">
-    Cache reads run at 0.5× input (50% off) on GPT-4o, the example rate below;
-    newer OpenAI models like GPT-5 drop that to ~0.1× (90% off), the same range
-    as Anthropic. OpenAI applies caching automatically; Anthropic charges a
-    one-time write (1.25× at the 5-minute TTL). The provider toggle changes the
-    caching mechanics only; the per-token rate stays at GPT-4o’s for
-    comparability across the two columns. The cache key <em>is the token
-    sequence</em>, so tokenization defines what can be cached, and changing
-    tokenizer reshuffles every boundary. Example rate: GPT-4o input, $2.50/1M
-    (verified {PRICING_VERIFIED}).
+    OpenAI applies caching automatically; Anthropic charges a one-time write
+    (1.25× at the 5-minute TTL). The provider toggle changes the caching
+    mechanics only; the per-token rate stays at GPT-4o’s for comparability
+    across the two columns. The cache key <em>is the token sequence</em>, so
+    tokenization defines what can be cached, and changing tokenizer reshuffles
+    every boundary. Example rate: GPT-4o input, $2.50/1M (verified
+    {PRICING_VERIFIED}).
   </p>
 </div>
 
