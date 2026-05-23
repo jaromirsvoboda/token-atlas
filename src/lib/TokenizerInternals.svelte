@@ -103,7 +103,7 @@
 
   <h3>Difference 2: the pre-tokenization regex (a minor tweak)</h3>
   <p>
-    The regexes differ too, but this is a tidy-up, not the main event. Both cap
+    The regexes differ too, but this is a tidy-up rather than the main event. Both cap
     digit runs at three (<code>1234567 → 123|456|7</code>); o200k additionally
     splits letter runs by <em>case</em> and Unicode letter category (handling
     CamelCase, combining marks and “other letters” more cleanly). It mostly

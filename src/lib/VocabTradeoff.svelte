@@ -73,7 +73,7 @@
 
   <table class="grid">
     <thead>
-      <tr><th scope="col">Tokenizer</th><th scope="col">Vocab</th><th scope="col">Fertility</th><th scope="col">Embedding params</th></tr>
+      <tr><th scope="col">Tokenizer</th><th scope="col">Vocab</th><th scope="col">Fertility (tok/word)</th><th scope="col">Embedding params</th></tr>
     </thead>
     <tbody>
       {#each MODELS as m (m.id)}

@@ -25,7 +25,7 @@
 
   const MARKERS = [
     { mark: 'Ġ', who: 'GPT-2 / GPT-style byte-level BPE', means: 'a leading space (“Ġthe” = “ the”)' },
-    { mark: '▁', who: 'SentencePiece (T5, LLaMA-1/2)', means: 'a word boundary / space' },
+    { mark: '▁', who: 'SentencePiece (T5, Llama 1/2)', means: 'a word boundary / space' },
     { mark: '##', who: 'WordPiece (BERT)', means: 'a continuation, glued to the previous piece' },
   ]
 </script>

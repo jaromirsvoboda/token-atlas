@@ -20,14 +20,14 @@
     {
       year: '2016',
       title: 'BPE repurposed for translation',
-      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies (~60k merges), solving the rare-word / out-of-vocabulary problem in neural machine translation. Subword tokenization is born.',
+      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies (~60k merges in their headline English-German setup; 89.5k for English-Russian), solving the rare-word / out-of-vocabulary problem in neural machine translation. Subword tokenization is born.',
       cite: 'Sennrich et al., ACL 2016 · arXiv:1508.07909',
       url: 'https://arxiv.org/abs/1508.07909',
     },
     {
       year: '2018',
       title: 'Unigram LM + SentencePiece',
-      what: 'Kudo’s Unigram model scores whole segmentations probabilistically (and enables subword regularization); SentencePiece trains directly from raw text with no pre-tokenization. Powers T5 and the LLaMA-1/2 line.',
+      what: 'Kudo’s Unigram model scores whole segmentations probabilistically (and enables subword regularization); SentencePiece trains directly from raw text with no pre-tokenization. Powers T5 and the Llama 1/2 line.',
       cite: 'Kudo 2018 (arXiv:1804.10959); Kudo & Richardson 2018 (arXiv:1808.06226)',
       url: 'https://arxiv.org/abs/1804.10959',
     },

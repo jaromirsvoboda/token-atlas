@@ -6,7 +6,6 @@
   // Cache READ ≈ 0.1× input on both OpenAI and Anthropic; OpenAI caching is
   // automatic (no write fee), Anthropic is explicit (write 1.25× at 5-min TTL).
   // Multipliers + example GPT-4o rate carry the PRICING_VERIFIED date.
-  const CACHE_READ = 0.1
   const RATE = 2.5 // USD per 1M input tokens (GPT-4o)
 
   let prefix = $state(1500) // reused system-prompt tokens
@@ -15,13 +14,17 @@
   let provider = $state<'openai' | 'anthropic'>('openai')
 
   const writeMult = $derived(provider === 'anthropic' ? 1.25 : 1.0)
+  // Cache-read discount is model-specific. GPT-4o (this simulator's named
+  // example) cached input is $1.25/$2.50 = 0.5× (50% off); newer OpenAI models
+  // like GPT-5 drop that to ~0.1× (90% off), the same range as Anthropic.
+  const cacheRead = $derived(provider === 'anthropic' ? 0.1 : 0.5)
 
   const naiveTokens = $derived(requests * (prefix + unique))
   const cachedTokens = $derived(
-    // first request writes/pays the prefix in full; the rest read it at 0.1×
+    // first request writes/pays the prefix in full; subsequent calls read it at cacheRead.
     writeMult * prefix +
       unique +
-      Math.max(0, requests - 1) * (CACHE_READ * prefix + unique),
+      Math.max(0, requests - 1) * (cacheRead * prefix + unique),
   )
 
   const usd = (tokens: number) => (tokens / 1e6) * RATE
@@ -71,11 +74,13 @@
   </div>
 
   <p class="note muted" data-testid="cache-note">
-    Cache reads run at ~0.1× input (a 90% discount) on both OpenAI and Anthropic;
-    OpenAI applies it automatically, Anthropic charges a one-time write (1.25× at
-    the 5-minute TTL). The cache key <em>is the token sequence</em>, so
-    tokenization defines what can be cached, and changing tokenizer reshuffles
-    every boundary. Example rate: GPT-4o input, $2.50/1M (verified {PRICING_VERIFIED}).
+    Cache reads run at 0.5× input (50% off) on GPT-4o, the example rate below;
+    newer OpenAI models like GPT-5 drop that to ~0.1× (90% off), the same range
+    as Anthropic. OpenAI applies caching automatically; Anthropic charges a
+    one-time write (1.25× at the 5-minute TTL). The cache key <em>is the token
+    sequence</em>, so tokenization defines what can be cached, and changing
+    tokenizer reshuffles every boundary. Example rate: GPT-4o input, $2.50/1M
+    (verified {PRICING_VERIFIED}).
   </p>
 </div>
 
