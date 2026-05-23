@@ -258,14 +258,56 @@ once = 1 hit):
 Report cluster findings explicitly with the hit count and which boxes triggered;
 do not bury them as a generic "AI-tell" remark.
 
-## Lens 3: logic — Lens 5: consistency
-- **Logic:** per section — what is the claim, what is the evidence, does the
-  evidence carry it? Steelman first, then name the *actual* gap (overclaim,
-  non-sequitur, correlation-as-cause, missing hedge). Does each section deliver
-  what its framing promises?
-- **Consistency:** the same term, number, name, capitalization, hyphenation,
-  notation, and apostrophe style everywhere; contiguous numbering; uniform units.
-  Flag drift even when each instance is individually fine.
+## Lens 3: logic, argument & epistemic discipline
+
+**Carry the claim.** Per section: what is the claim, what is the evidence, does
+the evidence carry it? Steelman first, then name the *actual* gap (overclaim,
+non-sequitur, correlation-as-cause, missing hedge). Does each section deliver
+what its framing promises?
+
+**The Alexander checks** (technical-essay argumentative discipline; sourced to
+slatestarcodex.com / astralcodexten.com — see appendix):
+- **Definitional drift** — a contested term deployed >2× without explicit
+  `by X I mean Y; setting aside Z` disambiguation (*Categories*, 2014).
+- **Unhedged universals** — *always / never / all / no one / impossible /
+  inevitably* without a defense; default to calibrated quantifiers
+  (*On Overconfidence*, 2015).
+- **Missing calibration** — forward-looking, comparative, or causal claims with
+  no confidence marker (`~60%`, "fairly confident", "speculative"). Skip
+  definitional or arithmetic statements.
+- **Unpreempted objection** — the strongest plausible objection to a
+  non-trivial claim is not surfaced and addressed in-text; the finding must
+  **name** the missing objection (*Nonfiction Writing Advice*, 2016).
+- **Missing steelman** — a critique of any position must first restate that
+  position in its strongest form, in language its proponents would endorse
+  (*Varieties of Argumentative Experience*, 2018).
+- **Single-study citation** — an empirical claim sourced to one paper or
+  benchmark without situating it ("consensus / outlier / first result?")
+  (*Beware the Man of One Study*, 2014).
+- **Isolated demand for rigor** — a higher evidentiary bar applied to the
+  position the author rejects than to their own (*Varieties*, 2018).
+- **Operationalization gap** — a qualitative or comparative claim that could be
+  made measurable, isn't ("X is expensive in non-English" → demand a specific
+  ratio, corpus, tokenizer, citation).
+- **Laundered uncertainty** — the true epistemic state visible in qualifiers /
+  footnotes / aside-clauses is more uncertain than the topic-sentence thesis;
+  demand the uncertainty be moved INTO the thesis (*Half a Month*, 2025, §15.5).
+- **Regeneratable paragraph** — content a competent reader (or a frontier LLM)
+  could produce in 30 seconds from the section heading is filler. Demand
+  insight, not coverage (*Half a Month*, 2025, §B5).
+- **Runway** — opening paragraphs that warm up before reaching load-bearing
+  content; the first ~100 words should already be load-bearing (*Half a Month*,
+  2025, §B4).
+
+**Out of scope (do NOT demand):** microhumor, gratuitous asides, in-jokes,
+diaristic register, long-runway openers, gratuitous parentheticals. Those work
+in Alexander's voice because of accumulated trust capital; a technical essay
+reads them as noise.
+
+## Lens 5: consistency
+The same term, number, name, capitalization, hyphenation, notation, and
+apostrophe style everywhere; contiguous numbering; uniform units. Flag drift
+even when each instance is individually fine.
 
 ## Severity + the defensibility gate
 Rate each finding `CRITICAL` / `MAJOR` / `MINOR`:
@@ -316,5 +358,10 @@ individual dashes).
 (refine.so; programmer.ie; Dead Languages Society); McGill OSS on em-dashes
 (3.28× human rate); Pangram Labs (caveat: burstiness is gameable; use as one
 signal in a stack, never alone).
+*Argumentative honesty & calibration (the Alexander Lens):* Scott Alexander,
+"Nonfiction Writing Advice" (slatestarcodex.com/2016/02/20/writing-advice/),
+"Beware the Man of One Study" (2014), "Varieties of Argumentative Experience"
+(2018), "On Overconfidence" (2015), "The Categories Were Made for Man" (2014),
+"Half A Month of Consolation Writing Advice" (astralcodexten.com, Nov 2025).
 *Optional packaged skills* (audit before installing): `daymade/claude-code-skills`
 (`/fact-checker`), `petar-nauka/fact-check-skill`, `conorbronsdon/avoid-ai-writing`.
