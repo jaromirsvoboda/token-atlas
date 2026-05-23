@@ -49,7 +49,7 @@ describe('CostCalculator (§7)', () => {
 
   it('shows a dated price disclaimer', () => {
     const { getByTestId } = render(CostCalculator)
-    expect(getByTestId('price-disclaimer')).toHaveTextContent('2026-05-21')
+    expect(getByTestId('price-disclaimer')).toHaveTextContent('2026-05-23')
   })
 
   it('flags Claude/Gemini token counts as estimated, but not the exact ones', () => {
