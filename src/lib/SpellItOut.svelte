@@ -35,13 +35,12 @@
 
 <div class="spell">
   <p>
-    Wait — didn’t we just say <strong>strawberry</strong> is <em>one</em> token?
-    It is, but only with its leading space: <code>␣strawberry</code>, exactly as
-    it sits in the sentence above, is the single token #73700. The bare word on
-    its own splits into the subwords below — that leading space is its own
-    tokenization quirk. Either way, the individual letters stay buried
-    <em>inside</em> chunks the model treats as atomic. Pick a word and a letter
-    and see:
+    So is <strong>strawberry</strong> one token or several? Both, depending on
+    the leading space. <code>␣strawberry</code>, exactly as it sits in the
+    sentence above, is the single token #73700; the bare word on its own splits
+    into the subwords below. That leading space is its own tokenization quirk.
+    Either way, the individual letters stay buried <em>inside</em> chunks the
+    model treats as atomic. Pick a word and a letter and see:
   </p>
 
   <div class="controls">
@@ -61,7 +60,7 @@
   <p class="count">
     The letter <strong>{letter}</strong> appears
     <strong data-testid="letter-count">{letterCount}</strong>
-    time{letterCount === 1 ? '' : 's'} — but it’s spread across the tokens below,
+    time{letterCount === 1 ? '' : 's'}, but it’s spread across the tokens below,
     which is all the model sees.
   </p>
 
@@ -80,7 +79,7 @@
 
   <p class="note muted" data-testid="spell-note">
     Spelling the word out turns each letter into its own token, and counting
-    becomes trivial — proof the information is recoverable. So this isn’t purely
+    becomes trivial: proof the information is recoverable. So this isn’t purely
     a tokenization wall: character understanding also emerges late in training
     and counting is its own difficulty (arXiv:2505.14172, arXiv:2412.18626).
     Tokenization just makes the model spelling-blind <em>by default</em>.

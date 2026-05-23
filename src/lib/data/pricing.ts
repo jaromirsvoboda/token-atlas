@@ -48,7 +48,7 @@ export interface ModelPrice {
 export const PRICING_VERIFIED = '2026-05-23'
 
 export const PRICING_DISCLAIMER =
-  `Prices as of ${PRICING_VERIFIED}, in USD per 1M tokens (standard tier). Providers change rates and retire models frequently — check each provider's pricing page for current numbers.`
+  `Prices as of ${PRICING_VERIFIED}, in USD per 1M tokens (standard tier). Providers change rates and retire models frequently; check each provider's pricing page for current numbers.`
 
 export const PRICING_SOURCES =
   'OpenAI (openai.com/api/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing). Verified 2026-05-23.'

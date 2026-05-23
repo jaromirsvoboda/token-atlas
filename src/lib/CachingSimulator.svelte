@@ -1,11 +1,11 @@
 <script lang="ts">
   import { formatUsd } from './cost'
+  import { PRICING_VERIFIED } from './data/pricing'
 
   // §8 companion: a reused prompt prefix is the biggest real-world cost lever.
   // Cache READ ≈ 0.1× input on both OpenAI and Anthropic; OpenAI caching is
   // automatic (no write fee), Anthropic is explicit (write 1.25× at 5-min TTL).
-  // Multipliers verified 2026-05-21 (see research/week0/pricing.md). Example
-  // rate: GPT-4o input, $2.50 / 1M tokens.
+  // Multipliers + example GPT-4o rate carry the PRICING_VERIFIED date.
   const CACHE_READ = 0.1
   const RATE = 2.5 // USD per 1M input tokens (GPT-4o)
 
@@ -71,9 +71,9 @@
   <p class="note muted" data-testid="cache-note">
     Cache reads run at ~0.1× input (a 90% discount) on both OpenAI and Anthropic;
     OpenAI applies it automatically, Anthropic charges a one-time write (1.25× at
-    the 5-minute TTL). Crucially, the cache key <em>is the token sequence</em> —
-    so tokenization defines what can be cached, and changing tokenizer reshuffles
-    every boundary. Example rate: GPT-4o input, $2.50/1M (verified 2026-05-21).
+    the 5-minute TTL). The cache key <em>is the token sequence</em>, so
+    tokenization defines what can be cached, and changing tokenizer reshuffles
+    every boundary. Example rate: GPT-4o input, $2.50/1M (verified {PRICING_VERIFIED}).
   </p>
 </div>
 

@@ -32,7 +32,7 @@
 
 <div class="compare">
   <label class="field">
-    <span class="label">Type anything — watch each model split it differently:</span>
+    <span class="label">Type anything; watch each model split it differently:</span>
     <textarea data-testid="compare-input" rows="2" bind:value={text}></textarea>
   </label>
 

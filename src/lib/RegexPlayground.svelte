@@ -21,7 +21,7 @@
 
 <div class="rgx">
   <p>
-    Before a single merge happens, a regex splits the text into chunks — words,
+    Before a single merge happens, a regex splits the text into chunks: words,
     digit-groups (capped at three), punctuation runs, whitespace. BPE then works
     <em>inside</em> each chunk and <strong>never merges across a boundary</strong>.
     The three regexes differ, so the chunks do too:

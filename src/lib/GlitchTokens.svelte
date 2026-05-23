@@ -15,8 +15,8 @@
     At the edges of the map: tokens the model can’t read. A string can appear
     often enough in the <em>tokenizer’s</em> training corpus to earn its own
     token, yet be nearly absent from the <em>model’s</em> training data. Its
-    embedding then gets almost no gradient and stays near its random start —
-    so feeding it in yields refusals, substitutions, or hallucinations. In
+    embedding then gets almost no gradient and stays near its random start, so
+    feeding it in yields refusals, substitutions, or hallucinations. In
     <strong>GPT-2</strong> these undertrained tokens famously cluster near the
     centroid of the whole embedding cloud. (Scoped to GPT-2: the centroid
     result reverses for GPT-2 XL.)
@@ -38,7 +38,7 @@
   </div>
 
   <div class="detail" data-testid="specimen-detail">
-    <h3>{selected.display} <span class="muted">— GPT-2 token {selected.gpt2Id}</span></h3>
+    <h3>{selected.display} <span class="muted">· GPT-2 token {selected.gpt2Id}</span></h3>
     <p class="origin"><strong>Where it came from.</strong> {selected.origin}</p>
     <p class="failure"><strong>What it does.</strong> {selected.failure}</p>
 
@@ -47,10 +47,10 @@
         How a modern tokenizer (cl100k) reads the same string:
         {#if selected.survivesCl100k}
           <span class="survivor"
-            >still one token — id {selected.survivesCl100k}. The lone survivor.</span
+            >still one token, id {selected.survivesCl100k}. The lone survivor.</span
           >
         {:else}
-          <span class="shattered">it shatters into ordinary subwords — the glitch is gone.</span>
+          <span class="shattered">it shatters into ordinary subwords. The glitch is gone.</span>
         {/if}
       </p>
       <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" /></div>
@@ -62,11 +62,11 @@
   </div>
 
   <p class="footnote muted">
-    These are a <strong>GPT-2 (r50k) phenomenon</strong> — every id above is a
+    These are a <strong>GPT-2 (r50k) phenomenon</strong>: every id above is a
     single token only in that vocabulary. Modern tokenizers have their own,
-    different pathologies: GPT-4o’s o200k vocabulary contains “unreachable”
-    tokens (e.g. id 3914 <code>\n//</code>) that exist but that the encoder’s
-    regex can never actually produce. Gallery after {GLITCH_SOURCE.split(',')[0]} et al. —
+    different pathologies. GPT-4o’s o200k vocabulary, for instance, contains
+    “unreachable” tokens (e.g. id 3914 <code>\n//</code>) that exist but that
+    the encoder’s regex can never actually produce. Gallery after
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}</a>.
   </p>
 </div>

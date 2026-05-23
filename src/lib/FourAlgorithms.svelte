@@ -19,7 +19,7 @@
 
 <div class="four">
   <p>
-    Same training corpus, same vocabulary budget — only the <em>algorithm</em>
+    Same training corpus, same vocabulary budget: only the <em>algorithm</em>
     differs. Each splits the same word its own way, and decides by a different
     rule. (Trained on <em>Alice in Wonderland</em> with a 1,000-token budget;
     every split here is verified against HuggingFace’s own output.)
@@ -58,7 +58,7 @@
     final vocabulary and encodes by <strong>greedy longest-prefix match</strong>
     (with <code>##</code> marking continuations); Unigram scores whole
     segmentations probabilistically and picks the best via <strong>Viterbi</strong>.
-    GPT-style tokenizers add one more twist on top — they run BPE over raw
+    GPT-style tokenizers add one more twist on top: they run BPE over raw
     <em>bytes</em>, not characters, which is why they never need an [UNK].
   </p>
 </div>

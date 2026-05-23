@@ -13,7 +13,7 @@
     {
       year: '1994',
       title: 'BPE, as data compression',
-      what: 'Byte-pair encoding is invented to compress text by repeatedly fusing the most frequent adjacent pair — decades before anyone applies it to language models.',
+      what: 'Byte-pair encoding is invented to compress text by repeatedly fusing the most frequent adjacent pair, decades before anyone applies it to language models.',
       cite: 'Gage, The C Users Journal',
       url: 'https://en.wikipedia.org/wiki/Byte_pair_encoding',
     },
@@ -34,28 +34,28 @@
     {
       year: '2019',
       title: 'Byte-level BPE in GPT-2',
-      what: 'GPT-2 runs BPE over the 256 raw bytes instead of characters, guaranteeing every possible string is encodable — no more [UNK]. The template for cl100k, o200k and Llama 3.',
+      what: 'GPT-2 runs BPE over the 256 raw bytes instead of characters, guaranteeing every possible string is encodable: no more [UNK]. The template for cl100k, o200k and Llama 3.',
       cite: 'Radford et al., OpenAI',
       url: 'https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf',
     },
     {
       year: '2021',
       title: 'Tokenizer-free encoders',
-      what: 'CANINE and ByT5 drop the vocabulary entirely and operate on characters / bytes — robust and language-agnostic, but at the cost of much longer sequences.',
+      what: 'CANINE and ByT5 drop the vocabulary entirely and operate on characters / bytes, language-agnostic but at the cost of much longer sequences.',
       cite: 'ByT5 (arXiv:2105.13626); CANINE (arXiv:2103.06874)',
       url: 'https://arxiv.org/abs/2105.13626',
     },
     {
       year: '2023',
       title: 'MEGABYTE: million-byte sequences',
-      what: 'A multiscale, patchified transformer makes byte-level modeling of very long sequences practical — evidence that tokenizer-free models can be competitive.',
+      what: 'A multiscale, patchified transformer makes byte-level modeling of very long sequences practical: evidence that tokenizer-free models can be competitive.',
       cite: 'Yu et al., NeurIPS 2023 · arXiv:2305.07185',
       url: 'https://arxiv.org/abs/2305.07185',
     },
     {
       year: '2024',
-      title: 'o200k — and the Byte Latent Transformer',
-      what: 'GPT-4o ships o200k (~200k vocab, far better at non-English). The same year, Meta’s BLT learns to group bytes into dynamic “patches” by entropy — matching Llama 3 quality with up to 50% fewer inference FLOPs, no fixed tokenizer.',
+      title: 'o200k, and the Byte Latent Transformer',
+      what: 'GPT-4o ships o200k (~200k vocab, far better at non-English). The same year, Meta’s BLT learns to group bytes into dynamic “patches” by entropy, matching Llama 3 quality with up to 50% fewer inference FLOPs and no fixed tokenizer.',
       cite: 'BLT, Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',
     },
@@ -73,7 +73,7 @@
 
 <div class="timeline">
   <p>
-    Tokenization isn’t a law of nature — it’s one solution that won, for now.
+    Tokenization isn’t a law of nature; it’s one solution that won, for now.
     The arc runs from compression trick to learned, tokenizer-free chunking:
   </p>
 

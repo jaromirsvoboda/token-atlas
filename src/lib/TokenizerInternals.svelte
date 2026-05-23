@@ -35,8 +35,8 @@
 <div class="internals">
   <p>
     A token count is a property of the <em>tokenizer</em>, not the model. So why
-    do two OpenAI tokenizers — <code>cl100k_base</code> (GPT-3.5/4) and
-    <code>o200k_base</code> (GPT-4o and newer) — disagree so sharply on the same
+    do two OpenAI tokenizers (<code>cl100k_base</code> in GPT-3.5/4 and
+    <code>o200k_base</code> in GPT-4o and newer) disagree so sharply on the same
     text? Edit the box and watch where they split.
   </p>
 
@@ -71,7 +71,7 @@
     bytes. Hover any chip for its id and bytes.
   </p>
 
-  <h3>Both are byte-level BPE — same algorithm, two stages</h3>
+  <h3>Both are byte-level BPE: same algorithm, two stages</h3>
   <p>
     Each tokenizer runs in two steps. First a <strong>pre-tokenization regex</strong>
     chops the text into chunks (words, digit-groups, punctuation runs); merges
@@ -81,25 +81,25 @@
     That merge table is the vocabulary.
   </p>
 
-  <h3>Difference 1 — the vocabulary, and where its budget was spent</h3>
+  <h3>Difference 1: the vocabulary, and where its budget was spent</h3>
   <p data-testid="vocab-sizes">
     <code>cl100k_base</code> has <strong>{VOCAB.cl100k.toLocaleString()}</strong> tokens;
-    <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong> — roughly double. But the
+    <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong>, roughly double. But the
     win isn’t the raw size, it’s <em>where the extra ~100k slots went</em>:
     o200k was trained on far more multilingual text, so it learned whole tokens
     for Cyrillic words, more CJK characters, and emoji that cl100k never formed.
   </p>
   <p>
     When a tokenizer has <em>no</em> learned token for a character, it falls back
-    to that character’s raw UTF-8 bytes — the base alphabet of all 256 byte
-    values guarantees any text is encodable, but at a cost. <code>Спасибо</code>
+    to that character’s raw UTF-8 bytes. The base alphabet of all 256 byte
+    values guarantees any text is encodable, but at a cost: <code>Спасибо</code>
     is one o200k token and six cl100k tokens; a CJK character (3 bytes) or an
-    emoji (4 bytes) is one o200k token but several cl100k byte-fragments — the
+    emoji (4 bytes) is one o200k token but several cl100k byte-fragments, the
     hatched chips above. Plain English barely differs, because Latin text is
     densely covered by both.
   </p>
 
-  <h3>Difference 2 — the pre-tokenization regex (a minor tweak)</h3>
+  <h3>Difference 2: the pre-tokenization regex (a minor tweak)</h3>
   <p>
     The regexes differ too, but this is a tidy-up, not the main event. Both cap
     digit runs at three (<code>1234567 → 123|456|7</code>); o200k additionally
@@ -118,10 +118,10 @@ o200k:  ...[\p&lbrace;Lu&rbrace;\p&lbrace;Lt&rbrace;\p&lbrace;Lm&rbrace;\p&lbrac
 
   <h3>“Better” is a trade-off, not a free lunch</h3>
   <p>
-    A bigger vocabulary compresses text into fewer tokens — cheaper to send,
-    more fits in the context window. But the token-embedding matrix is
+    A bigger vocabulary compresses text into fewer tokens, which is cheaper to
+    send and fits more in the context window. But the token-embedding matrix is
     <code>vocab × d_model</code>, so doubling the vocabulary doubles those rows
-    (and the final softmax). Returns diminish — English hardly moves — and rarer
+    (and the final softmax). Returns diminish: English hardly moves, and rarer
     tokens get less training signal, which is exactly how
     <em>undertrained “glitch” tokens</em> are born.
   </p>

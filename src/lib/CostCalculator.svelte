@@ -80,7 +80,7 @@
                   class="badge badge--est"
                   data-testid={`estimated-${m.id}`}
                   title={m.note ??
-                    'Estimated: this provider ships no client-side tokenizer, so the count is an o200k proxy — not exact.'}
+                    'Estimated: this provider ships no client-side tokenizer, so the count is an o200k proxy, not exact.'}
                   >estimated</span
                 >{/if}
             </td>
@@ -89,7 +89,7 @@
               class:est={m.estimated}
               data-testid={`tokenizer-${m.id}`}
               title={m.estimated
-                ? 'No public tokenizer — counted with o200k as a proxy.'
+                ? 'No public tokenizer; counted with o200k as a proxy.'
                 : undefined}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</td
             >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
@@ -110,7 +110,7 @@
   </table>
 
   <p class="takeaway" data-testid="cost-takeaway">
-    A token count is a property of the <em>tokenizer</em>, not the model — every
+    A token count is a property of the <em>tokenizer</em>, not the model. Every
     model sharing OpenAI’s <code>o200k</code> reads this text as the same number,
     while the older <code>cl100k</code> (GPT-3.5) and Llama 3 land elsewhere. The
     <strong>price per token</strong> swings far more than the count does.
@@ -120,10 +120,10 @@
     <p class="estimate-note muted" data-testid="estimate-note">
       <strong>≈ estimated.</strong> Anthropic and Google publish no tokenizer you
       can run in the browser, and counting tokens through their APIs would mean a
-      network call — which this page never makes. Those counts use OpenAI’s
+      network call, which this page never makes. Those counts use OpenAI’s
       o200k tokenizer as a stand-in, so treat them as ballpark, not exact. (The
       real figures can differ by 10–35%, especially for non-English text.) OpenAI
-      and Llama counts are exact — those tokenizers ship with the page.
+      and Llama counts are exact: those tokenizers ship with the page.
     </p>
   {/if}
 

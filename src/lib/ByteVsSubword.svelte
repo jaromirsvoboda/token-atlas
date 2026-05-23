@@ -28,7 +28,7 @@
   <p>
     Tokenization is a compression step. A subword model reads this text as
     <strong>tokens</strong>; a tokenizer-free byte model would read it as raw
-    <strong>bytes</strong> — far more steps through an attention mechanism whose
+    <strong>bytes</strong>: far more steps through an attention mechanism whose
     cost grows with the square of the sequence length.
   </p>
 
@@ -59,7 +59,7 @@
   </p>
 
   <p class="note muted" data-testid="bvs-note">
-    Tokenizer-free models exist and work — ByT5 (arXiv:2105.13626), MEGABYTE
+    Tokenizer-free models exist and work: ByT5 (arXiv:2105.13626), MEGABYTE
     (arXiv:2305.07185), and Meta’s Byte Latent Transformer (arXiv:2412.09871,
     which learns dynamic byte “patches”). But the longer sequences they create
     aggravate quadratic attention and add decode steps, so as of 2026 frontier

@@ -47,7 +47,7 @@
   <p>
     Why not just make the vocabulary enormous? Because vocabulary size is a
     tug-of-war. A bigger vocabulary <strong>compresses</strong> text into fewer
-    tokens — but the token-embedding and output matrices are each
+    tokens, but the token-embedding and output matrices are each
     <code>vocab × d_model</code>, so it also <strong>inflates the model</strong>.
   </p>
 
@@ -89,12 +89,12 @@
 
   <p class="note muted" data-testid="vocab-note">
     Compression improves with vocabulary (fertility falls), but with steep
-    diminishing returns — English barely moves while non-English gains a lot. The
+    diminishing returns; English barely moves while non-English gains a lot. The
     compute-optimal vocabulary actually <em>scales with model size</em>: Tao et
     al. (NeurIPS 2024, arXiv:2407.13623) predict a 70B model deserves a ~216K
     vocabulary, far larger than the 32K it shipped with. And the catch at the top
     end: rarer tokens get less training signal, leaving some embeddings
-    undertrained — the very mechanism behind the glitch tokens of §7.
+    undertrained, which is the very mechanism behind the glitch tokens of §7.
   </p>
 </div>
 

@@ -32,8 +32,9 @@
 
 <div class="what">
   <p>
-    A “token” isn’t a letter and isn’t a word — it’s a chunk the tokenizer
-    learned during training. The same text is, at once, a sequence of
+    A “token” is a chunk the tokenizer learned during training: neither a letter
+    nor a word, but whatever the training corpus repeated often enough to earn
+    its own slot. The same text is, at once, a sequence of
     <strong>characters</strong>, a longer sequence of <strong>bytes</strong>,
     and a shorter sequence of <strong>tokens</strong>. Type something and watch
     all three.
@@ -59,7 +60,7 @@
 
   <p class="byte-floor muted" data-testid="byte-floor">
     Every tokenizer’s alphabet bottoms out at the <strong>256 possible byte
-    values</strong>, so <em>any</em> input is encodable — there is no “unknown”.
+    values</strong>, so <em>any</em> input is encodable: there is no “unknown”.
     When a character was never frequent enough to earn its own token, it falls
     back to its raw UTF-8 bytes: the hatched <span class="chip">◌</span> chips
     above are those byte fragments (a 🍓 is 4 bytes; a rare CJK glyph, 3–4). Hover
@@ -69,7 +70,7 @@
   <h3>Where did the spaces go? The boundary-marker decoder ring</h3>
   <p>
     Tokenizers have to encode <em>word boundaries</em> too. Each family marks
-    them differently — so the same token shows up wearing a different costume:
+    them differently, so the same token shows up wearing a different costume:
   </p>
   <table class="ring" data-testid="decoder-ring">
     <thead>

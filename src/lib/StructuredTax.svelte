@@ -47,7 +47,7 @@
 
 <div class="struct">
   <p>
-    Indentation, newlines and pretty-printing are real tokens — you pay for every
+    Indentation, newlines and pretty-printing are real tokens: you pay for every
     space. Edit the payload, then minify it and watch the count drop:
   </p>
 
@@ -73,7 +73,7 @@
     Whitespace and indentation are pure overhead: minified JSON can be ~40%
     cheaper than the pretty-printed version for the same data, and a tab indent
     costs fewer tokens than the equivalent run of spaces. It isn’t always
-    monotonic, though — o200k spends <em>two</em> tokens on a run of 20 dashes
+    monotonic, though: o200k spends <em>two</em> tokens on a run of 20 dashes
     where cl100k spends one. Counts are live (o200k).
   </p>
 </div>

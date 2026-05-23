@@ -39,8 +39,8 @@
 <div class="numbers">
   <p>
     Numbers aren’t tokenized digit-by-digit. Modern tokenizers chop them into
-    groups of <strong>up to three digits</strong>, left to right — so the same
-    number splits unevenly, and a digit’s <em>place value</em> shifts depending
+    groups of <strong>up to three digits</strong>, left to right, so the same
+    number splits unevenly and a digit’s <em>place value</em> shifts depending
     on the number’s length. Type a number:
   </p>
 
@@ -71,7 +71,7 @@
   <p class="note muted" data-testid="number-note">
     GPT-2 had no cap (note its ragged <code>123|45|67</code>); cl100k, o200k and
     <strong>Llama 3</strong> all cap at three digits. Per-<em>digit</em>
-    tokenization is a different lineage — <strong>Llama 1, Mixtral and Gemma</strong>,
+    tokenization is a different lineage: <strong>Llama 1, Mixtral and Gemma</strong>,
     not Llama 3. Because default left-to-right grouping misaligns place value
     between an addition’s operands, forcing right-to-left grouping (e.g. with
     commas) measurably improves arithmetic accuracy (arXiv:2402.14903); encoding
