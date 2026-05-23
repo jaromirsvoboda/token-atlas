@@ -29,7 +29,7 @@
       <h2>1 · The Strawberry</h2>
       <p class="lede">
         Why can’t a frontier model count the R’s in “strawberry”? Because it
-        never sees the letters; it sees tokens.
+        doesn’t see the letters by default; it sees tokens.
       </p>
       <StrawberryHook />
       <SpellItOut />

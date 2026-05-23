@@ -85,9 +85,11 @@
   <p data-testid="vocab-sizes">
     <code>cl100k_base</code> has <strong>{VOCAB.cl100k.toLocaleString()}</strong> tokens;
     <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong>, roughly double. But the
-    win isn’t the raw size, it’s <em>where the extra ~100k slots went</em>:
-    o200k was trained on far more multilingual text, so it learned whole tokens
-    for Cyrillic words, more CJK characters, and emoji that cl100k never formed.
+    win isn’t the raw size, it’s <em>where the extra ~100k slots went</em>.
+    o200k learned whole tokens for Cyrillic words, more CJK characters, and
+    emoji that cl100k never formed. The presumed cause is a more multilingual
+    training corpus (OpenAI hasn’t published comparative corpus stats; this is
+    inferred from the resulting vocabulary).
   </p>
   <p>
     When a tokenizer has <em>no</em> learned token for a character, it falls back

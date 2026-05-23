@@ -59,12 +59,16 @@
   </p>
 
   <p class="note muted" data-testid="bvs-note">
-    Tokenizer-free models exist and work: ByT5 (arXiv:2105.13626), MEGABYTE
-    (arXiv:2305.07185), and Meta’s Byte Latent Transformer (arXiv:2412.09871,
-    which learns dynamic byte “patches”). But the longer sequences they create
-    aggravate quadratic attention and add decode steps, so as of 2026 frontier
-    production models still ship fixed subword tokenizers. Tokenization is a
-    cheap, fixed compression win the whole cost/context ecosystem is built on.
+    Tokenizer-free models exist and increasingly win where it counts: ByT5
+    (arXiv:2105.13626) showed it works; MEGABYTE (arXiv:2305.07185) scaled it;
+    Meta’s Byte Latent Transformer (arXiv:2412.09871) matches Llama 3 at up to
+    50% fewer inference FLOPs by learning dynamic byte “patches”; H-Net
+    (arXiv:2507.07955) beats tokenized pipelines outright on hard cases like
+    Chinese, code, and DNA. What they haven’t yet done is dethrone subword on
+    the median English/code workload at frontier scale: the longer sequences
+    still pay a quadratic-attention tax, the whole cost/context/cache ecosystem
+    is built on tokens, and inertia is doing real work. Tokenization keeps
+    winning at frontier scale, by less every year.
   </p>
 </div>
 

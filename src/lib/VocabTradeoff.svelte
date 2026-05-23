@@ -91,8 +91,10 @@
     Compression improves with vocabulary (fertility falls), but with steep
     diminishing returns; English barely moves while non-English gains a lot. The
     compute-optimal vocabulary actually <em>scales with model size</em>: Tao et
-    al. (NeurIPS 2024, arXiv:2407.13623) predict a 70B model deserves a ~216K
-    vocabulary, far larger than the 32K it shipped with. And the catch at the top
+    al. (NeurIPS 2024, arXiv:2407.13623) fit a scaling law for vocab and predict
+    a 70B model deserves a ~216K vocabulary, far larger than the 32K it shipped
+    with. (This is one paper’s prediction, not yet cross-validated consensus.)
+    And the catch at the top
     end: rarer tokens get less training signal, leaving some embeddings
     undertrained, which is the very mechanism behind the glitch tokens of §7.
   </p>

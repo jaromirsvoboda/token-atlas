@@ -15,8 +15,9 @@
     At the edges of the map: tokens the model can’t read. A string can appear
     often enough in the <em>tokenizer’s</em> training corpus to earn its own
     token, yet be nearly absent from the <em>model’s</em> training data. Its
-    embedding then gets almost no gradient and stays near its random start, so
-    feeding it in yields refusals, substitutions, or hallucinations. In
+    embedding then gets almost no gradient and stays near its random start.
+    That’s the best-supported mechanism for the observed refusals,
+    substitutions, and hallucinations. In
     <strong>GPT-2</strong> these undertrained tokens famously cluster near the
     centroid of the whole embedding cloud. (Scoped to GPT-2: the centroid
     result reverses for GPT-2 XL.)

@@ -34,9 +34,11 @@
 
 <div class="cache">
   <p>
-    <strong>Prompt caching</strong> saves more than any model choice. Reading a
-    cached prefix costs about a tenth of a fresh one, so a long system prompt you
-    reuse every call is nearly free after the first.
+    For prefix-heavy workloads, <strong>prompt caching</strong> can save more
+    than switching to a cheaper model tier. Reading a cached prefix costs about
+    a tenth of a fresh one, so a long system prompt you reuse every call is
+    nearly free after the first. (Savings collapse when the prefix isn’t
+    reused, or when the 5-minute cache TTL expires between calls.)
   </p>
 
   <div class="controls">

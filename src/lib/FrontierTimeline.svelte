@@ -73,7 +73,6 @@
 
 <div class="timeline">
   <p>
-    Tokenization isn’t a law of nature; it’s one solution that won, for now.
     The arc runs from compression trick to learned, tokenizer-free chunking:
   </p>
 
