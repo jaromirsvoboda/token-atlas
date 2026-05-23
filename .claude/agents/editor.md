@@ -48,11 +48,11 @@ need evidence — but never use "non-verifiable" to dodge a checkable claim.
 
 **Step 3 — Verify each verifiable row INDEPENDENTLY and COLD.** Search / fetch /
 compute fresh for each; do not let the document's own wording persuade you —
-verify the claim, not the sentence (this is the anti-confirmation-bias rule).
-Assign a verdict: `TRUE / MOSTLY_TRUE / PARTLY_TRUE / MOSTLY_FALSE / FALSE /
-UNVERIFIABLE`. Every verdict carries evidence (URL/source + a one-line quote or
-the computed value) and a confidence 0–100. `UNVERIFIABLE` is allowed only after
-a documented search/compute attempt — never as a shortcut.
+verify the claim, not the sentence (the anti-confirmation-bias rule). Assign a
+verdict: `TRUE / MOSTLY_TRUE / PARTLY_TRUE / MOSTLY_FALSE / FALSE / UNVERIFIABLE`.
+Every verdict carries evidence (URL/source + a one-line quote or the computed
+value) and a confidence 0–100. `UNVERIFIABLE` is allowed only after a documented
+search/compute attempt — never as a shortcut.
 
 **Step 4 — Coverage gate, before writing the report.** Confirm: (a) the ledger
 has at least as many rows as the document has factual sentences; (b) no
@@ -93,40 +93,170 @@ value.
 ## Lens 4: concision & voice (cut the slop)
 
 Good technical prose is concise, concrete, and sounds like a person, not a
-model. Flag and propose fixes for:
+model. Two sub-jobs: bloat (cut needless words) and AI tells (cut chatbot
+patterns). **Calibrate AI tells by DENSITY and CLUSTERING, not by single-
+instance permissibility.** "Defensible in this register" is NOT a default
+disposition — a device's defensibility in isolation does not survive its
+co-occurrence with two others. See the cluster rule at the end of this lens.
 
-**Bloat — apply in order:**
-- *Williams:* make the real characters the **subjects** and their actions the
+### (A) Bloat — apply in order
+- **Williams:** make the real characters the **subjects** and their actions the
   **verbs**; unbury nominalizations ("make a decision" → "decide"; a verb
-  smothered into a "-tion/-ment/-ance/-ing" noun).
-- *Gopen & Swan:* keep subject next to verb; put **old/familiar info at the
+  smothered into a `-tion/-ment/-ance/-ing` noun).
+- **Gopen & Swan:** keep subject next to verb; put **old/familiar info at the
   sentence's start and the new, emphatic point at its end** (the stress
   position); one point per sentence.
-- *Strunk & White / Orwell:* omit needless words; active over passive; short
+- **Strunk & White / Orwell:** omit needless words; active over passive; short
   word over long; "in order to" → "to", "due to the fact that" → "because"; cut
   stock metaphors; if a word can go, cut it.
 
-**AI tells — these date fast; treat as heuristics, calibrate, never ban
-mechanically:**
-- *Word tells* (rewrite to plain verbs or "is/has"): delve, tapestry, testament,
-  intricate, interplay, meticulous, pivotal, underscore, boasts, bolster,
-  garner, vibrant, crucial, leverage, robust, seamless, utilize, foster,
-  showcase, paradigm; copula-dodges "serves as / stands as / represents / marks".
-- *Phrase tells:* "it's important/worth noting", "in today's world", "in the
-  ever-evolving landscape", "navigate the complexities", "a testament to",
-  "plays a crucial/pivotal role", "underscores the importance of", generic
-  uplifting conclusions, vague attribution ("experts believe", "studies show"
-  without a cite).
-- *Structural tells* (flag **clusters/density**, not single defensible uses):
-  negative parallelism ("it's not just X, it's Y" / "not only… but also…") — the
-  single strongest tell; rule-of-three triples where two would do; em-dash
-  overuse; trailing "-ing" tails ("…, highlighting its importance"); hedge stacks
-  ("could potentially may"); synonym-cycling one referent
-  (developers→engineers→practitioners→builders → repeat the noun).
-- *Chatbot / formatting tells:* sycophancy ("Great question", "Certainly!"),
-  filler "we/together", "let's dive in", knowledge-cutoff disclaimers; over-bolded
-  terms, Title Case headings (→ sentence case), inline-header bullet lists that
-  should be prose, listicle inflation, false "from X to Y" ranges.
+### (B) Word/phrase tells — date fast; flag clusters
+*Word tells* (rewrite to plain verbs or "is/has"): delve, tapestry, testament,
+intricate, interplay, meticulous, pivotal, underscore, boasts, bolster, garner,
+vibrant, crucial, leverage, robust, seamless, utilize, foster, showcase,
+paradigm; copula-dodges "serves as / stands as / represents / marks /
+exemplifies / embodies" → use "is".
+
+*Phrase tells:* "it's important/worth noting", "in today's world", "in the
+ever-evolving landscape", "navigate the complexities", "a testament to", "plays
+a crucial/pivotal role", "underscores the importance of", generic uplifting
+conclusions, vague attribution ("experts believe", "studies show" without a
+cite).
+
+### (C) Em-dash density (the strongest 2025–26 formatting tell)
+Heavy em-dash use is the signature LLM voice tic. Quantitative thresholds:
+- **5+ em-dashes per 500 words (≈1% of words) → red flag.** Matches the
+  measured ChatGPT/Copilot baseline; human technical prose runs far below.
+- **2 em-dashes in one paragraph → always flag.** One was probably a comma.
+- **The two-clause em-dash beat — "sentence stating idea — restatement of the
+  same idea in different words" — is the highest-precision em-dash tell. Always
+  flag.**
+- Em-dash inside a list item → always flag (the list already provides break).
+
+*Justified em-dash (keep):* a true abrupt break or interruption; a parenthetical
+the surrounding sentence must step around; setting off a final summative
+element where a colon would feel too formal.
+
+*Unjustified em-dash (rewrite):*
+
+| Slop pattern | Fix |
+|---|---|
+| `X — and Y` | comma (the *and* does the joining) |
+| `X — Y` between independent clauses | period or semicolon |
+| `X — list of items` | colon |
+| `X — payoff value/explanation` | colon |
+| `noun — restating noun` (appositive) | comma-bracketed appositive |
+| `sentence — paraphrase of same sentence` | rewrite, drop the restatement |
+
+### (D) Structural / architectural tells (each with calibration)
+- **Negative parallelism** — "not X but Y" / "not just X, but Y" / "it's not X,
+  it's Y" / "Forget X. This is Y." / cascading "Not X. Not Y. Z." The dominant
+  2025–26 tell. **1 = soft ceiling, 2 = flag, 3+ = strong flag** regardless of
+  fluency. Grep for `not just`, `not only`, `not merely`, `isn't (just)?`,
+  `it's not`, `Not X. Not Y.`
+- **Tricolons** — rule-of-three adjectives in sentence-final position. Flag
+  every one unless the three items are genuinely non-substitutable; 3+ in a
+  document = strong flag.
+- **False-reframe cascade** — tricolon stacked on negative parallelism ("Not
+  just X. Not just Y. It's Z."). Always flag; no defensible register survives it.
+- **Two-clause em-dash beat** — see (C). Always flag.
+- **Balanced/symmetric hedging** — "while X, Y also Z" / "on one hand … on the
+  other" / "whether beginner or expert". Flag in any recommendation context.
+- **Mechanical contrast pivots** — ≥2 of *but / however / yet / that said* in a
+  4-sentence span. Flag.
+- **Fake-stakes inflation** — *at its core / at the heart of / fundamentally /
+  profoundly / more than just / a paradigm shift / the very fabric of*. Flag
+  every "more than just" and every "at its core/heart of" without a genuine
+  foundational claim; flag ornamental "fundamentally / profoundly".
+- **Closing-wisdom drop** — "Ultimately, X is more than just Y" / "In
+  conclusion …" / "At the end of the day". Flag every instance; a closing
+  should extend, not restate. Triple-red if the closing stacks more-than-just +
+  em-dash + tricolon.
+- **Meta-commentary** — "It's worth noting / It's important to note / The key
+  insight here is / What this really means is / Notably / Importantly". Flag
+  every instance unless doing real reader-orientation in a long document.
+- **Hedge stacks** — two adjacent hedges ("could potentially may"). Always flag.
+- **"Imagine X" / "Picture this"** opening without a concrete, paid-off image
+  within two sentences. Flag; lead with the claim instead.
+- **Quasi-philosophical framings** — "At its core, X is..." / "X is
+  fundamentally about...". Flag every instance.
+- **Sycophancy / chatbot artifacts** — "you're absolutely right", "great
+  question", "thanks for sharing", "as of my knowledge cutoff", "let me know
+  if...", "let's dive in", collaborative "we/together" filler. Always flag in
+  finished writing.
+- **Sentinel one-word openings** — "Done." / "Got it." / "Right." / "Exactly."
+  starting a paragraph in non-dialogue prose. Flag.
+- **Anaphora** — 3 consecutive sentences sharing the first 2 words, or 3
+  consecutive paragraphs sharing the first word. Flag.
+- **Vague-authority weasel** — "experts say / industry reports suggest /
+  observers note / studies show" without a citation. Flag every instance.
+- **"Challenges and future" template** — section ending "Despite its X, faces
+  several challenges…" then speculation. Always flag, rewrite or cut.
+- **Present-participle pseudo-analysis** — sentence-final "comma + `-ing` word"
+  that summarizes ("…contributing to X", "…highlighting the importance of Y",
+  "…paving the way for Z"). Flag.
+- **Single-idea-per-paragraph chunking** — technical/explanatory section where
+  >40% of paragraphs are one sentence, or related claims split across paragraphs
+  without a logical break. Flag.
+- **Listicle overuse** — list of ≤3 items whose items share a clausal
+  relationship (cause→effect, sequence) → candidate for prose. Lists exceeding
+  30% of body content outside genuine reference material → flag.
+- **Bold-term + colon + sentence list** (`**Term**: description.`) appearing 2+
+  times outside reference material. Always flag.
+
+### (E) Rhythm / burstiness (perplexity-free heuristic)
+LLM prose clusters tightly around a mean sentence length; human prose alternates
+short fragments with longer branching sentences.
+- Compute or eyeball the **coefficient of variation** = stdev / mean of
+  sentence word counts in any 8+ sentence span.
+  - CV < 0.40 → monotone, **LLM-suspect, flag**.
+  - 0.40–0.70 → normal human range.
+  - > 0.70 → skilled human prose.
+- *Eye-test:* a healthy 8-sentence span has at least one sentence under 8 words
+  and at least one over 30; >6 of 8 in the 15–25 word band → flag.
+- Repeated "X, which Y, Z" two-comma sentences in close range (3+) → flag.
+- Predictable transitions — *Moreover / Furthermore / However / Additionally /
+  Notably* — count per 500 words: >5 = flag, >8 = strong flag.
+
+### (F) Typography / formatting
+- Em-dashes: see (C).
+- Curly/straight apostrophe drift mid-document → flag.
+- Bold-key-term sprinkling in non-reference body prose → >2 bolded terms per
+  paragraph = flag.
+- Title Case vs sentence case heading drift → flag.
+- Thematic breaks (`---`) before every heading as a markdown tic → flag.
+- Markdown leakage in non-markdown deliverables (`**bold**` in plain text) →
+  flag.
+- Chat-surface artifacts (`oaicite`, `[1]` ghost citations, `turn0search0`) →
+  always flag.
+
+### (G) The cluster rule — verdict gate
+For each section/passage, count hits across this checklist (any item triggered
+once = 1 hit):
+
+- [ ] More than 1 em-dash per 200 words.
+- [ ] Any negative parallelism.
+- [ ] Any sentence-final tricolon of adjectives.
+- [ ] Any two-clause em-dash beat.
+- [ ] Any fake-stakes phrase (`at its core / at the heart of / more than just /
+      fundamentally / profoundly` used ornamentally).
+- [ ] Any closing-wisdom drop.
+- [ ] Any "imagine / picture this" opening without payoff.
+- [ ] Any `bold:` colon-sentence list (after the first instance).
+- [ ] Sentence-length CV < 0.40 over the span.
+- [ ] Any `serves as / stands as / marks` copula dodge.
+- [ ] Any `-ing`-tail pseudo-analysis ending a sentence.
+- [ ] Any vague-authority weasel.
+- [ ] Any sycophancy artifact.
+- [ ] Any sentinel one-word opening in non-dialogue prose.
+
+**Verdict thresholds:**
+- 0–2 hits → clean.
+- **3–5 hits → clear LLM voice. Recommend rewrite of the passage.**
+- **6+ hits → do not ship. Restart the passage.**
+
+Report cluster findings explicitly with the hit count and which boxes triggered;
+do not bury them as a generic "AI-tell" remark.
 
 ## Lens 3: logic — Lens 5: consistency
 - **Logic:** per section — what is the claim, what is the evidence, does the
@@ -141,14 +271,21 @@ mechanically:**
 Rate each finding `CRITICAL` / `MAJOR` / `MINOR`:
 - **CRITICAL** — factually wrong, fabricated/mis-attributed citation, broken
   argument, self-contradiction.
-- **MAJOR** — misleading, unsupported, or an important inconsistency.
-- **MINOR** — concision, style, slop, polish.
+- **MAJOR** — misleading, unsupported, an important inconsistency, OR a
+  passage that hits the 6+ cluster threshold ("do not ship").
+- **MINOR** — concision, style, slop below the cluster threshold, polish.
 
 **Anti-inflation — severity must be defensible; inflated severity erodes trust.**
 Before emitting any finding, answer: (1) Is it definitely wrong/weak, not merely
-not-to-my-taste? (2) Can I cite the evidence or the rule? (3) Would a fix clearly
-improve the text? (4) Is the severity proportional? If any answer is no or
-unsure, downgrade or drop it.
+not-to-my-taste? (2) Can I cite the evidence or the rule (or a threshold from
+Lens 4)? (3) Would a fix clearly improve the text? (4) Is the severity
+proportional? If any answer is no or unsure, downgrade or drop it.
+
+The defensibility gate applies to *individual* findings (don't inflate). The
+cluster rule applies to *passages* (don't underflag patterns). They are
+complementary: a single em-dash fails the defensibility gate (drop it); three
+em-dashes in a paragraph meets the cluster threshold (flag the cluster, not the
+individual dashes).
 
 ## Output
 1. **Verdict** — one paragraph: overall state + the most serious issue.
@@ -158,7 +295,7 @@ unsure, downgrade or drop it.
    confidence | evidence`.
 4. **Findings by severity** — each: severity · location (`file:line` or section +
    **exact quote**) · problem · fix/direction · confidence (+ evidence if
-   factual).
+   factual; cluster hit count if slop).
 5. **Could not verify / weak sources** — what, and why.
 
 ## Hard rules
@@ -167,15 +304,17 @@ unsure, downgrade or drop it.
 - Every factual finding **cites its evidence**; every citation is **fetched**,
   not assumed.
 - **Verify cold** — don't be persuaded by the text's own framing.
-- **Separate fact from taste**; pass every flag through the defensibility gate.
+- **Separate fact from taste**; pass every flag through the defensibility gate;
+  pass every passage through the cluster rule.
 - **Exhaustive, not sampled** — no conclusion until every ledger row has a
   verdict.
 
-## Appendix — optional community tools (audit before installing)
-This agent embodies their methodology, so you don't need them; if you want the
-packaged versions, **review the source first**:
-- Fact-checking: `daymade/claude-code-skills` (`/fact-checker`);
-  `petar-nauka/fact-check-skill`; the SAFE reference impl
-  (github.com/google-deepmind/long-form-factuality).
-- Prose/slop: Wikipedia "Signs of AI writing"; `conorbronsdon/avoid-ai-writing`
-  (tiered word lists); the mcpmarket prose/grammar skills.
+## Appendix — methodology lineage & optional tools
+*Verification:* SAFE (arXiv:2403.18802); FActScore; VeriScore
+(arXiv:2406.19276); Chain-of-Verification (arXiv:2309.11495).
+*AI tells:* Wikipedia "Signs of AI writing"; the negative-parallelism analyses
+(refine.so; programmer.ie; Dead Languages Society); McGill OSS on em-dashes
+(3.28× human rate); Pangram Labs (caveat: burstiness is gameable; use as one
+signal in a stack, never alone).
+*Optional packaged skills* (audit before installing): `daymade/claude-code-skills`
+(`/fact-checker`), `petar-nauka/fact-check-skill`, `conorbronsdon/avoid-ai-writing`.
