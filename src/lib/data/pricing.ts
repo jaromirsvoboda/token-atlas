@@ -63,7 +63,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
   { id: 'gpt-5', name: 'GPT-5', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 1.25, outputPerM: 10 },
   { id: 'gpt-5-mini', name: 'GPT-5 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.25, outputPerM: 2 },
   { id: 'gpt-5-nano', name: 'GPT-5 nano', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.05, outputPerM: 0.4 },
-  { id: 'gpt-4.1', name: 'GPT-4.1', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2, outputPerM: 8, note: 'Deprecated: OpenAI API shutdown scheduled 2026-10-23.' },
+  { id: 'gpt-4.1', name: 'GPT-4.1', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2, outputPerM: 8, note: 'gpt-4.1-nano variant scheduled to retire 2026-10-23; the base model is not on OpenAI’s deprecations list as of the verified date.' },
   { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10 },
   { id: 'gpt-4o-mini', name: 'GPT-4o mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.15, outputPerM: 0.6 },
   {

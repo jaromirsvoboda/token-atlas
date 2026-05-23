@@ -20,7 +20,7 @@
     {
       year: '2016',
       title: 'BPE repurposed for translation',
-      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies (~60k merges in their headline English-German setup; 89.5k for English-Russian), solving the rare-word / out-of-vocabulary problem in neural machine translation. Subword tokenization is born.',
+      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies (they tested 59.5k separate-BPE vs 89.5k joint-BPE merges on both EN-DE and EN-RU; joint won), solving the rare-word / out-of-vocabulary problem in neural machine translation. Subword tokenization is born.',
       cite: 'Sennrich et al., ACL 2016 · arXiv:1508.07909',
       url: 'https://arxiv.org/abs/1508.07909',
     },

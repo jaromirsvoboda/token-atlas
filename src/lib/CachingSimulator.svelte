@@ -3,8 +3,9 @@
   import { PRICING_VERIFIED } from './data/pricing'
 
   // §8 companion: a reused prompt prefix is the biggest real-world cost lever.
-  // Cache READ ≈ 0.1× input on both OpenAI and Anthropic; OpenAI caching is
-  // automatic (no write fee), Anthropic is explicit (write 1.25× at 5-min TTL).
+  // Cache READ is model-specific: GPT-4o = 0.5× input (50% off); newer OpenAI
+  // (GPT-5 family) and Anthropic = 0.1× input (90% off). OpenAI caching is
+  // automatic (no write fee); Anthropic is explicit (write 1.25× at 5-min TTL).
   // Multipliers + example GPT-4o rate carry the PRICING_VERIFIED date.
   const RATE = 2.5 // USD per 1M input tokens (GPT-4o)
 
@@ -38,10 +39,11 @@
 <div class="cache">
   <p>
     For prefix-heavy workloads, <strong>prompt caching</strong> can save more
-    than switching to a cheaper model tier. Reading a cached prefix costs about
-    a tenth of a fresh one, so a long system prompt you reuse every call is
-    nearly free after the first. (Savings collapse when the prefix isn’t
-    reused, or when the 5-minute cache TTL expires between calls.)
+    than switching to a cheaper model tier. Reading a cached prefix costs 10–50%
+    of a fresh one depending on model (Anthropic and newer OpenAI models charge
+    ~10%; GPT-4o, this simulator’s example rate, charges 50%). Savings collapse
+    when the prefix isn’t reused, or when the cache TTL expires between calls
+    (5 min on Anthropic; 5–10 min idle on OpenAI).
   </p>
 
   <div class="controls">
@@ -77,7 +79,9 @@
     Cache reads run at 0.5× input (50% off) on GPT-4o, the example rate below;
     newer OpenAI models like GPT-5 drop that to ~0.1× (90% off), the same range
     as Anthropic. OpenAI applies caching automatically; Anthropic charges a
-    one-time write (1.25× at the 5-minute TTL). The cache key <em>is the token
+    one-time write (1.25× at the 5-minute TTL). The provider toggle changes the
+    caching mechanics only; the per-token rate stays at GPT-4o’s for
+    comparability across the two columns. The cache key <em>is the token
     sequence</em>, so tokenization defines what can be cached, and changing
     tokenizer reshuffles every boundary. Example rate: GPT-4o input, $2.50/1M
     (verified {PRICING_VERIFIED}).
