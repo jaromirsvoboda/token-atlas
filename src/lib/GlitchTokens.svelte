@@ -11,6 +11,7 @@
 </script>
 
 <div class="museum">
+  <p class="plate-head" aria-hidden="true">Plate VII · Specimen catalog</p>
   <p data-testid="glitch-mechanism" class="mechanism">
     At the edges of the map: tokens the model can’t read. A string can appear
     often enough in the <em>tokenizer’s</em> training corpus to earn its own
@@ -23,8 +24,8 @@
     result reverses for GPT-2 XL.)
   </p>
 
-  <div class="grid">
-    {#each GLITCH_TOKENS as g (g.gpt2Id)}
+  <div class="grid" aria-label="Specimens">
+    {#each GLITCH_TOKENS as g, i (g.gpt2Id)}
       <button
         type="button"
         class="specimen"
@@ -32,6 +33,7 @@
         data-testid={`specimen-${g.gpt2Id}`}
         onclick={() => (selected = g)}
       >
+        <span class="specimen-tag" aria-hidden="true">№ {String(i + 1).padStart(2, '0')}</span>
         <span class="specimen-name">{g.display}</span>
         <span class="specimen-id">GPT-2 · {g.gpt2Id}</span>
       </button>
@@ -73,50 +75,94 @@
 </div>
 
 <style>
-  /* Specimen-catalog feel — "sea monsters at the edge of the map." */
+  /* Specimen-catalog feel — "sea monsters at the edge of the map." Plate
+   * header + cabinet of dashed-rust drawers, with each "specimen" pinned by
+   * its serial number, in the field-naturalist's-handbook spirit. */
+  .plate-head {
+    font-family: var(--display, serif);
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+    margin: 0 0 0.6rem;
+  }
   .mechanism {
     line-height: 1.6;
   }
   .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
     gap: 0.5rem;
     margin: 1.2rem 0;
   }
   .specimen {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.15rem;
     text-align: left;
-    padding: 0.5rem 0.6rem;
-    border: 1px solid var(--line);
-    border-radius: 5px;
+    padding: 0.55rem 0.7rem 0.6rem;
+    border: 1px dashed var(--line);
+    border-radius: 2px;
     background: var(--parchment-light);
     color: inherit;
     cursor: pointer;
+    transition:
+      border-color 90ms ease-out,
+      box-shadow 90ms ease-out;
+  }
+  .specimen:hover {
+    border-color: var(--rust-soft);
   }
   .specimen.selected {
+    border-style: solid;
     border-color: var(--rust);
-    box-shadow: 0 0 0 1px var(--rust);
+    background: var(--parchment);
+    box-shadow:
+      inset 0 0 0 1px var(--parchment-light),
+      inset 0 0 0 2px var(--rust);
+  }
+  /* The serial-number tag pinned in the top-right of each drawer, the way
+   * a museum catalog labels its specimens. */
+  .specimen-tag {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.4rem;
+    font-family: var(--hand, serif);
+    font-style: italic;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
   }
   .specimen-name {
     font-family: var(--mono, monospace);
     font-size: 0.82rem;
     word-break: break-all;
+    margin-right: 2.4rem; /* clear the serial tag */
   }
   .specimen-id {
     font-size: 0.72rem;
     color: var(--ink-soft);
+    font-variant-numeric: tabular-nums lining-nums;
   }
   .detail {
     border: 1px solid var(--line);
     border-left: 3px solid var(--rust);
-    border-radius: 5px;
-    padding: 0.8rem 1rem;
+    border-radius: 2px;
+    padding: 0.9rem 1.1rem 1rem;
+    background: var(--parchment-light);
+    /* Double-rule inset, matching the cartouche treatment. */
+    box-shadow:
+      inset 0 0 0 1px var(--parchment-light),
+      inset 0 0 0 2px var(--line);
   }
   .detail h3 {
     font-family: var(--display, serif);
+    font-size: 1.1rem;
+    letter-spacing: 0.03em;
     margin: 0 0 0.6rem;
+    font-feature-settings: 'lnum' 1;
   }
   .detail p {
     line-height: 1.55;
@@ -138,6 +184,8 @@
     font-size: 0.82rem;
     line-height: 1.5;
     margin-top: 1.2rem;
+    font-style: italic;
+    color: var(--ink-soft);
   }
   .muted {
     color: var(--ink-soft);

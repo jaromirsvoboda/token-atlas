@@ -16,6 +16,7 @@
   import CachingSimulator from './lib/CachingSimulator.svelte'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
+  import MapLegend from './lib/MapLegend.svelte'
 </script>
 
 <main class="atlas">
@@ -23,6 +24,8 @@
     <h1>Token Atlas</h1>
     <p class="subtitle">An interactive map of how language models read text.</p>
   </header>
+
+  <MapLegend />
 
   <article>
     <section id="strawberry" data-testid="section-strawberry">
