@@ -1,17 +1,19 @@
 // Single source of truth for shipped imagery provenance. Every image under
-// /public/imagery/ has an entry here with the verbatim license text from the
-// source page, the date of the license check, and a courtesy attribution line
-// (used by Plate.svelte and rendered in full by Credits.svelte at the page
-// foot). Verbatim quotes are mandatory per the editorial standard
+// /public/imagery/ is covered by exactly one entry here. One entry per
+// LICENSE HERITAGE — when several files share the same source-work and the
+// same license tag (e.g. the seven Carta Marina sea-creature crops), they
+// belong in a single entry with a multi-element `srcs` array; that's cleaner
+// for the page-foot audit list and avoids restating the same license quote.
+// Verbatim quotes are mandatory per the editorial standard
 // (research/editorial/README.md); paraphrasing license language is exactly
 // the failure mode that strips a project of its rights chain.
 
 export interface ImageCredit {
-  /** Path-from-root used in <img src="…">. */
-  src: string
+  /** All paths-from-root that share this license entry (one or more). */
+  srcs: readonly string[]
   /** Original work: creator, title, year. */
   work: string
-  /** Source-institution / repository the file was obtained from. */
+  /** Source-institution / repository the file(s) were obtained from. */
   source: string
   /** URL of the source page where the license was checked. */
   sourceUrl: string
@@ -27,7 +29,7 @@ export interface ImageCredit {
 
 export const IMAGE_CREDITS: readonly ImageCredit[] = [
   {
-    src: '/imagery/compass-rose-1607.svg',
+    srcs: ['/imagery/compass-rose-1607.svg'],
     work: 'Compass rose, redrawn after John Norden (1607)',
     source: 'Wikimedia Commons (user: Lordoftheloch, 2010)',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Compass_rose_1607.svg',
@@ -38,7 +40,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
     courtesy: 'Compass rose after Norden (1607). CC0 via Wikimedia Commons.',
   },
   {
-    src: '/imagery/amman-buchdrucker.webp',
+    srcs: ['/imagery/amman-buchdrucker.webp'],
     work: 'Jost Amman, Der Buchdrucker, from Das Ständebuch (1568)',
     source: 'Wikimedia Commons',
     sourceUrl: 'https://commons.wikimedia.org/wiki/File:Buchdrucker-1568.png',
@@ -50,7 +52,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       'Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain.',
   },
   {
-    src: '/imagery/lenox-dragons.webp',
+    srcs: ['/imagery/lenox-dragons.webp'],
     work: 'Hunt-Lenox Globe, “HC SVNT DRACONES” detail (c. 1510)',
     source:
       'Rare Book Division, The New York Public Library (NYPL Digital Collections)',
@@ -64,16 +66,28 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       'Detail from the Hunt-Lenox Globe (c. 1510), Rare Book Division, The New York Public Library. CC0.',
   },
   {
-    src: '/imagery/carta-marina-serpent.jpeg',
-    work: 'Sea-serpent detail from Olaus Magnus, Carta Marina (Venice, 1539)',
-    source: 'Wikimedia Commons',
+    // Seven sea-creature crops used as the §7 specimen bestiary, all from
+    // the same source-work and license-heritage (Olaus Magnus 1539, PD-old).
+    srcs: [
+      '/imagery/cm-flyfish.jpg',
+      '/imagery/cm-leviathan.jpg',
+      '/imagery/cm-orca.jpg',
+      '/imagery/cm-swordfish.jpg',
+      '/imagery/carta-marina-serpent.jpeg',
+      '/imagery/cm-seapig.jpg',
+      '/imagery/cm-blusen.webp',
+    ],
+    work:
+      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539) — seven specimens paired with the §7 glitch-token bestiary.',
+    source:
+      'Wikimedia Commons (Category:Details of Carta marina (Magnus))',
     sourceUrl:
-      'https://commons.wikimedia.org/wiki/File:Carta_Marina_(sea_serpent).jpeg',
+      'https://commons.wikimedia.org/wiki/Category:Details_of_Carta_marina_(Magnus)',
     license: 'PD-old (life + 100)',
     licenseQuote:
-      'This work is in the public domain in its country of origin and other countries and areas where the copyright term is the author’s life plus 100 years or fewer. This file has been identified as being free of known restrictions under copyright law, including all related and neighboring rights.',
+      'The author died in 1557, so this work is in the public domain in its country of origin and other countries and areas where the copyright term is the author’s life plus 100 years or fewer. This work is in the public domain in the United States because it was published (or registered with the U.S. Copyright Office) before January 1, 1931.',
     licenseVerified: '2026-05-24',
     courtesy:
-      'Sea-serpent detail from Olaus Magnus, Carta Marina (1539). Public domain.',
+      'Sea-creature crops from Olaus Magnus, Carta Marina (1539). Public domain.',
   },
 ]

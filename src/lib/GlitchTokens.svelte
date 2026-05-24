@@ -34,8 +34,17 @@
         onclick={() => (selected = g)}
       >
         <span class="specimen-tag" aria-hidden="true">№ {String(i + 1).padStart(2, '0')}</span>
+        <img
+          class="specimen-monster"
+          src={g.monsterSrc}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+        />
         <span class="specimen-name">{g.display}</span>
         <span class="specimen-id">GPT-2 · {g.gpt2Id}</span>
+        <span class="specimen-monster-caption">{g.monsterCaption}</span>
       </button>
     {/each}
   </div>
@@ -111,6 +120,33 @@
     transition:
       border-color 90ms ease-out,
       box-shadow 90ms ease-out;
+  }
+  /* The paired Carta Marina sea-creature, framed inside the specimen drawer
+   * like a museum-catalog plate. Mix-blend-mode multiply tones the scan's
+   * white paper into the parchment field; the dark-mode rule in app.css
+   * invert+sepias for the lantern-light theme. */
+  .specimen-monster {
+    display: block;
+    width: 100%;
+    height: 60px;
+    object-fit: contain;
+    margin: 0.15rem 0 0.4rem;
+    mix-blend-mode: multiply;
+    /* Override inheriting the dashed border from .specimen — image has no
+     * meaningful crop to frame. */
+  }
+  @media (prefers-color-scheme: dark) {
+    .specimen-monster {
+      filter: invert(0.92) sepia(0.3) hue-rotate(-10deg);
+      mix-blend-mode: screen;
+    }
+  }
+  .specimen-monster-caption {
+    font-family: var(--hand, serif);
+    font-style: italic;
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    margin-top: 0.1rem;
   }
   .specimen:hover {
     border-color: var(--rust-soft);

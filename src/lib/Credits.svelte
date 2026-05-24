@@ -14,7 +14,7 @@
     without leaving the document.
   </p>
   <ol>
-    {#each IMAGE_CREDITS as c (c.src)}
+    {#each IMAGE_CREDITS as c (c.srcs[0])}
       <li>
         <p class="work">
           <strong>{c.work}</strong>
@@ -22,6 +22,9 @@
         <p class="meta">
           <a href={c.sourceUrl} target="_blank" rel="noreferrer">{c.source}</a>
           · {c.license} · verified {c.licenseVerified}
+          {#if c.srcs.length > 1}
+            · <span class="filecount">{c.srcs.length} files</span>
+          {/if}
         </p>
         <blockquote>“{c.licenseQuote}”</blockquote>
       </li>
@@ -92,6 +95,10 @@
     margin: 0 0 0.4rem;
     font-size: 0.82rem;
     color: var(--ink-soft);
+  }
+  .filecount {
+    font-variant-numeric: tabular-nums lining-nums;
+    font-style: italic;
   }
   blockquote {
     margin: 0;

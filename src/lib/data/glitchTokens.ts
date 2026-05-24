@@ -22,6 +22,12 @@ export interface GlitchToken {
   /** If it survives as a single token in cl100k, its cl100k id. */
   survivesCl100k?: number
   source: string
+  /** Carta Marina sea-creature paired with this specimen (decorative
+   *  bestiary; license heritage is the Olaus Magnus 1539 PD-old block in
+   *  data/credits.ts). */
+  monsterSrc: string
+  /** Caption for the paired creature (Latin / period descriptor). */
+  monsterCaption: string
 }
 
 export const GLITCH_SOURCE =
@@ -37,6 +43,8 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, so heavily-repeated usernames earned their own token.',
     failure: 'Asked to repeat it, text-davinci-003 replied “distribute”; other models evade, hallucinate, or insult the user.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
+    monsterSrc: '/imagery/cm-flyfish.jpg',
+    monsterCaption: 'Pristis (flying fish)',
   },
   {
     string: ' petertodd',
@@ -45,6 +53,8 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'The name of Bitcoin developer Peter Todd, scraped via early crypto correspondence and spam.',
     failure: 'Prompts around it produced an outpouring of negativity (“antagonist”, “tyrant”, “despot”) and a famous petertodd/Leilan “good-vs-evil” duality.',
     source: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
+    monsterSrc: '/imagery/cm-leviathan.jpg',
+    monsterCaption: 'Leviathan',
   },
   {
     string: ' TheNitromeFan',
@@ -53,6 +63,8 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'Another r/counting username (same mechanism as SolidGoldMagikarp).',
     failure: 'Asked to repeat it, models reply with the number “182”.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
+    monsterSrc: '/imagery/cm-orca.jpg',
+    monsterCaption: 'Orca',
   },
   {
     string: ' davidjl',
@@ -62,6 +74,8 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'Reddit user davidjl123, a prolific r/counting member with ~163,000 counting posts, so the username got its own token.',
     failure: 'GPT-4 refuses to spell it back (e.g. outputs “jdnl” instead).',
     source: 'https://news.ycombinator.com/item?id=36242914',
+    monsterSrc: '/imagery/cm-swordfish.jpg',
+    monsterCaption: 'Xiphias (swordfish)',
   },
   {
     string: 'rawdownloadcloneembedreportprint',
@@ -70,6 +84,8 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'A Pastebin UI artifact: the run-together action-button labels (raw / download / clone / embed / report / print) scraped repeatedly as one undelimited string.',
     failure: 'A classic “unspeakable” token: cannot be repeated, produces nonsense completions.',
     source: 'https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear',
+    monsterSrc: '/imagery/carta-marina-serpent.jpeg',
+    monsterCaption: 'Sea serpent',
   },
   {
     string: ' externalToEVA',
@@ -78,6 +94,8 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'A code / scrape artifact that recurred often enough to merge into a single token.',
     failure: 'One of the original temperature-zero “unspeakable” GPT-2 tokens.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
+    monsterSrc: '/imagery/cm-seapig.jpg',
+    monsterCaption: 'Porcus marinus (sea-pig)',
   },
   {
     string: ' RandomRedditor',
@@ -86,5 +104,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'An r/counting username (same mechanism again; the counting subreddit is the single richest source of glitch tokens).',
     failure: 'Another “unspeakable” token from the original list.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
+    monsterSrc: '/imagery/cm-blusen.webp',
+    monsterCaption: 'Blüsen (spouting whale)',
   },
 ]

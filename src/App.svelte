@@ -124,11 +124,6 @@
         height={253}
       />
       <GlitchTokens />
-      <Plate
-        mode="ornament"
-        src="/imagery/carta-marina-serpent.jpeg"
-        alt="Sea serpent illustrated on Olaus Magnus’s Carta Marina (1539)."
-      />
     </section>
 
     <section id="cost" data-testid="section-cost">
