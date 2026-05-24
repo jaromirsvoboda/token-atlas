@@ -104,6 +104,15 @@
         The same sentence costs far more tokens in some languages than others:
         a hidden surcharge on non-English text, in both money and context.
       </p>
+      <Plate
+        mode="hero"
+        src="/imagery/berghaus-sprachen-1892.webp"
+        alt="An 1892 thematic world map titled Die Sprachen der Erde bis um 1890, showing the global distribution of languages in coloured regions across an elliptical world projection, surrounded by eight inset maps of language-dense regions."
+        caption="Die Sprachen der Erde bis um 1890. Heinrich Berghaus &amp; Georg Gerland, 1892: the first atlas plate attempting a single-sheet survey of every language on Earth. Note the lopsidedness — dense Indo-European detail across Europe, sweeping unsegmented blocks for Africa and inner Asia. Tokenizers inherit the same skew: the languages spoken loudest in 19th-century print are the ones spoken cheapest in 2026 tokens."
+        credit="Polona / Biblioteka Jagiellońska. Public domain."
+        width={1600}
+        height={1121}
+      />
       <MultilingualTax />
     </section>
 
