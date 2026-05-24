@@ -3,36 +3,37 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import SpellItOut from './SpellItOut.svelte'
 
 describe('SpellItOut (§1 companion)', () => {
-  it('counts the target letter across the phrase (3 strawberries → 9 r’s)', async () => {
-    const { findByTestId } = render(SpellItOut)
-    await waitFor(() => expect(findByTestId('letter-count')).resolves.toBeTruthy())
-    const c = await findByTestId('letter-count')
-    expect(c.textContent).toContain('9')
-  })
-
-  it('renders the word as tokens, with R-bearing tokens highlighted', async () => {
-    const { findByTestId } = render(SpellItOut)
-    const split = await findByTestId('spell-split')
-    await waitFor(() => {
-      expect(split.querySelectorAll('.chip').length).toBeGreaterThan(1)
-      expect(split.querySelectorAll('.chip--hit').length).toBeGreaterThan(0)
+  it('renders one chip row per input line (3 contexts by default)', async () => {
+    const { findAllByTestId } = render(SpellItOut)
+    await waitFor(async () => {
+      const rows = await findAllByTestId('spell-line')
+      expect(rows.length).toBe(3)
     })
   })
 
-  it('spelling it out makes each character its own token (more tokens)', async () => {
-    const { getByTestId, findByTestId } = render(SpellItOut)
-    const split = await findByTestId('spell-split')
-    await waitFor(() =>
-      expect(split.querySelectorAll('.chip').length).toBeGreaterThan(1),
-    )
-    const before = split.querySelectorAll('.chip').length
-    await fireEvent.click(getByTestId('spell-toggle'))
-    await waitFor(() =>
-      expect(split.querySelectorAll('.chip').length).toBeGreaterThan(before),
-    )
+  it('the leading-space line tokenizes to a single chip (the famous #73700)', async () => {
+    const { findAllByTestId } = render(SpellItOut)
+    await waitFor(async () => {
+      const rows = await findAllByTestId('spell-line')
+      // Default line order: 0 = ` strawberry` (leading-space, the single-token
+      // #73700), 1 = `"strawberry"` (quoted), 2 = `,strawberry`. Row 0 is the
+      // famous single-token case; opens the demo so the connection to
+      // StrawberryHook's #73700 hero is immediate.
+      expect(rows[0].querySelectorAll('.chip').length).toBe(1)
+    })
   })
 
-  it('reconciles the one-token hook with the multi-token split (leading space, #73700)', () => {
+  it('the quoted and comma-prefix lines split into multiple chips', async () => {
+    const { findAllByTestId } = render(SpellItOut)
+    await waitFor(async () => {
+      const rows = await findAllByTestId('spell-line')
+      // Quoted: "|str|aw|berry|" = 5 chips. Comma-prefix: ,str|aw|berry = 3.
+      expect(rows[1].querySelectorAll('.chip').length).toBeGreaterThan(1)
+      expect(rows[2].querySelectorAll('.chip').length).toBeGreaterThan(1)
+    })
+  })
+
+  it('reconciles the one-token hook with the multi-token splits (leading space, #73700)', () => {
     const { container } = render(SpellItOut)
     const txt = container.textContent ?? ''
     expect(txt).toMatch(/leading space/i)
@@ -43,5 +44,19 @@ describe('SpellItOut (§1 companion)', () => {
     const { getByTestId } = render(SpellItOut)
     const note = getByTestId('spell-note').textContent ?? ''
     expect(note).toMatch(/arXiv/i)
+  })
+
+  it('re-tokenizes live as the phrase is edited (row count tracks line count)', async () => {
+    const { getByTestId, findAllByTestId } = render(SpellItOut)
+    await waitFor(async () => {
+      const rows = await findAllByTestId('spell-line')
+      expect(rows.length).toBe(3)
+    })
+    const textarea = getByTestId('spell-word') as HTMLTextAreaElement
+    await fireEvent.input(textarea, { target: { value: 'hello\nworld' } })
+    await waitFor(async () => {
+      const rows = await findAllByTestId('spell-line')
+      expect(rows.length).toBe(2)
+    })
   })
 })
