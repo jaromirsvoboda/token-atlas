@@ -3,7 +3,14 @@
 
   // §1 companion: make the "why can't it count the R's" failure tangible, then
   // show it's recoverable (spell it out → counting becomes trivial).
-  let word = $state('strawberry')
+  //
+  // Default carries THREE instances of `strawberry` in three different contexts
+  // (quoted, leading-space, comma-prefixed). The point is the same word coming
+  // out as three different chip patterns, driving home that what surrounds a
+  // word changes how it gets tokenized. Without this multi-context default the
+  // section reads as "strawberry splits into 3 subwords" and the context-
+  // sensitivity point lives only in the prose, not in the demonstration.
+  let word = $state('"strawberry" strawberry,strawberry')
   let letter = $state('r')
   let spelled = $state(false)
 
@@ -35,16 +42,17 @@
 
 <div class="spell">
   <p>
-    So is <strong>strawberry</strong> one token or several? Both, depending on
-    the leading space. <code>␣strawberry</code>, exactly as it sits in the
-    sentence above, is the single token #73700; the bare word on its own splits
-    into the subwords below. That leading space is its own tokenization quirk.
-    Either way, the individual letters stay buried <em>inside</em> chunks the
-    model treats as atomic. Pick a word and a letter and see:
+    So is <strong>strawberry</strong> one token or several? Both. Which one
+    depends on what’s around it: the same letters get re-cut into different
+    chunks. <code>␣strawberry</code>, with a leading space, is the single
+    token #73700; wrap it in quotes and the same word splits into the subwords
+    below; put a comma in front and it splits yet again. The individual
+    letters stay buried <em>inside</em> the chunks the model treats as atomic.
+    Edit the phrase, pick a letter, and watch the boundaries shift:
   </p>
 
   <div class="controls">
-    <label>word <input data-testid="spell-word" bind:value={word} /></label>
+    <label>phrase <input data-testid="spell-word" bind:value={word} /></label>
     <div class="letters">
       letter:
       {#each uniqueLetters as l (l)}
@@ -100,6 +108,8 @@
   .controls input {
     font: inherit;
     padding: 0.3rem 0.5rem;
+    min-width: 18rem;
+    max-width: 100%;
   }
   .letters {
     display: flex;

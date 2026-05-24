@@ -3,11 +3,11 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import SpellItOut from './SpellItOut.svelte'
 
 describe('SpellItOut (§1 companion)', () => {
-  it('counts the target letter in the word (strawberry has 3 r’s)', async () => {
+  it('counts the target letter across the phrase (3 strawberries → 9 r’s)', async () => {
     const { findByTestId } = render(SpellItOut)
     await waitFor(() => expect(findByTestId('letter-count')).resolves.toBeTruthy())
     const c = await findByTestId('letter-count')
-    expect(c.textContent).toContain('3')
+    expect(c.textContent).toContain('9')
   })
 
   it('renders the word as tokens, with R-bearing tokens highlighted', async () => {
