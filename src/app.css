@@ -89,6 +89,32 @@ body {
   position: relative;
 }
 
+/* Compass rose tucked into the top-right corner of the masthead — the
+ * front-matter ornament of a printed atlas. Hidden on narrow phones where
+ * it would crowd the title. */
+.masthead .compass {
+  position: absolute;
+  top: 0.1rem;
+  right: 0;
+  width: 3.2rem;
+  height: auto;
+  opacity: 0.7;
+  /* Tone the line-art to ink rather than pure black. */
+  mix-blend-mode: multiply;
+}
+@media (prefers-color-scheme: dark) {
+  .masthead .compass {
+    filter: invert(0.9) sepia(0.3);
+    mix-blend-mode: screen;
+    opacity: 0.85;
+  }
+}
+@media (max-width: 520px) {
+  .masthead .compass {
+    display: none;
+  }
+}
+
 /* Centered fleuron interrupting the double-rule under the masthead — a
  * typical 19th-century title-page touch. */
 .masthead::after {

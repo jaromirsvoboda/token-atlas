@@ -16,10 +16,20 @@
   import CachingSimulator from './lib/CachingSimulator.svelte'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
+  import Plate from './lib/Plate.svelte'
+  import Credits from './lib/Credits.svelte'
 </script>
 
 <main class="atlas">
   <header class="masthead">
+    <img
+      class="compass"
+      src="/imagery/compass-rose-1607.svg"
+      alt=""
+      aria-hidden="true"
+      width="56"
+      height="56"
+    />
     <h1>Token Atlas</h1>
     <p class="subtitle">An interactive map of how language models read text.</p>
   </header>
@@ -52,6 +62,15 @@
         tokenizers; see §2) and repeatedly fuses the most frequent adjacent
         pair. Scrub through it building a vocabulary from scratch.
       </p>
+      <Plate
+        mode="hero"
+        src="/imagery/amman-buchdrucker.webp"
+        alt="Sixteenth-century woodcut of a printer in his workshop selecting individual metal letters from a type case and assembling them on a composing stick."
+        caption="The compositor builds words letter by letter from a tray of metal type, much as a tokenizer learns to merge bytes into ever-larger subword units."
+        credit="Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain."
+        width={600}
+        height={702}
+      />
       <BpeAnimation />
       <FourAlgorithms />
     </section>
@@ -95,7 +114,21 @@
         but never trained into the model, and the model cannot read its own
         alphabet there.
       </p>
+      <Plate
+        mode="hero"
+        src="/imagery/lenox-dragons.webp"
+        alt="Detail of the Hunt-Lenox Globe (c. 1510) showing the inscription HC SVNT DRACONES (“here be dragons”) along the eastern coast of Asia."
+        caption="The Hunt-Lenox Globe (c. 1510): the only surviving historical map known to bear the literal inscription HC SVNT DRACONES at the edge of the known world."
+        credit="NYPL Rare Book Division. CC0."
+        width={365}
+        height={253}
+      />
       <GlitchTokens />
+      <Plate
+        mode="ornament"
+        src="/imagery/carta-marina-serpent.jpeg"
+        alt="Sea serpent illustrated on Olaus Magnus’s Carta Marina (1539)."
+      />
     </section>
 
     <section id="cost" data-testid="section-cost">
@@ -119,5 +152,7 @@
       <FrontierTimeline />
       <ByteVsSubword />
     </section>
+
+    <Credits />
   </article>
 </main>
