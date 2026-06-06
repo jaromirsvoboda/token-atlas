@@ -6,6 +6,9 @@ import { svelteTesting } from '@testing-library/svelte/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [svelte(), svelteTesting()],
+  preview: {
+    allowedHosts: true,
+  },
   build: {
     // The per-tokenizer data tables are intentionally large but lazy-loaded
     // (their own chunks, fetched on first use) — the initial bundle is ~21 KB
