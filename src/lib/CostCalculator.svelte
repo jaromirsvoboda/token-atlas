@@ -121,9 +121,12 @@
       <strong>≈ estimated.</strong> Anthropic and Google publish no tokenizer you
       can run in the browser, and counting tokens through their APIs would mean a
       network call, which this page never makes. Those counts use OpenAI’s
-      o200k tokenizer as a stand-in, so treat them as ballpark, not exact. (The
-      real figures can differ by 10–35%, especially for non-English text.) OpenAI
-      and Llama counts are exact: those tokenizers ship with the page.
+      o200k tokenizer as a stand-in, so treat them as ballpark, not exact. The
+      gap is real money: Anthropic’s own docs say Claude Opus 4.7 and later use a
+      new tokenizer that can emit <strong>up to 35% more tokens for the same
+      text</strong> — so the bill climbs even when the advertised per-token price
+      hasn’t moved. OpenAI and Llama counts are exact: those tokenizers ship with
+      the page.
     </p>
   {/if}
 
