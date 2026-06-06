@@ -27,13 +27,17 @@
 
 (Runner-up aesthetic, kept as fallback or for the anomalous-tokens section specifically: "muddy field-naturalist's handbook / specimen catalog.")
 
-## Current status (2026-05-20)
+## Current status (2026-06-06)
 
-- Repo created (private), MIT + Node .gitignore in place.
-- **Not yet scaffolded.** First build action: `npm create vite@latest . -- --template svelte-ts`
-- Currently in **Week 0** (learning pre-work): Karpathy's "Let's Build the GPT Tokenizer" video, BPE/SentencePiece paper skims, incumbent tour (tiktokenizer.vercel.app, Xenova playground, context-lab.com demo).
+- **Scaffolded and substantially built.** Svelte 5 + Vite + TS app with **17 interactive sections** wired into `src/App.svelte` (StrawberryHook → SpellItOut → WhatIsAToken → BpeAnimation → FourAlgorithms → TokenizerComparison → NumberTokens → TokenizerInternals → RegexPlayground → VocabTradeoff → MultilingualTax → GlitchTokens → CostCalculator → StructuredTax → CachingSimulator → FrontierTimeline → ByteVsSubword).
+- Tokenizers shipped client-side: `gpt-tokenizer` (gpt2/cl100k/o200k) + `llama3-tokenizer-js`. Claude/Gemini have no faithful client-side tokenizer, so cost rows for them are labeled o200k-proxy **estimates** (see `src/lib/data/pricing.ts`).
+- **Editorial discipline:** a persistent claims ledger lives at `research/editorial/claims-ledger.md` — every factual/citation claim in the prose is tracked with a verbatim-quote verdict. Update it when you change a fact-bearing line.
+- **Pricing is VOLATILE** and tracked separately: `src/lib/data/pricing.ts` carries `PRICING_VERIFIED` (last refresh 2026-06-02, pass #7 — Opus 4.8 / GPT-5.5 / Gemini 3.1 Pro). Re-verify against provider pages before any deploy.
+- Test suite green: `npm run check` (svelte-check) + `npx vitest run` (191 tests across 28 files at last refresh).
+- Aesthetic: cartography pass largely applied (period plates, parchment/ink palette, serif type).
+- **Not yet done / open:** confirm a live deploy target (GitHub Pages / Vercel); at launch, link Karpathy's minbpe issue #11 in the README (anti-embarrassment checkpoint below).
 
-## Build commands (once scaffolded)
+## Build commands
 
 ```bash
 npm install
