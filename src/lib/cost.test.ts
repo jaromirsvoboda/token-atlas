@@ -5,7 +5,7 @@ import { MODEL_PRICES } from './data/pricing'
 
 const gpt4o = MODEL_PRICES.find((m) => m.id === 'gpt-4o')!
 const llama8b = MODEL_PRICES.find((m) => m.id === 'llama-3.1-8b-groq')!
-const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-4-7')!
+const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-4-8')!
 
 describe('estimateCost', () => {
   it('tokens match the model encoding and input cost = tokens/1e6 × rate', async () => {

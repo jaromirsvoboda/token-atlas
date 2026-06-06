@@ -6,8 +6,12 @@ Append claims as `## C-NNN · short title` blocks. Verbatim quotes are
 mandatory in the `quote:` field. Append-only history. Archived entries move
 to the `## Archived` section at the bottom; never delete.
 
-**Status:** populated 2026-05-23 (pass #6). All `[CHANGED]` hunks from
-commit 7637476 entered with fresh verification.
+**Status:** pass #7 on 2026-06-02 (model/pricing refresh + fact-check). Editor
+re-balloted all in-scope prose claims (35 checked, 34/34 verifiable supported);
+one MAJOR over-grouped citation found and fixed (see C-052). Pricing table
+refreshed to the live provider pages: OpenAI GPT-5 trio → GPT-5.5/5.4 family,
+Anthropic Opus 4.7 → 4.8 flagship, Google + Gemini 3.1 Pro (see C-051, C-053).
+Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 
 ---
 
@@ -764,6 +768,35 @@ commit 7637476 entered with fresh verification.
     Page lists gpt-5-chat-latest, gpt-5-codex, gpt-5.1-codex, gpt-5.2-codex, gpt-5.2-chat-latest, gpt-5.3-chat-latest as scheduled for shutdown (Jul-Aug 2026), but NOT bare `gpt-5`. (NB: openai.com/api/pricing headline cards now feature only GPT-5.5 / GPT-5.4 / GPT-5.4-mini, but GPT-5/5-mini/5-nano remain accessible via the API and via secondary pricing trackers.)
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-06-02 pass-7 · SUPERSEDED · OpenAI's standard pricing page (developers.openai.com/api/docs/pricing) no longer lists `gpt-5`/`-mini`/`-nano` at all — only GPT-5.5 ($5/$30) and the GPT-5.4 family. Pass-6 kept "GPT-5" rows on the "still API-accessible" rationale; pass-7 reverses that for a *standard-tier* table and renames the rows to match the live page. pricing.ts rows are now gpt-5.5 / gpt-5.4 / gpt-5.4-mini / gpt-5.4-nano (+ gpt-4o, gpt-4o-mini, gpt-3.5-turbo kept as labeled legacy/anchor rows with shutdown notes).
+
+## C-052 · Petrov 2023 & Ahia 2023 scope = cost/length, NOT accuracy
+- claim: arXiv:2305.15425 (Petrov) and arXiv:2305.13707 (Ahia) address tokenization cost, latency, and context-window consumption across languages — not downstream model accuracy. Only Lundin 2025 (arXiv:2509.05486) supports the accuracy claim.
+- locations:
+  - src/lib/MultilingualTax.svelte:109-111
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://arxiv.org/abs/2305.15425 (editor pass-7 WebFetch)
+- quote: |
+    Petrov abstract: "the cost of accessing commercial language services, the processing time and latency, as well as the amount of content that can be provided as context to the models" (no accuracy claim).
+- history:
+  - 2026-06-02 pass-7 · TRUE · MAJOR finding. Prose previously grouped all three cites behind "predicts both cost and accuracy"; split so Petrov/Ahia → cost/latency/context, Lundin → accuracy. FIXED in commit-pending edit.
+
+## C-053 · Claude Opus 4.8 is the current Anthropic flagship; 4.7+ new tokenizer
+- claim: As of 2026-06-02, Claude Opus 4.8 ($5 in / $25 out per MTok) is Anthropic's current flagship. Per Anthropic's docs, "Opus 4.7 and later use a new tokenizer … may use up to 35% more tokens for the same fixed text" — so 4.8 inherits 4.7's tokenizer (the break was 4.6 → 4.7, not 4.7 → 4.8).
+- locations:
+  - src/lib/data/pricing.ts (claude-opus-4-8 row + header comment)
+- type: temporal
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://platform.claude.com/docs/en/about-claude/pricing (WebFetch 2026-06-02)
+- quote: |
+    "Claude Opus 4.8 … $5 / MTok … $25 / MTok"; Note: "Opus 4.7 and later use a new tokenizer compared to previous models … This new tokenizer may use up to 35% more tokens for the same fixed text." Opus 4.7 also still listed at $5/$25 (not retired).
+- history:
+  - 2026-06-02 pass-7 · TRUE · pricing row swapped 4.7 → 4.8; the viral "47% cost hike" blog figure is inflated — official figure is "up to 35%".
 
 ## Archived
 

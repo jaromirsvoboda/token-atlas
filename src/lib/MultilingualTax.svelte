@@ -106,9 +106,10 @@
       <p class="window muted" data-testid="tax-window">
         A 128K-token context window holds only about
         <strong>{windowPct}%</strong> as much {stats.name} text as English. The
-        same window, less meaning. Fertility (tokens/word) predicts both cost and
-        accuracy across languages (Petrov 2023, arXiv:2305.15425; Ahia 2023,
-        arXiv:2305.13707; Lundin 2025, arXiv:2509.05486). Switching encodings
+        same window, less meaning. Fertility (tokens/word) drives cost,
+        latency, and context-window consumption (Petrov 2023, arXiv:2305.15425;
+        Ahia 2023, arXiv:2305.13707), and also tracks downstream accuracy
+        (Lundin 2025, arXiv:2509.05486). Switching encodings
         narrows the gap (try GPT-4o above), but the skew is structural until
         training corpora and tokenizer budgets are reweighted away from English.
       </p>

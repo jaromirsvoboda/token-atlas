@@ -4,8 +4,8 @@ import { MODEL_PRICES, PRICING_VERIFIED, type ModelPrice } from './pricing'
 const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-05-23', () => {
-    expect(PRICING_VERIFIED).toBe('2026-05-23')
+  it('was re-verified on 2026-06-02', () => {
+    expect(PRICING_VERIFIED).toBe('2026-06-02')
   })
 
   it('spans the four providers people ask about', () => {
@@ -17,10 +17,11 @@ describe('MODEL_PRICES dataset', () => {
 
   it('includes the current flagship models that were requested', () => {
     for (const id of [
-      'gpt-5',
+      'gpt-5.5',
       'gpt-4o',
-      'claude-opus-4-7',
+      'claude-opus-4-8',
       'claude-sonnet-4-6',
+      'gemini-3.1-pro',
       'gemini-3.5-flash',
       'gemini-2.5-pro',
     ]) {
@@ -66,7 +67,7 @@ describe('MODEL_PRICES dataset', () => {
       expect(m.tokenizerLabel?.length, `${m.id} missing tokenizerLabel`).toBeGreaterThan(0)
     }
     // estimated models name their unshipped tokenizer, not the o200k proxy
-    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-4-7')!.tokenizerLabel).not.toBe(
+    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-4-8')!.tokenizerLabel).not.toBe(
       'o200k_base',
     )
   })
