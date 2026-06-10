@@ -46,8 +46,10 @@
     <p class="callout" data-testid="hook-callout">
       Here, GPT-4 packs <strong>strawberry</strong> (with its leading space) into
       a <strong>single token</strong> (#{strawberryToken.id}): one indivisible
-      unit, not the letters s·t·r·a·w·b·e·r·r·y. It never sees the
-      <strong>{hiddenRs}</strong> R’s inside, so it can’t count them.
+      unit, not the letters s·t·r·a·w·b·e·r·r·y. Inside that token the
+      <strong>{hiddenRs}</strong> R’s are invisible; the model can count them
+      only if it learned the word’s spelling elsewhere in training, not by
+      looking inside token #{strawberryToken.id} itself.
     </p>
   {/if}
 </section>
