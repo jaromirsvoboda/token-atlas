@@ -35,7 +35,7 @@
 - **Pricing is VOLATILE** and tracked separately: `src/lib/data/pricing.ts` carries `PRICING_VERIFIED` (last refresh 2026-06-02, pass #7 — Opus 4.8 / GPT-5.5 / Gemini 3.1 Pro). Re-verify against provider pages before any deploy.
 - Test suite green: `npm run check` (svelte-check) + `npx vitest run` (191 tests across 28 files at last refresh).
 - Aesthetic: cartography pass largely applied (period plates, parchment/ink palette, serif type).
-- **Not yet done / open:** confirm a live deploy target (GitHub Pages / Vercel); at launch, link Karpathy's minbpe issue #11 in the README (anti-embarrassment checkpoint below).
+- **Open work lives in [TODO.md](./TODO.md)** — the single source of truth for what's left (next focus: embedding cloud, prose polish, mobile pass; deploy to GitHub Pages held until those are done).
 
 ## Build commands
 
