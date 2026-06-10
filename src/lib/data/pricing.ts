@@ -46,13 +46,13 @@ export interface ModelPrice {
   note?: string
 }
 
-export const PRICING_VERIFIED = '2026-06-02'
+export const PRICING_VERIFIED = '2026-06-09'
 
 export const PRICING_DISCLAIMER =
   `Prices as of ${PRICING_VERIFIED}, in USD per 1M tokens (standard tier). Providers change rates and retire models frequently; check each provider's pricing page for current numbers.`
 
 export const PRICING_SOURCES =
-  'OpenAI (developers.openai.com/api/docs/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing). Verified 2026-06-02.'
+  'OpenAI (developers.openai.com/api/docs/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing). Verified 2026-06-09.'
 
 // Grouped by provider; within a provider, flagship first then cheaper/older
 // tiers. `tokenizerLabel` is the model's REAL tokenizer — the count column
@@ -66,7 +66,7 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
   { id: 'gpt-5.4-mini', name: 'GPT-5.4 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.75, outputPerM: 4.5 },
   { id: 'gpt-5.4-nano', name: 'GPT-5.4 nano', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.2, outputPerM: 1.25 },
   { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10, note: 'Kept as the o200k reference point and the caching example’s rate. The gpt-4o-2024-05-13 snapshot is scheduled to shut down 2026-10-23 (OpenAI suggests gpt-5.5) and no longer appears on the standard pricing page; last-verified rate shown.' },
-  { id: 'gpt-4o-mini', name: 'GPT-4o mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.15, outputPerM: 0.6, note: 'Being retired alongside GPT-4o; off the standard pricing page, last-verified rate shown.' },
+  { id: 'gpt-4o-mini', name: 'GPT-4o mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.15, outputPerM: 0.6, note: 'Still available via the API with no announced shutdown date (the 2026 retirement was the ChatGPT product, not the API). Off the standard pricing page; last-verified rate shown.' },
   {
     id: 'gpt-3.5-turbo',
     name: 'GPT-3.5 Turbo',
@@ -80,6 +80,17 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
   },
 
   // — Anthropic — ESTIMATED (no client-side tokenizer; o200k proxy) —
+  {
+    id: 'claude-mythos',
+    name: 'Claude Mythos',
+    provider: 'Anthropic',
+    encoding: 'o200k',
+    tokenizerLabel: 'proprietary',
+    inputPerM: 25,
+    outputPerM: 125,
+    estimated: true,
+    note: 'Frontier tier above Opus 4.8, in restricted preview (“Project Glasswing”); not yet generally available. The ~5× Opus 4.8 rate comes from secondary sources because the provider page blocked automated fetch; confirm at GA.',
+  },
   {
     id: 'claude-opus-4-8',
     name: 'Claude Opus 4.8',

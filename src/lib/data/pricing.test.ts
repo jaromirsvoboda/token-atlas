@@ -4,8 +4,8 @@ import { MODEL_PRICES, PRICING_VERIFIED, type ModelPrice } from './pricing'
 const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-06-02', () => {
-    expect(PRICING_VERIFIED).toBe('2026-06-02')
+  it('was re-verified on 2026-06-09', () => {
+    expect(PRICING_VERIFIED).toBe('2026-06-09')
   })
 
   it('spans the four providers people ask about', () => {
