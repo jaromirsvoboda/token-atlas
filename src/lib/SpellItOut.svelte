@@ -75,11 +75,16 @@
 
   <p class="note muted" data-testid="spell-note">
     Spelling the word out turns each letter into its own token, and counting
-    becomes trivial: proof the information is recoverable. So this isn’t
+    becomes tractable: proof the information is recoverable. So this isn’t
     purely a tokenization wall: character understanding also emerges late in
     training and counting is its own difficulty (arXiv:2505.14172,
     arXiv:2412.18626). Tokenization just makes the model spelling-blind
-    <em>by default</em>.
+    <em>by default</em>. That default is also why current models usually pass
+    the strawberry test. Reasoning models learned to do exactly what this demo
+    does: spell the word out letter by letter in their working text before
+    counting. And larger models have memorized more spelling facts outright,
+    from dictionaries, spelling-bee data and code that manipulates strings.
+    The token is still opaque; the workarounds got better.
   </p>
 </div>
 

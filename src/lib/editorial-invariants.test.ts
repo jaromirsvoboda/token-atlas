@@ -34,10 +34,12 @@ function templateOnly(src: string): string {
 }
 
 describe('editorial invariants — em-dash density', () => {
-  // Empirically 0 across user-facing prose after the Pass #2 cull. Allow
-  // a small ceiling so an occasional defensible em-dash doesn't break CI,
-  // but anything above 2 is regression territory.
-  const TEMPLATE_EMDASH_CEILING = 2
+  // Empirically 0 across user-facing prose after the Pass #2 cull. The
+  // ceiling was 2 to tolerate "an occasional defensible em-dash" — and the
+  // slack let a real regression through in pass #8 (commit 1a0c117 slipped
+  // one into CostCalculator while a sibling commit removed one elsewhere).
+  // House style is zero, so the guard is now zero.
+  const TEMPLATE_EMDASH_CEILING = 0
 
   it('no em-dashes in user-facing prose across all .svelte files', () => {
     const counts: { file: string; count: number; lines: number[] }[] = []

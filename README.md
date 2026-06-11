@@ -21,9 +21,12 @@ npm run test     # run test suite
 
 ## Academic References
 The multilingual tokenization tax section relies on findings from:
-- "The Script Tax: Measuring Tokenization-Driven Efficiency and Latency Disparities in Multilingual Language Models" — Dixit & Dixit, arXiv:2602.11174 (2026).
-- "Tokenization efficiency for the Ukrainian language" — Frontiers 2025.
-- "Language Model Tokenizers Introduce Unfairness Between Languages" — arXiv:2305.15425 (2023).
+- "Language Model Tokenizers Introduce Unfairness Between Languages" — Petrov et al., arXiv:2305.15425 (2023).
+- "Do All Languages Cost the Same?" — Ahia et al., arXiv:2305.13707 (2023).
+- "The Token Tax: Systematic Bias in Multilingual Tokenization" — Lundin et al., arXiv:2509.05486 (2025).
+- "Tokenization efficiency of current foundational large language models for the Ukrainian language" — Maksymenko & Turuta, Frontiers in AI (2025).
+
+Further reading (not cited in the essay): "The Script Tax: Measuring Tokenization-Driven Efficiency and Latency Disparities in Multilingual Language Models" — Dixit & Dixit, arXiv:2602.11174 (2026).
 
 ## License
 MIT

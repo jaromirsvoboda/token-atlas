@@ -4,7 +4,7 @@
 
   // §8 companion: a reused prompt prefix is the biggest real-world cost lever.
   // Cache READ is model-specific: GPT-4o = 0.5× input (50% off); newer OpenAI
-  // (GPT-5 family) and Anthropic = 0.1× input (90% off). OpenAI caching is
+  // (GPT-5.4/5.5 era) and Anthropic = 0.1× input (90% off). OpenAI caching is
   // automatic (no write fee); Anthropic is explicit (write 1.25× at 5-min TTL).
   // Multipliers + example GPT-4o rate carry the PRICING_VERIFIED date.
   const RATE = 2.5 // USD per 1M input tokens (GPT-4o)

@@ -38,8 +38,10 @@
     <section id="strawberry" data-testid="section-strawberry">
       <h2>1 · The Strawberry</h2>
       <p class="lede">
-        Why can’t a frontier model count the R’s in “strawberry”? Because it
-        doesn’t see the letters by default; it sees tokens.
+        Why did “how many R’s in strawberry?” famously stump frontier models?
+        Because a model doesn’t see letters by default; it sees tokens.
+        Today’s models usually get it right, and the fix is part of the same
+        story.
       </p>
       <StrawberryHook />
       <SpellItOut />
@@ -108,7 +110,7 @@
         mode="hero"
         src="/imagery/berghaus-sprachen-1892.webp"
         alt="An 1892 thematic world map titled Die Sprachen der Erde bis um 1890, showing the global distribution of languages in coloured regions across an elliptical world projection, surrounded by eight inset maps of language-dense regions."
-        caption="Die Sprachen der Erde bis um 1890. Heinrich Berghaus &amp; Georg Gerland, 1892: the first atlas plate attempting a single-sheet survey of every language on Earth. Note the lopsidedness — dense Indo-European detail across Europe, sweeping unsegmented blocks for Africa and inner Asia. Tokenizers inherit the same skew: the languages spoken loudest in 19th-century print are the ones spoken cheapest in 2026 tokens."
+        caption="Die Sprachen der Erde bis um 1890. Heinrich Berghaus &amp; Georg Gerland, 1892: the first atlas plate attempting a single-sheet survey of every language on Earth. Note the lopsidedness: dense Indo-European detail across Europe, sweeping unsegmented blocks for Africa and inner Asia. Tokenizers inherit the same skew: the languages spoken loudest in 19th-century print are the ones spoken cheapest in 2026 tokens."
         credit="Polona / Biblioteka Jagiellońska. Public domain."
         width={1600}
         height={1121}

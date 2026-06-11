@@ -124,7 +124,7 @@
       o200k tokenizer as a stand-in, so treat them as ballpark, not exact. The
       gap is real money: Anthropic’s own docs say Claude Opus 4.7 and later use a
       new tokenizer that can emit <strong>up to 35% more tokens for the same
-      text</strong> — so the bill climbs even when the advertised per-token price
+      text</strong>, so the bill climbs even when the advertised per-token price
       hasn’t moved. OpenAI and Llama counts are exact: those tokenizers ship with
       the page.
     </p>
