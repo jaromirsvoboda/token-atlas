@@ -1,70 +1,66 @@
 # token-atlas — TODO
 
 The single source of truth for open work. (CLAUDE.md's "Current status" is the
-snapshot; this is the action list.) Last updated 2026-06-10.
+snapshot; this is the action list.) Last updated 2026-06-11.
 
-**State:** built (17 sections), tests green (191/191), production build clean.
-**Not deployed yet — intentionally, "it's not finished."** Deploy target decided:
-GitHub Pages (do NOT wire CI / deploy until the items below are done).
+**State:** built (18 sections incl. §10 Field Guide + embedding cloud), tests
+green, editor pass-8 findings fixed. **Not deployed yet — intentionally.**
+Deploy target decided: GitHub Pages (do NOT wire CI / deploy until launch prep).
+
+---
+
+## Done 2026-06-11 (for context)
+
+- Editor pass-8 fixes: em-dashes to zero (ceiling 0 + invariant), §1 lede
+  reframed past-tense + SpellItOut explains why modern models pass the
+  strawberry test, README citations corrected.
+- Pricing: Mythos preview → **Claude Fable 5 GA $10/$50** (primary-source
+  verified; Fable 5 = GA of Mythos, Mythos 5 = unrestricted SKU, same price).
+  New guard test: PRICING_SOURCES date must match PRICING_VERIFIED.
+- **Uniform pricing source decided:** LiteLLM cost map
+  (`raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json`)
+  as primary + OpenRouter `/api/v1/models` as cross-check. Caveats: treat
+  LiteLLM `0`-price entries as "unknown"; Gemini tiers need `*_above_200k`
+  fields. → NEXT: update the weekly drift routine to fetch these first.
+- App.test §1 flake fixed (15s timeouts).
+- New: AtlasNav (sticky section rail), shareable URL state (?text= / ?cost=),
+  §10 Field Guide, §5 RegexPlayground behind a "side expedition" disclosure.
+- **Embedding cloud SHIPPED**: precompute ran (disk was freed), artifacts in
+  public/cloud/ (~800 KB), Canvas viz in §7 with per-specimen neighbors.
+  NOTE the honest finding (ledger C-058): the "glitch tokens crowd the
+  centroid" legend reproduces only partly on GPT-2 small; prose reports our
+  own measurements.
+- verify_tokens.py finally executed (.venv tiktoken): all IDs verified.
 
 ---
 
-## Now — chosen focus (2026-06-10)
+## Now
 
-### 1. Token-embedding cloud — the one missing storyboard feature (DESIGN §6)
-The spec's centerpiece for the anomalous-tokens section: a **2D UMAP cloud of
-~50K tokens on a Canvas** — click a glitch token, see it stranded near the edge,
-show its neighbors. **It does not exist** (no `<canvas>`, no scatter, no data).
-- **BLOCKED by disk:** needs an offline precompute (GPT-2 embeddings → UMAP 2D
-  coords + L2 norms → JSON) in Python (`umap-learn` + model download). The dev
-  machine's disk is full (1.6 GB free), so the pipeline can't run yet. Either
-  free space first, or build the Canvas viz against a small fixture while blocked.
-- Pipeline notes already drafted: `research/week0/embedding-pipeline.md`.
-- `GlitchTokens.svelte:23` already references "the centroid of the whole
-  embedding cloud" — wire that prose to the real viz once it exists.
-
-### 2. Prose / editorial polish
-- Distill-quality narrative pass across the 17 sections: transitions/flow between
-  sections, tightening, consistent voice. DESIGN §9 calls writing "load-bearing"
-  (3–4 days budgeted).
-- Keep `research/editorial/claims-ledger.md` updated for any fact-bearing edits.
-
-### 3. Mobile / responsive pass
-- Fix narrow-screen layout, **especially the multi-column comparison tables**
-  (`TokenizerComparison`, `FourAlgorithms`) — DESIGN §9 flags 4-column mobile as
-  a hazard (collapse to stacked or horizontal-scroll).
-- Cross-browser sanity check.
-
----
+- **Visual QA pass on the new features** — run the app, check AtlasNav
+  positioning, the embedding cloud rendering (50K points, dark mode too),
+  Field Guide styling, the details-disclosure. Screenshot before/after.
+- **Mobile / responsive pass** — narrow-screen layout, especially the
+  4-column comparison and the new nav/cloud. (Carried over.)
+- **Prose flow read-through** — the new §10 + reworked §1/§7 prose in
+  context; transitions between all 18 components. (Carried over, reduced.)
+- **Update the weekly pricing routine** (trig_01AFf8Fss4KNCnVhbBogM9yT) to
+  fetch LiteLLM + OpenRouter first, falling back to provider pages.
 
 ## Before launch (deploy is on hold)
-- **Do not deploy yet.** Target = GitHub Pages (decided 2026-06-10).
-- When ready: set Vite `base: '/token-atlas/'` + add a GitHub Actions deploy
-  workflow (none exists today).
-- **Share-readiness:** `index.html` has a title + favicon but **no meta
-  description and no Open Graph / Twitter card tags** — add those + an OG preview
-  image before posting anywhere (first impression on HN/X is the social card).
 
----
+- GitHub Pages: Vite `base: '/token-atlas/'` + deploy workflow (none exists).
+- OG / Twitter-card meta tags + preview image (index.html has none).
+- Re-verify pricing within a day or two of launch (volatile; weekly routine
+  helps but do a manual pass).
+- HN post draft per DESIGN §11 (Tuesday 8-10am US Pacific; title with the
+  cost hook).
 
-## Smaller carried-over items
-- `verify_tokens.py` is committed but **never executed** (`tiktoken` can't be
-  pip-installed — disk full). Validate the anomalous-token IDs; can cross-check
-  via the already-installed JS `gpt-tokenizer` without tiktoken/disk.
-- README "Script Tax — Dixit & Dixit" citation: double-check the **second
-  author** (search returned "Aradhya Dixit and one other author").
-- **Claude Mythos** price ($25/$125) is low-confidence (secondary sources;
-  provider page blocked automated fetch). The weekly pricing routine re-checks;
-  confirm at GA.
-- Pricing is volatile: the weekly routine (Mon 13:00 UTC) opens a GitHub issue on
-  drift — address those when they appear.
+## Smaller / parked
 
----
-
-## Environment blocker (not a token-atlas task, but gating #1 above)
-Dev machine `/home` (btrfs; `/` and `/home` share one ~464 GB pool) is **100%
-full, ~1.6 GB free.** Blocks the embedding precompute and any `pip install`, and
-risks git-index corruption in the OneDrive vault. Biggest reclaimable space:
-~201 GB of media in `~/GoogleDrive-local/Local`; another ~220 GB is unaccounted
-and likely btrfs snapshots — quantify with `sudo btrfs filesystem usage /` and
-`sudo snapper list`.
+- Claude Fable 5 tokenizer: presumably inherits the Opus 4.7+ tokenizer
+  (Anthropic's pricing-page note covers "Opus 4.7 and later"); not separately
+  confirmed for Fable — re-check when Anthropic documents it.
+- Embedding-cloud niceties (optional): hover-nearest-token lookup, zoom,
+  draw the projected centroid marker.
+- `.venv/` is local-only (gitignored); precompute env documented in
+  precompute/requirements.txt.
