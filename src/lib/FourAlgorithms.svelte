@@ -46,7 +46,7 @@
         </div>
         <div class="pieces" data-testid={`algo-${a.id}`}>
           {#each pieces[a.id] as p, i (i)}
-            <span class="piece">{p}</span>
+            <span class="piece" class:piece--alt={i % 2 === 1}>{p}</span>
           {/each}
         </div>
       </div>
@@ -121,7 +121,10 @@
   .pieces {
     display: flex;
     flex-wrap: wrap;
-    gap: 3px;
+    /* No inter-chip gap (site-wide chip convention); alternating
+       backgrounds mark the boundaries. */
+    column-gap: 0;
+    row-gap: 3px;
     font-family: var(--mono, monospace);
   }
   .piece {
@@ -131,6 +134,9 @@
     border-radius: 3px;
     background: var(--parchment-light);
     font-size: 0.85rem;
+  }
+  .piece--alt {
+    background: var(--parchment-dark);
   }
   .note {
     font-size: 0.85rem;

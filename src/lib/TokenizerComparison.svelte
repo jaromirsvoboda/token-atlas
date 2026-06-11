@@ -1,6 +1,7 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
-  import { countTokens, type EncodingName } from './tokenize'
+  import TokenInspector from './TokenInspector.svelte'
+  import { countTokens, type EncodingName, type Token } from './tokenize'
   import { readTextParam, syncTextParam } from './urlState'
 
   // Default shows where tokenizers diverge most: a number (digit grouping),
@@ -9,6 +10,9 @@
   // Seeded from ?text= so a tokenization result is a shareable link.
   let text = $state(readTextParam('text') ?? DEFAULT)
   $effect(() => syncTextParam('text', text, DEFAULT))
+
+  // One shared inspector strip under all four columns (see TokenizedText).
+  let active = $state<Token | null>(null)
 
   const COLUMNS: { id: EncodingName; label: string }[] = [
     { id: 'gpt2', label: 'GPT-2' },
@@ -49,10 +53,16 @@
             tokens
           </span>
         </header>
-        <TokenizedText {text} encoding={col.id} />
+        <TokenizedText
+          {text}
+          encoding={col.id}
+          inspector={false}
+          onhover={(t) => (active = t)}
+        />
       </div>
     {/each}
   </div>
+  <TokenInspector token={active} />
 </div>
 
 <style>

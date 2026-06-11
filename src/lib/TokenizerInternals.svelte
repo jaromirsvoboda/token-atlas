@@ -1,6 +1,7 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
-  import { countTokens } from './tokenize'
+  import TokenInspector from './TokenInspector.svelte'
+  import { countTokens, type Token } from './tokenize'
 
   // Vocabulary sizes = tiktoken n_vocab (the embedding-matrix dimension),
   // verified against Python tiktoken: cl100k_base = 100,277, o200k_base = 200,019.
@@ -12,6 +13,9 @@
   // because it makes the mechanism vivid — cl100k falls back to raw bytes where
   // o200k has whole tokens.
   let text = $state('Спасибо! 🙏 訂閱を解約')
+
+  // One shared inspector strip for both splits (see TokenizedText).
+  let active = $state<Token | null>(null)
 
   let clCount = $state(0)
   let oCount = $state(0)
@@ -52,7 +56,9 @@
         <span class="muted">GPT-3.5 / GPT-4</span>
         <strong data-testid="count-cl100k">{clCount}</strong> tokens
       </p>
-      <div data-testid="split-cl100k"><TokenizedText {text} encoding="cl100k" /></div>
+      <div data-testid="split-cl100k">
+        <TokenizedText {text} encoding="cl100k" inspector={false} onhover={(t) => (active = t)} />
+      </div>
     </div>
     <div class="enc">
       <p class="enc-head">
@@ -60,9 +66,12 @@
         <span class="muted">GPT-4o and newer</span>
         <strong data-testid="count-o200k">{oCount}</strong> tokens
       </p>
-      <div data-testid="split-o200k"><TokenizedText {text} encoding="o200k" /></div>
+      <div data-testid="split-o200k">
+        <TokenizedText {text} encoding="o200k" inspector={false} onhover={(t) => (active = t)} />
+      </div>
     </div>
   </div>
+  <TokenInspector token={active} />
 
   <p class="legend muted">
     The hatched <span class="chip-demo">◌</span> chips are <strong
