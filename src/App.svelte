@@ -18,7 +18,12 @@
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
   import Plate from './lib/Plate.svelte'
   import Credits from './lib/Credits.svelte'
+  import AtlasNav from './lib/AtlasNav.svelte'
+  import FieldGuide from './lib/FieldGuide.svelte'
+  import EmbeddingCloud from './lib/EmbeddingCloud.svelte'
 </script>
+
+<AtlasNav />
 
 <main class="atlas">
   <header class="masthead">
@@ -96,7 +101,15 @@
         characters it never learned.
       </p>
       <TokenizerInternals />
-      <RegexPlayground />
+      <details class="expedition" data-testid="regex-expedition">
+        <summary>Side expedition: the pre-tokenizer regex</summary>
+        <p class="lede">
+          Before any merging happens, a hand-written regex slices the raw text
+          into fragments. It is the most consequential regular expression in
+          the industry, and you can poke it here.
+        </p>
+        <RegexPlayground />
+      </details>
       <VocabTradeoff />
     </section>
 
@@ -135,6 +148,7 @@
         height={253}
       />
       <GlitchTokens />
+      <EmbeddingCloud />
     </section>
 
     <section id="cost" data-testid="section-cost">
@@ -159,6 +173,37 @@
       <ByteVsSubword />
     </section>
 
+    <section id="field-guide" data-testid="section-field-guide">
+      <h2>10 · The Field Guide</h2>
+      <p class="lede">
+        Everything above, folded into the notes you’d actually take into the
+        field: seven rules for spending fewer tokens.
+      </p>
+      <FieldGuide />
+    </section>
+
     <Credits />
   </article>
 </main>
+
+<style>
+  /* §5 side-expedition disclosure: deep-dive content stays on the path but
+     off the default read. */
+  .expedition {
+    margin: 1.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0 1rem;
+  }
+  .expedition summary {
+    cursor: pointer;
+    padding: 0.7rem 0;
+    font-family: var(--display, serif);
+    color: var(--rust);
+    letter-spacing: 0.02em;
+  }
+  .expedition[open] summary {
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 0.8rem;
+  }
+</style>

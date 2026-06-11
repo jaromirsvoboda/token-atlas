@@ -1,11 +1,14 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens, type EncodingName } from './tokenize'
+  import { readTextParam, syncTextParam } from './urlState'
 
   // Default shows where tokenizers diverge most: a number (digit grouping),
   // CJK (vocabulary coverage), and punctuation.
   const DEFAULT = 'The answer is 1234567.89 — 你好, world!'
-  let text = $state(DEFAULT)
+  // Seeded from ?text= so a tokenization result is a shareable link.
+  let text = $state(readTextParam('text') ?? DEFAULT)
+  $effect(() => syncTextParam('text', text, DEFAULT))
 
   const COLUMNS: { id: EncodingName; label: string }[] = [
     { id: 'gpt2', label: 'GPT-2' },

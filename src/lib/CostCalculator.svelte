@@ -1,5 +1,6 @@
 <script lang="ts">
   import { estimateCost, formatUsd, type CostEstimate } from './cost'
+  import { readTextParam, syncTextParam } from './urlState'
   import {
     MODEL_PRICES,
     PRICING_DISCLAIMER,
@@ -13,7 +14,9 @@
   // column actually varies. (Plain English would read as ~the same count for
   // every model, since most share o200k.)
   const DEFAULT = '¿Cómo cancelo mi suscripción? 訂閱を解約したい。Спасибо! 🙏'
-  let text = $state(DEFAULT)
+  // Seeded from ?cost= so a cost comparison is a shareable link.
+  let text = $state(readTextParam('cost') ?? DEFAULT)
+  $effect(() => syncTextParam('cost', text, DEFAULT))
 
   const REQUEST_OPTIONS = [1, 1_000, 1_000_000]
   let requests = $state(1_000)
