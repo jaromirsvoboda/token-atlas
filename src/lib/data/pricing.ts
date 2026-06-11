@@ -46,13 +46,13 @@ export interface ModelPrice {
   note?: string
 }
 
-export const PRICING_VERIFIED = '2026-06-09'
+export const PRICING_VERIFIED = '2026-06-11'
 
 export const PRICING_DISCLAIMER =
   `Prices as of ${PRICING_VERIFIED}, in USD per 1M tokens (standard tier). Providers change rates and retire models frequently; check each provider's pricing page for current numbers.`
 
 export const PRICING_SOURCES =
-  'OpenAI (developers.openai.com/api/docs/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing). Verified 2026-06-09.'
+  'OpenAI (developers.openai.com/api/docs/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing); cross-checked against the LiteLLM cost map and the OpenRouter models API. Verified 2026-06-11.'
 
 // Grouped by provider; within a provider, flagship first then cheaper/older
 // tiers. `tokenizerLabel` is the model's REAL tokenizer — the count column
@@ -81,15 +81,15 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
 
   // — Anthropic — ESTIMATED (no client-side tokenizer; o200k proxy) —
   {
-    id: 'claude-mythos',
-    name: 'Claude Mythos',
+    id: 'claude-fable-5',
+    name: 'Claude Fable 5',
     provider: 'Anthropic',
     encoding: 'o200k',
     tokenizerLabel: 'proprietary',
-    inputPerM: 25,
-    outputPerM: 125,
+    inputPerM: 10,
+    outputPerM: 50,
     estimated: true,
-    note: 'Frontier tier above Opus 4.8, in restricted preview (“Project Glasswing”); not yet generally available. The ~5× Opus 4.8 rate comes from secondary sources because the provider page blocked automated fetch; confirm at GA.',
+    note: 'Frontier tier above Opus 4.8, GA since 2026-06-09 (the general-availability version of the formerly restricted Mythos preview; Mythos 5 is the same model and price with fewer guardrails, limited availability). Verified on Anthropic’s pricing page.',
   },
   {
     id: 'claude-opus-4-8',

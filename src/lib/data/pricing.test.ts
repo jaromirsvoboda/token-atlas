@@ -1,11 +1,23 @@
 import { describe, it, expect } from 'vitest'
-import { MODEL_PRICES, PRICING_VERIFIED, type ModelPrice } from './pricing'
+import {
+  MODEL_PRICES,
+  PRICING_VERIFIED,
+  PRICING_SOURCES,
+  type ModelPrice,
+} from './pricing'
 
 const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-06-09', () => {
-    expect(PRICING_VERIFIED).toBe('2026-06-09')
+  it('was re-verified on 2026-06-11', () => {
+    expect(PRICING_VERIFIED).toBe('2026-06-11')
+  })
+
+  // Regression guard: a 2026-06 edit bumped PRICING_VERIFIED without touching
+  // PRICING_SOURCES, leaving the file claiming two different verification
+  // dates at once. The sources line must carry the same date.
+  it('PRICING_SOURCES carries the same verification date', () => {
+    expect(PRICING_SOURCES).toContain(`Verified ${PRICING_VERIFIED}`)
   })
 
   it('spans the four providers people ask about', () => {
@@ -19,6 +31,7 @@ describe('MODEL_PRICES dataset', () => {
     for (const id of [
       'gpt-5.5',
       'gpt-4o',
+      'claude-fable-5',
       'claude-opus-4-8',
       'claude-sonnet-4-6',
       'gemini-3.1-pro',

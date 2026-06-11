@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CostCalculator from './CostCalculator.svelte'
-import { MODEL_PRICES } from './data/pricing'
+import { MODEL_PRICES, PRICING_VERIFIED } from './data/pricing'
 
 const totalUsd = (el: HTMLElement) => Number(el.getAttribute('data-total-usd'))
 
@@ -49,7 +49,9 @@ describe('CostCalculator (§7)', () => {
 
   it('shows a dated price disclaimer', () => {
     const { getByTestId } = render(CostCalculator)
-    expect(getByTestId('price-disclaimer')).toHaveTextContent('2026-06-09')
+    // Derived from the dataset rather than pinned: pricing.test.ts pins the
+    // actual date; this test only cares that the disclaimer renders it.
+    expect(getByTestId('price-disclaimer')).toHaveTextContent(PRICING_VERIFIED)
   })
 
   it('flags Claude/Gemini token counts as estimated, but not the exact ones', () => {
