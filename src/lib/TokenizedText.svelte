@@ -33,7 +33,7 @@
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
 </script>
 
-<span class="tokenized" data-testid="tokenized">{#each tokens as token, i (i)}<span
+<div class="wrap"><span class="tokenized" data-testid="tokenized">{#each tokens as token, i (i)}<span
       class="token"
       class:token--alt={i % 2 === 1}
       class:token--hover={hovered === i}
@@ -65,9 +65,17 @@
     {/if}
   </div>
 {/if}
+</div>
 
 <style>
   /* Minimal, neutral styling — cohesive cartography pass comes later. */
+  .wrap {
+    /* Anchor for the absolutely-positioned tooltip. The tooltip must NOT
+       participate in layout: inserting it in-flow on hover shifted all
+       content below (reported as an uncomfortable jump). */
+    position: relative;
+    display: block;
+  }
   .tokenized {
     display: block;
     font-family: var(--mono, ui-monospace, monospace);
@@ -78,7 +86,10 @@
     white-space: pre;
     border-radius: 3px;
     padding: 0.05em 0.2em;
-    margin: 0 1.5px;
+    /* No inter-chip gap: with margins here, the chip row read as spaced
+       buttons and amplified the hover wobble. Alternating backgrounds and
+       borders keep the boundaries legible. */
+    margin: 0;
     background: var(--parchment-light);
     border: 1px solid var(--line);
     cursor: help;
@@ -111,7 +122,14 @@
     box-shadow: 0 0 0 1px var(--rust);
   }
   .token-tooltip {
-    margin-top: 0.75rem;
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    left: 0;
+    z-index: 20;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    background: var(--parchment-light, #f3ead9);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
     padding: 0.5rem 0.75rem;
     border: 1px solid rgba(0, 0, 0, 0.2);
     border-radius: 4px;
