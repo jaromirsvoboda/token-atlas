@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tokenize, type Token } from './tokenize'
+  import TokenChips from './TokenChips.svelte'
+  import TokenInspector from './TokenInspector.svelte'
 
   // §1 companion. The point of this demo is the SPLIT — how surrounding
   // characters re-cut the same word into different chunks. Each line of the
@@ -36,9 +38,9 @@
     }
   })
 
-  // Whitespace visible in chips, so a token containing a leading space reads
-  // as one chip rather than looking empty.
-  const vis = (t: string) => t.replaceAll(' ', '␣')
+  // One shared inspector strip under the whole block: whichever chip is
+  // hovered, on any line, reports here.
+  let active = $state<Token | null>(null)
 </script>
 
 <div class="spell">
@@ -66,11 +68,10 @@
   <div class="split" data-testid="spell-split">
     {#each lineTokens as tokens, i (i)}
       <div class="line" data-testid="spell-line">
-        {#each tokens as tok, j (j)}
-          <span class="chip" class:chip--alt={j % 2 === 1}>{vis(tok.text)}</span>
-        {/each}
+        <TokenChips {tokens} onhover={(t) => (active = t)} />
       </div>
     {/each}
+    <TokenInspector token={active} />
   </div>
 
   <p class="note muted" data-testid="spell-note">
@@ -115,27 +116,10 @@
     gap: 0.45rem;
     margin: 0.5rem 0 1rem;
   }
-  /* Each tokenized line is its own row of chips. Wraps on narrow viewports.
-     No inter-chip gap (gaps read as spaces in the text and wobble on hover
-     interactions elsewhere); alternating backgrounds keep boundaries legible,
-     matching TokenizedText. */
+  /* Each tokenized line is its own row of chips (TokenChips wraps and
+     spaces itself). */
   .line {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 0;
-    row-gap: 4px;
-    font-family: var(--mono, monospace);
     min-height: 1.6em; /* an empty input line still occupies a row */
-  }
-  .chip {
-    display: inline-block;
-    padding: 0.15em 0.4em;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--parchment-light);
-  }
-  .chip--alt {
-    background: var(--parchment-dark);
   }
   .note {
     font-size: 0.85rem;

@@ -1,5 +1,7 @@
 <script lang="ts">
   import { tokenize, type EncodingName, type Token } from './tokenize'
+  import TokenChips from './TokenChips.svelte'
+  import TokenInspector from './TokenInspector.svelte'
 
   // §: how tokenizers chop numbers — and why it hurts arithmetic.
   let raw = $state('1234567')
@@ -33,7 +35,9 @@
     }
   })
 
-  const vis = (t: string) => t.replaceAll(' ', '␣')
+  // One shared inspector strip under the table: whichever chip is hovered,
+  // in any tokenizer's row, reports here.
+  let active = $state<Token | null>(null)
 </script>
 
 <div class="numbers">
@@ -58,16 +62,14 @@
         <tr>
           <th scope="row">{e.label}</th>
           <td data-testid={`groups-${e.id}`}>
-            {#each groups[e.id] ?? [] as tok, i (i)}<span
-                class="dchip"
-                class:dchip--alt={i % 2 === 1}>{vis(tok.text)}</span
-              >{/each}
+            <TokenChips tokens={groups[e.id] ?? []} onhover={(t) => (active = t)} />
             <span class="cnt muted">{(groups[e.id] ?? []).length} tokens</span>
           </td>
         </tr>
       {/each}
     </tbody>
   </table>
+  <TokenInspector token={active} />
 
   <p class="note muted" data-testid="number-note">
     GPT-2 had no cap (note its ragged <code>123|45|67</code>); cl100k, o200k and
@@ -116,20 +118,6 @@
   .rows td {
     padding: 0.4rem 0;
     border-bottom: 1px solid var(--line);
-  }
-  .dchip {
-    display: inline-block;
-    font-family: var(--mono, monospace);
-    padding: 0.1em 0.4em;
-    /* No horizontal gap between chips (site-wide chip convention);
-       alternating backgrounds mark the boundaries. */
-    margin: 0 0 2px 0;
-    border: 1px solid var(--line);
-    border-radius: 3px;
-    background: var(--parchment-light);
-  }
-  .dchip--alt {
-    background: var(--parchment-dark);
   }
   .cnt {
     font-size: 0.78rem;

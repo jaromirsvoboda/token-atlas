@@ -4,13 +4,13 @@ import NumberTokens from './NumberTokens.svelte'
 
 describe('NumberTokens (§ arithmetic)', () => {
   const boundaries = (row: Element) =>
-    [...row.querySelectorAll('.dchip')].map((c) => c.textContent).join('|')
+    [...row.querySelectorAll('.token')].map((c) => c.textContent).join('|')
 
   it('renders a digit-grouping row for all four tokenizers', async () => {
     const { findByTestId } = render(NumberTokens)
     for (const e of ['gpt2', 'cl100k', 'o200k', 'llama3']) {
       const row = await findByTestId(`groups-${e}`)
-      await waitFor(() => expect(row.querySelectorAll('.dchip').length).toBeGreaterThan(0))
+      await waitFor(() => expect(row.querySelectorAll('.token').length).toBeGreaterThan(0))
     }
   })
 
@@ -28,11 +28,11 @@ describe('NumberTokens (§ arithmetic)', () => {
   it('adding thousands separators re-groups the number (place-value alignment)', async () => {
     const { getByTestId, findByTestId } = render(NumberTokens)
     const o = await findByTestId('groups-o200k')
-    await waitFor(() => expect(o.querySelectorAll('.dchip').length).toBeGreaterThan(0))
-    const before = getByTestId('groups-o200k').querySelectorAll('.dchip').length
+    await waitFor(() => expect(o.querySelectorAll('.token').length).toBeGreaterThan(0))
+    const before = getByTestId('groups-o200k').querySelectorAll('.token').length
     await fireEvent.click(getByTestId('commas-toggle'))
     await waitFor(() =>
-      expect(getByTestId('groups-o200k').querySelectorAll('.dchip').length).toBeGreaterThan(
+      expect(getByTestId('groups-o200k').querySelectorAll('.token').length).toBeGreaterThan(
         before,
       ),
     )

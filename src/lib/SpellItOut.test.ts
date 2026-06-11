@@ -19,7 +19,7 @@ describe('SpellItOut (§1 companion)', () => {
       // #73700), 1 = `"strawberry"` (quoted), 2 = `,strawberry`. Row 0 is the
       // famous single-token case; opens the demo so the connection to
       // StrawberryHook's #73700 hero is immediate.
-      expect(rows[0].querySelectorAll('.chip').length).toBe(1)
+      expect(rows[0].querySelectorAll('.token').length).toBe(1)
     })
   })
 
@@ -28,8 +28,8 @@ describe('SpellItOut (§1 companion)', () => {
     await waitFor(async () => {
       const rows = await findAllByTestId('spell-line')
       // Quoted: "|str|aw|berry|" = 5 chips. Comma-prefix: ,str|aw|berry = 3.
-      expect(rows[1].querySelectorAll('.chip').length).toBeGreaterThan(1)
-      expect(rows[2].querySelectorAll('.chip').length).toBeGreaterThan(1)
+      expect(rows[1].querySelectorAll('.token').length).toBeGreaterThan(1)
+      expect(rows[2].querySelectorAll('.token').length).toBeGreaterThan(1)
     })
   })
 
