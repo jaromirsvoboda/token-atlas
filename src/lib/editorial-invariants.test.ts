@@ -67,7 +67,36 @@ describe('editorial invariants — em-dash density', () => {
     expect(total).toBeLessThanOrEqual(TEMPLATE_EMDASH_CEILING)
   })
 
-  // Script + style block em-dashes are fine (comments, code, sample inputs).
+  // Pass #9 blind spot: templateOnly() strips <script> blocks, but the
+  // DEFAULT demo inputs declared there ($state('…') initializers) render
+  // verbatim as editable content — they ARE user-facing. Three em-dashes
+  // hid there while this suite reported green. Enforce zero in script-block
+  // string literals too (comments and code stay exempt).
+  it('no em-dashes in script-block string literals (user-visible defaults)', () => {
+    const offenders: string[] = []
+    for (const file of [...svelteFiles, APP]) {
+      const src = readFileSync(file, 'utf8')
+      for (const block of src.match(/<script[\s\S]*?<\/script>/gi) ?? []) {
+        const code = block
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .replace(/\/\/[^\n]*/g, '')
+        const literals =
+          code.match(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g) ?? []
+        for (const lit of literals) {
+          if (lit.includes('—')) offenders.push(`  ${file}: ${lit.slice(0, 70)}`)
+        }
+      }
+    }
+    if (offenders.length) {
+      throw new Error(
+        `Em-dashes in script-block string literals (these render as default\n` +
+          `demo content, so they are user-facing prose):\n${offenders.join('\n')}`,
+      )
+    }
+    expect(offenders).toEqual([])
+  })
+
+  // Other script + style block em-dashes are fine (comments, code).
   // We don't test them — but we DO log the count so a sudden spike is visible
   // in test output.
   it('reports em-dashes in script/style blocks (not enforced)', () => {

@@ -7,6 +7,7 @@
     PRICING_SOURCES,
     type Provider,
   } from './data/pricing'
+  import { fetchLivePrices, type LivePrice } from './data/livePricing'
 
   // A realistic multilingual support message — chosen because it splits the
   // tokenizers apart (Spanish + CJK + Cyrillic + emoji): o200k, Llama 3 and the
@@ -30,12 +31,29 @@
 
   const anyEstimated = MODEL_PRICES.some((m) => m.estimated)
 
+  // Live price overlay: the baked snapshot is the fallback, but at view time
+  // we try to refresh the rates from the LiteLLM cost map (static JSON, no
+  // key, no model API). Skipped under vitest so tests never touch the network.
+  let live = $state<Record<string, LivePrice> | null>(null)
+  $effect(() => {
+    if (import.meta.env.MODE === 'test') return
+    let cancelled = false
+    fetchLivePrices(MODEL_PRICES.map((m) => m.id)).then((p) => {
+      if (!cancelled && p) live = p
+    })
+    return () => {
+      cancelled = true
+    }
+  })
+
   let estimates = $state<Record<string, CostEstimate>>({})
   $effect(() => {
     const current = text
+    const overlay = live
     let cancelled = false
     for (const m of MODEL_PRICES) {
-      estimateCost(current, m).then((e) => {
+      const priced = overlay?.[m.id] ? { ...m, ...overlay[m.id] } : m
+      estimateCost(current, priced).then((e) => {
         if (!cancelled) estimates = { ...estimates, [m.id]: e }
       })
     }
@@ -60,7 +78,7 @@
     </select>
   </label>
 
-  <table class="models">
+  <div class="table-scroll"><table class="models">
     <thead>
       <tr>
         <th scope="col">Model</th><th scope="col">Tokenizer</th><th scope="col"
@@ -110,7 +128,7 @@
         {/each}
       {/each}
     </tbody>
-  </table>
+  </table></div>
 
   <p class="takeaway" data-testid="cost-takeaway">
     A token count is a property of the <em>tokenizer</em>, not the model. Every
@@ -134,6 +152,12 @@
   {/if}
 
   <p class="disclaimer muted" data-testid="price-disclaimer">
+    {#if live}<span data-testid="live-prices-note"
+        >Rates in this table were refreshed when the page loaded, from the
+        community-maintained LiteLLM cost registry ({Object.keys(live).length}
+        of {MODEL_PRICES.length} models matched); the dated snapshot below is
+        what you would see offline.<br /></span
+      >{/if}
     {PRICING_DISCLAIMER}
     <br />Sources: {PRICING_SOURCES}
   </p>
@@ -167,6 +191,12 @@
     width: 100%;
     border-collapse: collapse;
     margin-top: 0.5rem;
+  }
+  /* On narrow phones the table's min-content width exceeds the column; let
+     it scroll within its own box instead of widening the whole page. */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .models th,
   .models td {

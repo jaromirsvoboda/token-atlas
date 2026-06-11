@@ -4,7 +4,7 @@
   // Frontier framing: what tokenization buys you. A subword model processes the
   // text as tokens; a byte- or char-level model processes it as raw bytes —
   // many more steps through a quadratic-cost transformer.
-  let text = $state('नमस्ते दुनिया — tokenization tax 🌍')
+  let text = $state('नमस्ते दुनिया, tokenization tax 🌍')
 
   const chars = $derived([...text].length)
   const bytes = $derived(new TextEncoder().encode(text).length)

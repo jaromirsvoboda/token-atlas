@@ -106,6 +106,11 @@
     font-size: 0.95rem;
   }
   .tok {
+    /* inline-block, not inline: the chips are emitted with no whitespace
+       between them, and plain inline spans with white-space: pre offer NO
+       line-break opportunities — the whole corpus rendered as one 1100px+
+       line on phones. Atomic inlines may wrap between boxes. */
+    display: inline-block;
     border-radius: 3px;
     padding: 0.05em 0.2em;
     background: var(--parchment-light);

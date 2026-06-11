@@ -51,29 +51,29 @@
         if (hovered === i) hovered = null
       }}>{vis(token.text)}</span>{#if token.text.includes('\n')}<br />{/if}{/each}</span>
 
-{#if active}
-  <div class="token-tooltip" data-testid="token-tooltip" role="tooltip">
-    <div class="row">id <strong>{active.id}</strong></div>
-    <div class="row">
-      {active.bytes.length} byte{active.bytes.length === 1 ? '' : 's'}:
+<div class="inspector" aria-live="polite">
+  {#if active}
+    <span data-testid="token-tooltip" role="status">
+      id <strong>{active.id}</strong>
+      <span class="sep">·</span>
+      {active.bytes.length} byte{active.bytes.length === 1 ? '' : 's'}
       <code>{toHex(active.bytes)}</code>
-    </div>
-    {#if active.text !== ''}
-      <div class="row">text <code>{JSON.stringify(active.text)}</code></div>
-    {:else}
-      <div class="row">partial UTF-8 byte sequence</div>
-    {/if}
-  </div>
-{/if}
+      <span class="sep">·</span>
+      {#if active.text !== ''}
+        <code>{JSON.stringify(active.text)}</code>
+      {:else}
+        partial UTF-8 byte sequence
+      {/if}
+    </span>
+  {:else}
+    <span class="hint">hover a token to inspect its id and bytes</span>
+  {/if}
+</div>
 </div>
 
 <style>
   /* Minimal, neutral styling — cohesive cartography pass comes later. */
   .wrap {
-    /* Anchor for the absolutely-positioned tooltip. The tooltip must NOT
-       participate in layout: inserting it in-flow on hover shifted all
-       content below (reported as an uncomfortable jump). */
-    position: relative;
     display: block;
   }
   .tokenized {
@@ -121,23 +121,31 @@
     border-color: var(--rust);
     box-shadow: 0 0 0 1px var(--rust);
   }
-  .token-tooltip {
-    position: absolute;
-    top: calc(100% + 0.3rem);
-    left: 0;
-    z-index: 20;
-    max-width: 100%;
-    overflow-wrap: anywhere;
-    background: var(--parchment-light, #f3ead9);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-    padding: 0.5rem 0.75rem;
-    border: 1px solid rgba(0, 0, 0, 0.2);
-    border-radius: 4px;
+  /* Specimen-label strip: a one-line caption slot that is ALWAYS part of the
+     layout (min-height reserves it), so hovering never shifts the page and
+     never covers the prose below. Idle, it shows a muted hint. */
+  .inspector {
+    min-height: 1.5em;
+    margin-top: 0.35rem;
     font-size: 0.85rem;
-    width: fit-content;
+    line-height: 1.5;
+    color: var(--ink, #3a3226);
+    overflow-wrap: anywhere;
   }
-  .token-tooltip .row + .row {
-    margin-top: 0.15rem;
+  .inspector .hint {
+    color: var(--ink-faded, #8a7d68);
+    font-style: italic;
+  }
+  .inspector .sep {
+    margin: 0 0.3em;
+    color: var(--ink-faded, #8a7d68);
+  }
+  /* The monospace/bold inline boxes have taller font metrics than the idle
+     hint line; cap them so swapping hint <-> details never changes the line
+     box height (even 1px of drift reads as a hover wobble). */
+  .inspector code,
+  .inspector strong {
+    line-height: 1;
   }
   code {
     font-family: ui-monospace, monospace;

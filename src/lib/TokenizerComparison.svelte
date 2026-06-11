@@ -5,7 +5,7 @@
 
   // Default shows where tokenizers diverge most: a number (digit grouping),
   // CJK (vocabulary coverage), and punctuation.
-  const DEFAULT = 'The answer is 1234567.89 — 你好, world!'
+  const DEFAULT = 'The answer is 1234567.89; 你好, world!'
   // Seeded from ?text= so a tokenization result is a shareable link.
   let text = $state(readTextParam('text') ?? DEFAULT)
   $effect(() => syncTextParam('text', text, DEFAULT))

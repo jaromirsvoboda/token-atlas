@@ -10,7 +10,7 @@
 
 ## Hard constraints (do not violate)
 
-- **NO backend. NO API calls. NO BYOK. NO signup. $0 runtime cost.** This is critical and counterintuitive: **tokenizers are NOT models.** The GPT-4 / GPT-4o / LLaMA-3 tokenizers are open lookup tables + merge rules shipped as JS libraries (`gpt-tokenizer`, `js-tiktoken`, `llama3-tokenizer-js`). Computing "what tokens does GPT-4 produce for this text?" is a pure local function call — never OpenAI's API, never their model weights. Do NOT architect a backend or a BYOK key flow. Everything runs client-side.
+- **NO backend. NO API calls. NO BYOK. NO signup. $0 runtime cost.** This is critical and counterintuitive: **tokenizers are NOT models.** The GPT-4 / GPT-4o / LLaMA-3 tokenizers are open lookup tables + merge rules shipped as JS libraries (`gpt-tokenizer`, `js-tiktoken`, `llama3-tokenizer-js`). Computing "what tokens does GPT-4 produce for this text?" is a pure local function call — never OpenAI's API, never their model weights. Do NOT architect a backend or a BYOK key flow. Everything runs client-side. (One sanctioned exception, decided 2026-06-11: §8 may fetch the public, keyless, CORS-open LiteLLM cost-map JSON at view time to refresh prices — a static-file fetch, not a model API call — and must always degrade to the baked snapshot in `src/lib/data/pricing.ts` when it fails.)
 - **Static deploy** (GitHub Pages / Vercel free tier). MIT licensed.
 - **Heavy computations are precomputed offline** (Python) and shipped as static JSON, then animated/played-back in the browser. This applies to: BPE training merge history, UMAP token-embedding coordinates, anomalous-token L2 norms. Do NOT attempt live in-browser BPE training at scale or live UMAP — both are too slow.
 

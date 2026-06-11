@@ -15,7 +15,7 @@
     },
     {
       rule: 'Minify machine-to-machine payloads.',
-      why: 'Pretty-printed JSON spends roughly 40% more tokens than minified for the same data. Indentation, newlines and trailing prose in prompts are all billed.',
+      why: 'Minified JSON can be roughly 40% cheaper than the pretty-printed version of the same data. Indentation, newlines and trailing prose in prompts are all billed.',
       ref: '§8',
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       rule: 'Budget more tokens for non-English text.',
-      why: 'The same sentence can cost 2 to 3 times the tokens outside English, which also means proportionally less fits in the context window. The skew shrank with newer vocabularies but did not close.',
+      why: 'The same sentence can cost several times the tokens outside English (often 2 to 3 times, far more for some scripts), which also means proportionally less fits in the context window. The skew shrank with newer vocabularies but did not close.',
       ref: '§6',
     },
     {

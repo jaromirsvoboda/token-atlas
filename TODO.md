@@ -34,17 +34,33 @@ Deploy target decided: GitHub Pages (do NOT wire CI / deploy until launch prep).
 
 ---
 
+## Done 2026-06-11 (later the same day)
+
+- Token chips: hover no longer shifts layout; tooltip redesigned as a
+  reserved one-line inspector strip below the chips (no overlay over prose).
+- **Live pricing overlay shipped**: §8 fetches the LiteLLM cost map at view
+  time (static JSON, keyless, CORS-open) and overlays rates over the baked
+  snapshot, which stays as the offline/failure fallback. All 18 model ids
+  mapped (3 aliases). src/lib/data/livePricing.ts + tests.
+- Editor pass-9 (prose flow): verdict "reads as one continuous piece".
+  Fixed: 3 em-dashes hiding in user-visible DEFAULT demo strings (invariant
+  blind spot closed with a new enforced check), FieldGuide multilingual
+  rule no longer caps at 2-3×, the 40%-JSON figure framed identically in
+  §8 and §10.
+- Mobile: §3 BPE chip row now wraps (was a 1166px line forcing 800px page
+  overflow at 390px), §8 pricing table scrolls within its own box.
+
 ## Now
 
 - **Visual QA pass on the new features** — run the app, check AtlasNav
   positioning, the embedding cloud rendering (50K points, dark mode too),
   Field Guide styling, the details-disclosure. Screenshot before/after.
-- **Mobile / responsive pass** — narrow-screen layout, especially the
-  4-column comparison and the new nav/cloud. (Carried over.)
-- **Prose flow read-through** — the new §10 + reworked §1/§7 prose in
-  context; transitions between all 18 components. (Carried over, reduced.)
-- **Update the weekly pricing routine** (trig_01AFf8Fss4KNCnVhbBogM9yT) to
-  fetch LiteLLM + OpenRouter first, falling back to provider pages.
+  (User is reviewing via the Tailscale preview.)
+- **Mobile / responsive pass, part 2** — overflow bugs fixed; still untested
+  by a human on a real phone. Tap targets + the §7 canvas cloud on touch.
+- **Verify the weekly pricing routine** (trig_01AFf8Fss4KNCnVhbBogM9yT)
+  carries the LiteLLM+OpenRouter-first update; with the live overlay shipped
+  its job narrows to keeping the BAKED FALLBACK fresh + provider cross-check.
 
 ## Before launch (deploy is on hold)
 
