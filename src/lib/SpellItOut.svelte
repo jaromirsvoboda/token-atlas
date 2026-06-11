@@ -67,7 +67,7 @@
     {#each lineTokens as tokens, i (i)}
       <div class="line" data-testid="spell-line">
         {#each tokens as tok, j (j)}
-          <span class="chip">{vis(tok.text)}</span>
+          <span class="chip" class:chip--alt={j % 2 === 1}>{vis(tok.text)}</span>
         {/each}
       </div>
     {/each}
@@ -115,11 +115,15 @@
     gap: 0.45rem;
     margin: 0.5rem 0 1rem;
   }
-  /* Each tokenized line is its own row of chips. Wraps on narrow viewports. */
+  /* Each tokenized line is its own row of chips. Wraps on narrow viewports.
+     No inter-chip gap (gaps read as spaces in the text and wobble on hover
+     interactions elsewhere); alternating backgrounds keep boundaries legible,
+     matching TokenizedText. */
   .line {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    column-gap: 0;
+    row-gap: 4px;
     font-family: var(--mono, monospace);
     min-height: 1.6em; /* an empty input line still occupies a row */
   }
@@ -129,6 +133,9 @@
     border: 1px solid var(--line);
     border-radius: 3px;
     background: var(--parchment-light);
+  }
+  .chip--alt {
+    background: var(--parchment-dark);
   }
   .note {
     font-size: 0.85rem;

@@ -58,9 +58,10 @@
         <tr>
           <th scope="row">{e.label}</th>
           <td data-testid={`groups-${e.id}`}>
-            {#each groups[e.id] ?? [] as tok, i (i)}
-              <span class="dchip">{vis(tok.text)}</span>
-            {/each}
+            {#each groups[e.id] ?? [] as tok, i (i)}<span
+                class="dchip"
+                class:dchip--alt={i % 2 === 1}>{vis(tok.text)}</span
+              >{/each}
             <span class="cnt muted">{(groups[e.id] ?? []).length} tokens</span>
           </td>
         </tr>
@@ -120,10 +121,15 @@
     display: inline-block;
     font-family: var(--mono, monospace);
     padding: 0.1em 0.4em;
-    margin: 0 2px 2px 0;
+    /* No horizontal gap between chips (site-wide chip convention);
+       alternating backgrounds mark the boundaries. */
+    margin: 0 0 2px 0;
     border: 1px solid var(--line);
     border-radius: 3px;
     background: var(--parchment-light);
+  }
+  .dchip--alt {
+    background: var(--parchment-dark);
   }
   .cnt {
     font-size: 0.78rem;

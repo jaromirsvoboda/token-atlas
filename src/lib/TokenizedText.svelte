@@ -54,16 +54,16 @@
 <div class="inspector" aria-live="polite">
   {#if active}
     <span data-testid="token-tooltip" role="status">
-      id <strong>{active.id}</strong>
-      <span class="sep">·</span>
-      {active.bytes.length} byte{active.bytes.length === 1 ? '' : 's'}
-      <code>{toHex(active.bytes)}</code>
-      <span class="sep">·</span>
-      {#if active.text !== ''}
-        <code>{JSON.stringify(active.text)}</code>
-      {:else}
-        partial UTF-8 byte sequence
-      {/if}
+      <span class="f"><span class="k">id</span> <strong>{active.id}</strong></span>
+      <span class="f"
+        ><span class="k">{active.bytes.length} byte{active.bytes.length === 1 ? '' : 's'}</span>
+        <code>{toHex(active.bytes)}</code></span
+      >
+      <span class="f"
+        ><span class="k">text</span>
+        {#if active.text !== ''}<code>{JSON.stringify(active.text)}</code
+          >{:else}<span class="frag">partial UTF-8 byte sequence</span>{/if}</span
+      >
     </span>
   {:else}
     <span class="hint">hover a token to inspect its id and bytes</span>
@@ -136,15 +136,34 @@
     color: var(--ink-faded, #8a7d68);
     font-style: italic;
   }
-  .inspector .sep {
-    margin: 0 0.3em;
+  /* Map-legend structure: each field gets a small-caps label, fields are
+     separated by thin vertical rules so id / bytes / text read as three
+     distinct columns rather than one run-on line. */
+  .inspector .f {
+    white-space: nowrap;
+  }
+  .inspector .f + .f {
+    margin-left: 0.9em;
+    padding-left: 0.9em;
+    border-left: 1px solid var(--line, rgba(0, 0, 0, 0.2));
+  }
+  .inspector .k {
+    font-family: var(--display, serif);
+    font-size: 0.72rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faded, #8a7d68);
+  }
+  .inspector .frag {
+    font-style: italic;
     color: var(--ink-faded, #8a7d68);
   }
   /* The monospace/bold inline boxes have taller font metrics than the idle
      hint line; cap them so swapping hint <-> details never changes the line
      box height (even 1px of drift reads as a hover wobble). */
   .inspector code,
-  .inspector strong {
+  .inspector strong,
+  .inspector .k {
     line-height: 1;
   }
   code {

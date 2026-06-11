@@ -86,7 +86,10 @@
   .chunks {
     display: flex;
     flex-wrap: wrap;
-    gap: 2px;
+    /* No inter-chip gap (site-wide chip convention); the existing
+       alternating backgrounds mark the boundaries. */
+    column-gap: 0;
+    row-gap: 2px;
     font-family: var(--mono, monospace);
   }
   .pchunk {

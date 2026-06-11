@@ -63,6 +63,7 @@
   <div class="tokens">
     {#each tokens as tok, i (i)}<span
         class="tok"
+        class:tok--alt={i % 2 === 1}
         class:tok--new={current !== null && tok === current.merged}>{vis(tok)}</span
       >{#if tok.includes('\n')}<br />{/if}{/each}
   </div>
@@ -115,8 +116,13 @@
     padding: 0.05em 0.2em;
     background: var(--parchment-light);
     border: 1px solid var(--line);
-    margin: 0 1.5px;
+    /* No inter-chip gap (site-wide chip convention); alternating
+       backgrounds keep boundaries legible. */
+    margin: 0;
     white-space: pre;
+  }
+  .tok--alt {
+    background: var(--parchment-dark);
   }
   .tok--new {
     background: var(--parchment-dark);
