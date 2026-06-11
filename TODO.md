@@ -58,9 +58,10 @@ Deploy target decided: GitHub Pages (do NOT wire CI / deploy until launch prep).
   (User is reviewing via the Tailscale preview.)
 - **Mobile / responsive pass, part 2** — overflow bugs fixed; still untested
   by a human on a real phone. Tap targets + the §7 canvas cloud on touch.
-- **Verify the weekly pricing routine** (trig_01AFf8Fss4KNCnVhbBogM9yT)
-  carries the LiteLLM+OpenRouter-first update; with the live overlay shipped
-  its job narrows to keeping the BAKED FALLBACK fresh + provider cross-check.
+- ~~Verify the weekly pricing routine~~ — confirmed 2026-06-11: the trigger
+  carries the LiteLLM+OpenRouter-first prompt (next run Mon 2026-06-15
+  13:00 UTC). With the live overlay shipped, its job narrows to keeping the
+  BAKED FALLBACK fresh + provider cross-check.
 
 ## Before launch (deploy is on hold)
 
