@@ -18,10 +18,11 @@
     token, yet be nearly absent from the <em>model’s</em> training data. Its
     embedding then gets almost no gradient and stays near its random start.
     That’s the best-supported mechanism for the observed refusals,
-    substitutions, and hallucinations. In
-    <strong>GPT-2</strong> these undertrained tokens famously cluster near the
-    centroid of the whole embedding cloud. (Scoped to GPT-2: the centroid
-    result reverses for GPT-2 XL.)
+    substitutions, and hallucinations. In <strong>GPT-2</strong>, Rumbelow
+    &amp; Watkins reported these undertrained tokens crowding the centroid of
+    the whole embedding cloud (a result that reverses for GPT-2 XL). We
+    measured it ourselves; the chart below shows the tidy legend is only
+    partly true.
   </p>
 
   <div class="grid" aria-label="Specimens">

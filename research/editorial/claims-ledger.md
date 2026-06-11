@@ -6,7 +6,12 @@ Append claims as `## C-NNN · short title` blocks. Verbatim quotes are
 mandatory in the `quote:` field. Append-only history. Archived entries move
 to the `## Archived` section at the bottom; never delete.
 
-**Status:** pass #7 on 2026-06-02 (model/pricing refresh + fact-check). Editor
+**Status:** pass #8 on 2026-06-11 (full proofread + diff re-ballot). All 16 arXiv
+cites re-verified; computational claims recomputed TRUE. Findings fixed same day:
+em-dash regression (ceiling now 0, caught a 2nd instance), §1 lede reframed past
+tense + SpellItOut explains why modern models pass the strawberry test, README
+cites corrected (C-054/C-055), Mythos preview row → Fable 5 GA $10/$50 (C-057).
+Prior: pass #7 on 2026-06-02 (model/pricing refresh + fact-check). Editor
 re-balloted all in-scope prose claims (35 checked, 34/34 verifiable supported);
 one MAJOR over-grouped citation found and fixed (see C-052). Pricing table
 refreshed to the live provider pages: OpenAI GPT-5 trio → GPT-5.5/5.4 family,
@@ -364,6 +369,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "Cached$0.125" per 1M (against $1.25 standard input = 0.10×, i.e. 90% off). The newer GPT-5.5 row on openai.com confirms the same pattern: "Input: $5.00 / 1M tokens. Cached input: $0.50 / 1M tokens." (0.10×).
 - history:
   - 2026-05-23 pass-6 · TRUE · CHANGED in 7637476; verified for both GPT-5 and GPT-5.5
+  - 2026-06-11 pass-8 · TRUE · GPT-5.5/5.4 cached 0.10× re-confirmed; CachingSimulator script comment "GPT-5 family" updated to "GPT-5.4/5.5 era"
 
 ## C-025 · Anthropic cache write = 1.25×, cache read = 0.1× at 5-min TTL
 - claim: Anthropic's 5-minute-TTL prompt-cache write tokens cost 1.25× the base input price, cache read tokens cost 0.1× the base input price.
@@ -797,6 +803,80 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "Claude Opus 4.8 … $5 / MTok … $25 / MTok"; Note: "Opus 4.7 and later use a new tokenizer compared to previous models … This new tokenizer may use up to 35% more tokens for the same fixed text." Opus 4.7 also still listed at $5/$25 (not retired).
 - history:
   - 2026-06-02 pass-7 · TRUE · pricing row swapped 4.7 → 4.8; the viral "47% cost hike" blog figure is inflated — official figure is "up to 35%".
+  - 2026-06-11 pass-8 · TRUE · re-confirmed; the "up to 35%" figure is now load-bearing visible prose in §8 (C-056) and §10's field guide, no longer tooltip-only.
+
+## C-054 · README cite: Dixit & Dixit "The Script Tax" arXiv:2602.11174 (2026)
+- claim: The paper exists with those authors; but the essay never cites it, so README's original "relies on" framing overstated.
+- locations:
+  - README.md (Academic References)
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://arxiv.org/abs/2602.11174 (editor pass-8 WebFetch)
+- quote: |
+    "The Script Tax: Measuring Tokenization-Driven Efficiency and Latency Disparities in Multilingual Language Models", authors Aradhya Dixit, Shreem Dixit, 2026.
+- history:
+  - 2026-06-11 pass-8 · TRUE · paper + authors confirmed; README fixed: moved to "Further reading (not cited in the essay)"; the relies-on list now names Petrov/Ahia/Lundin/Maksymenko & Turuta (the papers actually cited).
+
+## C-055 · README cite: Frontiers Ukrainian tokenization (Maksymenko & Turuta 2025)
+- claim: "Tokenization efficiency of current foundational large language models for the Ukrainian language", Frontiers in AI vol. 8 art. 1538165 (2025), is the real source behind the "Frontiers 2025" shorthand.
+- locations:
+  - README.md (Academic References)
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: frontiersin.org 10.3389/frai.2025.1538165
+- quote: |
+    "Tokenization efficiency of current foundational large language models for the Ukrainian language", Maksymenko & Turuta, Frontiers in AI vol. 8, art. 1538165, 2025.
+- history:
+  - 2026-06-11 pass-8 · TRUE · README title was truncated; fixed to the full title + authors.
+
+## C-056 · §8 estimate-note: Opus 4.7+ tokenizer "up to 35% more tokens" (visible prose)
+- claim: Anthropic's docs state the Opus 4.7+ tokenizer may use up to 35% more tokens for the same fixed text; quoted in §8's estimate note (and §10 field guide).
+- locations:
+  - src/lib/CostCalculator.svelte (estimate-note)
+  - src/lib/FieldGuide.svelte (rule 7)
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: inherits C-053's Anthropic-docs quote
+- quote: |
+    "Opus 4.7 and later use a new tokenizer compared to previous models … This new tokenizer may use up to 35% more tokens for the same fixed text."
+- history:
+  - 2026-06-11 pass-8 · TRUE · claim verified; the sentence's banned em-dash (introduced 1a0c117) fixed; invariant ceiling lowered 2 → 0, which immediately caught a second em-dash in the Berghaus caption (also fixed).
+
+## C-057 · Claude Fable 5 = GA of Mythos preview; $10/$50 (supersedes the Mythos-preview row)
+- claim: Claude Fable 5 ($10 in / $50 out per MTok) is GA since 2026-06-09 and is the general-availability version of the formerly restricted Claude Mythos Preview (Project Glasswing); Claude Mythos 5 is the same model and price with fewer guardrails, limited availability. The earlier Mythos-preview price ($25/$125) was secondary-sourced and is superseded.
+- locations:
+  - src/lib/data/pricing.ts (claude-fable-5 row)
+- type: temporal
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://platform.claude.com/docs/en/about-claude/pricing (fetched 2026-06-11); https://www.anthropic.com/news/claude-fable-5-mythos-5; cross-checked LiteLLM cost map + OpenRouter models API ($10/$50 both)
+- quote: |
+    Anthropic pricing page: Claude Fable 5 — $10 / MTok input, $50 / MTok output (cache read $1, batch $5/$25); "Claude Mythos 5 … limited availability" at the same rate. Press: Fable 5 is "less than half the price of Claude Mythos Preview".
+- history:
+  - 2026-06-11 pass-8 · TRUE · replaces the PARTLY_TRUE claude-mythos preview row flagged stale-on-arrival by the editor; price now primary-source verified.
+
+## C-058 · Our own centroid reproduction: the GPT-2-small "glitch tokens crowd the centroid" legend holds only partly
+- claim: Measured on GPT-2 small wte (raw 768D, Euclidean dist-to-centroid, precompute 2026-06-11): ␣externalToEVA (percentile 0.00%) and ␣RandomRedditor (0.10%) sit essentially at the centroid; ␣SolidGoldMagikarp (28.6%), ␣petertodd (35.5%), ␣TheNitromeFan (41.7%), ␣davidjl (49.9%) sit mid-cloud; rawdownloadcloneembedreportprint (99.9%) is nearly the farthest token. L2 norms tell the same mixed story (Magikarp at the 53rd percentile of norms).
+- locations:
+  - src/lib/EmbeddingCloud.svelte (reading copy)
+  - src/lib/GlitchTokens.svelte (mechanism paragraph, "only partly true")
+  - public/cloud/cloud.meta.json (per-specimen percentiles)
+- type: factual (own measurement)
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (artifact committed; deterministic seed 42)
+- source: precompute/build_embedding_cloud.py build log, 2026-06-11
+- quote: |
+    glitch dist-to-centroid ranks (0 = closest of 50257): 43453 ' SolidGoldMagikarp' rank 14356 percentile 0.2857 · 30212 ' externalToEVA' rank 0 percentile 0.0000 · 30906 'rawdownloadcloneembedreportprint' rank 50213 percentile 0.9991
+- history:
+  - 2026-06-11 pass-8 · TRUE · anti-embarrassment build-log check caught that the literature's tidy "cluster near the centroid" summary does NOT reproduce for most classic specimens in raw GPT-2-small space; both §7 prose blocks rewritten to report our measurement honestly and attribute the original claim to Rumbelow & Watkins.
 
 ## Archived
 
