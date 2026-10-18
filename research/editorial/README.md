@@ -44,8 +44,9 @@ A persistent ledger turns drift from "next-pass-may-or-may-not-catch-it" into
 ```
 
 Periodic, independent of the loop:
-- **`pricing-freshness`** — weekly or pre-deploy; re-verifies `pricing.ts`
-  against provider pricing/deprecation pages.
+- **`pricing-freshness`**: run before a deploy; re-verifies `pricing.ts`
+  against provider pricing/deprecation pages. (A weekly cloud routine ran it
+  from 2026-06 until it was disabled on 2026-10-18.)
 
 Mechanical invariants (em-dash count in user-facing prose, vocab constants,
 §-cross-refs) are guarded by `src/lib/editorial-invariants.test.ts` and run

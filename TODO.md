@@ -41,7 +41,8 @@ Hosting: public repo with its own Pages deploy at jaromirsvoboda.github.io/token
   (`raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json`)
   as primary + OpenRouter `/api/v1/models` as cross-check. Caveats: treat
   LiteLLM `0`-price entries as "unknown"; Gemini tiers need `*_above_200k`
-  fields. → NEXT: update the weekly drift routine to fetch these first.
+  fields. (The weekly cloud drift routine that used them was disabled
+  2026-10-18 at the owner's request.)
 - App.test §1 flake fixed (15s timeouts).
 - New: AtlasNav (sticky section rail), shareable URL state (?text= / ?cost=),
   §10 Field Guide, §5 RegexPlayground behind a "side expedition" disclosure.
@@ -78,17 +79,17 @@ Hosting: public repo with its own Pages deploy at jaromirsvoboda.github.io/token
   (User is reviewing via the Tailscale preview.)
 - **Mobile / responsive pass, part 2** — overflow bugs fixed; still untested
   by a human on a real phone. Tap targets + the §7 canvas cloud on touch.
-- ~~Verify the weekly pricing routine~~ — confirmed 2026-06-11: the trigger
-  carries the LiteLLM+OpenRouter-first prompt (next run Mon 2026-06-15
-  13:00 UTC). With the live overlay shipped, its job narrows to keeping the
-  BAKED FALLBACK fresh + provider cross-check.
+- ~~Weekly pricing routine~~: the cloud routine "token-atlas weekly pricing
+  drift check" was **disabled 2026-10-18** (owner's request); its issue #2 is
+  closed. Pricing is now re-verified by hand (or with the `pricing-freshness`
+  agent) before a deploy; the live LiteLLM overlay covers the gap in between.
 
 ## Before launch (deploy is on hold)
 
 - GitHub Pages: Vite `base: '/token-atlas/'` + deploy workflow (none exists).
 - OG / Twitter-card meta tags + preview image (index.html has none).
-- Re-verify pricing within a day or two of launch (volatile; weekly routine
-  helps but do a manual pass).
+- Re-verify pricing within a day or two of launch (volatile; no automatic
+  check runs any more, so run the `pricing-freshness` agent or check by hand).
 - HN post draft per DESIGN §11 (Tuesday 8-10am US Pacific; title with the
   cost hook).
 
