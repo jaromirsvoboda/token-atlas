@@ -9,6 +9,26 @@ Deploy target decided: GitHub Pages (do NOT wire CI / deploy until launch prep).
 
 ---
 
+## Pass 10 (2026-10-17/18): decisions and plan
+
+Ten reviews and a synthesis: `research/editorial/pass-10/` (start with SYNTHESIS.md).
+Owner decisions (2026-10-18):
+- **Structure: "hook + swap".** Cost promise on screen one (subtitle, lede, a bridge paragraph
+  naming the bill, the window and the multilingual multiplier); swap §6/§7 (glitch tokens
+  follow their §5 setup, multilingual leads into cost); FourAlgorithms and the decoder ring
+  become optional expeditions; cut the duplicated explanations; §9 trimmed to an epilogue;
+  colophon before the credits.
+- **§8: full ledger.** Input + output + reasoning; what a request really contains (system
+  prompt, chat template, tool schemas, history); how to count for Claude/Gemini; a multimodal
+  note; caching with hit rate and current per-model rules.
+- **Pricing:** show today's price plus "rises to X on <date>" for Gemini 4 Argon / 3.8 Flash;
+  drop the Groq Llama rows (no public price).
+- **Glitch tokens stay on the main path**, corrected (mechanism as hypothesis, 768-D vs 2-D),
+  with the two specimen pickers synced and the neighbours labelled.
+Hosting: public repo with its own Pages deploy at jaromirsvoboda.github.io/token-atlas/.
+
+---
+
 ## Done 2026-06-11 (for context)
 
 - Editor pass-8 fixes: em-dashes to zero (ceiling 0 + invariant), §1 lede
