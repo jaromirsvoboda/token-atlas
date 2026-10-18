@@ -20,9 +20,9 @@ describe('CostCalculator (§7)', () => {
     const { getByTestId } = render(CostCalculator)
     await waitFor(() => {
       expect(totalUsd(getByTestId('cost-gpt-4o'))).toBeGreaterThan(0)
-      expect(totalUsd(getByTestId('cost-llama-3.1-8b-groq'))).toBeGreaterThan(0)
+      expect(totalUsd(getByTestId('cost-gpt-6-luna'))).toBeGreaterThan(0)
     })
-    expect(totalUsd(getByTestId('cost-llama-3.1-8b-groq'))).toBeLessThan(
+    expect(totalUsd(getByTestId('cost-gpt-6-luna'))).toBeLessThan(
       totalUsd(getByTestId('cost-gpt-4o')),
     )
   })
@@ -57,16 +57,17 @@ describe('CostCalculator (§7)', () => {
   it('flags Claude/Gemini token counts as estimated, but not the exact ones', () => {
     const { getByTestId, queryByTestId } = render(CostCalculator)
     // Claude has no client-side tokenizer → count is an o200k-proxy estimate.
-    expect(getByTestId('estimated-claude-opus-4-8')).toBeInTheDocument()
-    expect(getByTestId('estimated-gemini-3.5-flash')).toBeInTheDocument()
-    // OpenAI / Llama counts are exact → no estimate badge.
+    expect(getByTestId('estimated-claude-opus-5-5')).toBeInTheDocument()
+    expect(getByTestId('estimated-gemini-4-argon')).toBeInTheDocument()
+    expect(getByTestId('estimated-gpt-6-astra')).toBeInTheDocument()
+    // OpenAI models with a published tokenizer are exact → no estimate badge.
     expect(queryByTestId('estimated-gpt-4o')).toBeNull()
-    expect(queryByTestId('estimated-llama-3.1-8b-groq')).toBeNull()
+    expect(queryByTestId('estimated-gpt-5.5')).toBeNull()
   })
 
   it('marks the token cell of an estimated model with the ≈ sign', async () => {
     const { findByTestId } = render(CostCalculator)
-    const cell = await findByTestId('tokens-claude-opus-4-8')
+    const cell = await findByTestId('tokens-claude-opus-5-5')
     expect(cell.textContent).toContain('≈')
   })
 
@@ -74,7 +75,6 @@ describe('CostCalculator (§7)', () => {
     const { findByTestId, getByTestId } = render(CostCalculator)
     expect((await findByTestId('tokenizer-gpt-4o')).textContent).toContain('o200k')
     expect(getByTestId('tokenizer-gpt-3.5-turbo').textContent).toContain('cl100k')
-    expect(getByTestId('tokenizer-llama-3.3-70b-groq').textContent).toContain('Llama')
   })
 
   it('the default text actually splits the tokenizers (not one repeated count)', async () => {
@@ -83,8 +83,7 @@ describe('CostCalculator (§7)', () => {
     await waitFor(() => {
       const o200k = getByTestId('tokens-gpt-4o').textContent // o200k
       const cl100k = getByTestId('tokens-gpt-3.5-turbo').textContent // cl100k
-      const llama = getByTestId('tokens-llama-3.3-70b-groq').textContent // llama3
-      expect(new Set([o200k, cl100k, llama]).size).toBeGreaterThan(1)
+      expect(new Set([o200k, cl100k]).size).toBeGreaterThan(1)
     })
   })
 })

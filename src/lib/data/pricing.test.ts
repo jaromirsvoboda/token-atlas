@@ -9,8 +9,8 @@ import {
 const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-06-11', () => {
-    expect(PRICING_VERIFIED).toBe('2026-06-11')
+  it('was re-verified on 2026-10-18', () => {
+    expect(PRICING_VERIFIED).toBe('2026-10-18')
   })
 
   // Regression guard: a 2026-06 edit bumped PRICING_VERIFIED without touching
@@ -20,23 +20,24 @@ describe('MODEL_PRICES dataset', () => {
     expect(PRICING_SOURCES).toContain(`Verified ${PRICING_VERIFIED}`)
   })
 
-  it('spans the four providers people ask about', () => {
+  it('spans the three providers people ask about', () => {
     const providers = new Set(MODEL_PRICES.map((m) => m.provider))
-    for (const p of ['OpenAI', 'Anthropic', 'Google', 'Meta'] as const) {
+    for (const p of ['OpenAI', 'Anthropic', 'Google'] as const) {
       expect(providers, `missing ${p}`).toContain(p)
     }
   })
 
   it('includes the current flagship models that were requested', () => {
     for (const id of [
+      'gpt-6-astra',
       'gpt-5.5',
       'gpt-4o',
-      'claude-fable-5',
-      'claude-opus-4-8',
-      'claude-sonnet-4-6',
-      'gemini-3.1-pro',
-      'gemini-3.5-flash',
-      'gemini-2.5-pro',
+      'claude-fable-5-1',
+      'claude-opus-5-5',
+      'claude-sonnet-5-5',
+      'claude-haiku-5-5',
+      'gemini-4-argon',
+      'gemini-3.8-flash',
     ]) {
       expect(byId(id), `missing ${id}`).toBeDefined()
     }
@@ -56,11 +57,19 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  it('treats OpenAI and Meta models as EXACT (not estimated)', () => {
+  it('treats OpenAI models with a published tokenizer as EXACT', () => {
     for (const m of MODEL_PRICES.filter(
-      (m) => m.provider === 'OpenAI' || m.provider === 'Meta',
+      (m) => m.provider === 'OpenAI' && m.tokenizerLabel !== 'unpublished',
     )) {
       expect(m.estimated ?? false, `${m.id} should be exact`).toBe(false)
+    }
+  })
+
+  // GPT-6's tokenizer is undocumented (tiktoken maps only gpt-5* to
+  // o200k_base), so its rows must not be presented as exact.
+  it('marks models with an unpublished tokenizer as ESTIMATED', () => {
+    for (const m of MODEL_PRICES.filter((m) => m.tokenizerLabel === 'unpublished')) {
+      expect(m.estimated, `${m.id} should be estimated`).toBe(true)
     }
   })
 
@@ -80,7 +89,7 @@ describe('MODEL_PRICES dataset', () => {
       expect(m.tokenizerLabel?.length, `${m.id} missing tokenizerLabel`).toBeGreaterThan(0)
     }
     // estimated models name their unshipped tokenizer, not the o200k proxy
-    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-4-8')!.tokenizerLabel).not.toBe(
+    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!.tokenizerLabel).not.toBe(
       'o200k_base',
     )
   })
@@ -91,6 +100,19 @@ describe('MODEL_PRICES dataset', () => {
     for (const m of MODEL_PRICES as ModelPrice[]) {
       expect(m.inputPerM, m.id).toBeGreaterThan(0)
       expect(m.outputPerM, m.id).toBeGreaterThan(0)
+    }
+  })
+  it('cache prices, when present, are below the input rate', () => {
+    for (const m of MODEL_PRICES) {
+      if (m.cachedInputPerM !== undefined) {
+        expect(m.cachedInputPerM, m.id).toBeLessThan(m.inputPerM)
+      }
+    }
+  })
+
+  it('dated price changes lie after the verification date', () => {
+    for (const m of MODEL_PRICES.filter((m) => m.priceChange)) {
+      expect(m.priceChange!.from > PRICING_VERIFIED, m.id).toBe(true)
     }
   })
 })

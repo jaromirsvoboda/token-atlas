@@ -22,11 +22,9 @@ export const LITELLM_URL =
   'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json'
 
 /** Our model id → LiteLLM key, where they differ. Every other id matches a
- *  LiteLLM key verbatim (verified 2026-06-11 for all 18 table models). */
+ *  LiteLLM key verbatim (verified 2026-10-18 for all 15 table models). */
 export const LITELLM_ALIASES: Record<string, string> = {
-  'gemini-3.1-pro': 'gemini-3.1-pro-preview',
-  'llama-3.3-70b-groq': 'groq/llama-3.3-70b-versatile',
-  'llama-3.1-8b-groq': 'groq/llama-3.1-8b-instant',
+  'gemini-4-argon': 'gemini/gemini-4-argon',
 }
 
 function perM(perToken: unknown): number | null {

@@ -10,13 +10,13 @@ import { MODEL_PRICES } from './pricing'
 // Shape mirrors the real LiteLLM cost map: USD per TOKEN, 0 = unknown.
 const FIXTURE = {
   'gpt-5.5': { input_cost_per_token: 0.000005, output_cost_per_token: 0.00003 },
-  'groq/llama-3.3-70b-versatile': {
-    input_cost_per_token: 5.9e-7,
-    output_cost_per_token: 7.9e-7,
+  'claude-haiku-5-5': {
+    input_cost_per_token: 1e-7,
+    output_cost_per_token: 5e-7,
   },
-  'gemini-3.1-pro-preview': {
+  'gemini/gemini-4-argon': {
     input_cost_per_token: 0.000002,
-    output_cost_per_token: 0.000012,
+    output_cost_per_token: 0.00001,
   },
   'zero-priced': { input_cost_per_token: 0, output_cost_per_token: 0 },
   'absurd-priced': { input_cost_per_token: 5, output_cost_per_token: 5 },
@@ -26,14 +26,14 @@ const FIXTURE = {
 
 describe('parseLiteLlm', () => {
   it('converts per-token USD to per-1M without float noise', () => {
-    const p = parseLiteLlm(FIXTURE, ['gpt-5.5', 'llama-3.3-70b-groq'])
+    const p = parseLiteLlm(FIXTURE, ['gpt-5.5', 'claude-haiku-5-5'])
     expect(p['gpt-5.5']).toEqual({ inputPerM: 5, outputPerM: 30 })
-    expect(p['llama-3.3-70b-groq']).toEqual({ inputPerM: 0.59, outputPerM: 0.79 })
+    expect(p['claude-haiku-5-5']).toEqual({ inputPerM: 0.1, outputPerM: 0.5 })
   })
 
   it('resolves aliased ids through LITELLM_ALIASES', () => {
-    const p = parseLiteLlm(FIXTURE, ['gemini-3.1-pro'])
-    expect(p['gemini-3.1-pro']).toEqual({ inputPerM: 2, outputPerM: 12 })
+    const p = parseLiteLlm(FIXTURE, ['gemini-4-argon'])
+    expect(p['gemini-4-argon']).toEqual({ inputPerM: 2, outputPerM: 10 })
   })
 
   it('rejects 0 (LiteLLM "unknown"), absurd, partial and mistyped entries', () => {

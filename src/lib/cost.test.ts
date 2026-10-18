@@ -4,8 +4,8 @@ import { countTokens } from './tokenize'
 import { MODEL_PRICES } from './data/pricing'
 
 const gpt4o = MODEL_PRICES.find((m) => m.id === 'gpt-4o')!
-const llama8b = MODEL_PRICES.find((m) => m.id === 'llama-3.1-8b-groq')!
-const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-4-8')!
+const luna = MODEL_PRICES.find((m) => m.id === 'gpt-6-luna')!
+const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
 
 describe('estimateCost', () => {
   it('tokens match the model encoding and input cost = tokens/1e6 × rate', async () => {
@@ -32,7 +32,7 @@ describe('estimateCost', () => {
 
   it('a cheaper model costs less than a pricier one for the same text', async () => {
     const text = 'All human beings are born free and equal in dignity and rights.'
-    const cheap = await estimateCost(text, llama8b)
+    const cheap = await estimateCost(text, luna)
     const dear = await estimateCost(text, gpt4o)
     expect(cheap.inputUsd).toBeLessThan(dear.inputUsd)
   })

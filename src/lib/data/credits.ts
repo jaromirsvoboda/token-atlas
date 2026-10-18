@@ -54,9 +54,9 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
   {
     srcs: ['/imagery/berghaus-sprachen-1892.webp'],
     work:
-      'Heinrich Berghaus & Georg Gerland, “Die Sprachen der Erde bis um 1890,” plate XIV from Berghaus’ Physikalischer Atlas (Dritte Ausgabe, VII. Abt. Völkerkunde), Gotha: Justus Perthes, 1892.',
+      'Georg Gerland, “Die Sprachen der Erde bis um 1890,” plate XIV (VII. Abt. Völkerkunde) of Berghaus’ Physikalischer Atlas, 3rd ed., ed. Hermann Berghaus, Gotha: Justus Perthes, 1892.',
     source:
-      'Polona Digital Library (Biblioteka Narodowa, Warsaw) — scan from the copy held by the Biblioteka Jagiellońska, Kraków, mirrored to Wikimedia Commons.',
+      'Polona Digital Library (Biblioteka Narodowa, Warsaw), scan from the copy held by the Biblioteka Jagiellońska, Kraków, mirrored to Wikimedia Commons.',
     sourceUrl:
       'https://commons.wikimedia.org/wiki/File:Physikalischer_Atlas_1892_(83064525).jpg',
     license: 'PD-anon (125 years from publication)',
@@ -64,7 +64,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       'This work was published before January 1, 1901 and it is anonymous or pseudonymous due to unknown authorship. It is in the public domain in the United States as well as countries and areas where the copyright terms of anonymous or pseudonymous works are 125 years or fewer since publication.',
     licenseVerified: '2026-05-24',
     courtesy:
-      'Berghaus & Gerland, “Die Sprachen der Erde bis um 1890” (1892), Justus Perthes / Polona Digital Library. Public domain.',
+      'Georg Gerland, “Die Sprachen der Erde bis um 1890,” in Berghaus’ Physikalischer Atlas (1892), Justus Perthes / Polona Digital Library. Public domain.',
   },
   {
     srcs: ['/imagery/lenox-dragons.webp'],
@@ -93,7 +93,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       '/imagery/cm-blusen.webp',
     ],
     work:
-      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539) — seven specimens paired with the §7 glitch-token bestiary.',
+      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539): seven specimens paired with the glitch-token bestiary.',
     source:
       'Wikimedia Commons (Category:Details of Carta marina (Magnus))',
     sourceUrl:

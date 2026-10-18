@@ -1,21 +1,22 @@
 // Per-model API pricing for the §8 cost calculator. USD per 1M tokens.
 //
-// VOLATILE: prices change and models get retired — re-verify against each
+// VOLATILE: prices change and models get retired. Re-verify against each
 // provider's page before any deploy. Sources + caveats in
-// research/week0/pricing.md.
+// research/week0/pricing.md and research/editorial/pass-10/pricing.md.
 //
-// TOKEN COUNTS — two honesty tiers:
-//  • EXACT  — OpenAI (all current models use o200k_base) and Llama (llama3).
-//    This project ships those tokenizers, so counts are computed exactly.
-//  • ESTIMATED — Anthropic and Google publish NO faithful client-side
-//    tokenizer (Claude's only open tokenizer predates Claude 3 and is ~68%
-//    accurate; Opus 4.7 and later — including 4.8 — use a new tokenizer that
-//    can run up to ~35% higher, per Anthropic's own docs. Gemini
-//    reuses the Gemma SentencePiece vocab but Google guarantees no byte-exact
-//    equivalence for current models). The only exact counts come from each
-//    provider's network token-count API, which our $0 / no-backend rule
-//    forbids. So those rows are counted with o200k as a labeled PROXY and shown
-//    with a loud "estimated" caveat — never presented as exact.
+// TOKEN COUNTS: two honesty tiers.
+//  • EXACT: OpenAI models whose tokenizer is published (GPT-5 family and
+//    GPT-4o use o200k_base, GPT-3.5 uses cl100k_base). This project ships
+//    those tokenizers, so counts are computed exactly.
+//  • ESTIMATED: everything else, counted with o200k as a labeled PROXY.
+//    Anthropic publishes no tokenizer for current Claude models, and its docs
+//    say Claude 4.7 and later use a newer tokenizer that produces about 30%
+//    more tokens for the same text than earlier Claude models. Google's SDK
+//    can count Gemini tokens offline with the open Gemma tokenizers, but this
+//    page does not ship them. OpenAI has not published GPT-6's tokenizer
+//    (tiktoken maps only gpt-5* to o200k_base), so GPT-6 rows assume o200k.
+//    Exact counts for those come from each provider's token-count API, which
+//    our $0 / no-backend rule forbids.
 import type { EncodingName } from '../tokenize'
 
 export type Provider = 'OpenAI' | 'Anthropic' | 'Google' | 'Meta'
@@ -42,31 +43,37 @@ export interface ModelPrice {
   estimated?: boolean
   /** Retired / superseded model, kept to show an older tokenizer generation. */
   legacy?: boolean
+  /** USD per 1,000,000 cached input tokens (cache hit / read), where published. */
+  cachedInputPerM?: number
+  /** USD per 1,000,000 tokens written to the cache (Anthropic 5-minute write,
+   *  OpenAI GPT-6 cache write), where the provider charges for writes. */
+  cacheWritePerM?: number
+  /** A published, dated price change (e.g. an introductory rate ending). */
+  priceChange?: { from: string; inputPerM: number; outputPerM: number }
   /** Short caveat surfaced on the row (e.g. tiered pricing, new tokenizer). */
   note?: string
 }
 
-export const PRICING_VERIFIED = '2026-06-11'
+export const PRICING_VERIFIED = '2026-10-18'
 
 export const PRICING_DISCLAIMER =
   `Prices as of ${PRICING_VERIFIED}, in USD per 1M tokens (standard tier). Providers change rates and retire models frequently; check each provider's pricing page for current numbers.`
 
 export const PRICING_SOURCES =
-  'OpenAI (developers.openai.com/api/docs/pricing + tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing), Google (ai.google.dev/gemini-api/docs/pricing), Groq (groq.com/pricing); cross-checked against the LiteLLM cost map and the OpenRouter models API. Verified 2026-06-11.'
+  'OpenAI (developers.openai.com/api/docs/pricing, deprecations page, tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing, models overview), Google (ai.google.dev/gemini-api/docs/pricing, deprecations page); cross-checked against the LiteLLM cost map and the OpenRouter models API. Verified 2026-10-18.'
 
 // Grouped by provider; within a provider, flagship first then cheaper/older
-// tiers. `tokenizerLabel` is the model's REAL tokenizer — the count column
-// clusters by it. Most current models share o200k_base; the legacy GPT-3.5 row
-// keeps an older generation (cl100k_base) in view, which splits non-English
-// text into markedly more tokens — the point of the section.
+// tiers. `tokenizerLabel` is the model's REAL tokenizer: the count column
+// clusters by it. The legacy rows keep older tokenizer generations in view
+// (GPT-3.5's cl100k_base, Claude Sonnet 4.6's pre-4.7 tokenizer).
 export const MODEL_PRICES: readonly ModelPrice[] = [
-  // — OpenAI — exact (every current model uses o200k_base; GPT-3.5 is cl100k) —
-  { id: 'gpt-5.5', name: 'GPT-5.5', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 5, outputPerM: 30, note: 'Current flagship (released 2026-04). The per-token rate roughly doubled versus the cheaper GPT-5.4 tier — a reminder that flagship prices don’t only fall.' },
-  { id: 'gpt-5.4', name: 'GPT-5.4', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 15 },
-  { id: 'gpt-5.4-mini', name: 'GPT-5.4 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.75, outputPerM: 4.5 },
-  { id: 'gpt-5.4-nano', name: 'GPT-5.4 nano', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.2, outputPerM: 1.25 },
-  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10, note: 'Kept as the o200k reference point and the caching example’s rate. The gpt-4o-2024-05-13 snapshot is scheduled to shut down 2026-10-23 (OpenAI suggests gpt-5.5) and no longer appears on the standard pricing page; last-verified rate shown.' },
-  { id: 'gpt-4o-mini', name: 'GPT-4o mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.15, outputPerM: 0.6, note: 'Still available via the API with no announced shutdown date (the 2026 retirement was the ChatGPT product, not the API). Off the standard pricing page; last-verified rate shown.' },
+  // OpenAI: GPT-5 family and GPT-4o exact (o200k_base), GPT-6 estimated
+  { id: 'gpt-6-astra', name: 'GPT-6 Astra', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 10, outputPerM: 50, cachedInputPerM: 1, cacheWritePerM: 12.5, estimated: true, note: 'OpenAI has not published GPT-6’s tokenizer; this row assumes o200k. Short-context (≤272K) rate; longer prompts cost $20 / $75.' },
+  { id: 'gpt-6.1-sol', name: 'GPT-6.1 Sol', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, cacheWritePerM: 2.5, estimated: true, note: 'OpenAI has not published GPT-6’s tokenizer; this row assumes o200k. Short-context (≤272K) rate; longer prompts cost $4 / $15.' },
+  { id: 'gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 0.1, outputPerM: 0.5, cachedInputPerM: 0.01, cacheWritePerM: 0.125, estimated: true, note: 'OpenAI has not published GPT-6’s tokenizer; this row assumes o200k. Short-context (≤272K) rate; longer prompts cost $0.20 / $0.75.' },
+  { id: 'gpt-5.5', name: 'GPT-5.5', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 5, outputPerM: 30, cachedInputPerM: 0.5, note: 'Short-context (≤272K) rate; longer prompts cost $10 / $45.' },
+  { id: 'gpt-5.4-mini', name: 'GPT-5.4 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.75, outputPerM: 4.5, cachedInputPerM: 0.075 },
+  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10, cachedInputPerM: 1.25, legacy: true, note: 'Kept as the o200k reference point and the caching example’s rate. Its remaining snapshots are scheduled to shut down on 2027-01-14.' },
   {
     id: 'gpt-3.5-turbo',
     name: 'GPT-3.5 Turbo',
@@ -76,126 +83,18 @@ export const MODEL_PRICES: readonly ModelPrice[] = [
     inputPerM: 0.5,
     outputPerM: 1.5,
     legacy: true,
-    note: 'Older GPT generation: its cl100k tokenizer splits non-English text into many more tokens than o200k. OpenAI API shutdown scheduled 2026-10-23; off the standard pricing page, last-verified rate shown.',
+    note: 'Older GPT generation: its cl100k tokenizer splits non-English text into many more tokens than o200k. OpenAI’s API shutdown date is 2026-10-23; last listed rate shown.',
   },
 
-  // — Anthropic — ESTIMATED (no client-side tokenizer; o200k proxy) —
-  {
-    id: 'claude-fable-5',
-    name: 'Claude Fable 5',
-    provider: 'Anthropic',
-    encoding: 'o200k',
-    tokenizerLabel: 'proprietary',
-    inputPerM: 10,
-    outputPerM: 50,
-    estimated: true,
-    note: 'Frontier tier above Opus 4.8, GA since 2026-06-09 (the general-availability version of the formerly restricted Mythos preview; Mythos 5 is the same model and price with fewer guardrails, limited availability). Verified on Anthropic’s pricing page.',
-  },
-  {
-    id: 'claude-opus-4-8',
-    name: 'Claude Opus 4.8',
-    provider: 'Anthropic',
-    encoding: 'o200k',
-    tokenizerLabel: 'proprietary',
-    inputPerM: 5,
-    outputPerM: 25,
-    estimated: true,
-    note: 'Current flagship. Opus 4.7 and later use a new tokenizer that, per Anthropic, can run up to ~35% more tokens than this o200k estimate.',
-  },
-  {
-    id: 'claude-sonnet-4-6',
-    name: 'Claude Sonnet 4.6',
-    provider: 'Anthropic',
-    encoding: 'o200k',
-    tokenizerLabel: 'proprietary',
-    inputPerM: 3,
-    outputPerM: 15,
-    estimated: true,
-  },
-  {
-    id: 'claude-haiku-4-5',
-    name: 'Claude Haiku 4.5',
-    provider: 'Anthropic',
-    encoding: 'o200k',
-    tokenizerLabel: 'proprietary',
-    inputPerM: 1,
-    outputPerM: 5,
-    estimated: true,
-  },
+  // Anthropic: ESTIMATED (no published tokenizer; o200k proxy)
+  { id: 'claude-fable-5-1', name: 'Claude Fable 5.1', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 10, outputPerM: 50, cachedInputPerM: 0.25, cacheWritePerM: 12.5, estimated: true, note: 'Anthropic’s top tier. Cache reads cost 2.5% of the input rate.' },
+  { id: 'claude-opus-5-5', name: 'Claude Opus 5.5', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 4, outputPerM: 20, cachedInputPerM: 0.2, cacheWritePerM: 5, estimated: true, note: 'Anthropic’s recommended default. Cheaper per token than Opus 4.8 ($5 / $25), though its tokenizer (Claude 4.7 and later) produces about 30% more tokens for the same text than pre-4.7 Claude models.' },
+  { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, cacheWritePerM: 2.5, estimated: true },
+  { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 0.1, outputPerM: 0.5, cachedInputPerM: 0.01, cacheWritePerM: 0.125, estimated: true, note: 'Rate for prompts up to 100K tokens; longer prompts cost $0.50 / $2.50.' },
+  { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 3, outputPerM: 15, cachedInputPerM: 0.3, cacheWritePerM: 3.75, estimated: true, legacy: true, note: 'The last Claude generation on the previous tokenizer; Claude 4.7 and later produce about 30% more tokens for the same text.' },
 
-  // — Google — ESTIMATED (Gemma-SentencePiece reuse unverified for 3.x; o200k proxy) —
-  {
-    id: 'gemini-3.1-pro',
-    name: 'Gemini 3.1 Pro',
-    provider: 'Google',
-    encoding: 'o200k',
-    tokenizerLabel: 'SentencePiece',
-    inputPerM: 2,
-    outputPerM: 12,
-    estimated: true,
-    note: 'Current flagship (Preview). Standard ≤200K-token tier; prompts over 200K cost more. (Gemini 3.5 Pro was announced but had not shipped as of the verified date.)',
-  },
-  {
-    id: 'gemini-3.5-flash',
-    name: 'Gemini 3.5 Flash',
-    provider: 'Google',
-    encoding: 'o200k',
-    tokenizerLabel: 'SentencePiece',
-    inputPerM: 1.5,
-    outputPerM: 9,
-    estimated: true,
-  },
-  {
-    id: 'gemini-2.5-pro',
-    name: 'Gemini 2.5 Pro',
-    provider: 'Google',
-    encoding: 'o200k',
-    tokenizerLabel: 'SentencePiece',
-    inputPerM: 1.25,
-    outputPerM: 10,
-    estimated: true,
-    note: 'Standard ≤200K-token tier; prompts over 200K cost $2.50 / $15 per 1M.',
-  },
-  {
-    id: 'gemini-2.5-flash',
-    name: 'Gemini 2.5 Flash',
-    provider: 'Google',
-    encoding: 'o200k',
-    tokenizerLabel: 'SentencePiece',
-    inputPerM: 0.3,
-    outputPerM: 2.5,
-    estimated: true,
-  },
-  {
-    id: 'gemini-2.5-flash-lite',
-    name: 'Gemini 2.5 Flash-Lite',
-    provider: 'Google',
-    encoding: 'o200k',
-    tokenizerLabel: 'SentencePiece',
-    inputPerM: 0.1,
-    outputPerM: 0.4,
-    estimated: true,
-  },
-
-  // — Meta (Llama) — exact (llama3 tokenizer), hosted on Groq —
-  {
-    id: 'llama-3.3-70b-groq',
-    name: 'Llama 3.3 70B',
-    provider: 'Meta',
-    encoding: 'llama3',
-    tokenizerLabel: 'Llama 3',
-    inputPerM: 0.59,
-    outputPerM: 0.79,
-    host: 'Groq',
-  },
-  {
-    id: 'llama-3.1-8b-groq',
-    name: 'Llama 3.1 8B',
-    provider: 'Meta',
-    encoding: 'llama3',
-    tokenizerLabel: 'Llama 3',
-    inputPerM: 0.05,
-    outputPerM: 0.08,
-    host: 'Groq',
-  },
+  // Google: ESTIMATED (Gemma tokenizers not shipped here; o200k proxy)
+  { id: 'gemini-4-argon', name: 'Gemini 4 Argon', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, priceChange: { from: '2026-12-01', inputPerM: 4, outputPerM: 20 }, estimated: true, note: 'Google’s flagship. Introductory rate; rises to $4 / $20 on 2026-12-01.' },
+  { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 0.75, outputPerM: 3.75, cachedInputPerM: 0.075, priceChange: { from: '2027-01-01', inputPerM: 1.5, outputPerM: 7.5 }, estimated: true, note: 'Introductory rate; rises to $1.50 / $7.50 on 2027-01-01.' },
+  { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 0.3, outputPerM: 2.5, cachedInputPerM: 0.03, estimated: true },
 ]
