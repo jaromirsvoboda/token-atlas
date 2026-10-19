@@ -108,6 +108,10 @@
   .lane--bytes {
     background: var(--parchment-dark);
   }
+  /* --ink-soft fails AA on the darker lane; use full ink there. */
+  .lane--bytes .lbl {
+    color: var(--ink);
+  }
   .num {
     font-size: 1.8rem;
     font-weight: 700;
@@ -118,7 +122,7 @@
     color: var(--ink-soft);
   }
   .mult {
-    text-align: center;
+    text-align: left;
   }
   .sr-only {
     position: absolute;

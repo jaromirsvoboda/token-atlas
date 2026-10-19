@@ -76,8 +76,9 @@
 <div class="tax">
   <p>
     Below is Article 1 of the Universal Declaration of Human Rights, one of the
-    most widely translated texts, in {UDHR_ARTICLE1.length} languages, ranked
-    by how many tokens each translation costs compared with English. Pick a
+    most widely translated texts, in English and
+    {UDHR_ARTICLE1.length - 1} other languages, ranked by how many tokens each
+    translation costs compared with English. Pick a
     language, then switch to the 2023 GPT-4 tokenizer to see how much the gap
     has narrowed.
   </p>
