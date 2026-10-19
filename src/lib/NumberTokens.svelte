@@ -51,11 +51,12 @@
 </script>
 
 <div class="numbers">
+  <h3>How numbers are cut</h3>
   <p>
-    Numbers aren’t tokenized digit-by-digit. Modern tokenizers chop them into
-    groups of <strong>up to three digits</strong>, left to right, so the same
-    number splits unevenly and a digit’s <em>place value</em> shifts depending
-    on the number’s length. Type a number:
+    GPT-4, GPT-4o and Llama 3 don’t tokenize numbers digit by digit. They chop
+    digit runs into groups of <strong>up to three</strong>, left to right, so
+    the token <code>123</code> can stand for 123, 123 thousand or 123 million,
+    depending on how many digits follow. Type a number:
   </p>
 
   <div class="controls">
@@ -82,14 +83,15 @@
   </table>
   <TokenInspector token={active} />
 
-  <p class="note muted" data-testid="number-note">
-    GPT-2 had no cap (note its ragged <code>123|45|67</code>); cl100k, o200k and
-    <strong>Llama 3</strong> all cap at three digits. Per-<em>digit</em>
-    tokenization is a different lineage: <strong>Llama 1, Mixtral and Gemma</strong>,
-    not Llama 3. Because default left-to-right grouping misaligns place value
-    between an addition’s operands, forcing right-to-left grouping (e.g. with
-    commas) measurably improves arithmetic accuracy (arXiv:2402.14903); encoding
-    a number as a single value-scaled token is another fix (xVal, arXiv:2310.02989).
+  <p data-testid="number-note">
+    GPT-2 had no cap and splits a digit run wherever its merges happen to
+    fall (here <code>123|45|67</code>). <strong>Llama 1 and 2</strong> and
+    <strong>Gemma</strong> take the other route and give every digit its own
+    token. Left-to-right grouping misaligns place value between the numbers in
+    a sum; forcing right-to-left grouping, for example with thousands
+    separators, measurably improves arithmetic accuracy (arXiv:2402.14903).
+    Encoding each number as a single value-scaled token is another fix (xVal,
+    arXiv:2310.02989).
   </p>
 </div>
 
@@ -133,11 +135,6 @@
   .cnt {
     font-size: 0.78rem;
     margin-left: 0.4rem;
-  }
-  .note {
-    font-size: 0.85rem;
-    line-height: 1.55;
-    margin-top: 1rem;
   }
   .muted {
     color: var(--ink-soft);

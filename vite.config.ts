@@ -9,14 +9,6 @@ const base = (process.env.VITE_BASE ?? '/').replace(/\/?$/, '/')
 export default defineConfig({
   base,
   plugins: [
-    {
-      name: 'base-relative-public-imagery',
-      enforce: 'pre',
-      transform(code, id) {
-        if (base === '/' || !/\/(App\.svelte|data\/(credits|glitchTokens)\.ts)$/.test(id)) return
-        return code.replaceAll('/imagery/', `${base}imagery/`)
-      },
-    },
     svelte(),
     svelteTesting(),
   ],

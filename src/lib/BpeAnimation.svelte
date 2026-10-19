@@ -68,7 +68,16 @@
       >{#if tok.includes('\n')}<br />{/if}{/each}
   </div>
 
-  <p class="source muted">{bpe.source}</p>
+  <p class="source muted">Training text: {bpe.source}</p>
+  <p class="note muted" data-testid="bpe-toy-note">
+    This toy trains on characters and has no pre-tokenizer, so its first
+    merges glue a space to the <em>end</em> of a word (<code>e␣</code>) and
+    some later ones cross word boundaries. It stops when no pair repeats and
+    breaks ties by first occurrence. Real GPT tokenizers start from bytes and
+    first split the text with a regex (§5), which keeps a space attached to
+    the <em>front</em> of the next word (<code>␣the</code>) and stops merges
+    from crossing words.
+  </p>
 </div>
 
 <style>

@@ -23,6 +23,7 @@ describe('MultilingualTax (§5)', () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     const before = (await findByTestId('tax-tokens')).textContent
     await fireEvent.click(getByTestId('lang-zh-Hans'))
+    await fireEvent.click(getByTestId('enc-cl100k'))
     await waitFor(() =>
       expect(getByTestId('tax-tokens').textContent).not.toBe(before),
     )
@@ -77,6 +78,7 @@ describe('MultilingualTax (§5)', () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     await findByTestId('tax-tokens')
     await fireEvent.click(getByTestId('lang-zh-Hans'))
+    await fireEvent.click(getByTestId('enc-cl100k'))
     await waitFor(() =>
       expect(getByTestId('tax-tokens').textContent).toBe(String(cl100kCount)),
     )

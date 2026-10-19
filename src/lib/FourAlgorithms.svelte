@@ -12,6 +12,15 @@
     { id: 'unigram', label: 'Unigram', how: 'Viterbi over piece probabilities' },
   ]
 
+  // Boundary markers: how each family writes a space or a continuation in its
+  // vocabulary files (this page itself draws a leading space as ␣).
+  const MARKERS = [
+    { mark: '␣', who: 'This atlas', means: 'a leading space, drawn visibly' },
+    { mark: 'Ġ', who: 'GPT-2 / GPT-style byte-level BPE', means: 'a leading space (“Ġthe” = “ the”)' },
+    { mark: '▁', who: 'SentencePiece (T5, Llama 1/2)', means: 'a word boundary / space' },
+    { mark: '##', who: 'WordPiece (BERT)', means: 'a continuation, glued to the previous piece' },
+  ]
+
   const pieces = $derived(
     Object.fromEntries(ALGOS.map((a) => [a.id, encode(word, a.id)])),
   )
@@ -19,10 +28,9 @@
 
 <div class="four">
   <p>
-    Same training corpus, same vocabulary budget: only the <em>algorithm</em>
-    differs. Each splits the same word its own way, and decides by a different
-    rule. (Trained on <em>Alice in Wonderland</em> with a 1,000-token budget;
-    every split here is verified against HuggingFace’s own output.)
+    BPE is one of three common recipes. Train all three on the same text
+    (<em>Alice in Wonderland</em>) with the same 1,000-token budget, and each
+    still splits a word its own way:
   </p>
 
   <div class="words">
@@ -55,16 +63,46 @@
   </div>
 
   <p class="note muted" data-testid="four-note">
-    BPE <strong>replays its ordered merge list</strong>; WordPiece keeps only the
-    final vocabulary and encodes by <strong>greedy longest-prefix match</strong>
-    (with <code>##</code> marking continuations); Unigram scores whole
-    segmentations probabilistically and picks the best via <strong>Viterbi</strong>.
-    GPT-style tokenizers add one more twist on top: they run BPE over raw
-    <em>bytes</em>, not characters, which is why they never need an [UNK].
+    GPT-style tokenizers add one twist: they run BPE over raw <em>bytes</em>
+    rather than characters, which is why they never need an “unknown” token.
+    Every split above matches the output of Hugging Face’s own tokenizers
+    library trained on the same text.
   </p>
+
+  <h3>Where did the spaces go?</h3>
+  <p>
+    Each family also marks word boundaries its own way, so the same token
+    shows up in different vocabulary files wearing a different costume:
+  </p>
+  <table class="ring" data-testid="decoder-ring">
+    <thead>
+      <tr><th scope="col">Marker</th><th scope="col">Used by</th><th scope="col">Means</th></tr>
+    </thead>
+    <tbody>
+      {#each MARKERS as m (m.mark)}
+        <tr><td class="mark">{m.mark}</td><td>{m.who}</td><td>{m.means}</td></tr>
+      {/each}
+    </tbody>
+  </table>
 </div>
 
 <style>
+  .ring {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 0.92rem;
+  }
+  .ring th,
+  .ring td {
+    text-align: left;
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .ring .mark {
+    font-family: var(--mono, monospace);
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
   .four p {
     line-height: 1.6;
   }

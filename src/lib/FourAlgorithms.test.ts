@@ -27,10 +27,16 @@ describe('FourAlgorithms', () => {
   })
 
   it('names each algorithm’s decision rule', () => {
+    const { container } = render(FourAlgorithms)
+    const text = container.textContent ?? ''
+    expect(text).toMatch(/merge/i)
+    expect(text).toMatch(/longest/i)
+    expect(text).toMatch(/Viterbi/i)
+  })
+
+  it('shows the boundary-marker decoder ring (␣, Ġ, ▁, ##)', () => {
     const { getByTestId } = render(FourAlgorithms)
-    const note = getByTestId('four-note').textContent ?? ''
-    expect(note).toMatch(/merge/i)
-    expect(note).toMatch(/longest/i)
-    expect(note).toMatch(/Viterbi/i)
+    const ring = getByTestId('decoder-ring').textContent ?? ''
+    for (const mark of ['␣', 'Ġ', '▁', '##']) expect(ring).toContain(mark)
   })
 })

@@ -47,10 +47,9 @@
 
 <div class="internals">
   <p>
-    A token count is a property of the <em>tokenizer</em>, not the model. So why
-    do two OpenAI tokenizers (<code>cl100k_base</code> in GPT-3.5/4 and
-    <code>o200k_base</code> in GPT-4o and newer) disagree so sharply on the same
-    text? Edit the box and watch where they split.
+    <code>cl100k_base</code> (GPT-3.5 and GPT-4) and <code>o200k_base</code>
+    (GPT-4o and the GPT-5 family) come from the same lab. Edit the box and
+    watch where they disagree.
   </p>
 
   <label class="field">
@@ -72,7 +71,7 @@
     <div class="enc">
       <p class="enc-head">
         <span class="enc-name">o200k_base</span>
-        <span class="muted">GPT-4o and newer</span>
+        <span class="muted">GPT-4o / GPT-5</span>
         <span class="token-count"><strong data-testid="count-o200k">{oCount}</strong> tokens</span>
       </p>
       <div data-testid="split-o200k">
@@ -83,49 +82,49 @@
   <TokenInspector token={active} />
 
   <p class="legend muted">
-    The hatched <span class="chip-demo">◌</span> chips are <strong
-      >byte-fallback fragments</strong
-    >: a character the tokenizer has no token for, spilled into its raw UTF-8
-    bytes. Hover any chip for its id and bytes.
+    Hatched <span class="chip-demo">◌</span> chips are byte fragments of a
+    character the tokenizer has no token for (see §2).
   </p>
 
   <h3>Both are byte-level BPE: same algorithm, two stages</h3>
   <p>
-    Each tokenizer runs in two steps. First a <strong>pre-tokenization regex</strong>
-    chops the text into chunks (words, digit-groups, punctuation runs); merges
-    can <em>never</em> cross those chunk boundaries. Then, inside each chunk, a
-    greedy <strong>byte-pair merge loop</strong> repeatedly fuses the
-    highest-priority adjacent pair found in its learned <em>merge table</em>.
-    That merge table is the vocabulary.
+    Each tokenizer runs in two steps. First a hand-written
+    <strong>pre-tokenization regex</strong> chops the text into chunks (words,
+    digit groups, punctuation runs), and merges never cross those chunk
+    boundaries. Then, inside each chunk, a <strong>byte-pair merge loop</strong>
+    repeatedly fuses the adjacent pair with the highest priority in the learned
+    <em>merge ranks</em>. Those ranks, together with the 256 base bytes and a
+    few special tokens, make up the vocabulary.
   </p>
 
   <h3>Difference 1: the vocabulary, and where its budget was spent</h3>
   <p data-testid="vocab-sizes">
     <code>cl100k_base</code> has <strong>{VOCAB.cl100k.toLocaleString()}</strong> tokens;
-    <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong>, roughly double. But the
-    win isn’t the raw size, it’s <em>where the extra ~100k slots went</em>.
-    o200k learned whole tokens for Cyrillic words, more CJK characters, and
-    emoji that cl100k never formed. The presumed cause is a more multilingual
+    <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong>, roughly double. What matters is
+    <em>where the extra ~100k slots went</em>: o200k learned whole tokens for
+    Cyrillic words, more CJK characters and common emoji that cl100k never
+    formed. The presumed cause is a more multilingual
     training corpus (OpenAI hasn’t published comparative corpus stats; this is
     inferred from the resulting vocabulary).
   </p>
   <p>
-    When a tokenizer has <em>no</em> learned token for a character, it falls back
-    to that character’s raw UTF-8 bytes. The base alphabet of all 256 byte
-    values guarantees any text is encodable, but at a cost: <code>Спасибо</code>
-    is one o200k token and six cl100k tokens; a CJK character (3 bytes) or an
-    emoji (4 bytes) is one o200k token but several cl100k byte-fragments, the
-    hatched chips above. Plain English barely differs, because Latin text is
-    densely covered by both.
+    Falling back to bytes shows up in the counts. <code>Спасибо</code> is one
+    o200k token and six cl100k tokens, and the CJK characters in the default
+    are whole tokens in o200k but byte fragments in cl100k. Emoji vary: 🙏 is a
+    single o200k token, while 🍓 still splits into two byte fragments. Plain
+    English barely differs, because both vocabularies cover Latin text
+    densely.
   </p>
 
-  <h3>Difference 2: the pre-tokenization regex (a minor tweak)</h3>
+  <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
-    The regexes differ too, but this is a tidy-up rather than the main event. Both cap
-    digit runs at three (<code>1234567 → 123|456|7</code>); o200k additionally
-    splits letter runs by <em>case</em> and Unicode letter category (handling
-    CamelCase, combining marks and “other letters” more cleanly). It mostly
-    changes chunk boundaries, not whether a script compresses well.
+    The regexes differ too, but less. Both cap digit runs at three
+    (<code>1234567 → 123|456|7</code>); o200k also splits letter runs by
+    <em>case</em> and Unicode letter category, which handles CamelCase and
+    combining marks more cleanly. These changes mostly move chunk boundaries.
+    The comparison above changes the vocabulary, the merge ranks and the regex
+    all at once, so it cannot weigh them exactly, but for non-Latin scripts it
+    is the missing vocabulary that produces the byte fragments.
   </p>
   <details>
     <summary>The patterns, simplified (faithful to the shipped tables, lightly abridged)</summary>
@@ -136,16 +135,6 @@
 o200k:  ...[\p&lbrace;Lu&rbrace;\p&lbrace;Lt&rbrace;\p&lbrace;Lm&rbrace;\p&lbrace;Lo&rbrace;\p&lbrace;M&rbrace;]*[\p&lbrace;Ll&rbrace;...]+
         |\p&lbrace;N&rbrace;&lbrace;1,3&rbrace;| ?[^\s\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]+[\r\n/]*|\s+</code></pre>
   </details>
-
-  <h3>“Better” is a trade-off, not a free lunch</h3>
-  <p>
-    A bigger vocabulary compresses text into fewer tokens, which is cheaper to
-    send and fits more in the context window. But the token-embedding matrix is
-    <code>vocab × d_model</code>, so doubling the vocabulary doubles those rows
-    (and the final softmax). Returns diminish: English hardly moves, and rarer
-    tokens get less training signal, which is exactly how
-    <em>undertrained “glitch” tokens</em> are born.
-  </p>
 </div>
 
 <style>

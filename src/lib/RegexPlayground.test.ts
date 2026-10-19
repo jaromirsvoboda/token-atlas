@@ -30,6 +30,6 @@ describe('RegexPlayground', () => {
 
   it('explains that merges never cross these boundaries', () => {
     const { getByTestId } = render(RegexPlayground)
-    expect(getByTestId('regex-note').textContent ?? '').toMatch(/never cross|boundary|before/i)
+    expect(getByTestId('regex-note').textContent ?? '').toMatch(/never\s+cross|boundary|before/i)
   })
 })

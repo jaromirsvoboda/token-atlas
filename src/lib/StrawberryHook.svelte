@@ -34,7 +34,7 @@
 
 <section class="hook">
   <label class="field">
-    <span class="label">Ask GPT-4:</span>
+    <span class="label">Type a prompt. This is what GPT-4 actually receives:</span>
     <textarea data-testid="prompt-input" rows="2" bind:value={prompt}></textarea>
   </label>
 
@@ -44,12 +44,16 @@
 
   {#if strawberryToken}
     <p class="callout" data-testid="hook-callout">
-      Here, GPT-4 packs <strong>strawberry</strong> (with its leading space) into
-      a <strong>single token</strong> (#{strawberryToken.id}): one indivisible
-      unit, not the letters s·t·r·a·w·b·e·r·r·y. Inside that token the
-      <strong>{hiddenRs}</strong> R’s are invisible; the model can count them
-      only if it learned the word’s spelling elsewhere in training, not by
-      looking inside token #{strawberryToken.id} itself.
+      Here GPT-4 packs <strong>␣strawberry</strong>, leading space included,
+      into <strong>one token</strong> (#{strawberryToken.id}). The model
+      receives that number, and the <strong>{hiddenRs}</strong> R’s inside it
+      are invisible. It can count them only if it learned the word’s spelling
+      somewhere else in training.
+    </p>
+  {:else if tokens.length > 0}
+    <p class="callout" data-testid="hook-callout-split">
+      Without a leading space in front of it, <strong>strawberry</strong> splits
+      into several multi-letter pieces here, and the R’s still sit inside them.
     </p>
   {/if}
 </section>

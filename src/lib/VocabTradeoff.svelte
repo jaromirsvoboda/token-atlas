@@ -50,10 +50,13 @@
 
 <div class="vocab">
   <p>
-    Why not just make the vocabulary enormous? Because vocabulary size is a
-    tug-of-war. A bigger vocabulary <strong>compresses</strong> text into fewer
-    tokens, but the token-embedding and output matrices are each
-    <code>vocab × d_model</code>, so it also <strong>inflates the model</strong>.
+    Why not make the vocabulary enormous? A bigger vocabulary
+    <strong>compresses</strong> text into fewer tokens, which is cheaper to send
+    and fits more into the context window. But every token needs its own row in
+    the model’s input embedding matrix (<code>vocab × d_model</code>) and its own
+    score in the output layer, so a bigger vocabulary also
+    <strong>inflates the model</strong>. The table measures compression as
+    <em>fertility</em>: tokens per word, lower is better.
   </p>
 
   <div class="controls">
@@ -78,7 +81,7 @@
 
   <table class="grid">
     <thead>
-      <tr><th scope="col">Tokenizer</th><th scope="col">Vocab</th><th scope="col">Fertility (tok/word)</th><th scope="col">Embedding params</th></tr>
+      <tr><th scope="col">Tokenizer</th><th scope="col">Vocab</th><th scope="col">Fertility (tok/word)</th><th scope="col">Vocabulary matrices</th></tr>
     </thead>
     <tbody>
       {#each MODELS as m (m.id)}
@@ -92,16 +95,22 @@
     </tbody>
   </table>
 
-  <p class="note muted" data-testid="vocab-note">
-    Compression improves with vocabulary (fertility falls), but with steep
-    diminishing returns; English barely moves while non-English gains a lot. The
-    compute-optimal vocabulary actually <em>scales with model size</em>: Tao et
-    al. (NeurIPS 2024, arXiv:2407.13623) fit a scaling law for vocab and predict
-    a 70B model deserves a ~216K vocabulary, far larger than the 32K it shipped
-    with. (This is one paper’s prediction, not yet cross-validated consensus.)
-    And the catch at the top
-    end: rarer tokens get less training signal, leaving some embeddings
-    undertrained, which is the very mechanism behind the glitch tokens of §7.
+  <p class="note muted">
+    The last column counts the input and output matrices separately
+    (2 × vocab × d_model) at the d_model you choose. Models that tie the two,
+    such as GPT-2, store one matrix and half the parameters.
+  </p>
+  <p data-testid="vocab-note">
+    On these two samples the four tokenizers produce different counts.
+    Vocabulary size is one reason, but their training data and pre-tokenizers
+    differ too, so the table cannot isolate the effect of size alone. Tao et
+    al. (NeurIPS 2024, arXiv:2407.13623) fit a scaling law for vocabulary size
+    and predict that Llama 2 70B should have had a vocabulary of at least 216K,
+    seven times the 32K it shipped with (one paper’s prediction, not yet
+    consensus). The catch at the top end is training signal: the rarer a token,
+    the fewer examples the model sees, and some embeddings end up
+    undertrained. That is the leading explanation for the glitch tokens of §6,
+    next.
   </p>
 </div>
 

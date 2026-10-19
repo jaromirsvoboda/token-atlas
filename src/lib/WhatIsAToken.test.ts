@@ -28,14 +28,6 @@ describe('WhatIsAToken (§2)', () => {
     expect(getByTestId('byte-floor').textContent).toMatch(/256/)
   })
 
-  it('shows the boundary-marker decoder ring (Ġ, ▁, ##)', () => {
-    const { getByTestId } = render(WhatIsAToken)
-    const ring = getByTestId('decoder-ring').textContent ?? ''
-    expect(ring).toContain('Ġ')
-    expect(ring).toContain('▁')
-    expect(ring).toContain('##')
-  })
-
   it('re-counts when the text changes', async () => {
     const { getByTestId, findByTestId } = render(WhatIsAToken)
     await findByTestId('tokens-count')

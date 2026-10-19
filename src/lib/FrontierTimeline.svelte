@@ -20,14 +20,14 @@
     {
       year: '2016',
       title: 'BPE repurposed for translation',
-      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies (they tested 59.5k separate-BPE vs 89.5k joint-BPE merges on both EN-DE and EN-RU; joint won), solving the rare-word / out-of-vocabulary problem in neural machine translation. Subword tokenization is born.',
+      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies for neural machine translation, solving its rare-word problem, and BPE becomes the most widely used subword method. (Google’s WordPiece, built for voice search in 2012, came earlier.)',
       cite: 'Sennrich et al., ACL 2016 · arXiv:1508.07909',
       url: 'https://arxiv.org/abs/1508.07909',
     },
     {
       year: '2018',
       title: 'Unigram LM + SentencePiece',
-      what: 'Kudo’s Unigram model scores whole segmentations probabilistically (and enables subword regularization); SentencePiece trains directly from raw text with no pre-tokenization. Powers T5 and the Llama 1/2 line.',
+      what: 'Kudo’s Unigram model scores whole segmentations probabilistically (and enables subword regularization); SentencePiece trains directly from raw text with no pre-tokenization, in Unigram or BPE mode. T5 uses it in Unigram mode, the Llama 1/2 line in BPE mode.',
       cite: 'Kudo 2018 (arXiv:1804.10959); Kudo & Richardson 2018 (arXiv:1808.06226)',
       url: 'https://arxiv.org/abs/1804.10959',
     },
@@ -40,7 +40,7 @@
     },
     {
       year: '2021',
-      title: 'Tokenizer-free encoders',
+      title: 'Tokenizer-free models',
       what: 'CANINE and ByT5 drop the vocabulary entirely and operate on characters / bytes, language-agnostic but at the cost of much longer sequences.',
       cite: 'ByT5 (arXiv:2105.13626); CANINE (arXiv:2103.06874)',
       url: 'https://arxiv.org/abs/2105.13626',
@@ -55,16 +55,23 @@
     {
       year: '2024',
       title: 'o200k, and the Byte Latent Transformer',
-      what: 'GPT-4o ships o200k (~200k vocab, far better at non-English). The same year, Meta’s BLT learns to group bytes into dynamic “patches” by entropy, matching Llama 3 quality with up to 50% fewer inference FLOPs and no fixed tokenizer.',
+      what: 'GPT-4o ships o200k (~200k vocab, far better at non-English). The same year, Meta’s BLT learns to group bytes into dynamic “patches” by entropy, matching Llama 3’s quality at equal training compute while using up to 50% fewer FLOPs at inference, with no fixed tokenizer.',
       cite: 'BLT, Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',
     },
     {
       year: '2025',
       title: 'H-Net: learned chunking',
-      what: 'Dynamic chunking learns where to split raw bytes end-to-end, beating tokenized pipelines most on hard cases (Chinese, code, DNA). The strongest sign yet that the tokenizer might dissolve into the model.',
+      what: 'Dynamic chunking learns where to split raw bytes end-to-end, beating tokenized pipelines most on hard cases (Chinese, code, DNA). One of the strongest signs yet that the tokenizer might dissolve into the model.',
       cite: 'Hwang, Wang & Gu 2025 · arXiv:2507.07955',
       url: 'https://arxiv.org/abs/2507.07955',
+    },
+    {
+      year: '2025',
+      title: 'Bolmo: byte-level models from subword ones',
+      what: 'Ai2 converts existing subword models into fully open byte-level models with little extra training, and they approach the capabilities of the subword originals. The tokenizer becomes something a model can be retrained out of.',
+      cite: 'Minixhofer et al. 2025 · arXiv:2512.15586',
+      url: 'https://arxiv.org/abs/2512.15586',
     },
   ]
 

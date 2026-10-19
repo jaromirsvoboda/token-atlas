@@ -19,7 +19,7 @@ describe('StrawberryHook (§1)', () => {
   it('explains that GPT-4 sees strawberry as a single token (#73700)', async () => {
     const { findByTestId } = render(StrawberryHook)
     const callout = await findByTestId('hook-callout')
-    expect(callout).toHaveTextContent('single token')
+    expect(callout).toHaveTextContent('one token')
     expect(callout).toHaveTextContent('73700')
     expect(callout).toHaveTextContent('3') // the three R's it cannot see
   })

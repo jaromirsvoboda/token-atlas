@@ -31,10 +31,9 @@
 
 <div class="bvs">
   <p>
-    Tokenization is a compression step. A subword model reads this text as
-    <strong>tokens</strong>; a tokenizer-free byte model would read it as raw
-    <strong>bytes</strong>: far more steps through an attention mechanism whose
-    cost grows with the square of the sequence length.
+    A subword model reads this text as <strong>tokens</strong>. A
+    tokenizer-free model reads raw <strong>bytes</strong>, many more units for
+    the same text:
   </p>
 
   <label class="field">
@@ -58,22 +57,21 @@
   </div>
 
   <p class="mult">
-    A byte-level model would process
+    This text has
     <strong data-testid="bvs-multiplier">{multiplier.toFixed(1)}×</strong>
-    more units than the subword model for this text.
+    as many UTF-8 bytes as o200k tokens. That is a ratio of sequence lengths,
+    not of compute: a plain byte-level transformer would pay for every extra
+    position, but BLT and H-Net group bytes into patches before their
+    expensive layers.
   </p>
 
-  <p class="note muted" data-testid="bvs-note">
-    Tokenizer-free models exist and increasingly win where it counts: ByT5
-    (arXiv:2105.13626) showed it works; MEGABYTE (arXiv:2305.07185) scaled it;
-    Meta’s Byte Latent Transformer (arXiv:2412.09871) matches Llama 3 at up to
-    50% fewer inference FLOPs by learning dynamic byte “patches”; H-Net
-    (arXiv:2507.07955) beats tokenized pipelines outright on hard cases like
-    Chinese, code, and DNA. What they haven’t yet done is dethrone subword on
-    the median English/code workload at frontier scale: the longer sequences
-    still pay a quadratic-attention tax, the whole cost/context/cache ecosystem
-    is built on tokens, and inertia is doing real work. Tokenization keeps
-    winning at frontier scale, by less every year.
+  <p data-testid="bvs-note">
+    So why does every frontier model still tokenize? Byte-level models still
+    handle several times more positions for the same text, and the
+    architectures that close the gap are recent. Pricing, context limits and
+    prompt caches are all built around tokens too. Each milestone above
+    narrows the gap, but so far every model priced in §8 still bills by the
+    token.
   </p>
 </div>
 
@@ -121,13 +119,6 @@
   }
   .mult {
     text-align: center;
-  }
-  .note {
-    font-size: 0.85rem;
-    line-height: 1.55;
-  }
-  .muted {
-    color: var(--ink-soft);
   }
   .sr-only {
     position: absolute;

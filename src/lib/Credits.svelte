@@ -7,32 +7,67 @@
 </script>
 
 <footer class="credits" data-testid="credits">
-  <h2>Image Credits</h2>
-  <p class="muted lede-credit">
-    Every shipped image is public domain or CC0. The verbatim license text from
-    each source page is reproduced here so the rights chain is auditable
-    without leaving the document.
+  <h2>About this atlas</h2>
+  <p data-testid="colophon">
+    Every tokenizer on this page runs in your browser, and nothing you type
+    leaves it. The only request to another site fetches public price data
+    (LiteLLM’s cost map) when you reach §8. The source code and the editorial
+    record, including every review and the claims ledger behind the facts,
+    are on
+    <a href="https://github.com/jaromirsvoboda/token-atlas" target="_blank" rel="noreferrer">GitHub</a>.
   </p>
-  <ol>
-    {#each IMAGE_CREDITS as c (c.srcs[0])}
-      <li>
-        <p class="work">
-          <strong>{c.work}</strong>
-        </p>
-        <p class="meta">
-          <a href={c.sourceUrl} target="_blank" rel="noreferrer">{c.source}</a>
-          · {c.license} · verified {c.licenseVerified}
-          {#if c.srcs.length > 1}
-            · <span class="filecount">{c.srcs.length} files</span>
-          {/if}
-        </p>
-        <blockquote>“{c.licenseQuote}”</blockquote>
-      </li>
-    {/each}
-  </ol>
+  <p>
+    Further reading: Andrej Karpathy,
+    <a href="https://www.youtube.com/watch?v=zduSFxRajkE" target="_blank" rel="noreferrer">“Let’s build the GPT Tokenizer”</a>
+    (2024) and
+    <a href="https://github.com/karpathy/minbpe" target="_blank" rel="noreferrer">minbpe</a>;
+    Simon Willison,
+    <a href="https://simonwillison.net/2023/Jun/8/gpt-tokenizers/" target="_blank" rel="noreferrer">“Understanding GPT tokenizers”</a>
+    (2023).
+  </p>
+  <p class="muted" data-testid="data-credits">
+    Tokenizers: gpt-tokenizer 3.4.0 and llama3-tokenizer-js 1.2.0 (MIT).
+    Type: EB Garamond, Cinzel and IM Fell English (SIL Open Font License 1.1,
+    via Fontsource). Translations of Article 1 of the Universal Declaration of
+    Human Rights: United Nations, via the Unicode UDHR project. Training texts
+    for §3: <em>Alice’s Adventures in Wonderland</em> and Shakespeare’s Sonnet
+    18 (public domain). Live prices: the LiteLLM cost map.
+  </p>
+
+  <details class="image-credits">
+    <summary>Image credits and licenses</summary>
+    <p class="muted lede-credit">
+      Every shipped image is public domain or CC0. The verbatim license text
+      from each source page is reproduced here so the rights chain is auditable
+      without leaving the document.
+    </p>
+    <ol>
+      {#each IMAGE_CREDITS as c (c.srcs[0])}
+        <li>
+          <p class="work">
+            <strong>{c.work}</strong>
+          </p>
+          <p class="meta">
+            <a href={c.sourceUrl} target="_blank" rel="noreferrer">{c.source}</a>
+            · {c.license} · verified {c.licenseVerified}
+            {#if c.srcs.length > 1}
+              · <span class="filecount">{c.srcs.length} files</span>
+            {/if}
+          </p>
+          <blockquote>“{c.licenseQuote}”</blockquote>
+        </li>
+      {/each}
+    </ol>
+  </details>
 </footer>
 
 <style>
+  .image-credits summary {
+    cursor: pointer;
+    font-family: var(--display, serif);
+    color: var(--rust);
+    padding: 0.5rem 0;
+  }
   .credits {
     margin-top: 5rem;
     padding-top: 2.5rem;

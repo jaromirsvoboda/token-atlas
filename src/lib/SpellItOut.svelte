@@ -20,7 +20,7 @@
   // contexts (leading-space → quoted → comma). Putting the single-token
   // ␣strawberry row first makes the connection to StrawberryHook's #73700
   // hero visible immediately; rows 2-3 then show the same word re-split.
-  let word = $state(' strawberry\n"strawberry"\n,strawberry')
+  let word = $state(' strawberry\n"strawberry"\n,strawberry\ns t r a w b e r r y')
 
   let lineTokens = $state<Token[][]>([])
   $effect(() => {
@@ -45,21 +45,18 @@
 
 <div class="spell">
   <p>
-    So is <strong>strawberry</strong> one token or several? Both. Which one
-    depends on what’s around it: the same letters get re-cut into different
-    chunks. <code>␣strawberry</code>, with a leading space, is the single
-    token #73700; wrap it in quotes and the same word splits into the subwords
-    below; put a comma in front and it splits yet again. The individual
-    letters stay buried <em>inside</em> the chunks the model treats as atomic.
-    Each line below shows one version of the same word, tokenized
-    independently:
+    So is <strong>strawberry</strong> one token or several? It depends on its
+    neighbours. With a leading space it is the single token #73700; in quotes
+    it splits into subwords; after a comma it splits differently again. Spelled
+    out with spaces, every letter finally gets a token of its own. Each line
+    is tokenized separately, and you can edit any of them:
   </p>
 
   <label class="field">
     <span class="field-label">phrase (one version per line):</span>
     <textarea
       data-testid="spell-word"
-      rows="3"
+      rows="4"
       bind:value={word}
       spellcheck="false"
     ></textarea>
@@ -74,18 +71,18 @@
     <TokenInspector token={active} />
   </div>
 
-  <p class="note muted" data-testid="spell-note">
-    Spelling the word out turns each letter into its own token, and counting
-    becomes tractable: proof the information is recoverable. So this isn’t
-    purely a tokenization wall: character understanding also emerges late in
-    training and counting is its own difficulty (arXiv:2505.14172,
-    arXiv:2412.18626). Tokenization just makes the model spelling-blind
-    <em>by default</em>. That default is also why current models usually pass
-    the strawberry test. Reasoning models learned to do exactly what this demo
-    does: spell the word out letter by letter in their working text before
-    counting. And larger models have memorized more spelling facts outright,
-    from dictionaries, spelling-bee data and code that manipulates strings.
-    The token is still opaque; the workarounds got better.
+  <p data-testid="spell-note">
+    The last line shows that the letters are recoverable: once each one is a
+    token, counting them is easy. Tokenization is not the only obstacle,
+    though. Knowledge of how words are spelled emerges late in training, and
+    counting is hard for these models in its own right (arXiv:2505.14172,
+    arXiv:2412.18626). Tokenization makes a model spelling-blind
+    <em>by default</em>, and a default can be worked around. Reasoning models
+    often do what the last line does, spelling the word out in their working
+    text before they count. Larger models have also likely absorbed more
+    spelling from training text such as dictionaries and code that
+    manipulates strings. The token is still opaque; the workarounds got
+    better.
   </p>
 </div>
 
@@ -120,13 +117,5 @@
      spaces itself). */
   .line {
     min-height: 1.6em; /* an empty input line still occupies a row */
-  }
-  .note {
-    font-size: 0.85rem;
-    line-height: 1.5;
-    margin-top: 1rem;
-  }
-  .muted {
-    color: var(--ink-soft);
   }
 </style>

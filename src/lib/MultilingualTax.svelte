@@ -12,13 +12,16 @@
     TokenizedText = TokenizedTextComponent
   }))
 
-  let selected = $state('ko') // open on Korean so the tax is visible immediately
-  let encoding = $state<EncodingName>('cl100k')
+  // Open on the current tokenizer (o200k), not the 2023 one: defaulting to
+  // cl100k roughly doubles most ratios and reads as cherry-picking. Hindi shows
+  // a real tax today (1.6x) and the biggest drop since GPT-4 (5.5x there).
+  let selected = $state('hi')
+  let encoding = $state<EncodingName>('o200k')
 
   const ENCODINGS: { id: EncodingName; label: string }[] = [
-    { id: 'cl100k', label: 'GPT-4' },
-    { id: 'o200k', label: 'GPT-4o' },
-    { id: 'gpt2', label: 'GPT-2' },
+    { id: 'gpt2', label: 'GPT-2 (2019)' },
+    { id: 'cl100k', label: 'GPT-4 (2023)' },
+    { id: 'o200k', label: 'GPT-4o (2024)' },
   ]
 
   // Rank every language by how many tokens it costs vs English, in the current
@@ -71,6 +74,13 @@
 </script>
 
 <div class="tax">
+  <p>
+    Below is Article 1 of the Universal Declaration of Human Rights, one of the
+    most widely translated texts, in {UDHR_ARTICLE1.length} languages, ranked
+    by how many tokens each translation costs compared with English. Pick a
+    language, then switch to the 2023 GPT-4 tokenizer to see how much the gap
+    has narrowed.
+  </p>
   <div class="controls">
     <div class="encodings">
       {#each ENCODINGS as e (e.id)}
@@ -112,30 +122,31 @@
       {/if}
     </p>
 
-    {#if selected !== 'en'}
-      <p class="window muted" data-testid="tax-window">
-        A 128K-token context window holds only about
-        <strong>{windowPct}%</strong> as much {stats.name} text as English. The
-        same window, less meaning. Fertility (tokens/word) drives cost,
-        latency, and context-window consumption (Petrov 2023, arXiv:2305.15425;
-        Ahia 2023, arXiv:2305.13707), and also tracks downstream accuracy
-        (Lundin 2025, arXiv:2509.05486). Switching encodings
-        narrows the gap (try GPT-4o above), but the skew is structural until
-        training corpora and tokenizer budgets are reweighted away from English.
-      </p>
-    {/if}
-
     <p class="ratio">
       {#if selected === 'en'}
         English is the baseline:
         <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>.
       {:else}
-        {stats.name} costs
+        For this passage, {stats.name} uses
         <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>
-        as many tokens as English for the same sentence, so it costs that much
-        more to send and fills the context window that much faster.
+        as many tokens as English, so it costs that much more to send.
       {/if}
     </p>
+
+    {#if selected !== 'en'}
+      <p class="window" data-testid="tax-window">
+        If that ratio held across a whole document, a 128K-token context window
+        would hold only about <strong>{windowPct}%</strong> as much
+        {stats.name} text as English. Other texts can differ; this is one
+        translated passage. Across studies, more tokens per word means higher
+        cost and latency and less content per context window (Petrov 2023,
+        arXiv:2305.15425), and speakers of high-fertility languages also tend
+        to pay more for poorer results (Ahia 2023, arXiv:2305.13707; Lundin
+        2025, arXiv:2509.05486). Newer tokenizers narrow the gap, but the skew
+        persists for as long as tokenizer training data is dominated by
+        English.
+      </p>
+    {/if}
   {/if}
 
   <p class="source muted">

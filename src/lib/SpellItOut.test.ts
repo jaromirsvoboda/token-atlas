@@ -3,11 +3,11 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import SpellItOut from './SpellItOut.svelte'
 
 describe('SpellItOut (§1 companion)', () => {
-  it('renders one chip row per input line (3 contexts by default)', async () => {
+  it('renders one chip row per input line (4 versions by default)', async () => {
     const { findAllByTestId } = render(SpellItOut)
     await waitFor(async () => {
       const rows = await findAllByTestId('spell-line')
-      expect(rows.length).toBe(3)
+      expect(rows.length).toBe(4)
     })
   })
 
@@ -50,7 +50,7 @@ describe('SpellItOut (§1 companion)', () => {
     const { getByTestId, findAllByTestId } = render(SpellItOut)
     await waitFor(async () => {
       const rows = await findAllByTestId('spell-line')
-      expect(rows.length).toBe(3)
+      expect(rows.length).toBe(4)
     })
     const textarea = getByTestId('spell-word') as HTMLTextAreaElement
     await fireEvent.input(textarea, { target: { value: 'hello\nworld' } })

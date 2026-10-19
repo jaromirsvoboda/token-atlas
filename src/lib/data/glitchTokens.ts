@@ -8,6 +8,8 @@
 // research (Rumbelow & Watkins, LessWrong, 2023) — we cannot reproduce model
 // misbehavior client-side, so they are quoted with citation, not simulated.
 
+import { asset } from '../asset'
+
 export interface GlitchToken {
   /** Exact string (leading space included where the GPT-2 token has one). */
   string: string
@@ -43,7 +45,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, so heavily-repeated usernames earned their own token.',
     failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”; other glitch tokens drew evasions, hallucinated substitutes, even insults.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
-    monsterSrc: '/imagery/cm-flyfish.jpg',
+    monsterSrc: asset('imagery/cm-flyfish.jpg'),
     monsterCaption: 'Flying fish',
   },
   {
@@ -53,7 +55,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'The handle of Bitcoin developer Peter Todd (his GitHub and Reddit name); completions involving it drift toward crypto, Bitcoin and online controversy.',
     failure: 'Prompts around it produced an outpouring of negativity (“antagonist”, “tyrant”, “despot”) and a famous petertodd/Leilan “good-vs-evil” duality.',
     source: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
-    monsterSrc: '/imagery/cm-leviathan.jpg',
+    monsterSrc: asset('imagery/cm-leviathan.jpg'),
     monsterCaption: 'Leviathan',
   },
   {
@@ -63,7 +65,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'Another r/counting username (same mechanism as SolidGoldMagikarp).',
     failure: 'Asked to repeat it, ChatGPT replied with the number “182” (until a February 2023 patch).',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
-    monsterSrc: '/imagery/cm-orca.jpg',
+    monsterSrc: asset('imagery/cm-orca.jpg'),
     monsterCaption: 'Orca',
   },
   {
@@ -74,7 +76,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'Reddit user davidjl123, one of the most prolific r/counting members; the tokenizer truncated the handle to davidjl.',
     failure: 'Asked to repeat it, ChatGPT on GPT-4 answered with an unrelated string (one user got “ださい”).',
     source: 'https://news.ycombinator.com/item?id=36242914',
-    monsterSrc: '/imagery/cm-swordfish.jpg',
+    monsterSrc: asset('imagery/cm-swordfish.jpg'),
     monsterCaption: 'Xiphias (swordfish)',
   },
   {
@@ -84,7 +86,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'A Pastebin UI artifact: the run-together action-button labels (raw / download / clone / embed / report / print) scraped repeatedly as one undelimited string.',
     failure: 'Famous more for its look than its behaviour: GPT-3 mostly repeated it with a predictable truncation, and it is common in Pastebin-scraped text, so it may not be undertrained at all.',
     source: 'https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear',
-    monsterSrc: '/imagery/carta-marina-serpent.jpeg',
+    monsterSrc: asset('imagery/carta-marina-serpent.jpeg'),
     monsterCaption: 'Sea serpent',
   },
   {
@@ -94,7 +96,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'A field name from Kerbal Space Program’s game files (EVA: extravehicular activity), one of ten glitch tokens traced to that game.',
     failure: 'Asked to repeat it, GPT-3 instead explained how to pronounce an unrelated string, “senal”.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
-    monsterSrc: '/imagery/cm-seapig.jpg',
+    monsterSrc: asset('imagery/cm-seapig.jpg'),
     monsterCaption: 'Porcus marinus (sea-pig)',
   },
   {
@@ -104,7 +106,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     origin: 'Another prolific r/counting member, RandomRedditorWithNo; both the full handle and its RandomRedditor prefix became tokens.',
     failure: 'Another “unspeakable” token from the original list.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
-    monsterSrc: '/imagery/cm-blusen.webp',
+    monsterSrc: asset('imagery/cm-blusen.webp'),
     monsterCaption: 'Blüsen (spouting whale)',
   },
 ]

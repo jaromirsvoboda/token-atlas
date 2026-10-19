@@ -13,7 +13,7 @@ describe('FieldGuide (§10)', () => {
   it('covers the essay’s main practical levers', () => {
     const { getByTestId } = render(FieldGuide)
     const text = getByTestId('field-guide-list').textContent ?? ''
-    for (const lever of ['cache', 'Minify', 'non-English', 'o200k']) {
+    for (const lever of ['cache', 'Compact', 'non-English', 'output', 'count_tokens']) {
       expect(text).toContain(lever)
     }
   })

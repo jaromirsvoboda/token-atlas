@@ -21,10 +21,11 @@
 
 <div class="rgx">
   <p>
-    Before a single merge happens, a regex splits the text into chunks: words,
-    digit-groups (capped at three), punctuation runs, whitespace. BPE then works
-    <em>inside</em> each chunk and <strong>never merges across a boundary</strong>.
-    The three regexes differ, so the chunks do too:
+    Before a single merge happens, a hand-written regex splits the text into
+    chunks: words, digit groups, punctuation runs, whitespace. BPE then works
+    <em>inside</em> each chunk and <strong>never merges across a boundary</strong>,
+    so every GPT tokenizer since GPT-2 depends on one. The three patterns
+    differ, so the chunks do too:
   </p>
 
   <label class="field">
@@ -47,11 +48,13 @@
   {/each}
 
   <p class="note muted" data-testid="regex-note">
-    Watch the long number split into ≤3-digit groups under cl100k/o200k (GPT-2
-    leaves longer runs), CamelCase break on the case transition under o200k, the
-    contraction (’t) peel off, and a leading space stay glued to its word. Because
-    merges never cross these chunks, the boundaries you see here cap how text can
-    be compressed.
+    Watch the long number split into groups of at most three digits under
+    cl100k and o200k (GPT-2 keeps the whole run), CamelCase break at the case
+    change under o200k, and a leading space stay glued to the word after it.
+    The default spells <em>isn’t</em> with a curly apostrophe, which the
+    patterns treat as punctuation; type a straight one (<code>isn't</code>) to
+    see the contraction rule split off <code>'t</code>. Because merges never
+    cross these chunks, the boundaries cap how far text can be compressed.
   </p>
 </div>
 

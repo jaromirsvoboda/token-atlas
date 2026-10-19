@@ -5,37 +5,42 @@
   const RULES: { rule: string; why: string; ref: string }[] = [
     {
       rule: 'Count tokens before you send, not after the invoice.',
-      why: 'Tokenizers are open lookup tables that run locally in microseconds: count in CI with gpt-tokenizer or tiktoken instead of estimating by the ~4-characters-per-token folklore, which non-English text and code break badly.',
+      why: 'For GPT-4o and the GPT-5 family the tokenizer is an open lookup table that runs locally, so count in CI with gpt-tokenizer or tiktoken. For Claude use Anthropic’s free count_tokens endpoint; for Gemini, Google’s count-tokens call or its SDK’s local Gemma tokenizer. The ~4-characters-per-token folklore breaks badly on non-English text and code.',
       ref: '§2, §8',
     },
     {
-      rule: 'Pick the model first; the per-token price dwarfs the count.',
-      why: 'Across current models the same text varies maybe 2× in token count but over 100× in price per token. Optimizing tokens on the wrong tier saves pennies.',
+      rule: 'Price the whole request, output included.',
+      why: 'Output tokens cost several times more than input on every model in §8, and reasoning models bill their thinking as output. System prompts, tool definitions and conversation history are billed again on every call.',
       ref: '§8',
     },
     {
-      rule: 'Minify machine-to-machine payloads.',
-      why: 'Minified JSON can be roughly 40% cheaper than the pretty-printed version of the same data. Indentation, newlines and trailing prose in prompts are all billed.',
+      rule: 'Choose the model by cost per finished task.',
+      why: 'Per-token prices span 100× across the models in §8, far more than token counts vary between tokenizers. A cheap model that needs more retries or longer answers can still cost more, so compare total cost at the quality you need.',
+      ref: '§4, §8',
+    },
+    {
+      rule: 'Compact machine-to-machine JSON.',
+      why: 'Compact JSON took 41% fewer tokens than the pretty-printed version of the same data in §8. Indentation and newlines are billed like any other text, though runs of spaces often share a token, so the saving depends on the payload.',
       ref: '§8',
     },
     {
-      rule: 'Keep your prompt prefix byte-identical, and cache it.',
-      why: 'Cache reads cost ~10% of fresh input on current OpenAI and Anthropic models. The cache key is the token sequence, so one reordered field or timestamp near the top of the prompt re-tokenizes every boundary and pays full price.',
+      rule: 'Keep your prompt prefix identical, and cache it.',
+      why: 'Cache reads cost 10% or less of fresh input on current OpenAI and Anthropic models, and as little as 2.5% on Anthropic’s top tier. The cache matches the exact token sequence, so one changed byte near the top of the prompt, such as a timestamp, breaks the match from that point on and everything after it is billed at full price. Check each model’s minimum cacheable length and expiry.',
       ref: '§8',
     },
     {
       rule: 'Budget more tokens for non-English text.',
-      why: 'The same sentence can cost several times the tokens outside English (often 2 to 3 times, far more for some scripts), which also means proportionally less fits in the context window. The skew shrank with newer vocabularies but did not close.',
-      ref: '§6',
+      why: 'With current tokenizers the same passage often costs 1.5 to 2 times as many tokens outside English, and 3 to 6 times for some scripts, so proportionally less fits in the context window. Newer vocabularies narrowed the skew but did not close it.',
+      ref: '§7',
     },
     {
       rule: 'Treat numbers and code as their own dialects.',
-      why: 'Modern tokenizers chunk digits in groups of up to three with no regard for place value, and whitespace conventions change counts: a tab indent is cheaper than the equivalent spaces.',
+      why: 'GPT-4, GPT-4o and Llama 3 cut digit runs into groups of up to three with no regard for place value, and whitespace changes counts in ways that are hard to predict. Measure your own payloads rather than trusting a rule of thumb.',
       ref: '§4, §8',
     },
     {
-      rule: 'Trust only the provider’s own count for Claude and Gemini.',
-      why: 'Neither ships a public client-side tokenizer, so any local count is a proxy. Anthropic’s own docs say the Opus 4.7+ tokenizer can run up to 35% more tokens than an o200k-based estimate.',
+      rule: 'Recount when you switch models.',
+      why: 'Anthropic publishes no tokenizer for current Claude models, and its docs say the tokenizer used since Claude 4.7 produces about 30% more tokens for the same text than earlier Claude models. A prompt that fit one model’s window or budget may not fit the next.',
       ref: '§8',
     },
   ]
@@ -43,7 +48,8 @@
   const SECTION_IDS: Record<string, string> = {
     '§2': 'what-is-a-token',
     '§4': 'comparison',
-    '§6': 'multilingual',
+    '§6': 'anomalous',
+    '§7': 'multilingual',
     '§8': 'cost',
   }
 </script>
