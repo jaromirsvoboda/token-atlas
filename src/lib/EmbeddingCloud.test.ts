@@ -60,6 +60,8 @@ describe('EmbeddingCloud (§7)', () => {
     const { findByTestId } = render(EmbeddingCloud)
     expect(await findByTestId('cloud-specimen-43453')).toBeInTheDocument()
     expect(await findByTestId('cloud-specimen-37444')).toBeInTheDocument()
+    expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.meta.json`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
+    expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.f32.bin`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
   })
 
   it('selects the first specimen by default and shows its centroid percentile', async () => {
@@ -94,5 +96,53 @@ describe('EmbeddingCloud (§7)', () => {
     )
     const { findByTestId } = render(EmbeddingCloud)
     expect(await findByTestId('cloud-missing')).toBeInTheDocument()
+  })
+
+  it('scales the backing canvas and exposes an image description', () => {
+    vi.stubGlobal('devicePixelRatio', 2)
+    const { getByTestId, getByRole } = render(EmbeddingCloud)
+    const canvas = getByTestId('cloud-canvas') as HTMLCanvasElement
+    expect(getByRole('img', { name: /GPT-2 token embedding plot/ })).toBeInTheDocument()
+    return waitFor(() => {
+      expect(canvas.width).toBe(1360)
+      expect(canvas.height).toBe(1040)
+    })
+  })
+
+  it('aborts artifact requests when unmounted', () => {
+    const fetchFn = vi.fn((_url: string, _init: RequestInit) => new Promise<Response>(() => {}))
+    vi.stubGlobal('fetch', fetchFn)
+    const { unmount } = render(EmbeddingCloud)
+    return waitFor(() => {
+      expect(fetchFn).toHaveBeenCalledTimes(2)
+      const signal = fetchFn.mock.calls[0][1].signal as AbortSignal
+      unmount()
+      expect(signal.aborted).toBe(true)
+    })
+  })
+
+  it('repaints the cached base when the color scheme changes', async () => {
+    let onChange: (() => void) | undefined
+    vi.stubGlobal('matchMedia', vi.fn(() => ({
+      addEventListener: (_event: string, listener: () => void) => { onChange = listener },
+      removeEventListener: vi.fn(),
+    })))
+    let dots = 0
+    const ctx = {
+      setTransform: () => {}, clearRect: () => {}, drawImage: () => {},
+      fillRect: () => { dots++ }, beginPath: () => {}, moveTo: () => {},
+      lineTo: () => {}, stroke: () => {}, arc: () => {}, fill: () => {},
+    }
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(ctx as unknown as CanvasRenderingContext2D)
+    try {
+      const { findByTestId } = render(EmbeddingCloud)
+      await findByTestId('cloud-reading')
+      await waitFor(() => expect(dots).toBeGreaterThanOrEqual(VOCAB))
+      onChange?.()
+      await waitFor(() => expect(dots).toBeGreaterThanOrEqual(VOCAB * 2))
+    } finally {
+      context.mockRestore()
+    }
   })
 })

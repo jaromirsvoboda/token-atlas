@@ -69,6 +69,17 @@
   ]
 
   let selected = $state(0)
+
+  function onTabKeydown(event: KeyboardEvent, index: number) {
+    const next = event.key === 'ArrowRight' ? (index + 1) % TIMELINE.length
+      : event.key === 'ArrowLeft' ? (index - 1 + TIMELINE.length) % TIMELINE.length
+      : null
+    if (next === null) return
+    event.preventDefault()
+    selected = next
+    const tabs = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')
+    tabs?.[next]?.focus()
+  }
 </script>
 
 <div class="timeline">
@@ -76,16 +87,20 @@
     The arc runs from compression trick to learned, tokenizer-free chunking:
   </p>
 
-  <div class="track" role="tablist">
+  <div class="track" role="tablist" aria-label="Tokenizer milestones">
     {#each TIMELINE as m, i (m.year + m.title)}
       <button
         type="button"
         role="tab"
+        id={`milestone-tab-${i}`}
+        aria-controls="milestone-panel"
         aria-selected={selected === i}
+        tabindex={selected === i ? 0 : -1}
         class="node"
         class:active={selected === i}
         data-testid={`milestone-${i}`}
         onclick={() => (selected = i)}
+        onkeydown={(event) => onTabKeydown(event, i)}
       >
         <span class="dot" aria-hidden="true"></span>
         <span class="yr">{m.year}</span>
@@ -93,7 +108,7 @@
     {/each}
   </div>
 
-  <div class="card" data-testid="milestone-detail">
+  <div class="card" id="milestone-panel" role="tabpanel" aria-labelledby={`milestone-tab-${selected}`} tabindex="0" data-testid="milestone-detail">
     <h3>{TIMELINE[selected].year} · {TIMELINE[selected].title}</h3>
     <p>{TIMELINE[selected].what}</p>
     <p class="cite muted">
@@ -107,33 +122,41 @@
     line-height: 1.6;
   }
   .track {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     margin: 1.2rem 0;
-    border-top: 2px solid var(--line);
-    padding-top: 0.6rem;
+    row-gap: 1rem;
   }
   .node {
-    flex: 1 1 auto;
-    min-width: 4rem;
+    position: relative;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.3rem;
     background: transparent;
     border: none;
+    border-top: 2px solid var(--line);
     color: var(--ink-soft);
     cursor: pointer;
     font: inherit;
+    padding: 0.55rem 0.1rem 0.1rem;
   }
   .dot {
+    position: absolute;
+    top: -0.42rem;
+    left: 50%;
+    transform: translateX(-50%);
     width: 0.7rem;
     height: 0.7rem;
     border-radius: 50%;
     border: 2px solid var(--line);
     background: var(--parchment);
-    margin-top: -1.1rem;
+  }
+  @media (max-width: 640px) {
+    .track {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .node.active .dot {
     background: var(--rust);

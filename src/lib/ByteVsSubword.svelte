@@ -1,5 +1,9 @@
 <script lang="ts">
   import { countTokens } from './tokenize'
+  import { whenSectionNear } from './inView'
+
+  let visible = $state(false)
+  $effect(() => whenSectionNear('frontier', () => (visible = true)))
 
   // Frontier framing: what tokenization buys you. A subword model processes the
   // text as tokens; a byte- or char-level model processes it as raw bytes —
@@ -11,6 +15,7 @@
 
   let tokens = $state(0)
   $effect(() => {
+    if (!visible) return
     const t = text
     let cancelled = false
     countTokens(t, 'o200k').then((n) => {

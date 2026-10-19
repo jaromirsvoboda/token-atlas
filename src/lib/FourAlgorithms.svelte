@@ -30,6 +30,7 @@
       <button
         type="button"
         class:active={word === w}
+        aria-pressed={word === w}
         data-testid={`word-${w}`}
         onclick={() => (word = w)}>{w}</button
       >

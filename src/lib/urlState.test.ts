@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
-import { readTextParam, syncTextParam } from './urlState'
+import { MAX_TEXT_PARAM_LENGTH, readTextParam, syncTextParam } from './urlState'
 
 const DEFAULT = 'default text'
 
@@ -61,5 +61,28 @@ describe('urlState', () => {
     vi.runAllTimers()
     expect(window.location.hash).toBe('#cost')
     expect(new URLSearchParams(window.location.search).get('cost')).toBe('price me')
+  })
+
+  it('rejects oversized imported text and does not mirror oversized edits', () => {
+    const huge = 'x'.repeat(MAX_TEXT_PARAM_LENGTH + 1)
+    history.replaceState(null, '', `/?text=${huge}`)
+    expect(readTextParam('text')).toBeNull()
+    history.replaceState(null, '', '/')
+    syncTextParam('text', huge, DEFAULT)
+    vi.runAllTimers()
+    expect(window.location.search).toBe('')
+    history.replaceState(null, '', '/?text=old')
+    syncTextParam('text', huge, DEFAULT)
+    vi.runAllTimers()
+    expect(window.location.search).toBe('')
+  })
+
+  it('survives browsers that reject history writes', () => {
+    const replace = vi.spyOn(history, 'replaceState').mockImplementation(() => {
+      throw new DOMException('blocked', 'SecurityError')
+    })
+    syncTextParam('cost', 'ok', DEFAULT)
+    expect(() => vi.runAllTimers()).not.toThrow()
+    replace.mockRestore()
   })
 })

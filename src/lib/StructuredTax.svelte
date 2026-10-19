@@ -1,5 +1,9 @@
 <script lang="ts">
   import { countTokens } from './tokenize'
+  import { whenSectionNear } from './inView'
+
+  let visible = $state(false)
+  $effect(() => whenSectionNear('cost', () => (visible = true)))
 
   // §8 companion: structured text (JSON, code, indentation) is pure token tax.
   const PRETTY = `{
@@ -11,10 +15,12 @@
 }`
   let text = $state(PRETTY)
   let baseline = $state(PRETTY) // the count we measure savings against
+  let invalidJson = $state(false)
 
   let tokens = $state(0)
   let baseTokens = $state(0)
   $effect(() => {
+    if (!visible) return
     const t = text
     const b = baseline
     let cancelled = false
@@ -35,13 +41,15 @@
   function minify() {
     try {
       text = JSON.stringify(JSON.parse(text)) // valid JSON → compact form
+      invalidJson = false
     } catch {
-      text = text.replace(/[ \t]*\n[ \t]*/g, '').replace(/[ \t]{2,}/g, ' ').trim()
+      invalidJson = true
     }
   }
   function reset() {
     text = PRETTY
     baseline = PRETTY
+    invalidJson = false
   }
 </script>
 
@@ -57,7 +65,7 @@
   </label>
 
   <div class="bar">
-    <button type="button" data-testid="minify-btn" onclick={minify}>Minify</button>
+    <button type="button" data-testid="minify-btn" onclick={minify}>Compact JSON</button>
     <button type="button" onclick={reset}>Reset</button>
     <span class="count">
       <strong data-testid="struct-tokens">{tokens}</strong> tokens (o200k)
@@ -68,6 +76,7 @@
       </span>
     {/if}
   </div>
+  {#if invalidJson}<p role="status">Not valid JSON; nothing to compact.</p>{/if}
 
   <p class="note muted" data-testid="struct-note">
     Whitespace and indentation are pure overhead: minified JSON can be ~40%

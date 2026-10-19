@@ -18,6 +18,18 @@ describe('CachingSimulator (§7 companion)', () => {
     await waitFor(() => expect(pct()).toBeLessThan(many))
   })
 
+  it('treats cleared numeric inputs as zero without showing an invalid cost', async () => {
+    const { getByTestId, container } = render(CachingSimulator)
+    const inputs = container.querySelectorAll<HTMLInputElement>('input[type="number"]')
+    await fireEvent.input(inputs[0], { target: { value: '' } })
+    await fireEvent.input(inputs[1], { target: { value: '' } })
+    await waitFor(() => {
+      expect(getByTestId('cache-naive')).toHaveTextContent('$0.00')
+      expect(getByTestId('cache-cached')).toHaveTextContent('$0.00')
+      expect(getByTestId('cache-saved')).toHaveTextContent('0%')
+    })
+  })
+
   it('explains the cache-read discount and the tokenization-defines-cache point', () => {
     const { container, getByTestId } = render(CachingSimulator)
     // Lede lives above the controls; cache-note lives below. The lede now

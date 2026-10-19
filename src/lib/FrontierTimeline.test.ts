@@ -21,4 +21,18 @@ describe('FrontierTimeline', () => {
     const { getByTestId } = render(FrontierTimeline)
     expect(getByTestId('milestone-detail').textContent).toMatch(/1994/)
   })
+
+  it('moves focus and panel selection with the arrow keys', async () => {
+    const { getByTestId } = render(FrontierTimeline)
+    const first = getByTestId('milestone-0')
+    const second = getByTestId('milestone-1')
+    first.focus()
+    await fireEvent.keyDown(first, { key: 'ArrowRight' })
+    expect(second).toHaveFocus()
+    expect(second).toHaveAttribute('aria-selected', 'true')
+    expect(getByTestId('milestone-detail')).toHaveAttribute('aria-labelledby', second.id)
+    await fireEvent.keyDown(second, { key: 'ArrowLeft' })
+    expect(first).toHaveFocus()
+    expect(first).toHaveAttribute('aria-selected', 'true')
+  })
 })

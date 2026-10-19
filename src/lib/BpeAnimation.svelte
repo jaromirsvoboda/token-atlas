@@ -92,7 +92,7 @@
   }
   .step {
     font-variant-numeric: tabular-nums;
-    color: #6b6354;
+    color: var(--ink-soft);
   }
   .stats {
     display: flex;
@@ -136,7 +136,7 @@
     border-radius: 2px;
   }
   .muted {
-    color: #6b6354;
+    color: var(--ink-soft);
   }
   .source {
     font-size: 0.8rem;

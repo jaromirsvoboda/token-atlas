@@ -39,6 +39,13 @@
       ref: '§8',
     },
   ]
+
+  const SECTION_IDS: Record<string, string> = {
+    '§2': 'what-is-a-token',
+    '§4': 'comparison',
+    '§6': 'multilingual',
+    '§8': 'cost',
+  }
 </script>
 
 <div class="guide" data-testid="field-guide-list">
@@ -46,7 +53,7 @@
     {#each RULES as r, i (i)}
       <li data-testid={`rule-${i}`}>
         <p class="rule">{r.rule}</p>
-        <p class="why">{r.why} <span class="ref">{r.ref}</span></p>
+        <p class="why">{r.why} <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0}, {/if}<a href={'#' + SECTION_IDS[ref]}>{ref}</a>{/each}</span></p>
       </li>
     {/each}
   </ol>
@@ -83,6 +90,9 @@
     font-size: 0.78rem;
     color: var(--rust);
     white-space: nowrap;
+  }
+  .ref a {
+    color: inherit;
   }
   .closing {
     margin-top: 1.6rem;

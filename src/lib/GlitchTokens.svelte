@@ -31,6 +31,7 @@
         type="button"
         class="specimen"
         class:selected={selected.gpt2Id === g.gpt2Id}
+        aria-pressed={selected.gpt2Id === g.gpt2Id}
         data-testid={`specimen-${g.gpt2Id}`}
         onclick={() => (selected = g)}
       >

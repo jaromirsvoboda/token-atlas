@@ -2,13 +2,22 @@
   import { tokenize, type EncodingName, type Token } from './tokenize'
   import TokenChips from './TokenChips.svelte'
   import TokenInspector from './TokenInspector.svelte'
+  import { whenSectionNear } from './inView'
+
+  let visible = $state(false)
+  $effect(() => whenSectionNear('comparison', () => (visible = true)))
 
   // §: how tokenizers chop numbers — and why it hurts arithmetic.
   let raw = $state('1234567')
   let commas = $state(false)
 
   // Pure-digit guard; thousands separators inserted right-to-left.
-  const digits = $derived(raw.replace(/[^\d]/g, ''))
+  const digits = $derived(raw.replace(/[^0-9]/g, ''))
+  const ignored = $derived(
+    [...new Set([...raw].filter((ch) => !/^[0-9]$/.test(ch)))]
+      .map((ch) => ch === ' ' ? '␣' : ch === '\n' ? '\\n' : ch === '\t' ? '\\t' : ch)
+      .join(', '),
+  )
   const shown = $derived(
     commas ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : digits,
   )
@@ -22,6 +31,7 @@
 
   let groups = $state<Record<string, Token[]>>({})
   $effect(() => {
+    if (!visible) return
     const t = shown
     let cancelled = false
     Promise.all(ENCODINGS.map((e) => tokenize(t, e.id))).then((results) => {
@@ -49,7 +59,8 @@
   </p>
 
   <div class="controls">
-    <input data-testid="number-input" inputmode="numeric" bind:value={raw} />
+    <input data-testid="number-input" inputmode="numeric" aria-label="Number to tokenize" placeholder="Type digits (0-9)" bind:value={raw} />
+    {#if ignored}<small data-testid="number-ignored">ignored: {ignored}</small>{/if}
     <label class="toggle">
       <input type="checkbox" data-testid="commas-toggle" bind:checked={commas} />
       add thousands separators

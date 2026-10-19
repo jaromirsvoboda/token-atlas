@@ -1,8 +1,16 @@
 <script lang="ts">
-  import TokenizedText from './TokenizedText.svelte'
+  import TokenizedTextComponent from './TokenizedText.svelte'
+  import { whenSectionNear } from './inView'
   import { tokenStats, allStats, type LangStats } from './taxStats'
   import { UDHR_ARTICLE1, UDHR_SOURCE } from './data/udhr'
   import type { EncodingName } from './tokenize'
+
+  let visible = $state(false)
+  let TokenizedText = $state<typeof TokenizedTextComponent | null>(null)
+  $effect(() => whenSectionNear('multilingual', () => {
+    visible = true
+    TokenizedText = TokenizedTextComponent
+  }))
 
   let selected = $state('ko') // open on Korean so the tax is visible immediately
   let encoding = $state<EncodingName>('cl100k')
@@ -19,6 +27,7 @@
   // GPT-4o). Async, so the buttons start in source order until counts arrive.
   let ranked = $state<LangStats[]>([])
   $effect(() => {
+    if (!visible) return
     const enc = encoding
     let cancelled = false
     allStats(enc).then((all) => {
@@ -42,6 +51,7 @@
   // Stats for the currently-selected language (drives the read-out below).
   let stats = $state<LangStats | null>(null)
   $effect(() => {
+    if (!visible) return
     const code = selected
     const enc = encoding
     let cancelled = false
@@ -62,6 +72,16 @@
 
 <div class="tax">
   <div class="controls">
+    <div class="encodings">
+      {#each ENCODINGS as e (e.id)}
+        <button
+          data-testid={`enc-${e.id}`}
+          class:active={encoding === e.id}
+          aria-pressed={encoding === e.id}
+          onclick={() => (encoding = e.id)}>{e.label}</button
+        >
+      {/each}
+    </div>
     <div class="langs">
       {#each ordered as l (l.code)}
         <button
@@ -75,19 +95,9 @@
         >
       {/each}
     </div>
-    <div class="encodings">
-      {#each ENCODINGS as e (e.id)}
-        <button
-          data-testid={`enc-${e.id}`}
-          class:active={encoding === e.id}
-          aria-pressed={encoding === e.id}
-          onclick={() => (encoding = e.id)}>{e.label}</button
-        >
-      {/each}
-    </div>
   </div>
 
-  <div class="passage" dir="auto">
+  <div class="passage" dir={lang.scriptCode === 'Arab' || lang.scriptCode === 'Hebr' ? 'rtl' : 'ltr'}>
     <TokenizedText text={lang.text} {encoding} />
   </div>
 
@@ -175,6 +185,13 @@
   }
   .passage {
     margin: 1rem 0;
+  }
+  .passage :global(.token) {
+    unicode-bidi: isolate;
+  }
+  .passage :global(.inspector) {
+    direction: ltr;
+    text-align: left;
   }
   .ratio {
     line-height: 1.5;

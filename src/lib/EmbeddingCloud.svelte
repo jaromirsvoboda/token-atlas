@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { whenSectionNear } from './inView'
   // §7 companion: the precomputed GPT-2 token-embedding cloud (50,257 points,
   // UMAP 768D → 2D, baked offline — see precompute/build_embedding_cloud.py).
   // The browser only plays back coordinates on Canvas2D; there is no live
@@ -26,6 +27,28 @@
   let meta = $state<CloudMeta | null>(null)
   let xy = $state<Float32Array | null>(null)
   let failed = $state(false)
+  let visible = $state(false)
+  let pixelRatio = $state(1)
+  let paletteVersion = $state(0)
+  $effect(() => whenSectionNear('anomalous', () => (visible = true)))
+  $effect(() => {
+    const updateRatio = () => {
+      const next = window.devicePixelRatio || 1
+      if (next !== pixelRatio) {
+        pixelRatio = next
+        base = null
+      }
+    }
+    updateRatio()
+    window.addEventListener('resize', updateRatio)
+    const colorScheme = window.matchMedia?.('(prefers-color-scheme: dark)')
+    const recolor = () => { base = null; paletteVersion += 1 }
+    colorScheme?.addEventListener('change', recolor)
+    return () => {
+      window.removeEventListener('resize', updateRatio)
+      colorScheme?.removeEventListener('change', recolor)
+    }
+  })
   // Selection is a primitive id; the object is derived. (Storing one $state
   // proxy inside another $state slot broke change-notification in practice.)
   let selectedId = $state<number | null>(null)
@@ -35,11 +58,12 @@
   const H = 520
   const PAD = 14
 
-  async function load() {
+  async function load(signal: AbortSignal) {
     try {
+      const prefix = import.meta.env.BASE_URL
       const [metaRes, xyRes] = await Promise.all([
-        fetch('/cloud/cloud.meta.json'),
-        fetch('/cloud/cloud.f32.bin'),
+        fetch(`${prefix}cloud/cloud.meta.json`, { signal }),
+        fetch(`${prefix}cloud/cloud.f32.bin`, { signal }),
       ])
       if (!metaRes.ok || !xyRes.ok) throw new Error('cloud artifacts missing')
       // Assign via locals: reading the freshly-written `meta` $state proxy
@@ -47,15 +71,19 @@
       // reactivity (empirically — clicks stop propagating afterwards).
       const m = (await metaRes.json()) as CloudMeta
       const buf = await xyRes.arrayBuffer()
+      if (signal.aborted) return
       meta = m
       xy = new Float32Array(buf)
       selectedId = m.glitch_tokens[0]?.id ?? null
     } catch {
-      failed = true
+      if (!signal.aborted) failed = true
     }
   }
   $effect(() => {
-    load()
+    if (!visible) return
+    const controller = new AbortController()
+    load(controller.signal)
+    return () => controller.abort()
   })
 
   function toPx(i: number): [number, number] {
@@ -81,10 +109,11 @@
   function drawBase(): HTMLCanvasElement | null {
     if (!meta || !xy) return null
     const off = document.createElement('canvas')
-    off.width = W
-    off.height = H
+    off.width = Math.round(W * pixelRatio)
+    off.height = Math.round(H * pixelRatio)
     const ctx = ctx2d(off)
     if (!ctx) return null
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink-soft') || '#6b6354'
     ctx.fillStyle = ink
     ctx.globalAlpha = 0.18
@@ -97,14 +126,16 @@
   }
 
   $effect(() => {
-    // Re-runs when data or selection changes.
+    // Re-runs when data, selection, scale or palette changes.
     if (!canvas || !meta || !xy) return
+    void paletteVersion
     const sel = selected
     const ctx = ctx2d(canvas)
     if (!ctx) return
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     if (!base) base = drawBase()
     ctx.clearRect(0, 0, W, H)
-    if (base) ctx.drawImage(base, 0, 0)
+    if (base) ctx.drawImage(base, 0, 0, W, H)
 
     const rust = getComputedStyle(document.documentElement).getPropertyValue('--rust') || '#9e391a'
 
@@ -173,7 +204,9 @@
       {/each}
     </div>
 
-    <canvas bind:this={canvas} width={W} height={H} data-testid="cloud-canvas"></canvas>
+    <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbors">
+      <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} data-testid="cloud-canvas"></canvas>
+    </div>
 
     {#if selected}
       <p class="reading" data-testid="cloud-reading">

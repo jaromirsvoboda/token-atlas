@@ -7,7 +7,11 @@
     PRICING_SOURCES,
     type Provider,
   } from './data/pricing'
-  import { fetchLivePrices, type LivePrice } from './data/livePricing'
+  import { fetchLivePrices, refreshedModelIds, type LivePrice } from './data/livePricing'
+  import { whenSectionNear } from './inView'
+
+  let visible = $state(false)
+  $effect(() => whenSectionNear('cost', () => (visible = true), 'cost'))
 
   // A realistic multilingual support message — chosen because it splits the
   // tokenizers apart (Spanish + CJK + Cyrillic + emoji): o200k, Llama 3 and the
@@ -36,10 +40,11 @@
   // key, no model API). Skipped under vitest so tests never touch the network.
   let live = $state<Record<string, LivePrice> | null>(null)
   $effect(() => {
+    if (!visible) return
     if (import.meta.env.MODE === 'test') return
     let cancelled = false
     fetchLivePrices(MODEL_PRICES.map((m) => m.id)).then((p) => {
-      if (!cancelled && p) live = p
+      if (!cancelled && refreshedModelIds(p).length === MODEL_PRICES.length) live = p
     })
     return () => {
       cancelled = true
@@ -48,6 +53,7 @@
 
   let estimates = $state<Record<string, CostEstimate>>({})
   $effect(() => {
+    if (!visible) return
     const current = text
     const overlay = live
     let cancelled = false
@@ -78,7 +84,8 @@
     </select>
   </label>
 
-  <div class="table-scroll"><table class="models">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Model token and input cost comparison"><table class="models">
     <thead>
       <tr>
         <th scope="col">Model</th><th scope="col">Tokenizer</th><th scope="col"
@@ -89,7 +96,8 @@
     <tbody>
       {#each groups as g (g.provider)}
         <tr class="group">
-          <th scope="colgroup" colspan="4">{g.provider}</th>
+          <th class="group-desktop" scope="colgroup" colspan="4">{g.provider}</th>
+          <th class="group-mobile" scope="colgroup" colspan="3">{g.provider}</th>
         </tr>
         {#each g.models as m (m.id)}
           {@const est = estimates[m.id]}
@@ -104,6 +112,7 @@
                     'Estimated: this provider ships no client-side tokenizer, so the count is an o200k proxy, not exact.'}
                   >estimated</span
                 >{/if}
+              <span class="tokenizer-mobile" class:est={m.estimated}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</span>
             </td>
             <td
               class="tokenizer"
@@ -204,10 +213,13 @@
     padding: 0.35rem 0.5rem;
     border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.12));
   }
-  .models th:nth-child(2),
-  .models td:nth-child(2),
+  .models th:nth-child(3),
+  .models td:nth-child(3),
   .cost {
     text-align: right;
+  }
+  .models td:nth-child(3) {
+    font-variant-numeric: tabular-nums;
   }
   .group th {
     font-family: var(--display, serif);
@@ -218,6 +230,9 @@
     padding-top: 0.9rem;
     border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.25));
   }
+  .group-mobile {
+    display: none;
+  }
   .cost {
     font-variant-numeric: tabular-nums;
     font-weight: 600;
@@ -227,6 +242,52 @@
     font-size: 0.82rem;
     color: var(--ink-soft, #6b6354);
     white-space: nowrap;
+  }
+  .tokenizer-mobile {
+    display: none;
+  }
+  @media (max-width: 520px) {
+    .models {
+      font-size: 0.8rem;
+      table-layout: fixed;
+    }
+    .models th,
+    .models td {
+      padding: 0.3rem 0.2rem;
+    }
+    .models thead th:nth-child(2),
+    .models tbody tr:not(.group) td:nth-child(2) {
+      display: none;
+    }
+    .group-desktop {
+      display: none;
+    }
+    .group-mobile {
+      display: table-cell;
+    }
+    .models thead th:first-child,
+    .models tbody tr:not(.group) td:first-child {
+      width: 48%;
+      overflow-wrap: anywhere;
+    }
+    .models thead th:nth-child(3),
+    .models tbody tr:not(.group) td:nth-child(3) {
+      width: 19%;
+    }
+    .models thead th:last-child,
+    .models tbody tr:not(.group) td:last-child {
+      width: 33%;
+    }
+    .tokenizer-mobile {
+      display: block;
+      font-family: var(--mono, monospace);
+      font-size: 0.72rem;
+      color: var(--ink-soft);
+      overflow-wrap: anywhere;
+    }
+    .cost {
+      white-space: nowrap;
+    }
   }
   .takeaway {
     font-size: 0.92rem;

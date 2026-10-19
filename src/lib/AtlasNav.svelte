@@ -67,13 +67,13 @@
   .rail {
     display: none;
   }
-  /* 720px column + 2×(12rem rail + gap) fits from ~1150px up. */
-  @media (min-width: 1150px) {
+  /* 720px column + 11.5rem rail + 2rem gap fits from 1240px up. */
+  @media (min-width: 1240px) {
     .rail {
       display: block;
       position: fixed;
       top: 7rem;
-      left: calc(50% - 360px - 13.5rem);
+      left: max(0.75rem, calc(50% - 360px - 13.5rem));
       width: 11.5rem;
       font-size: 0.78rem;
       line-height: 1.35;

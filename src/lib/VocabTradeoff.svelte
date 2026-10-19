@@ -1,5 +1,9 @@
 <script lang="ts">
   import { countTokens, type EncodingName } from './tokenize'
+  import { whenSectionNear } from './inView'
+
+  let visible = $state(false)
+  $effect(() => whenSectionNear('internals', () => (visible = true)))
 
   // The on-thesis trade-off: a bigger vocabulary compresses text into fewer
   // tokens (fertility down) but inflates the token-embedding + softmax matrices
@@ -23,6 +27,7 @@
 
   let fertility = $state<Record<string, number>>({})
   $effect(() => {
+    if (!visible) return
     const s = sample
     const w = words
     let cancelled = false
@@ -55,7 +60,7 @@
     <div class="samples">
       sample:
       {#each Object.keys(SAMPLES) as k (k)}
-        <button type="button" class:active={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
+        <button type="button" class:active={sampleKey === k} aria-pressed={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
       {/each}
     </div>
     <label class="dm">

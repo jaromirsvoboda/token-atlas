@@ -1,9 +1,12 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   parseLiteLlm,
   fetchLivePrices,
   LITELLM_ALIASES,
   LITELLM_URL,
+  LIVE_PRICE_DEADLINE_MS,
+  MAX_PRICE_BYTES,
+  refreshedModelIds,
 } from './livePricing'
 import { MODEL_PRICES } from './pricing'
 
@@ -85,5 +88,37 @@ describe('fetchLivePrices', () => {
 
     const empty = (async () => new Response('{}', { status: 200 })) as typeof fetch
     expect(await fetchLivePrices(ids, empty)).toBeNull()
+  })
+
+  it('reports the exact ids updated by a partial match', async () => {
+    const fetchFn = (async () => new Response(JSON.stringify(FIXTURE))) as typeof fetch
+    const prices = await fetchLivePrices(['gpt-5.5', 'not-in-map'], fetchFn)
+    expect(refreshedModelIds(prices)).toEqual(['gpt-5.5'])
+  })
+
+  it('aborts a fetch that misses the deadline', async () => {
+    vi.useFakeTimers()
+    let signal: AbortSignal | undefined
+    const fetchFn = ((_url: RequestInfo | URL, init?: RequestInit) => {
+      signal = init?.signal ?? undefined
+      return new Promise<Response>(() => {})
+    }) as typeof fetch
+    try {
+      const pending = fetchLivePrices(ids, fetchFn)
+      await vi.advanceTimersByTimeAsync(LIVE_PRICE_DEADLINE_MS)
+      expect(await pending).toBeNull()
+      expect(signal?.aborted).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('rejects advertised and streamed oversized responses', async () => {
+    const advertised = (async () => new Response('{}', {
+      headers: { 'content-length': String(MAX_PRICE_BYTES + 1) },
+    })) as typeof fetch
+    expect(await fetchLivePrices(ids, advertised)).toBeNull()
+    const streamed = (async () => new Response(new Uint8Array(MAX_PRICE_BYTES + 1))) as typeof fetch
+    expect(await fetchLivePrices(ids, streamed)).toBeNull()
   })
 })

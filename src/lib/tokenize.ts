@@ -7,10 +7,7 @@
 // initial page load only pays for the encodings it touches (cached after load).
 //
 // Unified shape: every loader exposes encode() + bytesOf(id) (exact bytes for a
-// token). Per-token text is then derived uniformly by streaming those bytes
-// through a UTF-8 TextDecoder, which correctly emits a multibyte character only
-// once its final byte arrives (so split chars round-trip and partial tokens get
-// empty text but real bytes).
+// token). Each token is decoded on its own so byte fragments stay visible.
 
 /** The tokenizers shipped in v1. `gpt2` is tiktoken's `r50k_base`. */
 export type EncodingName = 'gpt2' | 'cl100k' | 'o200k' | 'llama3'
@@ -110,8 +107,9 @@ function ensure(name: EncodingName): Promise<Loaded> {
   if (!pending) {
     pending = loaders[name]().then((loaded) => {
       cache.set(name, loaded)
-      inflight.delete(name)
       return loaded
+    }).finally(() => {
+      inflight.delete(name)
     })
     inflight.set(name, pending)
   }
@@ -132,9 +130,8 @@ export interface Token {
   /** Vocabulary id of the token. */
   id: number
   /**
-   * Decoded text for this token. Empty string when the token is a partial
-   * UTF-8 byte sequence whose character completes on a later token — the
-   * bytes still round-trip when all token texts are concatenated.
+   * Decoded text for this token. Empty string when its own bytes are not a
+   * complete UTF-8 sequence. Join the bytes to reconstruct the source text.
    */
   text: string
   /** Exact UTF-8 bytes this token contributes (non-empty even for partials). */
@@ -148,10 +145,15 @@ export async function tokenize(
 ): Promise<Token[]> {
   const { encode, bytesOf } = await ensure(encoding)
   const ids = encode(text)
-  const decoder = new TextDecoder('utf-8', { fatal: false })
+  const decoder = new TextDecoder('utf-8', { fatal: true })
   return ids.map((id) => {
     const bytes = bytesOf(id)
-    const piece = decoder.decode(Uint8Array.from(bytes), { stream: true })
+    let piece = ''
+    try {
+      piece = decoder.decode(Uint8Array.from(bytes))
+    } catch {
+      // A byte-fallback fragment cannot be displayed as a complete glyph.
+    }
     return { id, text: piece, bytes }
   })
 }

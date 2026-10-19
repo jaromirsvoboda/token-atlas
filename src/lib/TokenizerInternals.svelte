@@ -1,7 +1,15 @@
 <script lang="ts">
-  import TokenizedText from './TokenizedText.svelte'
+  import TokenizedTextComponent from './TokenizedText.svelte'
+  import { whenSectionNear } from './inView'
   import TokenInspector from './TokenInspector.svelte'
   import { countTokens, type Token } from './tokenize'
+
+  let visible = $state(false)
+  let TokenizedText = $state<typeof TokenizedTextComponent | null>(null)
+  $effect(() => whenSectionNear('internals', () => {
+    visible = true
+    TokenizedText = TokenizedTextComponent
+  }))
 
   // Vocabulary sizes = tiktoken n_vocab (the embedding-matrix dimension),
   // verified against Python tiktoken: cl100k_base = 100,277, o200k_base = 200,019.
@@ -20,6 +28,7 @@
   let clCount = $state(0)
   let oCount = $state(0)
   $effect(() => {
+    if (!visible) return
     const t = text
     let cancelled = false
     Promise.all([countTokens(t, 'cl100k'), countTokens(t, 'o200k')]).then(
@@ -54,7 +63,7 @@
       <p class="enc-head">
         <span class="enc-name">cl100k_base</span>
         <span class="muted">GPT-3.5 / GPT-4</span>
-        <strong data-testid="count-cl100k">{clCount}</strong> tokens
+        <span class="token-count"><strong data-testid="count-cl100k">{clCount}</strong> tokens</span>
       </p>
       <div data-testid="split-cl100k">
         <TokenizedText {text} encoding="cl100k" inspector={false} onhover={(t) => (active = t)} />
@@ -64,7 +73,7 @@
       <p class="enc-head">
         <span class="enc-name">o200k_base</span>
         <span class="muted">GPT-4o and newer</span>
-        <strong data-testid="count-o200k">{oCount}</strong> tokens
+        <span class="token-count"><strong data-testid="count-o200k">{oCount}</strong> tokens</span>
       </p>
       <div data-testid="split-o200k">
         <TokenizedText {text} encoding="o200k" inspector={false} onhover={(t) => (active = t)} />
@@ -120,7 +129,8 @@
   </p>
   <details>
     <summary>The patterns, simplified (faithful to the shipped tables, lightly abridged)</summary>
-    <pre><code>cl100k: (?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]?\p&lbrace;L&rbrace;+
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The code sample can scroll horizontally. -->
+    <pre tabindex="0"><code>cl100k: (?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]?\p&lbrace;L&rbrace;+
         |\p&lbrace;N&rbrace;&lbrace;1,3&rbrace;| ?[^\s\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]+[\r\n]*|\s+
 
 o200k:  ...[\p&lbrace;Lu&rbrace;\p&lbrace;Lt&rbrace;\p&lbrace;Lm&rbrace;\p&lbrace;Lo&rbrace;\p&lbrace;M&rbrace;]*[\p&lbrace;Ll&rbrace;...]+
@@ -185,8 +195,11 @@ o200k:  ...[\p&lbrace;Lu&rbrace;\p&lbrace;Lt&rbrace;\p&lbrace;Lm&rbrace;\p&lbrac
     font-family: var(--mono, monospace);
     font-weight: 700;
   }
-  .enc-head strong {
+  .token-count {
     margin-left: auto;
+    white-space: nowrap;
+  }
+  .enc-head strong {
     font-variant-numeric: tabular-nums;
   }
   .legend {

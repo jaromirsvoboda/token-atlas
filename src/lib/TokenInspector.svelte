@@ -26,7 +26,7 @@
       >
     </span>
   {:else}
-    <span class="hint">hover a token to inspect its id and bytes</span>
+    <span class="hint">hover or tap a token to inspect its id and bytes</span>
   {/if}
 </div>
 

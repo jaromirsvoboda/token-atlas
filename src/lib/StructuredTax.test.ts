@@ -33,4 +33,13 @@ describe('StructuredTax', () => {
     const { getByTestId } = render(StructuredTax)
     expect(getByTestId('struct-note').textContent ?? '').toMatch(/whitespace|indentation|minif/i)
   })
+
+  it('leaves invalid JSON unchanged when compacting', async () => {
+    const { getByTestId, getByRole } = render(StructuredTax)
+    const input = getByTestId('struct-input') as HTMLTextAreaElement
+    await fireEvent.input(input, { target: { value: 'let a=1\nlet b=2' } })
+    await fireEvent.click(getByRole('button', { name: 'Compact JSON' }))
+    expect(input.value).toBe('let a=1\nlet b=2')
+    expect(getByRole('status').textContent).toBe('Not valid JSON; nothing to compact.')
+  })
 })

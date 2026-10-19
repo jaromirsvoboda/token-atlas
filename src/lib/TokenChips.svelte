@@ -2,18 +2,44 @@
   import type { Token } from './tokenize'
 
   // The site-wide token chip row: flush chips (no inter-chip gap),
-  // alternating parchment fills marking the boundaries, hover/focus
-  // highlight. Pure presentation — the parent supplies the tokens and
-  // (usually) feeds the reported hover into a TokenInspector strip.
+  // alternating parchment fills marking the boundaries. The parent supplies
+  // the tokens and feeds the inspected one into a TokenInspector strip.
   let {
     tokens,
     onhover,
   }: { tokens: Token[]; onhover?: (token: Token | null) => void } = $props()
 
   let hovered = $state<number | null>(null)
+  let pinned = $state<number | null>(null)
+  let focusIndex = $state(0)
+  const inspected = $derived(hovered ?? pinned)
   function setHovered(i: number | null) {
     hovered = i
-    onhover?.(i === null ? null : (tokens[i] ?? null))
+    onhover?.(inspected === null ? null : (tokens[inspected] ?? null))
+  }
+  function togglePin(i: number) {
+    pinned = pinned === i ? null : i
+    hovered = null
+    onhover?.(pinned === null ? null : (tokens[pinned] ?? null))
+  }
+  function moveFocus(event: KeyboardEvent, i: number) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      togglePin(i)
+      return
+    }
+    let next = i
+    switch (event.key) {
+      case 'ArrowRight': next = Math.min(i + 1, tokens.length - 1); break
+      case 'ArrowLeft': next = Math.max(i - 1, 0); break
+      case 'Home': next = 0; break
+      case 'End': next = tokens.length - 1; break
+      default: return
+    }
+    event.preventDefault()
+    focusIndex = next
+    const row = (event.currentTarget as HTMLElement).parentElement
+    row?.querySelectorAll<HTMLElement>('[role="option"]')[next]?.focus()
   }
 
   // Show whitespace as glyphs so each token reads as one chip (a bordered box
@@ -21,20 +47,23 @@
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
 </script>
 
-<span class="tokenized" data-testid="tokenized">{#each tokens as token, i (i)}<span
+<span class="tokenized" data-testid="tokenized" role="listbox" aria-label="Tokens">{#each tokens as token, i (i)}<span
       class="token"
       class:token--alt={i % 2 === 1}
-      class:token--hover={hovered === i}
+      class:token--hover={inspected === i}
       class:token--bytes={token.text === ''}
       data-token-id={token.id}
-      role="button"
-      tabindex="0"
+      role="option"
+      aria-selected={inspected === i}
+      tabindex={i === focusIndex ? 0 : -1}
       aria-label={`token ${token.id}: ${token.text === '' ? 'partial byte' : token.text}`}
+      onkeydown={(event) => moveFocus(event, i)}
+      onclick={() => togglePin(i)}
       onmouseenter={() => setHovered(i)}
       onmouseleave={() => {
         if (hovered === i) setHovered(null)
       }}
-      onfocus={() => setHovered(i)}
+      onfocus={() => { focusIndex = i; setHovered(i) }}
       onblur={() => {
         if (hovered === i) setHovered(null)
       }}>{vis(token.text)}</span>{#if token.text.includes('\n')}<br />{/if}{/each}</span>
@@ -56,7 +85,7 @@
     margin: 0;
     background: var(--parchment-light);
     border: 1px solid var(--line);
-    cursor: help;
+    cursor: pointer;
   }
   .token--alt {
     background: var(--parchment-dark);

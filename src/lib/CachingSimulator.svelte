@@ -20,12 +20,12 @@
   // like GPT-5 drop that to ~0.1× (90% off), the same range as Anthropic.
   const cacheRead = $derived(provider === 'anthropic' ? 0.1 : 0.5)
 
-  const naiveTokens = $derived(requests * (prefix + unique))
+  const naiveTokens = $derived((Number(requests) || 0) * ((Number(prefix) || 0) + (Number(unique) || 0)))
   const cachedTokens = $derived(
     // first request writes/pays the prefix in full; subsequent calls read it at cacheRead.
-    writeMult * prefix +
-      unique +
-      Math.max(0, requests - 1) * (cacheRead * prefix + unique),
+    writeMult * (Number(prefix) || 0) +
+      (Number(unique) || 0) +
+      Math.max(0, (Number(requests) || 0) - 1) * (cacheRead * (Number(prefix) || 0) + (Number(unique) || 0)),
   )
 
   const usd = (tokens: number) => (tokens / 1e6) * RATE
@@ -47,15 +47,15 @@
   </p>
 
   <div class="controls">
-    <label>system-prompt tokens <input type="number" min="0" data-testid="cache-prefix" bind:value={prefix} /></label>
-    <label>unique tokens / call <input type="number" min="0" bind:value={unique} /></label>
+    <label>system-prompt tokens <input type="number" min="0" placeholder="0" data-testid="cache-prefix" bind:value={prefix} /></label>
+    <label>unique tokens / call <input type="number" min="0" placeholder="0" bind:value={unique} /></label>
     <label class="wide">
       requests: <strong>{requests.toLocaleString()}</strong>
       <input type="range" min="1" max="2000" step="1" data-testid="cache-requests" bind:value={requests} />
     </label>
     <div class="prov">
       {#each [['openai', 'OpenAI (automatic)'], ['anthropic', 'Anthropic (explicit)']] as [id, label] (id)}
-        <button type="button" class:active={provider === id} onclick={() => (provider = id as typeof provider)}>{label}</button>
+        <button type="button" class:active={provider === id} aria-pressed={provider === id} onclick={() => (provider = id as typeof provider)}>{label}</button>
       {/each}
     </div>
   </div>

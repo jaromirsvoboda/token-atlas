@@ -85,4 +85,15 @@ describe('MultilingualTax (§5)', () => {
       expect(getByTestId('tax-tokens').textContent).toBe(String(o200kCount)),
     )
   })
+
+  it('sets the passage direction from the selected script', async () => {
+    const { container, getByTestId } = render(MultilingualTax)
+    const passage = container.querySelector('.passage')!
+    for (const code of ['ar', 'he', 'fa', 'ur']) {
+      await fireEvent.click(getByTestId(`lang-${code}`))
+      expect(passage).toHaveAttribute('dir', 'rtl')
+    }
+    await fireEvent.click(getByTestId('lang-en'))
+    expect(passage).toHaveAttribute('dir', 'ltr')
+  })
 })

@@ -49,12 +49,30 @@ describe('tokenize', () => {
     }
   })
 
-  it('round-trips text with multibyte unicode (emoji + combining marks)', async () => {
+  it('round-trips multibyte unicode through the token bytes', async () => {
     const input = 'café 🍓 こんにちは'
     for (const enc of ENCODINGS) {
       const tokens = await tokenize(input, enc)
-      expect(tokens.map((t) => t.text).join('')).toBe(input)
+      expect(new TextDecoder().decode(Uint8Array.from(tokens.flatMap((t) => t.bytes)))).toBe(input)
     }
+  })
+
+  it('keeps every fragment of split Unicode hatched, including the final byte', async () => {
+    for (const [input, encoding] of [
+      ['𠜎', 'o200k'],
+      ['🙏', 'cl100k'],
+      ['訂', 'cl100k'],
+    ] as const) {
+      const tokens = await tokenize(input, encoding)
+      expect(tokens.length, `${input} / ${encoding}`).toBeGreaterThan(1)
+      expect(tokens.every((t) => t.text === ''), `${input} / ${encoding}`).toBe(true)
+    }
+  })
+
+  it('shows a whole-character token normally', async () => {
+    expect(await tokenize('🙏', 'o200k')).toEqual([
+      { id: 110062, text: '🙏', bytes: [240, 159, 153, 143] },
+    ])
   })
 
   it('attaches exact UTF-8 bytes to each token (ASCII)', async () => {

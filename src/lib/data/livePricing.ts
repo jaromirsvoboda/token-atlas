@@ -20,6 +20,8 @@ export interface LivePrice {
 
 export const LITELLM_URL =
   'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json'
+export const LIVE_PRICE_DEADLINE_MS = 8_000
+export const MAX_PRICE_BYTES = 8_000_000
 
 /** Our model id → LiteLLM key, where they differ. Every other id matches a
  *  LiteLLM key verbatim (verified 2026-10-18 for all 15 table models). */
@@ -57,6 +59,34 @@ export function parseLiteLlm(
   return prices
 }
 
+/** IDs whose rates were actually replaced, not merely requested. */
+export function refreshedModelIds(prices: Record<string, LivePrice> | null): string[] {
+  return prices ? Object.keys(prices) : []
+}
+
+async function boundedJson(res: Response): Promise<unknown> {
+  const advertised = Number(res.headers.get('content-length'))
+  if (Number.isFinite(advertised) && advertised > MAX_PRICE_BYTES) throw new Error('oversized prices')
+  if (!res.body) throw new Error('missing price body')
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder()
+  let size = 0
+  let text = ''
+  try {
+    while (true) {
+      const { value, done } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > MAX_PRICE_BYTES) throw new Error('oversized prices')
+      text += decoder.decode(value, { stream: true })
+    }
+    text += decoder.decode()
+    return JSON.parse(text)
+  } finally {
+    reader.releaseLock()
+  }
+}
+
 /** Fetch the live overlay. Returns null on ANY failure (offline, CDN
  *  blocked, HTTP error, schema drift, nothing matched) — callers then keep
  *  showing the baked snapshot. */
@@ -64,12 +94,30 @@ export async function fetchLivePrices(
   ids: readonly string[],
   fetchFn: typeof fetch = fetch,
 ): Promise<Record<string, LivePrice> | null> {
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    const res = await fetchFn(LITELLM_URL)
-    if (!res.ok) return null
-    const prices = parseLiteLlm(await res.json(), ids)
+    const operation = async () => {
+      const res = await fetchFn(LITELLM_URL, { signal: controller.signal })
+      if (!res.ok) return null
+      return boundedJson(res)
+    }
+    const data = await Promise.race([
+      operation(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          controller.abort()
+          reject(new Error('price fetch deadline'))
+        }, LIVE_PRICE_DEADLINE_MS)
+      }),
+    ])
+    if (data === null) return null
+    const prices = parseLiteLlm(data, ids)
     return Object.keys(prices).length > 0 ? prices : null
   } catch {
+    controller.abort()
     return null
+  } finally {
+    clearTimeout(timer)
   }
 }
