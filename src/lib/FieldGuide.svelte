@@ -30,7 +30,7 @@
     },
     {
       rule: 'Budget more tokens for non-English text.',
-      why: 'With current tokenizers the same passage often costs 1.5 to 2 times as many tokens outside English, and 3 to 6 times for some scripts, so proportionally less fits in the context window. Newer vocabularies narrowed the skew but did not close it.',
+      why: 'With current tokenizers the same passage often costs 1.2 to 2 times as many tokens outside English, and 3 to 6 times for a few languages such as Vietnamese, Khmer and Amharic, so proportionally less fits in the context window. Newer vocabularies narrowed the skew but did not close it.',
       ref: '§7',
     },
     {

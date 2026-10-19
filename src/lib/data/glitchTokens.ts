@@ -1,6 +1,6 @@
-// §7 "glitch token" gallery. Every id here was verified against the SHIPPED
+// §6 "glitch token" gallery. Every id here was verified against the SHIPPED
 // tokenizer (gpt-tokenizer) — see research/week0/anomalous-tokens.md and the
-// re-verification in the §7 build. CRITICAL: these are single tokens ONLY in
+// re-verification in the §6 build. CRITICAL: these are single tokens ONLY in
 // GPT-2 / r50k_base; in cl100k they shatter into ordinary subwords. The lone
 // survivor is ` davidjl` (cl100k id 99944). Quote ids explicitly as GPT-2 ids.
 //

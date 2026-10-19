@@ -14,7 +14,7 @@
 
   // Open on the current tokenizer (o200k), not the 2023 one: defaulting to
   // cl100k roughly doubles most ratios and reads as cherry-picking. Hindi shows
-  // a real tax today (1.6x) and the biggest drop since GPT-4 (5.5x there).
+  // a real tax today (1.6x) and a large drop since GPT-4 (5.5x there).
   let selected = $state('hi')
   let encoding = $state<EncodingName>('o200k')
 

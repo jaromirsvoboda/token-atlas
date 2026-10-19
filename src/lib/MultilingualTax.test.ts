@@ -6,7 +6,7 @@ import { UDHR_ARTICLE1 } from './data/udhr'
 
 const zhText = UDHR_ARTICLE1.find((l) => l.code === 'zh-Hans')!.text
 
-describe('MultilingualTax (§5)', () => {
+describe('MultilingualTax (§7)', () => {
   it('renders the passage tokenized and shows a token count', async () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     expect(getByTestId('tokenized')).toBeInTheDocument()

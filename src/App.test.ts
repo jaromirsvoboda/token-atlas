@@ -30,7 +30,7 @@ describe('App', () => {
     expect(getByTestId('col-llama3')).toBeInTheDocument()
   })
 
-  it('renders the §6 multilingual tax section', TEST_OPTS, async () => {
+  it('renders the §7 multilingual tax section', TEST_OPTS, async () => {
     const { getByTestId, findByTestId } = render(App)
     expect(getByTestId('section-multilingual')).toBeInTheDocument()
     expect(await findByTestId('tax-ratio', {}, SLOW)).toBeInTheDocument()

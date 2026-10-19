@@ -81,7 +81,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       'Detail from the Hunt-Lenox Globe (c. 1510), Rare Book Division, The New York Public Library. CC0.',
   },
   {
-    // Seven sea-creature crops used as the §7 specimen bestiary, all from
+    // Seven sea-creature crops used as the §6 specimen bestiary, all from
     // the same source-work and license-heritage (Olaus Magnus 1539, PD-old).
     srcs: [
       '/imagery/cm-flyfish.jpg',

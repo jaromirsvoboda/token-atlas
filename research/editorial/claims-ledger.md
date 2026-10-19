@@ -1119,7 +1119,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - claim: Under o200k most of the 39 non-English translations cost 1.1 to 1.9 times the English token count; seven reach 2 or more (Greek 2.15, Japanese 2.18, Thai 2.18, Tamil 2.30, Vietnamese 3.39, Khmer 3.52, Amharic 6.24). Hindi is 1.64 under o200k and 5.52 under cl100k.
 - locations:
   - src/lib/MultilingualTax.svelte (default Hindi + o200k, intro)
-  - src/lib/FieldGuide.svelte (rule 6: "often 1.5 to 2 times ... 3 to 6 times for some scripts")
+  - src/lib/FieldGuide.svelte (rule 6: "often 1.2 to 2 times ... 3 to 6 times for a few languages such as Vietnamese, Khmer and Amharic")
 - type: computed
 - verdict: TRUE
 - confidence: HIGH
