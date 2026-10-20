@@ -18,12 +18,13 @@
   <p data-testid="glitch-mechanism" class="mechanism">
     A string can appear often enough in the <em>tokenizer’s</em> training text
     to earn its own token, yet be rare or absent in the <em>model’s</em>
-    training data. Its embedding may then be poorly trained. This is the
-    best-supported explanation for many reported refusals, substitutions, and
-    hallucinations, rather than a measurement of each specimen here.
-    <a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo (EMNLP 2024, arXiv:2405.05417)</a>
-    describe tokens present in the vocabulary but nearly or entirely absent
-    during model training. <strong>GPT-2</strong> ties its input and output embeddings.
+    training data, leaving its embedding poorly trained. That is the
+    best-supported explanation for the refusals, substitutions and
+    hallucinations these tokens are known for
+    (<a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo, EMNLP 2024</a>),
+    though this page cannot measure it for each specimen. GPT-2 also ties its
+    input and output embeddings, so even a token that never appears as input
+    still gets some training signal from the output layer.
   </p>
 
   <div class="grid" aria-label="Specimens">
@@ -77,13 +78,13 @@
   </div>
 
   <p class="footnote muted">
-    These ids are GPT-2 (r50k) ids; GPT-3 used the same vocabulary. Retrained
-    vocabularies split all but one of these specimens: <code>␣davidjl</code>
-    is still a single cl100k token (id 99944). They are <strong>mostly a GPT-2
-    (r50k) phenomenon</strong>. Some o200k tokens fail an isolated decode-then-encode
-    round trip but are context-dependent, not impossible to produce: <code>\n//</code>
-    encodes as [198, 393] alone, but as id 3914 after <code>~</code>
-    (<code>o200k.encode('~\n//') = [93, 3914]</code>). Gallery after
+    These are GPT-2 (r50k) ids, a vocabulary GPT-3 shared. Retrained
+    vocabularies split all of them but one: <code>␣davidjl</code> is still a
+    single cl100k token (id 99944), so glitch tokens of this kind are
+    <strong>mostly a GPT-2 (r50k) phenomenon</strong>. Newer vocabularies have
+    their own oddities: some o200k tokens fail a decode-then-encode round trip
+    yet can still be produced in context. <code>\n//</code> encodes as
+    [198, 393] on its own, but as token 3914 after <code>~</code>. Gallery after
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}</a>.
   </p>
 </div>
