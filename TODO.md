@@ -27,6 +27,15 @@ Owner decisions (2026-10-18):
   with the two specimen pickers synced and the neighbours labelled.
 Hosting: public repo with its own Pages deploy at jaromirsvoboda.github.io/token-atlas/.
 
+**State 2026-10-20:** pass 10 implemented on branch `pass-10` (not yet on `main`): all
+review findings applied, §8 full ledger, §6 linked selection, §4 presets, byline
+"Created by Jaromír Svoboda and Claude". Checks: svelte-check clean, 256 tests, base-path
+build, browser QA (1440/1150/390, light/dark: no overflow, no console errors, no failed
+requests, 0 axe violations), leak scan + gitleaks over all 95 commits clean. Waiting for
+the owner's read-through on the tailnet preview. Launch steps after the owner's go:
+fast-forward `main` to `pass-10` and push; make the repo public; enable Pages
+(`build_type=workflow`); verify the live URL. No HN post for now (owner).
+
 ---
 
 ## Done 2026-06-11 (for context)
