@@ -1,4 +1,4 @@
-// Parallel multilingual passage for §6 (the "tokenization tax").
+// Parallel multilingual passage for §7 (the "tokenization tax").
 //
 // Source: Universal Declaration of Human Rights, Article 1 (body paragraph).
 // The strings live in udhr.json, generated offline by scripts/genUdhr.ts

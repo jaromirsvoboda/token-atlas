@@ -5,7 +5,7 @@ import { MODEL_PRICES } from './data/pricing'
 
 const usd = (el: HTMLElement) => Number(el.getAttribute('data-usd'))
 
-describe('CachingSimulator (§7 companion)', () => {
+describe('CachingSimulator (§8 companion)', () => {
   it('shows a naive and a cached cost, with caching cheaper by default', () => {
     const { getByTestId } = render(CachingSimulator)
     const dollars = (id: string) => Number(getByTestId(id).textContent!.replace(/[^0-9.]/g, ''))

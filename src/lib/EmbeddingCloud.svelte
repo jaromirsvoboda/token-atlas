@@ -240,7 +240,7 @@
         In the original 768-dimensional space, <strong>{pct(selected.centroid_percentile)}%</strong>
         of tokens are closer to the centroid than this specimen.
       </p>
-      <div class="neighbors" data-testid="cloud-neighbors" aria-label="Ten nearest neighbours in the original 768-dimensional space">
+      <div class="neighbors" role="group" data-testid="cloud-neighbors" aria-label="Ten nearest neighbours in the original 768-dimensional space">
         <strong>Nearest neighbours:</strong>
         {#each neighborLabels as neighbor (neighbor.id)}
           <span class="neighbor" title={`GPT-2 token ${neighbor.id}`}><small>#{neighbor.id}</small> {neighbor.label}</span>

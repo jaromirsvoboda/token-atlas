@@ -32,9 +32,10 @@
   })
   const model = $derived(MODEL_PRICES.find(m => m.id === modelId) ?? MODEL_PRICES[0])
   const TOOL_PROMPT: Record<string, [number, number | null]> = {
+    // Anthropic pricing page, "Tool use system prompt tokens" (auto/none, any/tool);
+    // null where the page lists no figure. Only rows that exist in MODEL_PRICES.
     'claude-opus-5-5': [286, null],
-    'claude-opus-4-8': [290, 410],
-    'claude-opus-5': [0, 406],
+    'claude-sonnet-5-5': [286, null],
     'claude-sonnet-4-6': [497, 589],
     'claude-haiku-5-5': [286, 406],
   }
@@ -66,7 +67,7 @@
     {#each parts as part, i}<div class="slice slice-{i}" title={`${part.label}: ${part.tokens.toLocaleString()} tokens`} style={`width: ${Math.max(0, part.tokens / Math.max(1, totalTokens) * 100)}%`}></div>{/each}
   </div>
   <div class="capacity" role="progressbar" aria-label="Context window used" aria-valuenow={Math.min(totalTokens, windowSize)} aria-valuemax={windowSize}><div style={`width: ${Math.min(100, totalTokens / windowSize * 100)}%`}></div></div>
-  <table><thead><tr><th>Request part</th><th>Tokens</th></tr></thead><tbody>
+  <table><thead><tr><th scope="col">Request part</th><th scope="col">Tokens</th></tr></thead><tbody>
     {#each parts as part}
       <tr><th scope="row">{part.label}</th><td>
         {#if part.editable === 'system'}<input aria-label="System prompt tokens" data-testid="ledger-system" type="number" min="0" bind:value={system} />
@@ -80,7 +81,7 @@
   </tbody></table>
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd">{formatUsd(totalUsd)}</strong> for one request</p>
   {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
-  <p>When you pass tools, Anthropic adds a tool-use system prompt of its own: 286 tokens on Opus 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Models without a published figure show zero here, so the real total can be higher. Tool names, descriptions and schemas, and the tool calls and results in the conversation, add tokens too. Message framing (role markers and special tokens) adds a few per message, so its count here is approximate.</p>
+  <p>When you pass tools, Anthropic adds a tool-use system prompt of its own: 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Models without a published figure show zero here, so the real total can be higher. Tool names, descriptions and schemas, and the tool calls and results in the conversation, add tokens too. Message framing (role markers and special tokens) adds a few per message, so its count here is approximate.</p>
   <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
   <h4>How to count exactly</h4>
   <p>For GPT-5 family and GPT-4o text, use tiktoken or gpt-tokenizer with o200k_base locally; allow a few more tokens per message for request framing. Anthropic's free, rate-limited <code>POST /v1/messages/count_tokens</code> accepts system prompts, tools, images and PDFs. Anthropic calls its result an estimate. Claude 4.7 and later use a newer tokenizer that produces approximately 30 percent more tokens for the same text than earlier models, so recount when switching. Google offers the Gemini API count-tokens call and an experimental local tokenizer in its SDK that counts text with the open Gemma tokenizers. Responses report actual usage; OpenAI includes cached reads in <code>usage.input_tokens_details.cached_tokens</code>.</p>

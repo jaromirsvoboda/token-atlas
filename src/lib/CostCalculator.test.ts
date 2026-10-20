@@ -5,7 +5,7 @@ import { MODEL_PRICES, PRICING_VERIFIED } from './data/pricing'
 
 const totalUsd = (el: HTMLElement) => Number(el.getAttribute('data-total-usd'))
 
-describe('CostCalculator (§7)', () => {
+describe('CostCalculator (§8)', () => {
   it('renders a row with a cost for every priced model', async () => {
     const { getByTestId } = render(CostCalculator)
     await waitFor(() => {
