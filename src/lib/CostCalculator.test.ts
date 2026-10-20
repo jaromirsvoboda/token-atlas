@@ -100,7 +100,7 @@ describe('CostCalculator (§7)', () => {
 
   it('uses current price-change fields and distinct estimate explanations', () => {
     const { getByTestId, container } = render(CostCalculator)
-    expect(getByTestId('row-gemini-4-argon')).toHaveTextContent('rises to $4 / $20 on 2026-12-01')
+    expect(getByTestId('row-gemini-4-argon')).toHaveTextContent('rises to $4.00 / $20.00 per 1M on 2026-12-01')
     expect(getByTestId('estimated-gpt-6-astra').getAttribute('title')).toContain('unpublished')
     expect(getByTestId('estimated-gemini-4-argon').getAttribute('title')).toContain('Gemma')
     expect(getByTestId('estimated-claude-opus-5-5').getAttribute('title')).toContain('Anthropic')

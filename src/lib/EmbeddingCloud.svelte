@@ -90,7 +90,11 @@
       loadEncoding('gpt2')
         .then(() => import('gpt-tokenizer/encoding/r50k_base'))
         .then(({ default: encoder }) => {
-          if (!cancelled) neighborLabels = ids.map((id) => ({ id, label: visibleWhitespace(encoder.decode([id])) }))
+          if (!cancelled) neighborLabels = ids.map((id) => {
+            // A lone byte of a multi-byte character decodes to U+FFFD; say so plainly.
+            const text = encoder.decode([id])
+            return { id, label: text.includes('\uFFFD') ? '◌ byte fragment' : visibleWhitespace(text) }
+          })
         })
         .catch(() => { /* The reading stays usable if labels fail. */ })
     }

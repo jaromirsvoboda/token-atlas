@@ -121,21 +121,21 @@
       <tr>
         <th scope="col">Model</th><th scope="col">Tokenizer</th><th scope="col"
           >Input tokens</th
-        ><th scope="col">Input cost</th><th scope="col">Output cost</th><th scope="col">Total</th>
+        ><th scope="col" class="split">Input cost</th><th scope="col" class="split">Output cost</th><th scope="col">Total</th>
       </tr>
     </thead>
     <tbody>
       {#each groups as g (g.provider)}
         <tr class="group">
           <th class="group-desktop" scope="colgroup" colspan="6">{g.provider}</th>
-          <th class="group-mobile" scope="colgroup" colspan="5">{g.provider}</th>
+          <th class="group-mobile" scope="colgroup" colspan="3">{g.provider}</th>
         </tr>
         {#each g.models as m (m.id)}
           {@const est = estimates[m.id]}
           <tr data-testid={`row-${m.id}`}>
             <td title={cleanNote(m.note)}>
               {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
-              {#if m.priceChange}<small class="price-change">rises to ${m.priceChange.inputPerM} / ${m.priceChange.outputPerM} on {m.priceChange.from}</small>{/if}
+              {#if m.priceChange}<small class="price-change">rises to {formatUsd(m.priceChange.inputPerM)} / {formatUsd(m.priceChange.outputPerM)} per 1M on {m.priceChange.from}</small>{/if}
               {#if m.legacy}<span class="badge" title={cleanNote(m.note)}>legacy</span>{/if}
               {#if m.estimated}<span
                   class="badge badge--est"
@@ -154,8 +154,8 @@
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
               {#if est}{m.estimated ? '≈ ' : ''}{est.tokens}{:else}…{/if}
             </td>
-            <td class="cost">{#if est}{formatUsd(est.inputUsd * requests)}{:else}…{/if}</td>
-            <td class="cost">{#if est}{formatUsd(est.outputUsd * requests)}{:else}…{/if}</td>
+            <td class="cost split">{#if est}{formatUsd(est.inputUsd * requests)}{:else}…{/if}</td>
+            <td class="cost split">{#if est}{formatUsd(est.outputUsd * requests)}{:else}…{/if}</td>
             <td
               class="cost"
               class:est={m.estimated}
@@ -222,6 +222,7 @@
   select {
     font: inherit;
     padding: 0.2rem 0.4rem;
+    max-width: 100%;
   }
   input[type='number'] { font: inherit; padding: 0.2rem 0.4rem; color: inherit; background: var(--parchment-light); border: 1px solid var(--line); }
   .models {
@@ -243,7 +244,7 @@
   }
   .models th:nth-child(3),
   .models td:nth-child(3),
-  .cost {
+  .models td.cost {
     text-align: right;
   }
   .models th:nth-child(n + 4) { text-align: right; }
@@ -294,14 +295,18 @@
     .group-mobile {
       display: table-cell;
     }
-    .models { min-width: 560px; }
+    /* On phones show model, input tokens and the total; the input/output
+       split stays on wider screens. */
+    .split {
+      display: none;
+    }
     .models tbody tr:not(.group) td:first-child { overflow-wrap: anywhere; }
     .tokenizer-mobile {
       display: block;
       font-family: var(--mono, monospace);
       font-size: 0.72rem;
       color: var(--ink-soft);
-      overflow-wrap: anywhere;
+      white-space: nowrap;
     }
     .cost {
       white-space: nowrap;

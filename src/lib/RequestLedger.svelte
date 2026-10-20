@@ -89,6 +89,10 @@
 </div>
 
 <style>
+  /* Long API field names must wrap on phones instead of widening the page. */
+  .ledger code {
+    overflow-wrap: anywhere;
+  }
   .ledger { margin: 2rem 0; }
   .ledger p { line-height: 1.55; }
   .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
