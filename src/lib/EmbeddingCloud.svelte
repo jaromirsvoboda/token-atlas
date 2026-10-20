@@ -1,13 +1,11 @@
 <script lang="ts">
   import { whenSectionNear } from './inView'
-  // §7 companion: the precomputed GPT-2 token-embedding cloud (50,257 points,
-  // UMAP 768D → 2D, baked offline — see precompute/build_embedding_cloud.py).
+  import { loadEncoding } from './tokenize'
+  import { glitchSelection } from './glitchSelection.svelte'
+  // §6 companion: the precomputed GPT-2 token-embedding cloud (50,257 points,
+  // PCA 768D to 50D, then UMAP to 2D, baked offline).
   // The browser only plays back coordinates on Canvas2D; there is no live
   // model and no live UMAP here.
-  //
-  // Scoping caveat carried from the research (embedding-pipeline.md): the
-  // near-centroid glitch claim holds for GPT-2 SMALL and reverses for XL —
-  // the prose below must keep saying "GPT-2 small".
 
   interface GlitchOverlay {
     id: number
@@ -49,10 +47,8 @@
       colorScheme?.removeEventListener('change', recolor)
     }
   })
-  // Selection is a primitive id; the object is derived. (Storing one $state
-  // proxy inside another $state slot broke change-notification in practice.)
-  let selectedId = $state<number | null>(null)
-  const selected = $derived(meta?.glitch_tokens.find((g) => g.id === selectedId) ?? null)
+  const selected = $derived(meta?.glitch_tokens.find((g) => g.id === glitchSelection.id) ?? null)
+  let neighborLabels = $state<{ id: number; label: string }[]>([])
 
   const W = 680
   const H = 520
@@ -74,7 +70,6 @@
       if (signal.aborted) return
       meta = m
       xy = new Float32Array(buf)
-      selectedId = m.glitch_tokens[0]?.id ?? null
     } catch {
       if (!signal.aborted) failed = true
     }
@@ -86,11 +81,46 @@
     return () => controller.abort()
   })
 
+  // Decode ids only once the cloud is loaded and a specimen is selected.
+  $effect(() => {
+    const ids = selected?.neighbors_768d ?? []
+    let cancelled = false
+    neighborLabels = []
+    if (ids.length) {
+      loadEncoding('gpt2')
+        .then(() => import('gpt-tokenizer/encoding/r50k_base'))
+        .then(({ default: encoder }) => {
+          if (!cancelled) neighborLabels = ids.map((id) => ({ id, label: visibleWhitespace(encoder.decode([id])) }))
+        })
+        .catch(() => { /* The reading stays usable if labels fail. */ })
+    }
+    return () => { cancelled = true }
+  })
+
   function toPx(i: number): [number, number] {
     const b = meta!.bounds
     const x = PAD + ((xy![2 * i] - b.xmin) / (b.xmax - b.xmin)) * (W - 2 * PAD)
     const y = PAD + ((xy![2 * i + 1] - b.ymin) / (b.ymax - b.ymin)) * (H - 2 * PAD)
     return [x, y]
+  }
+
+  function selectFromCanvas(event: MouseEvent) {
+    if (!canvas || !meta || !xy) return
+    const rect = canvas.getBoundingClientRect()
+    if (!rect.width || !rect.height) return
+    const x = ((event.clientX - rect.left) / rect.width) * W
+    const y = ((event.clientY - rect.top) / rect.height) * H
+    let nearest: number | null = null
+    let best = 10 * 10
+    for (const g of meta.glitch_tokens) {
+      const [gx, gy] = toPx(g.id)
+      const distance = (gx - x) ** 2 + (gy - y) ** 2
+      if (distance <= best) {
+        best = distance
+        nearest = g.id
+      }
+    }
+    if (nearest !== null) glitchSelection.id = nearest
   }
 
   // getContext can THROW (jsdom does; some headless browsers too), and an
@@ -175,6 +205,7 @@
   })
 
   const pct = (p: number) => (p * 100).toFixed(1)
+  const visibleWhitespace = (s: string) => s.replaceAll(' ', '␣').replaceAll('\n', '⏎').replaceAll('\t', '⇥').replaceAll('\r', '␍').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
 </script>
 
 <div class="cloud">
@@ -186,40 +217,39 @@
     </p>
   {:else}
     <p>
-      Every dot below is one of GPT-2 small’s 50,257 token embeddings,
-      flattened from 768 dimensions to two (UMAP, precomputed offline). The
-      circled specimens are the glitch tokens from the cabinet above. Select
-      one to see its ten nearest neighbors in the original 768-dimensional
-      space:
+      <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a> found these undertrained tokens crowding the centroid of the whole embedding cloud in GPT-J and GPT-2 small (and the opposite in GPT-2 XL).
+      We measured it ourselves below. Every dot is one of GPT-2 small’s 50,257 token embeddings.
+      The layout uses PCA from 768 to 50 dimensions, then UMAP (cosine) to two.
+      Nearest-neighbour links and centroid percentiles use the original 768-dimensional vectors,
+      so distances on the drawing do not represent them. Select a card above or a circled
+      specimen to draw lines to its ten nearest neighbours in the original 768-dimensional space.
     </p>
 
-    <div class="specimens" role="group" aria-label="Glitch tokens">
-      {#each meta?.glitch_tokens ?? [] as g (g.id)}
-        <button
-          type="button"
-          class:active={selectedId === g.id}
-          data-testid={`cloud-specimen-${g.id}`}
-          onclick={() => (selectedId = g.id)}
-        >{g.token.trim()}</button>
-      {/each}
-    </div>
-
     <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbors">
-      <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} data-testid="cloud-canvas"></canvas>
+      <!-- svelte-ignore a11y_click_events_have_key_events -->
+      <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} data-testid="cloud-canvas"></canvas>
     </div>
 
     {#if selected}
       <p class="reading" data-testid="cloud-reading">
         <strong>{selected.token.trim()}</strong> (token #{selected.id}):
-        <strong>{pct(selected.centroid_percentile)}%</strong> of all 50,257
-        tokens sit closer to the centroid of the cloud than this specimen. The
-        legend says glitch tokens crowd the dead center; in our own
-        measurement on GPT-2 small that holds for ␣externalToEVA and
-        ␣RandomRedditor, while ␣SolidGoldMagikarp drifts mid-cloud and
-        rawdownloadcloneembedreportprint is nearly the farthest point on the
-        whole map. What the specimens share is the missing gradient, not one
-        hiding place. (Even the tidy version is checkpoint-specific: it
-        reverses for GPT-2 XL.)
+        In the original 768-dimensional space, <strong>{pct(selected.centroid_percentile)}%</strong>
+        of tokens are closer to the centroid than this specimen.
+      </p>
+      <div class="neighbors" data-testid="cloud-neighbors" aria-label="Ten nearest neighbours in the original 768-dimensional space">
+        <strong>Nearest neighbours:</strong>
+        {#each neighborLabels as neighbor (neighbor.id)}
+          <span class="neighbor" title={`GPT-2 token ${neighbor.id}`}><small>#{neighbor.id}</small> {neighbor.label}</span>
+        {/each}
+      </div>
+      <p class="caveat">
+        In our GPT-2 small measurement, ␣externalToEVA and ␣RandomRedditor
+        sit near the centroid, but rawdownloadcloneembedreportprint is among
+        the farthest tokens in 768 dimensions. It is probably not undertrained
+        at all: it is common in Pastebin-scraped text, and Lao Mein found it in
+        4,398 of 20,610 OpenWebText files.
+        Distance from the centroid is a weak proxy for undertraining.
+        <a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog, Lao Mein</a>
       </p>
     {/if}
   {/if}
@@ -233,28 +263,23 @@
     border-radius: 5px;
     background: var(--parchment-light, transparent);
   }
-  .specimens {
+  .neighbors {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin: 0.6rem 0;
+    align-items: baseline;
+    margin: 0.8rem 0;
   }
-  .specimens button {
-    font: inherit;
-    font-size: 0.82rem;
+  .neighbor {
     font-family: var(--mono, monospace);
+    font-size: 0.82rem;
     padding: 0.15rem 0.55rem;
     border: 1px solid var(--line);
     border-radius: 4px;
-    background: transparent;
-    color: var(--ink-soft);
-    cursor: pointer;
+    background: var(--parchment-light);
+    overflow-wrap: anywhere;
   }
-  .specimens button.active {
-    border-color: var(--rust);
-    color: var(--rust);
-    font-weight: 700;
-  }
+  .neighbor small { color: var(--ink-soft); }
   .reading {
     font-size: 0.92rem;
     line-height: 1.55;
@@ -264,4 +289,5 @@
   .muted {
     color: var(--ink-soft);
   }
+  a { color: var(--rust); }
 </style>

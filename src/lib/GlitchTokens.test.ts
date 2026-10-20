@@ -1,7 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import GlitchTokens from './GlitchTokens.svelte'
 import { GLITCH_TOKENS } from './data/glitchTokens'
+import { glitchSelection } from './glitchSelection.svelte'
+
+beforeEach(() => { glitchSelection.id = GLITCH_TOKENS[0].gpt2Id })
 
 describe('GlitchTokens (§6)', () => {
   it('renders a specimen for every verified glitch token', () => {
@@ -17,6 +20,13 @@ describe('GlitchTokens (§6)', () => {
     const detail = await findByTestId('specimen-detail')
     expect(detail).toHaveTextContent('43453')
     expect(detail).toHaveTextContent('distribute') // documented output
+  })
+
+  it('marks the selected card as pressed for keyboard and assistive technology', async () => {
+    const { getByTestId } = render(GlitchTokens)
+    await fireEvent.click(getByTestId('specimen-37444'))
+    expect(getByTestId('specimen-37444')).toHaveAttribute('aria-pressed', 'true')
+    expect(getByTestId('specimen-43453')).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('proves a classic glitch token shatters in a modern (cl100k) tokenizer', async () => {
@@ -35,10 +45,12 @@ describe('GlitchTokens (§6)', () => {
     await waitFor(() => expect(detail).toHaveTextContent('99944'))
   })
 
-  it('explains the undertrained-embedding mechanism (scoped to GPT-2)', () => {
+  it('presents undertraining as a hypothesis and cites Land and Bartolo', () => {
     const { getByTestId } = render(GlitchTokens)
     const mech = getByTestId('glitch-mechanism').textContent ?? ''
     expect(mech).toMatch(/embedding/i)
     expect(mech).toMatch(/GPT-2/)
+    expect(mech).toMatch(/best-supported explanation/)
+    expect(mech).toMatch(/Land & Bartolo/)
   })
 })

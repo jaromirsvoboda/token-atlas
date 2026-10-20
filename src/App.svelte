@@ -12,6 +12,7 @@
   import MultilingualTax from './lib/MultilingualTax.svelte'
   import GlitchTokens from './lib/GlitchTokens.svelte'
   import CostCalculator from './lib/CostCalculator.svelte'
+  import RequestLedger from './lib/RequestLedger.svelte'
   import StructuredTax from './lib/StructuredTax.svelte'
   import CachingSimulator from './lib/CachingSimulator.svelte'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
@@ -169,6 +170,7 @@
         cut the bill most.
       </p>
       <CostCalculator />
+      <RequestLedger />
       <StructuredTax />
       <CachingSimulator />
     </section>

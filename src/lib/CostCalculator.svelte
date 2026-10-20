@@ -22,6 +22,12 @@
   // Seeded from ?cost= so a cost comparison is a shareable link.
   let text = $state(readTextParam('cost') ?? DEFAULT)
   $effect(() => syncTextParam('cost', text, DEFAULT))
+  let outputChoice = $state(200)
+  let customOutput = $state(200)
+  const outputTokens = $derived(outputChoice === -1 ? Math.max(0, Number(customOutput) || 0) : outputChoice)
+  $effect(() => {
+    window.dispatchEvent(new CustomEvent('atlas-cost-text', { detail: text }))
+  })
 
   const REQUEST_OPTIONS = [1, 1_000, 1_000_000]
   let requests = $state(1_000)
@@ -34,6 +40,16 @@
   })).filter((g) => g.models.length > 0)
 
   const anyEstimated = MODEL_PRICES.some((m) => m.estimated)
+
+  function estimateTooltip(m: (typeof MODEL_PRICES)[number]) {
+    if (m.tokenizerLabel === 'unpublished') return 'GPT-6 tokenizer unpublished; o200k assumed.'
+    if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models; o200k proxy.'
+    if (m.provider === 'Google') return 'Google Gemma tokenizers are not shipped on this page; o200k proxy.'
+    return 'o200k proxy count.'
+  }
+
+  // Pricing row notes can contain an em dash; tooltips follow the page's house style.
+  function cleanNote(note?: string) { return note?.replaceAll(String.fromCharCode(8212), ',') }
 
   // Live price overlay: the baked snapshot is the fallback, but at view time
   // we try to refresh the rates from the LiteLLM cost map (static JSON, no
@@ -56,10 +72,11 @@
     if (!visible) return
     const current = text
     const overlay = live
+    const output = outputTokens
     let cancelled = false
     for (const m of MODEL_PRICES) {
       const priced = overlay?.[m.id] ? { ...m, ...overlay[m.id] } : m
-      estimateCost(current, priced).then((e) => {
+      estimateCost(current, priced, output).then((e) => {
         if (!cancelled) estimates = { ...estimates, [m.id]: e }
       })
     }
@@ -84,32 +101,46 @@
     </select>
   </label>
 
+  <label class="field">
+    <span class="label">Expected output length:</span>
+    <select data-testid="output-select" bind:value={outputChoice}>
+      <option value={200}>Short reply (200 tokens)</option>
+      <option value={1500}>Code generation (1,500 tokens)</option>
+      <option value={4000}>Reasoning model with thinking (4,000 tokens)</option>
+      <option value={-1}>Custom</option>
+    </select>
+  </label>
+  {#if outputChoice === -1}
+    <label class="field">Output tokens <input type="number" min="0" data-testid="output-custom" bind:value={customOutput} /></label>
+  {/if}
+  <p>Reasoning (thinking) tokens are billed as output tokens.</p>
+
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Model token and input cost comparison"><table class="models">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Model token and request cost comparison"><table class="models">
     <thead>
       <tr>
         <th scope="col">Model</th><th scope="col">Tokenizer</th><th scope="col"
-          >Tokens</th
-        ><th scope="col">Input cost</th>
+          >Input tokens</th
+        ><th scope="col">Input cost</th><th scope="col">Output cost</th><th scope="col">Total</th>
       </tr>
     </thead>
     <tbody>
       {#each groups as g (g.provider)}
         <tr class="group">
-          <th class="group-desktop" scope="colgroup" colspan="4">{g.provider}</th>
-          <th class="group-mobile" scope="colgroup" colspan="3">{g.provider}</th>
+          <th class="group-desktop" scope="colgroup" colspan="6">{g.provider}</th>
+          <th class="group-mobile" scope="colgroup" colspan="5">{g.provider}</th>
         </tr>
         {#each g.models as m (m.id)}
           {@const est = estimates[m.id]}
           <tr data-testid={`row-${m.id}`}>
-            <td>
+            <td title={cleanNote(m.note)}>
               {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
-              {#if m.legacy}<span class="badge" title={m.note}>legacy</span>{/if}
+              {#if m.priceChange}<small class="price-change">rises to ${m.priceChange.inputPerM} / ${m.priceChange.outputPerM} on {m.priceChange.from}</small>{/if}
+              {#if m.legacy}<span class="badge" title={cleanNote(m.note)}>legacy</span>{/if}
               {#if m.estimated}<span
                   class="badge badge--est"
                   data-testid={`estimated-${m.id}`}
-                  title={m.note ??
-                    'Estimated: this provider ships no client-side tokenizer, so the count is an o200k proxy, not exact.'}
+                  title={estimateTooltip(m)}
                   >estimated</span
                 >{/if}
               <span class="tokenizer-mobile" class:est={m.estimated}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</span>
@@ -118,20 +149,20 @@
               class="tokenizer"
               class:est={m.estimated}
               data-testid={`tokenizer-${m.id}`}
-              title={m.estimated
-                ? 'No public tokenizer; counted with o200k as a proxy.'
-                : undefined}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</td
+              title={cleanNote(m.note) ?? (m.estimated ? estimateTooltip(m) : undefined)}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</td
             >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
               {#if est}{m.estimated ? '≈ ' : ''}{est.tokens}{:else}…{/if}
             </td>
+            <td class="cost">{#if est}{formatUsd(est.inputUsd * requests)}{:else}…{/if}</td>
+            <td class="cost">{#if est}{formatUsd(est.outputUsd * requests)}{:else}…{/if}</td>
             <td
               class="cost"
               class:est={m.estimated}
               data-testid={`cost-${m.id}`}
-              data-total-usd={(est?.inputUsd ?? 0) * requests}
+              data-total-usd={(est?.totalUsd ?? 0) * requests}
             >
-              {#if est}{m.estimated ? '≈ ' : ''}{formatUsd(est.inputUsd * requests)}{:else}…{/if}
+              {#if est}{m.estimated ? '≈ ' : ''}{formatUsd(est.totalUsd * requests)}{:else}…{/if}
             </td>
           </tr>
         {/each}
@@ -140,23 +171,19 @@
   </table></div>
 
   <p class="takeaway" data-testid="cost-takeaway">
-    A token count is a property of the <em>tokenizer</em>, not the model. Every
-    model sharing OpenAI’s <code>o200k</code> reads this text as the same number,
-    while the older <code>cl100k</code> (GPT-3.5) and Llama 3 land elsewhere. The
-    <strong>price per token</strong> swings far more than the count does.
+    Output can dominate the bill when a reply is long. The input count shown here
+    covers your text; the request ledger below shows the other pieces.
   </p>
 
   {#if anyEstimated}
     <p class="estimate-note muted" data-testid="estimate-note">
-      <strong>≈ estimated.</strong> Anthropic and Google publish no tokenizer you
-      can run in the browser, and counting tokens through their APIs would mean a
-      network call, which this page never makes. Those counts use OpenAI’s
-      o200k tokenizer as a stand-in, so treat them as ballpark, not exact. The
-      gap is real money: Anthropic’s own docs say Claude Opus 4.7 and later use a
-      new tokenizer that can emit <strong>up to 35% more tokens for the same
-      text</strong>, so the bill climbs even when the advertised per-token price
-      hasn’t moved. OpenAI and Llama counts are exact: those tokenizers ship with
-      the page.
+      <strong>≈ estimated.</strong> Anthropic publishes no tokenizer for current
+      Claude models. Google’s SDK can count Gemini tokens offline with open Gemma
+      tokenizers, but this page does not ship them. Both use o200k as a stand-in.
+      Anthropic says Claude 4.7 and later use a newer tokenizer that produces
+      approximately 30 percent more tokens for the same text than earlier models.
+      GPT-6’s tokenizer is unpublished, so its rows also assume o200k. GPT-5
+      family and GPT-4o text counts use their published tokenizer exactly.
     </p>
   {/if}
 
@@ -196,6 +223,7 @@
     font: inherit;
     padding: 0.2rem 0.4rem;
   }
+  input[type='number'] { font: inherit; padding: 0.2rem 0.4rem; color: inherit; background: var(--parchment-light); border: 1px solid var(--line); }
   .models {
     width: 100%;
     border-collapse: collapse;
@@ -218,6 +246,7 @@
   .cost {
     text-align: right;
   }
+  .models th:nth-child(n + 4) { text-align: right; }
   .models td:nth-child(3) {
     font-variant-numeric: tabular-nums;
   }
@@ -265,19 +294,8 @@
     .group-mobile {
       display: table-cell;
     }
-    .models thead th:first-child,
-    .models tbody tr:not(.group) td:first-child {
-      width: 48%;
-      overflow-wrap: anywhere;
-    }
-    .models thead th:nth-child(3),
-    .models tbody tr:not(.group) td:nth-child(3) {
-      width: 19%;
-    }
-    .models thead th:last-child,
-    .models tbody tr:not(.group) td:last-child {
-      width: 33%;
-    }
+    .models { min-width: 560px; }
+    .models tbody tr:not(.group) td:first-child { overflow-wrap: anywhere; }
     .tokenizer-mobile {
       display: block;
       font-family: var(--mono, monospace);
@@ -293,9 +311,6 @@
     font-size: 0.92rem;
     line-height: 1.55;
     margin-top: 0.9rem;
-  }
-  .takeaway code {
-    font-size: 0.86em;
   }
   td.est {
     color: var(--ink-soft, #6b6354);
@@ -313,6 +328,7 @@
     color: var(--rust, #9e391a);
     opacity: 0.9;
   }
+  .price-change { display: block; font-size: 0.75rem; color: var(--ink-soft); }
   .muted {
     color: var(--ink-soft, #6b6354);
   }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { estimateCost, formatUsd } from './cost'
+import { estimateCost, formatUsd, cacheEstimate, minimumCacheTokens } from './cost'
 import { countTokens } from './tokenize'
 import { MODEL_PRICES } from './data/pricing'
 
@@ -53,5 +53,28 @@ describe('formatUsd', () => {
     const s = formatUsd(0.00000012)
     expect(s).not.toContain('e')
     expect(s).toContain('12')
+  })
+})
+
+describe('full request and cache math', () => {
+  it('adds output at the model output rate', async () => {
+    const est = await estimateCost('hello', gpt4o, 4000)
+    expect(est.outputUsd).toBeCloseTo(4000 / 1e6 * gpt4o.outputPerM)
+    expect(est.totalUsd).toBeCloseTo(est.inputUsd + est.outputUsd)
+  })
+
+  it('mixes priced writes, hits, and misses', () => {
+    const row = { ...gpt4o, cachedInputPerM: 1, cacheWritePerM: 3 }
+    const e = cacheEstimate(row, 2000, 100, 3, 0.5)
+    const expected = (2000 * 3 + 100 * 2.5 + 2 * (100 * 2.5 + 2000 * (0.5 * 1 + 0.5 * 3))) / 1e6
+    expect(e.cachedUsd).toBeCloseTo(expected)
+    expect(cacheEstimate(row, 1023, 100, 3, 1).cachedUsd).toBe(cacheEstimate(row, 1023, 100, 3, 1).naiveUsd)
+  })
+
+  it('applies the 512 token minimum to the listed Claude models', () => {
+    const fable = MODEL_PRICES.find((m) => m.id === 'claude-fable-5-1')!
+    expect(minimumCacheTokens(fable)).toBe(512)
+    expect(cacheEstimate(fable, 512, 0, 2, 1).eligible).toBe(true)
+    expect(cacheEstimate(fable, 511, 0, 2, 1).eligible).toBe(false)
   })
 })

@@ -86,4 +86,25 @@ describe('CostCalculator (§7)', () => {
       expect(new Set([o200k, cl100k]).size).toBeGreaterThan(1)
     })
   })
+
+  it('adds output to the total and responds to the output presets', async () => {
+    const { getByTestId } = render(CostCalculator)
+    await waitFor(() => expect(totalUsd(getByTestId('cost-gpt-4o'))).toBeGreaterThan(0))
+    const short = totalUsd(getByTestId('cost-gpt-4o'))
+    await fireEvent.change(getByTestId('output-select'), { target: { value: '4000' } })
+    await waitFor(() => expect(totalUsd(getByTestId('cost-gpt-4o'))).toBeGreaterThan(short))
+    await fireEvent.change(getByTestId('output-select'), { target: { value: '-1' } })
+    await fireEvent.input(getByTestId('output-custom'), { target: { value: '8000' } })
+    await waitFor(() => expect(totalUsd(getByTestId('cost-gpt-4o'))).toBeGreaterThan(short))
+  })
+
+  it('uses current price-change fields and distinct estimate explanations', () => {
+    const { getByTestId, container } = render(CostCalculator)
+    expect(getByTestId('row-gemini-4-argon')).toHaveTextContent('rises to $4 / $20 on 2026-12-01')
+    expect(getByTestId('estimated-gpt-6-astra').getAttribute('title')).toContain('unpublished')
+    expect(getByTestId('estimated-gemini-4-argon').getAttribute('title')).toContain('Gemma')
+    expect(getByTestId('estimated-claude-opus-5-5').getAttribute('title')).toContain('Anthropic')
+    expect(getByTestId('row-gpt-6-astra').querySelector('td')?.getAttribute('title')).toContain('longer prompts')
+    expect(container.textContent).not.toContain('Meta')
+  })
 })

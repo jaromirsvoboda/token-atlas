@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CachingSimulator from './CachingSimulator.svelte'
+import { MODEL_PRICES } from './data/pricing'
+
+const usd = (el: HTMLElement) => Number(el.getAttribute('data-usd'))
 
 describe('CachingSimulator (§7 companion)', () => {
   it('shows a naive and a cached cost, with caching cheaper by default', () => {
@@ -32,15 +35,26 @@ describe('CachingSimulator (§7 companion)', () => {
 
   it('explains the cache-read discount and the tokenization-defines-cache point', () => {
     const { container, getByTestId } = render(CachingSimulator)
-    // Lede lives above the controls; cache-note lives below. The lede now
-    // carries the per-provider discount range (~10% on Anthropic / newer
-    // OpenAI; 50% on GPT-4o); the note explains cache mechanics. Test both
-    // pieces in their actual locations, but assert the rates against the
-    // whole component so a future re-shuffle doesn't break the test.
     const allText = container.textContent ?? ''
-    expect(allText).toMatch(/10%|0\.1/) // ~10% on Anthropic / newer OpenAI (90% off)
-    expect(allText).toMatch(/50%|0\.5/) // 50% on GPT-4o, the example rate
-    const note = getByTestId('cache-note').textContent ?? ''
-    expect(note).toMatch(/cache key|tokeniz/i)
+    expect(allText).toContain('0.1 times input')
+    expect(allText).toContain('0.05 times')
+    expect(getByTestId('cache-note')).toHaveTextContent('expired entries and changed prefixes pay full price')
+    expect(allText).toMatch(/exact token sequence/i)
+  })
+
+  it('uses explicit model rates and the default 80% hit rate', async () => {
+    const { getByTestId } = render(CachingSimulator)
+    expect((getByTestId('cache-hit-rate') as HTMLInputElement).value).toBe('80')
+    const before = usd(getByTestId('cache-cached'))
+    const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+    await fireEvent.change(getByTestId('cache-model'), { target: { value: claude.id } })
+    await waitFor(() => expect(usd(getByTestId('cache-cached'))).not.toBe(before))
+  })
+
+  it('loses the discount below the model minimum', async () => {
+    const { getByTestId } = render(CachingSimulator)
+    await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '100' } })
+    await waitFor(() => expect(usd(getByTestId('cache-cached'))).toBe(usd(getByTestId('cache-naive'))))
+    expect(getByTestId('cache-eligibility')).toHaveTextContent('no cache discount')
   })
 })

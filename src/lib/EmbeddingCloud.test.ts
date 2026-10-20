@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, waitFor, fireEvent } from '@testing-library/svelte'
 import EmbeddingCloud from './EmbeddingCloud.svelte'
+import GlitchTokens from './GlitchTokens.svelte'
+import { glitchSelection } from './glitchSelection.svelte'
 
 // Tiny synthetic stand-in for the precomputed artifacts: 50,257 interleaved
 // x,y float32 pairs (all zero except the ids we exercise), plus a meta file
@@ -19,7 +21,7 @@ function fixtureMeta() {
         l2norm: 1.0,
         dist_to_centroid: 0.5,
         centroid_percentile: 0.0042,
-        neighbors_768d: [37444, 42090],
+        neighbors_768d: [37444, 42090, 36174, 32437, 46600, 183, 178, 23282, 202, 30905],
       },
       {
         id: 37444,
@@ -34,9 +36,12 @@ function fixtureMeta() {
 }
 
 beforeEach(() => {
+  glitchSelection.id = 43453
   const xy = new Float32Array(VOCAB * 2)
   xy[2 * 43453] = 1
   xy[2 * 43453 + 1] = 2
+  xy[2 * 37444] = -3
+  xy[2 * 37444 + 1] = -2
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string) => {
@@ -55,11 +60,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe('EmbeddingCloud (§7)', () => {
-  it('loads the artifacts and lists the glitch specimens', async () => {
-    const { findByTestId } = render(EmbeddingCloud)
-    expect(await findByTestId('cloud-specimen-43453')).toBeInTheDocument()
-    expect(await findByTestId('cloud-specimen-37444')).toBeInTheDocument()
+describe('EmbeddingCloud (§6)', () => {
+  it('loads the artifacts and keeps the canvas accessible', async () => {
+    const { findByTestId, queryByTestId, getByRole } = render(EmbeddingCloud)
+    await findByTestId('cloud-reading')
+    expect(getByRole('img', { name: /GPT-2 token embedding plot/ })).toBeInTheDocument()
+    expect(queryByTestId('cloud-specimen-43453')).toBeNull()
     expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.meta.json`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.f32.bin`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
   })
@@ -71,22 +77,37 @@ describe('EmbeddingCloud (§7)', () => {
     expect(reading.textContent).toContain('0.4%') // 0.0042 → "0.4"
   })
 
-  it('switches the reading when another specimen is clicked', async () => {
-    const { findByTestId, getByTestId } = render(EmbeddingCloud)
-    const button = await findByTestId('cloud-specimen-37444')
-    await fireEvent.click(button)
+  it('syncs card selection into the cloud and canvas selection back to the cards', async () => {
+    const gallery = render(GlitchTokens)
+    const cloud = render(EmbeddingCloud)
+    await cloud.findByTestId('cloud-reading')
+    await fireEvent.click(gallery.getByTestId('specimen-37444'))
     await waitFor(() => {
-      const reading = getByTestId('cloud-reading')
+      const reading = cloud.getByTestId('cloud-reading')
       expect(reading.textContent).toContain('petertodd')
       expect(reading.textContent).toContain('1.1%')
     })
+    const canvas = cloud.getByTestId('cloud-canvas')
+    vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 680, height: 520, right: 680, bottom: 520, x: 0, y: 0, toJSON: () => ({}) })
+    await fireEvent.click(canvas, { clientX: 372.6, clientY: 311.2 })
+    await waitFor(() => expect(gallery.getByTestId('specimen-43453')).toHaveAttribute('aria-pressed', 'true'))
+    expect(cloud.getByTestId('cloud-reading')).toHaveTextContent('SolidGoldMagikarp')
+    await fireEvent.click(canvas, { clientX: 100, clientY: 100 })
+    expect(gallery.getByTestId('specimen-43453')).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('scopes the centroid claim to GPT-2 small', async () => {
+  it('decodes and labels ten GPT-2 neighbours with visible leading spaces', async () => {
     const { findByTestId } = render(EmbeddingCloud)
+    const row = await findByTestId('cloud-neighbors')
+    await waitFor(() => expect(row.querySelectorAll('.neighbor')).toHaveLength(10))
+    expect(row).toHaveTextContent('␣RandomRedditorWithNo')
+  })
+
+  it('explains the 768-dimensional percentile and GPT-2 XL qualification', async () => {
+    const { findByTestId, getByText } = render(EmbeddingCloud)
     const reading = await findByTestId('cloud-reading')
-    expect(reading.textContent).toContain('GPT-2 small')
-    expect(reading.textContent).toContain('GPT-2 XL')
+    expect(reading.textContent).toContain('original 768-dimensional space')
+    expect(getByText(/GPT-2 XL/)).toBeInTheDocument()
   })
 
   it('degrades to an explanatory note when artifacts are missing', async () => {

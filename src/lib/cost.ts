@@ -1,22 +1,44 @@
-// §8 cost: turn a token count into dollars. The headline for a tokenization
-// explainer is INPUT cost — "this text = N tokens = $X to send." Counts come
-// from the local tokenizers (no API call); see research/week0/pricing.md.
 import { countTokens } from './tokenize'
 import type { ModelPrice } from './data/pricing'
 
 export interface CostEstimate {
-  /** Tokens the text costs in this model's encoding. */
   tokens: number
-  /** USD to send this text once as input. */
   inputUsd: number
+  outputUsd: number
+  totalUsd: number
 }
 
 export async function estimateCost(
   text: string,
   model: ModelPrice,
+  outputTokens = 0,
 ): Promise<CostEstimate> {
   const tokens = await countTokens(text, model.encoding)
-  return { tokens, inputUsd: (tokens / 1e6) * model.inputPerM }
+  const inputUsd = (tokens / 1e6) * model.inputPerM
+  const outputUsd = (Math.max(0, Number(outputTokens) || 0) / 1e6) * model.outputPerM
+  return { tokens, inputUsd, outputUsd, totalUsd: inputUsd + outputUsd }
+}
+
+export function minimumCacheTokens(model: ModelPrice): number {
+  if (model.provider === 'Anthropic' && /Fable 5\.1|Opus 5\.5|Sonnet 5\.5|Haiku 5\.5/.test(model.name)) return 512
+  // The supplied source facts do not establish a Google minimum.
+  if (model.provider === 'Google') return 0
+  return 1024
+}
+
+export function cacheEstimate(model: ModelPrice, prefix: number, unique: number, requests: number, hitRate: number) {
+  const p = Math.max(0, Number(prefix) || 0)
+  const u = Math.max(0, Number(unique) || 0)
+  const n = Math.max(0, Number(requests) || 0)
+  const h = Math.min(1, Math.max(0, Number(hitRate) || 0))
+  const naiveUsd = (n * (p + u) * model.inputPerM) / 1e6
+  if (n === 0) return { naiveUsd: 0, cachedUsd: 0, eligible: false }
+  if (p < minimumCacheTokens(model) || model.cachedInputPerM == null) return { naiveUsd, cachedUsd: naiveUsd, eligible: false }
+  // Each miss buys another write; models without a write fee pay the input rate.
+  const write = model.cacheWritePerM ?? model.inputPerM
+  const cachedUsd = (p * write + u * model.inputPerM + Math.max(0, n - 1) *
+    (u * model.inputPerM + p * (h * model.cachedInputPerM + (1 - h) * write))) / 1e6
+  return { naiveUsd, cachedUsd, eligible: true }
 }
 
 /** Format USD so tiny per-request costs stay legible (not rounded to $0.00). */

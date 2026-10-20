@@ -12,9 +12,15 @@
     TokenizedText = TokenizedTextComponent
   }, 'text'))
 
-  // Default shows where tokenizers diverge most: a number (digit grouping),
-  // CJK (vocabulary coverage), and punctuation.
-  const DEFAULT = 'The answer is 1234567.89; 你好, world!'
+  const PRESETS = [
+    { name: 'Mixed default', text: '¿Cómo cancelo mi suscripción? 予約をキャンセルしたい。Отменить подписку 🙏' },
+    { name: 'Python code', text: 'def normalize(name):\n    if name == "":\n        return None\n    return name.strip().lower()' },
+    { name: 'UUID and Base64', text: 'request_id=550e8400-e29b-41d4-a716-446655440000 payload=SGVsbG8sIHdvcmxkIQ==' },
+    { name: 'Emoji with ZWJ', text: 'Family: 👨‍👩‍👧‍👦; coder: 👩🏽‍💻' },
+    { name: 'Strawberry', text: "How many R's are in the word strawberry?" },
+    { name: 'JSON', text: '{"user_id":42,"active":true,"tags":["atlas","tokens"],"note":"hello world"}' },
+  ] as const
+  const DEFAULT = PRESETS[0].text
   // Seeded from ?text= so a tokenization result is a shareable link.
   let text = $state(readTextParam('text') ?? DEFAULT)
   $effect(() => syncTextParam('text', text, DEFAULT))
@@ -47,8 +53,13 @@
 </script>
 
 <div class="compare">
+  <div class="presets" role="group" aria-label="Example texts">
+    {#each PRESETS as preset (preset.name)}
+      <button type="button" aria-pressed={text === preset.text} data-testid={`preset-${preset.name}`} onclick={() => (text = preset.text)}>{preset.name}</button>
+    {/each}
+  </div>
   <label class="field">
-    <span class="label">Type anything; watch each model split it differently:</span>
+    <span class="label">Type anything; watch each tokenizer split it differently:</span>
     <textarea data-testid="compare-input" rows="2" bind:value={text}></textarea>
   </label>
 
@@ -75,7 +86,27 @@
 </div>
 
 <style>
-  /* Minimal, neutral styling — cohesive cartography pass comes later. */
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+  }
+  .presets button {
+    font: inherit;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    background: var(--parchment-light);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.3rem 0.55rem;
+    cursor: pointer;
+  }
+  .presets button[aria-pressed='true'] {
+    color: var(--rust);
+    border-color: var(--rust);
+    font-weight: 700;
+  }
   .field {
     display: block;
   }

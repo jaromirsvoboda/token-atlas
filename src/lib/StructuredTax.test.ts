@@ -42,4 +42,11 @@ describe('StructuredTax', () => {
     expect(input.value).toBe('let a=1\nlet b=2')
     expect(getByRole('status').textContent).toBe('Not valid JSON; nothing to compact.')
   })
+
+  it('shows the measured o200k chips before and after compacting', async () => {
+    const { getByTestId } = render(StructuredTax)
+    await waitFor(() => expect(getByTestId('struct-chips').querySelectorAll('.token').length).toBe(34))
+    await fireEvent.click(getByTestId('minify-btn'))
+    await waitFor(() => expect(getByTestId('struct-chips').querySelectorAll('.token').length).toBe(20))
+  })
 })

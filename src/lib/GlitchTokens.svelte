@@ -6,23 +6,24 @@
     GLITCH_SOURCE_URL,
     type GlitchToken,
   } from './data/glitchTokens'
+  import { glitchSelection } from './glitchSelection.svelte'
 
-  let selected = $state<GlitchToken>(GLITCH_TOKENS[0])
+  const selected = $derived<GlitchToken>(
+    GLITCH_TOKENS.find((g) => g.gpt2Id === glitchSelection.id) ?? GLITCH_TOKENS[0],
+  )
 </script>
 
 <div class="museum">
-  <p class="plate-head" aria-hidden="true">Plate VII · Specimen catalog</p>
+  <p class="plate-head" aria-hidden="true">Plate VI · Specimen catalog</p>
   <p data-testid="glitch-mechanism" class="mechanism">
-    At the edges of the map: tokens the model can’t read. A string can appear
-    often enough in the <em>tokenizer’s</em> training corpus to earn its own
-    token, yet be nearly absent from the <em>model’s</em> training data. Its
-    embedding then gets almost no gradient and stays near its random start.
-    That’s the best-supported mechanism for the observed refusals,
-    substitutions, and hallucinations. In <strong>GPT-2</strong>, Rumbelow
-    &amp; Watkins reported these undertrained tokens crowding the centroid of
-    the whole embedding cloud (a result that reverses for GPT-2 XL). We
-    measured it ourselves; the chart below shows the tidy legend is only
-    partly true.
+    A string can appear often enough in the <em>tokenizer’s</em> training text
+    to earn its own token, yet be rare or absent in the <em>model’s</em>
+    training data. Its embedding may then be poorly trained. This is the
+    best-supported explanation for many reported refusals, substitutions, and
+    hallucinations, rather than a measurement of each specimen here.
+    <a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo (EMNLP 2024, arXiv:2405.05417)</a>
+    describe tokens present in the vocabulary but nearly or entirely absent
+    during model training. <strong>GPT-2</strong> ties its input and output embeddings.
   </p>
 
   <div class="grid" aria-label="Specimens">
@@ -30,10 +31,10 @@
       <button
         type="button"
         class="specimen"
-        class:selected={selected.gpt2Id === g.gpt2Id}
-        aria-pressed={selected.gpt2Id === g.gpt2Id}
+        class:selected={glitchSelection.id === g.gpt2Id}
+        aria-pressed={glitchSelection.id === g.gpt2Id}
         data-testid={`specimen-${g.gpt2Id}`}
-        onclick={() => (selected = g)}
+        onclick={() => (glitchSelection.id = g.gpt2Id)}
       >
         <span class="specimen-tag" aria-hidden="true">№ {String(i + 1).padStart(2, '0')}</span>
         <img
@@ -64,23 +65,25 @@
             >still one token, id {selected.survivesCl100k}. The lone survivor.</span
           >
         {:else}
-          <span class="shattered">it shatters into ordinary subwords. The glitch is gone.</span>
+          <span class="shattered">In cl100k this splits into ordinary subwords; model behaviour is not tested here.</span>
         {/if}
       </p>
       <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" /></div>
     </div>
 
     <p class="src muted">
-      Documented in <a href={selected.source} target="_blank" rel="noreferrer">the original research</a>.
+      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : 'Rumbelow & Watkins, LessWrong 2023'}</a>.
     </p>
   </div>
 
   <p class="footnote muted">
-    These are a <strong>GPT-2 (r50k) phenomenon</strong>: every id above is a
-    single token only in that vocabulary. Modern tokenizers have their own,
-    different pathologies. GPT-4o’s o200k vocabulary, for instance, contains
-    “unreachable” tokens (e.g. id 3914 <code>\n//</code>) that exist but that
-    the encoder’s regex can never actually produce. Gallery after
+    These ids are GPT-2 (r50k) ids; GPT-3 used the same vocabulary. Retrained
+    vocabularies split all but one of these specimens: <code>␣davidjl</code>
+    is still a single cl100k token (id 99944). They are <strong>mostly a GPT-2
+    (r50k) phenomenon</strong>. Some o200k tokens fail an isolated decode-then-encode
+    round trip but are context-dependent, not impossible to produce: <code>\n//</code>
+    encodes as [198, 393] alone, but as id 3914 after <code>~</code>
+    (<code>o200k.encode('~\n//') = [93, 3914]</code>). Gallery after
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}</a>.
   </p>
 </div>

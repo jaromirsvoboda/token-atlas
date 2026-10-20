@@ -1,6 +1,7 @@
 <script lang="ts">
   import { countTokens } from './tokenize'
   import { whenSectionNear } from './inView'
+  import TokenizedText from './TokenizedText.svelte'
 
   let visible = $state(false)
   $effect(() => whenSectionNear('cost', () => (visible = true)))
@@ -54,15 +55,20 @@
 </script>
 
 <div class="struct">
+  <h3>The formatting tax</h3>
   <p>
-    Indentation, newlines and pretty-printing are real tokens: you pay for every
-    space. Edit the payload, then minify it and watch the count drop:
+    Four spaces alone form one o200k token. In this example, replacing the
+    four-space indents with tabs changes the count from 34 to 36, so tabs save
+    nothing. Compact JSON cuts it from 34 to 20 tokens, 41% fewer. Edit the
+    payload to inspect the actual splits.
   </p>
 
   <label class="field">
     <span class="sr-only">Structured text</span>
     <textarea data-testid="struct-input" rows="8" bind:value={text}></textarea>
   </label>
+
+  <div data-testid="struct-chips">{#if visible}<TokenizedText {text} encoding="o200k" />{/if}</div>
 
   <div class="bar">
     <button type="button" data-testid="minify-btn" onclick={minify}>Compact JSON</button>
@@ -79,11 +85,8 @@
   {#if invalidJson}<p role="status">Not valid JSON; nothing to compact.</p>{/if}
 
   <p class="note muted" data-testid="struct-note">
-    Whitespace and indentation are pure overhead: minified JSON can be ~40%
-    cheaper than the pretty-printed version for the same data, and a tab indent
-    costs fewer tokens than the equivalent run of spaces. It isn’t always
-    monotonic, though: o200k spends <em>two</em> tokens on a run of 20 dashes
-    where cl100k spends one. Counts are live (o200k).
+    Whitespace can join nearby characters in a token. The live chips show what
+    compacting removes.
   </p>
 </div>
 
