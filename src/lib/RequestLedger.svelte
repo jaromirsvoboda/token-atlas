@@ -5,7 +5,7 @@
   import { readTextParam } from './urlState'
   import { whenSectionNear } from './inView'
 
-  const DEFAULT = '¿Cómo cancelo mi suscripción? 訂閱を解約したい。Спасибо! 🙏'
+  const DEFAULT = '¿Cómo cancelo mi suscripción? 購読を解約したい。Спасибо! 🙏'
   let message = $state(readTextParam('cost') ?? DEFAULT)
   let system = $state(800)
   let tools = $state(1200)
@@ -81,11 +81,11 @@
   </tbody></table>
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd">{formatUsd(totalUsd)}</strong> for one request</p>
   {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
-  <p>When you pass tools, Anthropic adds a tool-use system prompt of its own: 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Models without a published figure show zero here, so the real total can be higher. Tool names, descriptions and schemas, and the tool calls and results in the conversation, add tokens too. Message framing (role markers and special tokens) adds a few per message, so its count here is approximate.</p>
+  <p>When you pass tools, Anthropic adds a tool-use system prompt of its own: 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Models without a published figure show zero here, so the real total can be higher. Tool definitions, and the tool calls and results in the conversation, add tokens too. Message framing (role markers and special tokens) adds a few per message, so its count here is approximate.</p>
   <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
   <h4>How to count exactly</h4>
-  <p>For GPT-5 family and GPT-4o text, use tiktoken or gpt-tokenizer with o200k_base locally; allow a few more tokens per message for request framing. Anthropic's free, rate-limited <code>POST /v1/messages/count_tokens</code> accepts system prompts, tools, images and PDFs. Anthropic calls its result an estimate. Claude 4.7 and later use a newer tokenizer that produces approximately 30 percent more tokens for the same text than earlier models, so recount when switching. Google offers the Gemini API count-tokens call and an experimental local tokenizer in its SDK that counts text with the open Gemma tokenizers. Responses report actual usage; OpenAI includes cached reads in <code>usage.input_tokens_details.cached_tokens</code>.</p>
-  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://ai.google.dev/gemini-api/docs/tokens">Gemini token counting</a>, <a href="https://platform.openai.com/docs/api-reference/responses/object">OpenAI response usage</a>.</p>
+  <p>For GPT-5 family and GPT-4o text, use tiktoken or gpt-tokenizer with o200k_base locally; allow a few more tokens per message for request framing. Anthropic's free, rate-limited <code>POST /v1/messages/count_tokens</code> accepts system prompts, tools, images and PDFs. Anthropic calls its result an estimate. Claude 4.7 and later use a newer tokenizer that produces approximately 30 percent more tokens for the same text than earlier models, so recount when switching. Google offers the Gemini API count_tokens call. Its Python SDK also has an experimental local tokenizer built on the open Gemma tokenizers, which covers some earlier Gemini models but none of the Gemini rows priced here. Responses report actual usage; OpenAI includes cached reads in <code>usage.input_tokens_details.cached_tokens</code>.</p>
+  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://ai.google.dev/gemini-api/docs/tokens">Gemini token counting</a>, <a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py">google-genai local tokenizer</a>, <a href="https://developers.openai.com/api/reference/resources/responses">OpenAI response usage</a>.</p>
   <aside><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too, with counts set by each provider, often by resolution or page count. This page counts text only.</aside>
 </div>
 

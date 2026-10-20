@@ -57,7 +57,7 @@
 <div class="struct">
   <h3>The formatting tax</h3>
   <p>
-    Four spaces alone form one o200k token. In this example, replacing the
+    A run of four spaces on its own is one o200k token, but in this JSON the last space of each indent joins the quote after it, as the chips show. In this example, replacing the
     four-space indents with tabs changes the count from 34 to 36, so tabs save
     nothing. Compact JSON cuts it from 34 to 20 tokens, 41% fewer. Edit the
     payload to inspect the actual splits.

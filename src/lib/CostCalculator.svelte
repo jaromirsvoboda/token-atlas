@@ -18,7 +18,7 @@
   // older cl100k each chop it into a different number of tokens, so the count
   // column actually varies. (Plain English would read as ~the same count for
   // every model, since most share o200k.)
-  const DEFAULT = '¿Cómo cancelo mi suscripción? 訂閱を解約したい。Спасибо! 🙏'
+  const DEFAULT = '¿Cómo cancelo mi suscripción? 購読を解約したい。Спасибо! 🙏'
   // Seeded from ?cost= so a cost comparison is a shareable link.
   let text = $state(readTextParam('cost') ?? DEFAULT)
   $effect(() => syncTextParam('cost', text, DEFAULT))
@@ -44,7 +44,7 @@
   function estimateTooltip(m: (typeof MODEL_PRICES)[number]) {
     if (m.tokenizerLabel === 'unpublished') return 'GPT-6 tokenizer unpublished; o200k assumed.'
     if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models; o200k proxy.'
-    if (m.provider === 'Google') return 'Google Gemma tokenizers are not shipped on this page; o200k proxy.'
+    if (m.provider === 'Google') return 'Google’s offline Gemma tokenizers do not cover this model; o200k proxy.'
     return 'o200k proxy count.'
   }
 
@@ -178,12 +178,14 @@
   {#if anyEstimated}
     <p class="estimate-note muted" data-testid="estimate-note">
       <strong>≈ estimated.</strong> Anthropic publishes no tokenizer for current
-      Claude models. Google’s SDK can count Gemini tokens offline with open Gemma
-      tokenizers, but this page does not ship them. Both use o200k as a stand-in.
+      Claude models. Google’s Python SDK has an experimental offline counter built
+      on open Gemma tokenizers, but it covers only earlier Gemini models, none of
+      the Gemini rows priced here. Both providers’ rows use o200k as a stand-in.
       Anthropic says Claude 4.7 and later use a newer tokenizer that produces
       approximately 30 percent more tokens for the same text than earlier models.
       GPT-6’s tokenizer is unpublished, so its rows also assume o200k. GPT-5
-      family and GPT-4o text counts use their published tokenizer exactly.
+      family, GPT-4o and GPT-3.5 Turbo text counts use their published tokenizers
+      exactly.
     </p>
   {/if}
 

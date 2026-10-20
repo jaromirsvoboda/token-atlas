@@ -21,8 +21,9 @@ export async function estimateCost(
 
 export function minimumCacheTokens(model: ModelPrice): number {
   if (model.provider === 'Anthropic' && /Fable 5\.1|Opus 5\.5|Sonnet 5\.5|Haiku 5\.5/.test(model.name)) return 512
-  // The supplied source facts do not establish a Google minimum.
-  if (model.provider === 'Google') return 0
+  // Gemini context caching page (2026-10-13): 4,096 for Gemini 4 Argon and
+  // 3.8 Flash; none listed for 3.5 Flash-Lite.
+  if (model.provider === 'Google') return /Gemini 4 Argon|Gemini 3\.8 Flash/.test(model.name) ? 4096 : 0
   return 1024
 }
 

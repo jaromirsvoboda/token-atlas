@@ -84,7 +84,7 @@
         mode="hero"
         src={asset('imagery/amman-buchdrucker.webp')}
         alt="Sixteenth-century woodcut of a printer in his workshop selecting individual metal letters from a type case and assembling them on a composing stick."
-        caption="A compositor sets words from single pieces of metal type, but printers also cast the commonest letter pairs, such as fi and fl, as one piece (ligatures): a merge table in lead."
+        caption="A compositor sets words from single pieces of metal type, but printers also cast some frequent letter pairs, such as fi and fl, as one piece (ligatures): a merge table in lead."
         credit="Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain."
         width={600}
         height={702}

@@ -221,15 +221,15 @@
     </p>
   {:else}
     <p>
-      <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a> found these undertrained tokens crowding the centroid of the whole embedding cloud in GPT-J and GPT-2 small (and the opposite in GPT-2 XL).
-      We measured it ourselves below. Every dot is one of GPT-2 small’s 50,257 token embeddings.
+      <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a> found glitch tokens crowding the centroid of the whole embedding cloud in GPT-J and GPT-2 small (and the opposite in GPT-2 XL).
+      We measured the centroid claim ourselves below. Every dot is one of GPT-2 small’s 50,257 token embeddings.
       The layout uses PCA from 768 to 50 dimensions, then UMAP (cosine) to two.
       Nearest-neighbour links and centroid percentiles use the original 768-dimensional vectors,
       so distances on the drawing do not represent them. Select a card above or a circled
-      specimen to draw lines to its ten nearest neighbours in the original 768-dimensional space.
+      specimen to draw lines to its ten nearest neighbours.
     </p>
 
-    <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbors">
+    <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbours">
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} data-testid="cloud-canvas"></canvas>
     </div>

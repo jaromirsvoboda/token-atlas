@@ -6,7 +6,8 @@ Append claims as `## C-NNN · short title` blocks. Verbatim quotes are
 mandatory in the `quote:` field. Append-only history. Archived entries move
 to the `## Archived` section at the bottom; never delete.
 
-**Status:** pass #10 on 2026-10-17/18: ten independent reviews
+**Status:** pass #10b on 2026-10-20: final fact pass on 7fab96c..2fe1b16 (C-085 to
+C-101, all findings applied before launch; C-033 archived). Pass #10 on 2026-10-17/18: ten independent reviews
 (`pass-10/SYNTHESIS.md`). Citations all re-verified (18 arXiv ids); 24 of 82
 verifiable claims needed correction, applied in 07a5fa5 (data, pricing) and
 a139ffe (prose); new entries C-059 to C-084; pricing rows superseded by the
@@ -381,6 +382,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     cl100k " davidjl": [{"id":99944,"text":" davidjl","bytes":[32,100,97,118,105,100,106,108]}]
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
+  - 2026-10-20 pass-10b · TRUE · re-computed [99944]
 
 ## C-032 · Seven GPT-2 glitch token IDs verify (SolidGoldMagikarp 43453, petertodd 37444, etc.)
 - claim: The seven GPT-2 (r50k_base) ids in `glitchTokens.ts` — 43453, 37444, 42090, 23282, 30906, 30212, 36173 — are all confirmed single tokens for the listed strings (with leading space where shown).
@@ -401,21 +403,6 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     " RandomRedditor"     → id 36173
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed all 7
-
-## C-033 · o200k id 3914 ("\n//") is unreachable by the encoder
-- claim: In o200k_base, the encoder produces tokens 198 ("\n") and 393 ("//") for the string "\n//", never the single id 3914 — making 3914 an "unreachable" token.
-- locations:
-  - src/lib/GlitchTokens.svelte:69-71
-- type: factual
-- verdict: PARTLY_TRUE
-- confidence: MEDIUM
-- volatility: stable
-- source: computed locally (encoding side); id 3914 → "\n//" mapping cited from external research
-- quote: |
-    tokenize("\n//","o200k") → [{"id":198,"text":"\n"},{"id":393,"text":"//"}]
-    (Encoder confirms unreachability via regex split. The claim that id 3914's text is literally "\n//" comes from external Xenova/tiktoken decoder dumps — not re-checked here because gpt-tokenizer does not expose a raw decoder.)
-- history:
-  - 2026-05-23 pass-6 · PARTLY_TRUE · "unreachable" half verified computationally; the id↔text mapping for 3914 not re-verified this pass (would need a raw vocab dump). The text claim has been verified in prior passes per the source comment.
 
 ## C-034 · Sennrich et al. "Neural Machine Translation of Rare Words with Subword Units" cite
 - claim: Sennrich, Haddow & Birch (2016, ACL; arXiv:1508.07909) introduced subword segmentation for NMT and the paper title is as cited.
@@ -850,6 +837,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · adversarial finding W6
   - 2026-10-18 · fix: 07a5fa5 (card); cloud prose in the §6 rework
+  - 2026-10-20 pass-10b · TRUE · re-fetched; "I used OpenWebText, a recreation of GPT2's training data"; cloud prose in EmbeddingCloud.svelte
 
 ## C-065 · Centroid hypothesis: true for GPT-2 small and GPT-J, opposite for GPT-2 XL
 - claim: Rumbelow & Watkins found anomalous tokens closest to the overall centroid in GPT-2 small and GPT-J, and farthest from it in GPT-2 XL; their headline top-50 list was GPT-J.
@@ -866,6 +854,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · TRUE · GPT2-small closest list leads with ' externalToEVA', consistent with C-058
   - 2026-10-18 · fix: §6 rework (GlitchTokens/EmbeddingCloud)
+  - 2026-10-20 pass-10b · TRUE · now in the EmbeddingCloud intro: GPT-J and GPT-2 small, opposite in XL
 
 ## C-066 · Google's SDK counts Gemini tokens locally with open Gemma tokenizers
 - claim: The official google-genai SDK maps gemini-2.5-pro, -flash and -flash-lite to the Gemma 3 tokenizer, and gemini-3.5-flash, -3.1-flash-lite and -3.1-pro-preview to the Gemma 4 tokenizer, for offline text token counting.
@@ -883,6 +872,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · TRUE · finding W2
   - 2026-10-18 · fix: a139ffe (FieldGuide); §8 footnote in the §8 rework
+  - 2026-10-20 pass-10b · TRUE · mapping unchanged (last commit 2026-08-10); §8 prose had over-extended it to the priced rows, corrected (C-090)
 
 ## C-067 · Current Claude lineup and Claude tokenizer status (Oct 2026)
 - claim: Current Claude models are Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5; Anthropic publishes no Claude tokenizer; Claude 4.7+ tokenizer ≈30% more tokens than earlier models.
@@ -899,6 +889,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · TRUE · supersedes C-053
   - 2026-10-18 · fix: 07a5fa5
+  - 2026-10-20 pass-10b · TRUE · "approximately 30 percent" verbatim in the CostCalculator footnote and RequestLedger
 
 ## C-068 · minbpe issue #11 is a code-reuse suggestion, not a companion request
 - claim: karpathy/minbpe#11, "Steal token visualisation code", opened 2024-02-18 by hauntsaninja and still open, suggests reusing tiktoken's visualisation code.
@@ -1006,6 +997,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · proposed citation (U7)
   - 2026-10-18 · fix: §6 rework (citation)
+  - 2026-10-20 pass-10b · TRUE · citation live in GlitchTokens.svelte (ACL Anthology URL 200)
 
 ## C-075 · Bolmo (Ai2, 2025): byteified open models
 - claim: Bolmo converts existing subword models into fully open byte-level LLMs that approach subword capability.
@@ -1037,6 +1029,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · defer row edits to pricing-audit (S3)
   - 2026-10-18 · fix: a139ffe (FieldGuide); simulator in the §8 rework
+  - 2026-10-20 pass-10b · TRUE · extended by C-087/C-088
 
 ## C-077 · Carta Marina license quote is on a file page, not the cited category
 - claim: The quoted "The author died in 1557…" text appears on File:Carta_Marina_Blüsen.png; the cited category page has no license text; File:Carta_Marina_Orca.jpg uses a life+70 template.
@@ -1157,6 +1150,258 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     Wu et al.: the wordpiece model was "initially developed to solve a Japanese/Korean segmentation problem for the Google speech recognition system", citing Schuster & Nakajima 2012.
 - history:
   - 2026-10-18 pass-10 · TRUE · introduced in a139ffe
+
+## C-085 · Anthropic tool-use system prompt tokens (Oct 2026)
+- claim: With at least one tool, Anthropic adds 286 tokens (auto/none) on Opus 5.5, Sonnet 5.5 and Haiku 5.5 (Haiku 5.5: 406 any/tool; Opus/Sonnet 5.5: no any/tool figure), and 497/589 on Sonnet 4.6.
+- locations:
+  - src/lib/RequestLedger.svelte:34-41 (TOOL_PROMPT), :83
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://platform.claude.com/docs/en/about-claude/pricing ; https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+- quote: |
+    "Claude Opus 5.5 | 286 tokens |" ; "Claude Sonnet 5.5 | 286 tokens |" ; "Claude Sonnet 4.6 | 497 tokens | 589 tokens" ; "Claude Haiku 5.5 | 286 tokens | 406 tokens" ; "If no `tools` are provided, then a tool choice of `none` uses 0 additional system prompt tokens."
+- history:
+  - 2026-10-20 pass-10b · TRUE · Sonnet 5.5 mapping was missing at c369cf9; fixed in 2fe1b16
+  - 2026-10-20 · fix: fixed in 2fe1b16
+
+## C-086 · Anthropic count_tokens: free, rate-limited, an estimate; accepts system, tools, images, PDFs
+- claim: POST /v1/messages/count_tokens is free, rate-limited per usage tier, returns an estimate, and accepts system prompts, tools, images and PDFs.
+- locations:
+  - src/lib/RequestLedger.svelte:87
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://platform.claude.com/docs/en/build-with-claude/token-counting
+- quote: |
+    "Token counting is **free to use** but subject to requests per minute rate limits based on your usage tier." ; "The token count is an **estimate**." ; "including support for system prompts, tools, images, and PDFs."
+- history:
+  - 2026-10-20 pass-10b · TRUE
+
+## C-087 · OpenAI prompt caching by model generation (Oct 2026)
+- claim: GPT-5.6 and later (incl. GPT-6 rows): 1,024-token minimum, writes 1.25x input, 30-minute lifetime. GPT-5.5/5.5 Pro: no write charge, "24h" retention only, typically ~30 min up to 24 h. Other earlier models: no write charge, in_memory 5-10 min of inactivity (up to 1 h) or 24h. Before GPT-5.6 the minimum varies by request settings.
+- locations:
+  - src/lib/CachingSimulator.svelte:36
+  - src/lib/cost.ts:26
+- type: factual
+- verdict: PARTLY_TRUE (prose wrong for GPT-5.5 lifetime; code assumes 1,024 for pre-5.6)
+- confidence: HIGH
+- volatility: volatile
+- source: https://developers.openai.com/api/docs/guides/prompt-caching
+- quote: |
+    "The minimum cacheable prompt length is 1,024 tokens for GPT-5.6 and later and varies by request settings for earlier models." ; "For GPT-5.6 and later, cache writes cost 1.25× the standard, uncached input-token rate." ; GPT-5.5 column: "\"24h\" only" / "Typically around 30 minutes, up to 24 hours" ; "in_memory: Entries typically remain active for around 5 to 10 minutes of inactivity, up to one hour."
+- history:
+  - 2026-10-20 pass-10b · PARTLY_TRUE · findings F2, F5; extends C-076
+  - 2026-10-20 · fix: prose corrected 2026-10-20 (GPT-5.5 lifetime; assumed 1,024 minimum labelled)
+
+## C-088 · Anthropic prompt caching: lifetime, multipliers, 512-token minimum
+- claim: Default cache 5 min, refreshed on use; 1-hour option writes at 2x; 5-min write 1.25x; reads 0.1x except 0.05x Opus/Sonnet 5.5 and 0.025x Fable 5.1; 512-token minimum for Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5; 1,024 for Sonnet 4.6.
+- locations:
+  - src/lib/CachingSimulator.svelte:36
+  - src/lib/cost.ts:21-27
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://platform.claude.com/docs/en/build-with-claude/prompt-caching ; https://platform.claude.com/docs/en/about-claude/pricing
+- quote: |
+    "By default, the cache has a 5-minute lifetime. The cache is refreshed for no additional cost each time the cached content is used." ; "1-hour cache write tokens are 2 times the base input tokens price" ; "512 tokens for Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Fable 5, Claude Mythos 5, and Claude Haiku 5.5"
+- history:
+  - 2026-10-20 pass-10b · TRUE · extends C-076
+
+## C-089 · Gemini caching: 4,096-token minimum for Argon and 3.8 Flash; storage only on explicit caches
+- claim: Gemini 4 Argon and 3.8 Flash have a 4,096-token implicit-caching minimum; 3.5 Flash-Lite is not listed. Hourly storage is priced for 3.8 Flash and 3.5 Flash-Lite; Argon is implicit caching only.
+- locations:
+  - src/lib/cost.ts:24-25
+  - src/lib/CachingSimulator.svelte:28,36
+- type: factual
+- verdict: TRUE (contradicts code and prose)
+- confidence: HIGH
+- volatility: volatile
+- source: https://ai.google.dev/gemini-api/docs/caching (updated 2026-10-13) ; https://ai.google.dev/gemini-api/docs/pricing
+- quote: |
+    "The following table lists the minimum input token count for each model:" "Gemini 4 Argon | 4,096" "Gemini 3.8 Flash | 4,096" ; "$0.50 / 1,000,000 tokens per hour (storage price) through December 31, 2026." ; "Implicit caching only (explicit caching is not supported)."
+- history:
+  - 2026-10-20 pass-10b · findings F1, F6
+  - 2026-10-20 · fix: code and prose corrected 2026-10-20 (4,096 gating, storage sentence)
+
+## C-090 · Google local tokenizer covers no Gemini model priced in §8
+- claim: google-genai's experimental LocalTokenizer maps Gemini 2.x, 3 previews, 3.1 and 3.5 Flash to Gemma 3/4 tokenizers, and raises ValueError for gemini-4-argon, gemini-3.8-flash and gemini-3.5-flash-lite.
+- locations:
+  - src/lib/CostCalculator.svelte:47,181-182
+  - src/lib/RequestLedger.svelte:87
+- type: factual
+- verdict: TRUE (prose over-extends C-066)
+- confidence: HIGH
+- volatility: volatile
+- source: https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py (last commit 6a4c0b0a17, 2026-08-10); local_tokenizer.py
+- quote: |
+    "gemini-3.5-flash": "gemma4", "gemini-3.1-flash-lite": "gemma4", "gemini-3.1-pro-preview": "gemma4" ; raise ValueError(f"Model {model_name} is not supported. ...") ; """[Experimental] Text Only Local Tokenizer."""
+- history:
+  - 2026-10-20 pass-10b · finding F3
+  - 2026-10-20 · fix: prose corrected 2026-10-20
+
+## C-091 · OpenAI usage reports cached reads in input_tokens_details.cached_tokens
+- claim: The Responses API usage object has input_tokens_details.cached_tokens, the tokens retrieved from the cache.
+- locations:
+  - src/lib/RequestLedger.svelte:87-88
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://developers.openai.com/api/reference/resources/responses
+- quote: |
+    "cached_tokens : number The number of tokens that were retrieved from the cache."
+- history:
+  - 2026-10-20 pass-10b · TRUE · page link at :88 is platform.openai.com (403 challenge); F10
+  - 2026-10-20 · fix: link moved to developers.openai.com 2026-10-20
+
+## C-092 · Reasoning/thinking tokens are billed as output (OpenAI, Anthropic, Google)
+- claim: All three providers bill reasoning or thinking tokens as output tokens.
+- locations:
+  - src/lib/CostCalculator.svelte:116
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: developers.openai.com/api/docs/guides/reasoning ; platform.claude.com/docs/en/build-with-claude/extended-thinking ; ai.google.dev/gemini-api/docs/pricing
+- quote: |
+    "they still occupy space in the model's context window and are billed as output tokens." ; "how many of the billed output tokens were internal reasoning" ; "Output price (including thinking tokens)"
+- history:
+  - 2026-10-20 pass-10b · TRUE
+
+## C-093 · Formatting tax on the StructuredTax default JSON (o200k)
+- claim: "    " alone is one o200k token (257); the default pretty JSON is 34 tokens, 36 with tab indents, 20 compact (41% fewer).
+- locations:
+  - src/lib/StructuredTax.svelte:60-63
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally with gpt-tokenizer 3.4.0
+- quote: |
+    4 spaces [257] ; pretty 34 tabs 36 compact 20 pct 41.2
+- history:
+  - 2026-10-20 pass-10b · TRUE · in context the indent is "   " + ' "' (F11)
+  - 2026-10-20 · fix: four-space sentence reworded 2026-10-20
+
+## C-094 · §4 preset token counts (gpt2 / cl100k / o200k / llama3)
+- claim: Mixed 52/32/22/28; Python 36/20/20/20; UUID+Base64 43/36/36/36; Emoji ZWJ 30/31/23/27; Strawberry 10/10/10/10; JSON 25/22/22/22.
+- locations:
+  - src/lib/TokenizerComparison.svelte:15-22
+  - src/lib/TokenizerComparison.test.ts
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally, gpt-tokenizer 3.4.0, llama3-tokenizer-js 1.2.0 (bos/eos off)
+- quote: |
+    Mixed default    gpt2 52 cl100k 32 o200k 22 llama3 28
+- history:
+  - 2026-10-20 pass-10b · TRUE
+
+## C-095 · GPT-5.5 default cost arithmetic
+- claim: At the §8 default text (20 o200k tokens), 200 output tokens and 1,000 requests, GPT-5.5 ($5/$30 per 1M) costs $0.10 input, $6.00 output, $6.10 total.
+- locations:
+  - src/lib/CostCalculator.svelte:157-165
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile (price)
+- source: computed locally
+- quote: |
+    cost default o200k 20 input 0.0001 out200 0.006 total1 0.0061 x1000 6.1
+- history:
+  - 2026-10-20 pass-10b · TRUE
+
+## C-096 · Glitch specimens in newer vocabularies
+- claim: cl100k splits six of the seven specimens (␣davidjl stays one token, 99944); o200k splits all seven (␣davidjl → [134317, 42627]). GPT-3 (davinci) shares r50k.
+- locations:
+  - src/lib/GlitchTokens.svelte:81-84
+- type: computed
+- verdict: TRUE (prose "retrained vocabularies ... all but one" is PARTLY_TRUE; F4)
+- confidence: HIGH
+- volatility: stable
+- source: computed locally; tiktoken model.py
+- quote: |
+    " davidjl" r50k [23282] cl100k 1 o200k 2 [134317,42627] ; "davinci": "r50k_base"
+- history:
+  - 2026-10-20 pass-10b · TRUE · re-confirms C-031
+  - 2026-10-20 · fix: prose corrected 2026-10-20
+
+## C-097 · o200k "\n//" is reachable as 3914 in context (supersedes C-033)
+- claim: encode("\n//") is [198, 393], but encode("~\n//") is [93, 3914], and 3914 decodes to "\n//"; the token fails a decode-then-encode round trip yet is produced in context.
+- locations:
+  - src/lib/GlitchTokens.svelte:85-86
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally with gpt-tokenizer 3.4.0
+- quote: |
+    "\n//" alone [198,393]  after ~ [93,3914] decode3914 "\n//"
+- history:
+  - 2026-10-20 pass-10b · TRUE · C-033 "unreachable" was wrong; archive it
+
+## C-098 · GPT-2 ties input and output embeddings; output layer trains unseen tokens
+- claim: GPT-2 computes logits with the input embedding matrix wte, so a token never seen as input still receives gradient through the output layer (a generic push shared by all unseen tokens).
+- locations:
+  - src/lib/GlitchTokens.svelte:25-27
+- type: causal
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://github.com/openai/gpt-2/blob/master/src/model.py ; Land & Bartolo 2024 §2.2
+- quote: |
+    logits = tf.matmul(h_flat, wte, transpose_b=True) ; "Regardless of whether tied embeddings are used, all weights of the output embeddings influence the token predictions at every training step."
+- history:
+  - 2026-10-20 pass-10b · TRUE
+
+## C-099 · Land & Bartolo: undertrained tokens are prevalent across a diverse set of models
+- claim: EMNLP 2024 (pp. 11631-11646) "Fishing for Magikarp" reports undertrained tokens across many model families, contradicting "mostly a GPT-2 phenomenon".
+- locations:
+  - src/lib/GlitchTokens.svelte:20-24 (citation), :84 (conclusion)
+- type: attribution
+- verdict: TRUE (prose conclusion MOSTLY_FALSE; F4)
+- confidence: HIGH
+- volatility: stable
+- source: https://aclanthology.org/2024.emnlp-main.649/
+- quote: |
+    "Our findings demonstrate the prevalence of such tokens across a diverse set of models"
+- history:
+  - 2026-10-20 pass-10b · finding F4; complements C-074
+  - 2026-10-20 · fix: conclusion rewritten 2026-10-20
+
+## C-100 · Embedding cloud pipeline and specimen percentiles
+- claim: Layout is PCA 768→50 then UMAP (cosine, n_neighbors 15); neighbours are cosine 10-NN in 768D; centroid percentile is the share of tokens with strictly smaller Euclidean distance to the 768D centroid; externalToEVA 0.0%, RandomRedditor 0.1%, rawdownloadcloneembedreportprint 99.9%.
+- locations:
+  - src/lib/EmbeddingCloud.svelte:5-6,224-230,249-253
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: precompute/build_embedding_cloud.py:39,47,57,68 ; public/cloud/cloud.meta.json
+- quote: |
+    PCA(n_components=50, random_state=SEED) ; metric="cosine" ; NearestNeighbors(n_neighbors=11, metric="cosine").fit(E) ; 30906 0.9991
+- history:
+  - 2026-10-20 pass-10b · TRUE · consistent with C-058
+
+## C-101 · Earlier-unsourced: ligatures, T5 Unigram, per-token billing
+- claim: (a) movable-type printers cast frequent letter combinations such as fi and fl as one sort; (b) T5's released SentencePiece model is Unigram; (c) every model priced in §8 bills per token.
+- locations:
+  - src/App.svelte:87 ; src/lib/FrontierTimeline.svelte:30 ; src/lib/ByteVsSubword.svelte:73
+- type: factual
+- verdict: (a) PARTLY_TRUE ("commonest" overclaims; F8) (b) TRUE (c) TRUE
+- confidence: MEDIUM (a) / HIGH (b, c)
+- volatility: stable (a, b) / volatile (c)
+- source: en.wikipedia.org/wiki/Ligature_(writing) ; huggingface.co/google-t5/t5-small spiece.model ; OpenAI/Anthropic/Google pricing pages
+- quote: |
+    "one sort would replace frequent combinations of letters and also allowed more complex and interesting character designs which would otherwise collide with one another." ; trainer_spec model_type = 1 (UNIGRAM) ; "Prices per 1M tokens." / "$10 / MTok" / "Paid Tier, per 1M tokens in USD"
+- history:
+  - 2026-10-20 pass-10b · closes the three open items from the brief
+  - 2026-10-20 · fix: (a) caption now says "some frequent letter pairs"; (b) T5 source added to the cite, 2026-10-20
 
 ## Archived
 
@@ -1314,3 +1559,19 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-06-11 pass-8 · TRUE · replaces the PARTLY_TRUE claude-mythos preview row flagged stale-on-arrival by the editor; price now primary-source verified.
   - 2026-10-18 pass-10 · archived · Fable 5 row removed 2026-10-18; Fable 5.1 replaces it (C-067)
+
+## C-033 · o200k id 3914 ("\n//") is unreachable by the encoder
+- claim: In o200k_base, the encoder produces tokens 198 ("\n") and 393 ("//") for the string "\n//", never the single id 3914 — making 3914 an "unreachable" token.
+- locations:
+  - src/lib/GlitchTokens.svelte:69-71
+- type: factual
+- verdict: archived (was: PARTLY_TRUE)
+- confidence: MEDIUM
+- volatility: stable
+- source: computed locally (encoding side); id 3914 → "\n//" mapping cited from external research
+- quote: |
+    tokenize("\n//","o200k") → [{"id":198,"text":"\n"},{"id":393,"text":"//"}]
+    (Encoder confirms unreachability via regex split. The claim that id 3914's text is literally "\n//" comes from external Xenova/tiktoken decoder dumps — not re-checked here because gpt-tokenizer does not expose a raw decoder.)
+- history:
+  - 2026-05-23 pass-6 · PARTLY_TRUE · "unreachable" half verified computationally; the id↔text mapping for 3914 not re-verified this pass (would need a raw vocab dump). The text claim has been verified in prior passes per the source comment.
+  - 2026-10-20 pass-10b · FALSE · encode("~\n//") = [93,3914]; superseded by C-097

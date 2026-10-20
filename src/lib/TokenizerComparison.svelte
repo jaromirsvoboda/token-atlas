@@ -13,7 +13,7 @@
   }, 'text'))
 
   const PRESETS = [
-    { name: 'Mixed default', text: '¿Cómo cancelo mi suscripción? 予約をキャンセルしたい。Отменить подписку 🙏' },
+    { name: 'Mixed default', text: '¿Cómo cancelo mi suscripción? 購読を解約したい。Отменить подписку 🙏' },
     { name: 'Python code', text: 'def normalize(name):\n    if name == "":\n        return None\n    return name.strip().lower()' },
     { name: 'UUID and Base64', text: 'request_id=550e8400-e29b-41d4-a716-446655440000 payload=SGVsbG8sIHdvcmxkIQ==' },
     { name: 'Emoji with ZWJ', text: 'Family: 👨‍👩‍👧‍👦; coder: 👩🏽‍💻' },

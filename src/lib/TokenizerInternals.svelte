@@ -20,7 +20,7 @@
   // Default: a short multilingual string (Cyrillic word + emoji + CJK) chosen
   // because it makes the mechanism vivid — cl100k falls back to raw bytes where
   // o200k has whole tokens.
-  let text = $state('Спасибо! 🙏 訂閱を解約')
+  let text = $state('Спасибо! 🙏 購読を解約')
 
   // One shared inspector strip for both splits (see TokenizedText).
   let active = $state<Token | null>(null)

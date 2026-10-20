@@ -26,9 +26,9 @@ describe('TokenizerComparison (§4)', () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() => {
       expect(getByTestId('count-gpt2')).toHaveTextContent('52')
-      expect(getByTestId('count-cl100k')).toHaveTextContent('32')
-      expect(getByTestId('count-o200k')).toHaveTextContent('22')
-      expect(getByTestId('count-llama3')).toHaveTextContent('28')
+      expect(getByTestId('count-cl100k')).toHaveTextContent('29')
+      expect(getByTestId('count-o200k')).toHaveTextContent('23')
+      expect(getByTestId('count-llama3')).toHaveTextContent('27')
     })
     expect(getByTestId('preset-Mixed default')).toHaveAttribute('aria-pressed', 'true')
   })

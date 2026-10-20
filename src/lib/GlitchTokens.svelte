@@ -24,7 +24,8 @@
     (<a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo, EMNLP 2024</a>),
     though this page cannot measure it for each specimen. GPT-2 also ties its
     input and output embeddings, so even a token that never appears as input
-    still gets some training signal from the output layer.
+    still gets a training signal from the output layer, though it is the same
+    generic push every unseen token receives.
   </p>
 
   <div class="grid" aria-label="Specimens">
@@ -78,11 +79,11 @@
   </div>
 
   <p class="footnote muted">
-    These are GPT-2 (r50k) ids, a vocabulary GPT-3 shared. Retrained
-    vocabularies split all of them but one: <code>␣davidjl</code> is still a
-    single cl100k token (id 99944), so glitch tokens of this kind are
-    <strong>mostly a GPT-2 (r50k) phenomenon</strong>. Newer vocabularies have
-    their own oddities: some o200k tokens fail a decode-then-encode round trip
+    These are GPT-2 (r50k) ids, a vocabulary GPT-3 shared. GPT-4’s cl100k splits
+    all of them but one: <code>␣davidjl</code> is still a single cl100k token
+    (id 99944), and GPT-4o’s o200k splits all seven. These particular strings
+    belong to GPT-2; Land &amp; Bartolo find other undertrained tokens in a
+    diverse set of newer models. Newer vocabularies have other oddities too: some o200k tokens fail a decode-then-encode round trip
     yet can still be produced in context. <code>\n//</code> encodes as
     [198, 393] on its own, but as token 3914 after <code>~</code>. Gallery after
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}</a>.

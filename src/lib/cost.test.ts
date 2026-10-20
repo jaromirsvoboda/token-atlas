@@ -77,4 +77,15 @@ describe('full request and cache math', () => {
     expect(cacheEstimate(fable, 512, 0, 2, 1).eligible).toBe(true)
     expect(cacheEstimate(fable, 511, 0, 2, 1).eligible).toBe(false)
   })
+
+  // Gemini context caching page (2026-10-13): 4,096-token minimum for Argon
+  // and 3.8 Flash; Flash-Lite lists none.
+  it('gates Gemini 4 Argon at 4,096 tokens and leaves Flash-Lite ungated', () => {
+    const argon = MODEL_PRICES.find((m) => m.id === 'gemini-4-argon')!
+    const lite = MODEL_PRICES.find((m) => m.id === 'gemini-3.5-flash-lite')!
+    expect(minimumCacheTokens(argon)).toBe(4096)
+    expect(cacheEstimate(argon, 1500, 120, 200, 0.8).eligible).toBe(false)
+    expect(cacheEstimate(argon, 1500, 120, 200, 0.8).cachedUsd).toBe(cacheEstimate(argon, 1500, 120, 200, 0.8).naiveUsd)
+    expect(minimumCacheTokens(lite)).toBe(0)
+  })
 })
