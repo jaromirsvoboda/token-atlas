@@ -15,6 +15,7 @@
     record, including every review and the claims ledger behind the facts,
     are on
     <a href="https://github.com/jaromirsvoboda/token-atlas" target="_blank" rel="noreferrer">GitHub</a>.
+    Created by Jaromír Svoboda and Claude.
   </p>
   <p>
     Further reading: Andrej Karpathy,
