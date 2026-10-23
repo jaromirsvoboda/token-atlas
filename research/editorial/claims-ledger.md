@@ -365,8 +365,10 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - quote: |
     訂 cl100k: 2 tokens (byte fragments); o200k: 1 token
     🙏 cl100k: 3 tokens (byte fragments); o200k: 1 token
+    default 'Спасибо! 🙏 購読を解約': o200k ␣🙏 → [113592,237] (2 fragments), ␣購 → [117111,120]; 読/を/解 whole in both; 約 cl100k [27869,226], o200k [34212]
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
+  - 2026-10-23 proofread merge · PARTLY FALSE in context · prose said the default's CJK characters are whole in o200k but fragments in cl100k; true only for 約 (読/を/解 whole in both; ␣🙏 and ␣購 split in o200k). Prose now names 約 and the leading-space split of ␣🙏
 
 ## C-031 · " davidjl" is a single cl100k token at id 99944 (lone survivor)
 - claim: The string " davidjl" remains a single cl100k_base token with id 99944, the only one of the listed GPT-2 glitch strings to survive as a single token in cl100k.
@@ -380,9 +382,11 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - source: computed locally
 - quote: |
     cl100k " davidjl": [{"id":99944,"text":" davidjl","bytes":[32,100,97,118,105,100,106,108]}]
+    r50k " davidjl123" → [23282 " davidjl", 10163 "123"] (GPT-2 regex: ` ?\p{L}+| ?\p{N}+` keeps letters and digits in separate pre-tokens)
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
   - 2026-10-20 pass-10b · TRUE · re-computed [99944]
+  - 2026-10-23 proofread merge · origin text said the tokenizer "truncated the handle"; reworded to the pre-tokenizer letter/digit split (glitchTokens.ts davidjl origin)
 
 ## C-032 · Seven GPT-2 glitch token IDs verify (SolidGoldMagikarp 43453, petertodd 37444, etc.)
 - claim: The seven GPT-2 (r50k_base) ids in `glitchTokens.ts` — 43453, 37444, 42090, 23282, 30906, 30212, 36173 — are all confirmed single tokens for the listed strings (with leading space where shown).
@@ -1232,6 +1236,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - locations:
   - src/lib/CostCalculator.svelte:47,181-182
   - src/lib/RequestLedger.svelte:87
+  - src/lib/FieldGuide.svelte:8 (first rule; qualified 2026-10-23, it had offered the Gemma counter without the caveat)
 - type: factual
 - verdict: TRUE (prose over-extends C-066)
 - confidence: HIGH
@@ -1288,7 +1293,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 · fix: four-space sentence reworded 2026-10-20
 
 ## C-094 · §4 preset token counts (gpt2 / cl100k / o200k / llama3)
-- claim: Mixed 52/32/22/28; Python 36/20/20/20; UUID+Base64 43/36/36/36; Emoji ZWJ 30/31/23/27; Strawberry 10/10/10/10; JSON 25/22/22/22.
+- claim: Mixed 52/29/23/27; Python 36/20/20/20; UUID+Base64 43/36/36/36; Emoji ZWJ 30/31/23/27; Strawberry 10/10/10/10; JSON 25/22/22/22.
 - locations:
   - src/lib/TokenizerComparison.svelte:15-22
   - src/lib/TokenizerComparison.test.ts
@@ -1298,9 +1303,10 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - volatility: stable
 - source: computed locally, gpt-tokenizer 3.4.0, llama3-tokenizer-js 1.2.0 (bos/eos off)
 - quote: |
-    Mixed default    gpt2 52 cl100k 32 o200k 22 llama3 28
+    Mixed default    gpt2 52 cl100k 29 o200k 23 llama3 27
 - history:
   - 2026-10-20 pass-10b · TRUE
+  - 2026-10-23 proofread merge · TRUE · Mixed counts re-computed for the current preset (ledger had the pre-rewrite 52/32/22/28; test already asserted 52/29/23/27)
 
 ## C-095 · GPT-5.5 default cost arithmetic
 - claim: At the §8 default text (20 o200k tokens), 200 output tokens and 1,000 requests, GPT-5.5 ($5/$30 per 1M) costs $0.10 input, $6.00 output, $6.10 total.

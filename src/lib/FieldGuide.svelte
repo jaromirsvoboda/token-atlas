@@ -5,7 +5,7 @@
   const RULES: { rule: string; why: string; ref: string }[] = [
     {
       rule: 'Count tokens before you send, not after the invoice.',
-      why: 'For GPT-4o and the GPT-5 family the tokenizer is an open lookup table that runs locally, so count in CI with gpt-tokenizer or tiktoken. For Claude use Anthropic’s free count_tokens endpoint; for Gemini, Google’s count-tokens call or its SDK’s local Gemma tokenizer. The ~4-characters-per-token folklore breaks badly on non-English text and code.',
+      why: 'For GPT-4o and the GPT-5 family, the tokenizer is an open lookup table that runs locally, so count in CI with gpt-tokenizer or tiktoken. For Claude, use Anthropic’s free count_tokens endpoint; for Gemini, Google’s count_tokens call (the SDK’s offline Gemma counter covers only earlier Gemini models). The rule of thumb, roughly 4 characters per token, breaks badly on non-English text and code.',
       ref: '§2, §8',
     },
     {
@@ -20,17 +20,17 @@
     },
     {
       rule: 'Compact machine-to-machine JSON.',
-      why: 'Compact JSON took 41% fewer tokens than the pretty-printed version of the same data in §8. Indentation and newlines are billed like any other text, though runs of spaces often share a token, so the saving depends on the payload.',
+      why: 'The compact JSON example in §8 uses 41% fewer tokens than the pretty-printed version of the same data. Indentation and newlines are billed like any other text, though runs of spaces often share a token, so the saving depends on the payload.',
       ref: '§8',
     },
     {
       rule: 'Keep your prompt prefix identical, and cache it.',
-      why: 'Cache reads cost 10% or less of fresh input on current OpenAI and Anthropic models, and as little as 2.5% on Anthropic’s top tier. The cache matches the exact token sequence, so one changed byte near the top of the prompt, such as a timestamp, breaks the match from that point on and everything after it is billed at full price. Check each model’s minimum cacheable length and expiry.',
+      why: 'Cache reads cost 10% or less of fresh input on current OpenAI and Anthropic models, and as little as 2.5% on Anthropic’s top tier. The cache matches the exact token sequence. One changed byte near the top of the prompt, such as a timestamp, breaks the match from that point on, and the rest is billed at full price. Check each model’s minimum cacheable length and expiration.',
       ref: '§8',
     },
     {
       rule: 'Budget more tokens for non-English text.',
-      why: 'With current tokenizers the same passage often costs 1.2 to 2 times as many tokens outside English, and 3 to 6 times for a few languages such as Vietnamese, Khmer and Amharic, so proportionally less fits in the context window. Newer vocabularies narrowed the skew but did not close it.',
+      why: 'With current tokenizers, the same passage often uses 1.2 to 2 times as many tokens outside English, and 3 to 6 times for a few languages such as Vietnamese, Khmer and Amharic. Proportionally less text fits in the context window. Newer vocabularies narrowed the skew but did not close it.',
       ref: '§7',
     },
     {

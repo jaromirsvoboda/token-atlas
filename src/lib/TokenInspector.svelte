@@ -14,19 +14,19 @@
 <div class="inspector" aria-live="polite">
   {#if token}
     <span data-testid="token-tooltip" role="status">
-      <span class="f"><span class="k">id</span> <strong>{token.id}</strong></span>
+      <span class="f"><span class="k">ID</span> <strong>{token.id}</strong></span>
       <span class="f"
         ><span class="k">{token.bytes.length} byte{token.bytes.length === 1 ? '' : 's'}</span>
         <code>{toHex(token.bytes)}</code></span
       >
       <span class="f"
-        ><span class="k">text</span>
+        ><span class="k">Text</span>
         {#if token.text !== ''}<code>{JSON.stringify(token.text)}</code
           >{:else}<span class="frag">partial UTF-8 byte sequence</span>{/if}</span
       >
     </span>
   {:else}
-    <span class="hint">hover or tap a token to inspect its id and bytes</span>
+    <span class="hint">Hover over or tap a token to inspect its ID and bytes.</span>
   {/if}
 </div>
 

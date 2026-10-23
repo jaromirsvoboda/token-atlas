@@ -46,7 +46,7 @@
   </div>
 
   <div class="stats">
-    <span>vocab <strong data-testid="bpe-vocabsize">{vocabSize}</strong></span>
+    <span>vocabulary <strong data-testid="bpe-vocabsize">{vocabSize}</strong></span>
     <span>tokens <strong data-testid="bpe-tokencount">{tokens.length}</strong></span>
     <span class="merge" data-testid="bpe-merge">
       {#if current}
@@ -55,7 +55,7 @@
         <span class="muted">({current.count} adjacent occurrences)</span> →
         merged into <code class="new">{vis(current.merged)}</code>
       {:else}
-        drag or press play to merge the most frequent pair
+        drag the slider or press Play to merge the most frequent pair
       {/if}
     </span>
   </div>
@@ -71,7 +71,7 @@
   <p class="source muted">Training text: {bpe.source}</p>
   <p class="note muted" data-testid="bpe-toy-note">
     This toy trains on characters and has no pre-tokenizer, so its first
-    merges glue a space to the <em>end</em> of a word (<code>e␣</code>) and
+    merges glue a space to the <em>end</em> of a word (<code>e␣</code>), and
     some later ones cross word boundaries. It stops when no pair repeats and
     breaks ties by first occurrence. Real GPT tokenizers start from bytes and
     first split the text with a regex (§5), which keeps a space attached to

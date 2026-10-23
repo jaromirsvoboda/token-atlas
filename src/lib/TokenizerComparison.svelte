@@ -59,7 +59,7 @@
     {/each}
   </div>
   <label class="field">
-    <span class="label">Type anything; watch each tokenizer split it differently:</span>
+    <span class="label">Type some text to compare how the four tokenizers split it.</span>
     <textarea data-testid="compare-input" rows="2" bind:value={text}></textarea>
   </label>
 
@@ -70,7 +70,7 @@
           <span class="model">{col.label}</span>
           <span class="count">
             <strong data-testid={`count-${col.id}`}>{counts[col.id] ?? '…'}</strong>
-            tokens
+            token{counts[col.id] === 1 ? '' : 's'}
           </span>
         </header>
         <TokenizedText

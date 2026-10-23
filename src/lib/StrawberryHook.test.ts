@@ -39,5 +39,15 @@ describe('StrawberryHook (§1)', () => {
     const input = getByTestId('prompt-input') as HTMLTextAreaElement
     await fireEvent.input(input, { target: { value: 'blueberry pancakes' } })
     await waitFor(() => expect(queryByTestId('hook-callout')).toBeNull())
+    expect(queryByTestId('hook-callout-split')).toBeNull()
+  })
+
+  it('explains the split when "strawberry" is not a single token', async () => {
+    const { getByTestId, findByTestId, queryByTestId } = render(StrawberryHook)
+    const input = getByTestId('prompt-input') as HTMLTextAreaElement
+    await fireEvent.input(input, { target: { value: 'strawberry?' } })
+    const split = await findByTestId('hook-callout-split')
+    expect(split).toHaveTextContent('splits')
+    expect(queryByTestId('hook-callout')).toBeNull()
   })
 })

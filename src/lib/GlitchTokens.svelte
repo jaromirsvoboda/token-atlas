@@ -22,7 +22,7 @@
     best-supported explanation for the refusals, substitutions and
     hallucinations these tokens are known for
     (<a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo, EMNLP 2024</a>),
-    though this page cannot measure it for each specimen. GPT-2 also ties its
+    though this page cannot measure undertraining for each specimen. GPT-2 also ties its
     input and output embeddings, so even a token that never appears as input
     still gets a training signal from the output layer, though it is the same
     generic push every unseen token receives.
@@ -57,17 +57,17 @@
   <div class="detail" data-testid="specimen-detail">
     <h3>{selected.display} <span class="muted">· GPT-2 token {selected.gpt2Id}</span></h3>
     <p class="origin"><strong>Where it came from.</strong> {selected.origin}</p>
-    <p class="failure"><strong>What it does.</strong> {selected.failure}</p>
+    <p class="failure"><strong>What it did.</strong> {selected.failure}</p>
 
     <div class="modern">
       <p class="modern-head">
         How a modern tokenizer (cl100k) reads the same string:
         {#if selected.survivesCl100k}
           <span class="survivor"
-            >still one token, id {selected.survivesCl100k}. The lone survivor.</span
+            >Still one token (ID {selected.survivesCl100k}), the lone survivor.</span
           >
         {:else}
-          <span class="shattered">In cl100k this splits into ordinary subwords; model behaviour is not tested here.</span>
+          <span class="shattered">In cl100k this splits into ordinary subwords; model behavior is not tested here.</span>
         {/if}
       </p>
       <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" /></div>
@@ -79,12 +79,12 @@
   </div>
 
   <p class="footnote muted">
-    These are GPT-2 (r50k) ids, a vocabulary GPT-3 shared. GPT-4’s cl100k splits
-    all of them but one: <code>␣davidjl</code> is still a single cl100k token
-    (id 99944), and GPT-4o’s o200k splits all seven. These particular strings
+    These IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. GPT-4’s cl100k splits
+    all of them except <code>␣davidjl</code>, which is still a single cl100k token
+    (ID 99944), and GPT-4o’s o200k splits all seven. These particular strings
     belong to GPT-2; Land &amp; Bartolo find other undertrained tokens in a
-    diverse set of newer models. Newer vocabularies have other oddities too: some o200k tokens fail a decode-then-encode round trip
-    yet can still be produced in context. <code>\n//</code> encodes as
+    diverse set of newer models. Newer vocabularies have other oddities too. Some o200k tokens fail a
+    decode-then-encode round trip yet can still be produced in context. <code>\n//</code> encodes as
     [198, 393] on its own, but as token 3914 after <code>~</code>. Gallery after
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}</a>.
   </p>

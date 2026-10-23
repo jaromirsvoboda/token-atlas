@@ -59,14 +59,14 @@
   <p class="mult">
     This text has
     <strong data-testid="bvs-multiplier">{multiplier.toFixed(1)}×</strong>
-    as many UTF-8 bytes as o200k tokens. That is a ratio of sequence lengths,
-    not of compute: a plain byte-level transformer would pay for every extra
-    position, but BLT and H-Net group bytes into patches before their
+    as many UTF-8 bytes as o200k tokens. The compute cost depends on the
+    architecture. A plain byte-level transformer would pay for every extra
+    position, while BLT and H-Net group bytes into patches before their
     expensive layers.
   </p>
 
   <p data-testid="bvs-note">
-    So why does every frontier model still tokenize? Byte-level models still
+    So why does every frontier model still tokenize? Byte-level models
     handle several times more positions for the same text, and the
     architectures that close the gap are recent. Pricing, context limits and
     prompt caches are all built around tokens too. Each milestone above

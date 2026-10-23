@@ -54,17 +54,17 @@
   <h3>How numbers are cut</h3>
   <p>
     GPT-4, GPT-4o and Llama 3 don’t tokenize numbers digit by digit. They chop
-    digit runs into groups of <strong>up to three</strong>, left to right, so
+    digit runs into groups of <strong>up to three</strong> digits, left to right, so
     the token <code>123</code> can stand for 123, 123 thousand or 123 million,
-    depending on how many digits follow. Type a number:
+    depending on how many digits follow. Type a sequence of digits:
   </p>
 
   <div class="controls">
-    <input data-testid="number-input" inputmode="numeric" aria-label="Number to tokenize" placeholder="Type digits (0-9)" bind:value={raw} />
-    {#if ignored}<small data-testid="number-ignored">ignored: {ignored}</small>{/if}
+    <input data-testid="number-input" inputmode="numeric" aria-label="Digits to tokenize" placeholder="Type digits (0-9)" bind:value={raw} />
+    {#if ignored}<small data-testid="number-ignored">Ignored characters: {ignored}</small>{/if}
     <label class="toggle">
       <input type="checkbox" data-testid="commas-toggle" bind:checked={commas} />
-      add thousands separators
+      Add thousands separators
     </label>
   </div>
 
@@ -75,7 +75,7 @@
           <th scope="row">{e.label}</th>
           <td data-testid={`groups-${e.id}`}>
             <TokenChips tokens={groups[e.id] ?? []} onhover={(t) => (active = t)} />
-            <span class="cnt muted">{(groups[e.id] ?? []).length} tokens</span>
+            <span class="cnt muted">{(groups[e.id] ?? []).length} token{(groups[e.id] ?? []).length === 1 ? '' : 's'}</span>
           </td>
         </tr>
       {/each}
@@ -84,11 +84,11 @@
   <TokenInspector token={active} />
 
   <p data-testid="number-note">
-    GPT-2 had no cap and splits a digit run wherever its merges happen to
-    fall (here <code>123|45|67</code>). <strong>Llama 1 and 2</strong> and
+    GPT-2 has no cap and splits a digit run wherever its merges happen to
+    fall (<code>123|45|67</code> for the default input). <strong>Llama 1 and 2</strong> and
     <strong>Gemma</strong> take the other route and give every digit its own
     token. Left-to-right grouping misaligns place value between the numbers in
-    a sum; forcing right-to-left grouping, for example with thousands
+    a sum. Forcing right-to-left grouping, for example with thousands
     separators, measurably improves arithmetic accuracy (arXiv:2402.14903).
     Encoding each number as a single value-scaled token is another fix (xVal,
     arXiv:2310.02989).

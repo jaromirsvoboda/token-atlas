@@ -47,7 +47,7 @@ describe('NumberTokens (§ arithmetic)', () => {
 
   it('labels the input and shows discarded non-digits', async () => {
     const { getByRole, getByTestId } = render(NumberTokens)
-    const input = getByRole('textbox', { name: 'Number to tokenize' }) as HTMLInputElement
+    const input = getByRole('textbox', { name: 'Digits to tokenize' }) as HTMLInputElement
     expect(input.placeholder).toBe('Type digits (0-9)')
     await fireEvent.input(input, { target: { value: '-1.5' } })
     expect(getByTestId('number-ignored').textContent).toContain('-, .')

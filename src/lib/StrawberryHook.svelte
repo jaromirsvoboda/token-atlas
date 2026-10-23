@@ -26,6 +26,9 @@
     tokens.find((t) => t.text.trim().toLowerCase() === 'strawberry') ?? null,
   )
 
+  // The split callout only makes sense when the prompt still mentions the word.
+  const mentionsStrawberry = $derived(/strawberry/i.test(prompt))
+
   // How many R's live inside that one indivisible token (the model can't see them).
   const hiddenRs = $derived(
     strawberryToken ? (strawberryToken.text.match(/r/gi) ?? []).length : 0,
@@ -46,14 +49,14 @@
     <p class="callout" data-testid="hook-callout">
       Here GPT-4 packs <strong>␣strawberry</strong>, leading space included,
       into <strong>one token</strong> (#{strawberryToken.id}). The model
-      receives that number, and the <strong>{hiddenRs}</strong> R’s inside it
+      receives that number, and the <strong>{hiddenRs}</strong> R’s inside the token
       are invisible. It can count them only if it learned the word’s spelling
       somewhere else in training.
     </p>
-  {:else if tokens.length > 0}
+  {:else if mentionsStrawberry}
     <p class="callout" data-testid="hook-callout-split">
-      Without a leading space in front of it, <strong>strawberry</strong> splits
-      into several multi-letter pieces here, and the R’s still sit inside them.
+      Written this way, <strong>strawberry</strong> splits into several
+      multi-letter pieces, and the R’s still sit inside them.
     </p>
   {/if}
 </section>

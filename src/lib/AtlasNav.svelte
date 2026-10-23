@@ -9,13 +9,13 @@
     { id: 'strawberry', title: 'The Strawberry' },
     { id: 'what-is-a-token', title: 'What Is a Token?' },
     { id: 'bpe', title: 'Where Tokens Come From' },
-    { id: 'comparison', title: 'Four Mapmakers' },
-    { id: 'internals', title: 'Under the Hood' },
-    { id: 'anomalous', title: 'Glitch Tokens' },
+    { id: 'comparison', title: 'The Same Text, Four Mapmakers' },
+    { id: 'internals', title: 'Under the Hood: Why the Counts Differ' },
+    { id: 'anomalous', title: 'Terra Incognita: Glitch Tokens' },
     { id: 'multilingual', title: 'The Multilingual Tax' },
     { id: 'cost', title: 'What It Costs You' },
-    { id: 'frontier', title: 'The Way Out?' },
-    { id: 'field-guide', title: 'Field Guide' },
+    { id: 'frontier', title: 'Is Tokenization on Its Way Out?' },
+    { id: 'field-guide', title: 'The Field Guide' },
   ]
 
   let active = $state<string>(SECTIONS[0].id)

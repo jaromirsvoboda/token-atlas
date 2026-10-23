@@ -130,7 +130,7 @@
       {:else}
         For this passage, {stats.name} uses
         <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>
-        as many tokens as English, so it costs that much more to send.
+        as many tokens as English, and its input cost scales by the same factor.
       {/if}
     </p>
 
@@ -140,7 +140,7 @@
         would hold only about <strong>{windowPct}%</strong> as much
         {stats.name} text as English. Other texts can differ; this is one
         translated passage. Across studies, more tokens per word means higher
-        cost and latency and less content per context window (Petrov 2023,
+        cost, longer latency and less content per context window (Petrov 2023,
         arXiv:2305.15425), and speakers of high-fertility languages also tend
         to pay more for poorer results (Ahia 2023, arXiv:2305.13707; Lundin
         2025, arXiv:2509.05486). Newer tokenizers narrow the gap, but the skew
@@ -151,7 +151,7 @@
   {/if}
 
   <p class="source muted">
-    {UDHR_SOURCE} · ranked by token cost in the selected tokenizer
+    {UDHR_SOURCE} · ranked by token count with the selected tokenizer
   </p>
 </div>
 

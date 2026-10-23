@@ -38,8 +38,8 @@
   <details class="image-credits">
     <summary>Image credits and licenses</summary>
     <p class="muted lede-credit">
-      Every shipped image is public domain or CC0. The verbatim license text
-      from each source page is reproduced here so the rights chain is auditable
+      Every image shipped with this page is in the public domain or released under CC0. The verbatim license text
+      from each source page is reproduced here so you can check the licensing history
       without leaving the document.
     </p>
     <ol>

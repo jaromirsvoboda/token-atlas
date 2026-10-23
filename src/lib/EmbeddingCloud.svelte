@@ -221,15 +221,15 @@
     </p>
   {:else}
     <p>
-      <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a> found glitch tokens crowding the centroid of the whole embedding cloud in GPT-J and GPT-2 small (and the opposite in GPT-2 XL).
+      <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a> found glitch tokens crowding the centroid of the whole embedding cloud in GPT-J and GPT-2 small (with the opposite pattern in GPT-2 XL).
       We measured the centroid claim ourselves below. Every dot is one of GPT-2 small’s 50,257 token embeddings.
-      The layout uses PCA from 768 to 50 dimensions, then UMAP (cosine) to two.
-      Nearest-neighbour links and centroid percentiles use the original 768-dimensional vectors,
-      so distances on the drawing do not represent them. Select a card above or a circled
-      specimen to draw lines to its ten nearest neighbours.
+      The layout uses PCA from 768 to 50 dimensions, then UMAP (cosine) to two dimensions.
+      Nearest-neighbor links and centroid percentiles use the original 768-dimensional vectors,
+      so distances on the drawing do not represent distances in that space. Select a card above or a circled
+      specimen to draw lines to its ten nearest neighbors.
     </p>
 
-    <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbours">
+    <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbors">
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} data-testid="cloud-canvas"></canvas>
     </div>
@@ -238,10 +238,10 @@
       <p class="reading" data-testid="cloud-reading">
         <strong>{selected.token.trim()}</strong> (token #{selected.id}):
         In the original 768-dimensional space, <strong>{pct(selected.centroid_percentile)}%</strong>
-        of tokens are closer to the centroid than this specimen.
+        of tokens are closer to the centroid than this specimen is.
       </p>
-      <div class="neighbors" role="group" data-testid="cloud-neighbors" aria-label="Ten nearest neighbours in the original 768-dimensional space">
-        <strong>Nearest neighbours:</strong>
+      <div class="neighbors" role="group" data-testid="cloud-neighbors" aria-label="Ten nearest neighbors in the original 768-dimensional space">
+        <strong>Nearest neighbors:</strong>
         {#each neighborLabels as neighbor (neighbor.id)}
           <span class="neighbor" title={`GPT-2 token ${neighbor.id}`}><small>#{neighbor.id}</small> {neighbor.label}</span>
         {/each}
@@ -250,7 +250,7 @@
         In our GPT-2 small measurement, ␣externalToEVA and ␣RandomRedditor
         sit near the centroid, but rawdownloadcloneembedreportprint is among
         the farthest tokens in 768 dimensions. It is probably not undertrained
-        at all: it is common in Pastebin-scraped text, and Lao Mein found it in
+        at all. It is common in Pastebin-scraped text, and Lao Mein found it in
         4,398 of 20,610 OpenWebText files.
         Distance from the centroid is a weak proxy for undertraining.
         <a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog, Lao Mein</a>

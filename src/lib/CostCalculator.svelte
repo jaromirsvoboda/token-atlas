@@ -42,9 +42,9 @@
   const anyEstimated = MODEL_PRICES.some((m) => m.estimated)
 
   function estimateTooltip(m: (typeof MODEL_PRICES)[number]) {
-    if (m.tokenizerLabel === 'unpublished') return 'GPT-6 tokenizer unpublished; o200k assumed.'
-    if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models; o200k proxy.'
-    if (m.provider === 'Google') return 'Google’s offline Gemma tokenizers do not cover this model; o200k proxy.'
+    if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. This count assumes o200k.'
+    if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models. This count uses o200k as a proxy.'
+    if (m.provider === 'Google') return 'Google’s offline Gemma tokenizers do not cover this model. This count uses o200k as a proxy.'
     return 'o200k proxy count.'
   }
 
@@ -135,7 +135,7 @@
           <tr data-testid={`row-${m.id}`}>
             <td title={cleanNote(m.note)}>
               {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
-              {#if m.priceChange}<small class="price-change">rises to {formatUsd(m.priceChange.inputPerM)} / {formatUsd(m.priceChange.outputPerM)} per 1M on {m.priceChange.from}</small>{/if}
+              {#if m.priceChange}<small class="price-change">rises to {formatUsd(m.priceChange.inputPerM)} / {formatUsd(m.priceChange.outputPerM)} per 1M tokens on {m.priceChange.from}</small>{/if}
               {#if m.legacy}<span class="badge" title={cleanNote(m.note)}>legacy</span>{/if}
               {#if m.estimated}<span
                   class="badge badge--est"
@@ -182,19 +182,19 @@
       on open Gemma tokenizers, but it covers only earlier Gemini models, none of
       the Gemini rows priced here. Both providers’ rows use o200k as a stand-in.
       Anthropic says Claude 4.7 and later use a newer tokenizer that produces
-      approximately 30 percent more tokens for the same text than earlier models.
-      GPT-6’s tokenizer is unpublished, so its rows also assume o200k. GPT-5
-      family, GPT-4o and GPT-3.5 Turbo text counts use their published tokenizers
-      exactly.
+      approximately 30% more tokens for the same text than earlier models.
+      GPT-6’s tokenizer is unpublished, so its rows also assume o200k. Text counts for the GPT-5
+      family, GPT-4o and GPT-3.5 Turbo use their published tokenizers and are
+      exact.
     </p>
   {/if}
 
   <p class="disclaimer muted" data-testid="price-disclaimer">
     {#if live}<span data-testid="live-prices-note"
-        >Rates in this table were refreshed when the page loaded, from the
+        >Rates in this table were refreshed when you reached this section, from the
         community-maintained LiteLLM cost registry ({Object.keys(live).length}
-        of {MODEL_PRICES.length} models matched); the dated snapshot below is
-        what you would see offline.<br /></span
+        of {MODEL_PRICES.length} models matched); the dated snapshot supplies
+        the rates shown offline.<br /></span
       >{/if}
     {PRICING_DISCLAIMER}
     <br />Sources: {PRICING_SOURCES}

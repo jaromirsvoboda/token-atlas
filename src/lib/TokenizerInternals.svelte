@@ -62,7 +62,7 @@
       <p class="enc-head">
         <span class="enc-name">cl100k_base</span>
         <span class="muted">GPT-3.5 / GPT-4</span>
-        <span class="token-count"><strong data-testid="count-cl100k">{clCount}</strong> tokens</span>
+        <span class="token-count"><strong data-testid="count-cl100k">{clCount}</strong> token{clCount === 1 ? '' : 's'}</span>
       </p>
       <div data-testid="split-cl100k">
         <TokenizedText {text} encoding="cl100k" inspector={false} onhover={(t) => (active = t)} />
@@ -72,7 +72,7 @@
       <p class="enc-head">
         <span class="enc-name">o200k_base</span>
         <span class="muted">GPT-4o / GPT-5</span>
-        <span class="token-count"><strong data-testid="count-o200k">{oCount}</strong> tokens</span>
+        <span class="token-count"><strong data-testid="count-o200k">{oCount}</strong> token{oCount === 1 ? '' : 's'}</span>
       </p>
       <div data-testid="split-o200k">
         <TokenizedText {text} encoding="o200k" inspector={false} onhover={(t) => (active = t)} />
@@ -86,9 +86,9 @@
     character the tokenizer has no token for (see §2).
   </p>
 
-  <h3>Both are byte-level BPE: same algorithm, two stages</h3>
+  <h3>Both use byte-level BPE in two stages</h3>
   <p>
-    Each tokenizer runs in two steps. First a hand-written
+    Each tokenizer runs in two steps. First, a handwritten
     <strong>pre-tokenization regex</strong> chops the text into chunks (words,
     digit groups, punctuation runs), and merges never cross those chunk
     boundaries. Then, inside each chunk, a <strong>byte-pair merge loop</strong>
@@ -97,21 +97,23 @@
     few special tokens, make up the vocabulary.
   </p>
 
-  <h3>Difference 1: the vocabulary, and where its budget was spent</h3>
+  <h3>Difference 1: where the vocabulary budget went</h3>
   <p data-testid="vocab-sizes">
     <code>cl100k_base</code> has <strong>{VOCAB.cl100k.toLocaleString()}</strong> tokens;
     <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong>, roughly double. What matters is
-    <em>where the extra ~100k slots went</em>: o200k learned whole tokens for
+    <em>where the extra ~100,000 slots went</em>: o200k learned whole tokens for
     Cyrillic words, more CJK characters and common emoji that cl100k never
     formed. The presumed cause is a more multilingual
-    training corpus (OpenAI hasn’t published comparative corpus stats; this is
+    training corpus (OpenAI hasn’t published comparative corpus statistics; this is
     inferred from the resulting vocabulary).
   </p>
   <p>
     Falling back to bytes shows up in the counts. <code>Спасибо</code> is one
-    o200k token and six cl100k tokens, and the CJK characters in the default
-    are whole tokens in o200k but byte fragments in cl100k. Emoji vary: 🙏 is a
-    single o200k token, while 🍓 still splits into two byte fragments. Plain
+    o200k token and six cl100k tokens, and 約 is one o200k token but two byte
+    fragments in cl100k. A whole-character token helps only when the text
+    matches it exactly: 🙏 alone is a single o200k token, but the default’s
+    ␣🙏, with its leading space, splits into two byte fragments, and 🍓 splits
+    into two even alone. Plain
     English barely differs, because both vocabularies cover Latin text
     densely.
   </p>
@@ -123,7 +125,7 @@
     <em>case</em> and Unicode letter category, which handles CamelCase and
     combining marks more cleanly. These changes mostly move chunk boundaries.
     The comparison above changes the vocabulary, the merge ranks and the regex
-    all at once, so it cannot weigh them exactly, but for non-Latin scripts it
+    all at once, so it cannot weigh their effects exactly, but for non-Latin scripts it
     is the missing vocabulary that produces the byte fragments.
   </p>
   <details>

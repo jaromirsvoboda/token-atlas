@@ -21,10 +21,10 @@
 
 <div class="rgx">
   <p>
-    Before a single merge happens, a hand-written regex splits the text into
+    Before a single merge happens, a handwritten regex splits the text into
     chunks: words, digit groups, punctuation runs, whitespace. BPE then works
-    <em>inside</em> each chunk and <strong>never merges across a boundary</strong>,
-    so every GPT tokenizer since GPT-2 depends on one. The three patterns
+    <em>inside</em> each chunk and <strong>never merges across a boundary</strong>.
+    Every GPT tokenizer since GPT-2 depends on such a regex. The three patterns
     differ, so the chunks do too:
   </p>
 
@@ -37,7 +37,7 @@
     <div class="row">
       <div class="row-head">
         <span class="enc">{e.label}</span>
-        <span class="muted">{chunksOf[e.id].length} chunks</span>
+        <span class="muted">{chunksOf[e.id].length} chunk{chunksOf[e.id].length === 1 ? '' : 's'}</span>
       </div>
       <div class="chunks" data-testid={`chunks-${e.id}`}>
         {#each chunksOf[e.id] as c, i (i)}
@@ -49,12 +49,12 @@
 
   <p class="note muted" data-testid="regex-note">
     Watch the long number split into groups of at most three digits under
-    cl100k and o200k (GPT-2 keeps the whole run), CamelCase break at the case
-    change under o200k, and a leading space stay glued to the word after it.
+    cl100k and o200k; GPT-2 keeps the whole run. Under o200k, CamelCase breaks
+    at the case change. A leading space stays glued to the word after it.
     The default spells <em>isn’t</em> with a curly apostrophe, which the
-    patterns treat as punctuation; type a straight one (<code>isn't</code>) to
-    see the contraction rule split off <code>'t</code>. Because merges never
-    cross these chunks, the boundaries cap how far text can be compressed.
+    patterns treat as punctuation; try a straight apostrophe (<code>isn't</code>) to
+    see the contraction rule split off <code>'t</code>. The boundaries cap how
+    far text can be compressed, because merges never cross them.
   </p>
 </div>
 

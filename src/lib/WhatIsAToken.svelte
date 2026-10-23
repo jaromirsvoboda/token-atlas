@@ -28,12 +28,12 @@
 <div class="what">
   <p>
     A token is a chunk of text the tokenizer learned when it was built, before
-    the model ever trained: neither a letter nor a word, but whatever its
-    training text repeated often enough to earn a slot. The same text can be
+    the model ever trained. It is not necessarily a letter or a word, but whatever
+    the tokenizer’s training text repeated often enough to earn a slot. The same text can be
     counted three ways: as <strong>characters</strong>, as UTF-8
-    <strong>bytes</strong>, and as <strong>tokens</strong>. For common text the
-    tokens are the shortest of the three. For rare characters they can
-    outnumber the characters, as they do in the default below. Type something
+    <strong>bytes</strong>, and as <strong>tokens</strong>. For common text, the
+    token count is the lowest of the three. For rare characters, tokens can
+    outnumber characters, as they do in the default example below. Type something
     and watch all three.
   </p>
 
@@ -58,7 +58,7 @@
   <p class="byte-floor muted" data-testid="byte-floor">
     The tokenizers on this page (GPT-2, GPT-4, GPT-4o and Llama 3) all start
     from the <strong>256 possible byte values</strong>, so any valid text can
-    be encoded and none of them needs an “unknown” token. A character that
+    be encoded, and none of them needs an “unknown” token. A character that
     never earned a token of its own is stored as UTF-8 byte fragments, drawn
     as hatched <span class="chip">◌</span> chips. In the default text, 🍓
     (4 bytes) becomes two such fragments, and the rare CJK character 𠜎

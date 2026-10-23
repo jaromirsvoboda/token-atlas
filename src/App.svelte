@@ -38,7 +38,7 @@
       height="56"
     />
     <h1>Token Atlas</h1>
-    <p class="subtitle">How language models cut your text into tokens, and what each cut costs you.</p>
+    <p class="subtitle">How language models cut your text into tokens and what each cut costs you.</p>
   </header>
 
   <article>
@@ -47,9 +47,9 @@
       <p class="lede">
         Every API bill and every context limit is counted in tokens, a unit
         most developers never see. Here is one. Models famously miscounted the
-        R’s in “strawberry”, partly because the word reaches them as a single
+        R’s in “strawberry,” partly because the word reaches them as a single
         token with no letters visible inside it. Today’s models usually get it
-        right, and how they work around it is part of the same story.
+        right, and how they work around this difficulty is part of the same story.
       </p>
       <StrawberryHook />
       <SpellItOut />
@@ -58,7 +58,7 @@
         million tokens, context windows are measured in tokens, and the same
         sentence can cost several times as many tokens in one language as in
         another. The sections below show where tokens come from and why counts
-        differ between tokenizers, then put prices on them (§8) and end with a
+        differ between tokenizers, then put prices on tokens (§8) and end with a
         field guide for the token bill (§10).
       </p>
     </section>
@@ -77,14 +77,14 @@
       <p class="lede">
         Nobody writes a vocabulary by hand. Byte-pair encoding starts from
         single characters (raw bytes, in real GPT tokenizers) and keeps fusing
-        the most frequent adjacent pair. Scrub through it as it builds a
+        the most frequent adjacent pair. Scrub through the merges as they build a
         vocabulary from scratch.
       </p>
       <Plate
         mode="hero"
         src={asset('imagery/amman-buchdrucker.webp')}
         alt="Sixteenth-century woodcut of a printer in his workshop selecting individual metal letters from a type case and assembling them on a composing stick."
-        caption="A compositor sets words from single pieces of metal type, but printers also cast some frequent letter pairs, such as fi and fl, as one piece (ligatures): a merge table in lead."
+        caption="A compositor sets words from single pieces of metal type. Printers also cast some frequent letter pairs, such as fi and fl, as one piece (ligatures). Think of it as a merge table in lead."
         credit="Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain."
         width={600}
         height={702}
@@ -111,8 +111,8 @@
       <h2>5 · Under the Hood: Why the Counts Differ</h2>
       <p class="lede">
         Two tokenizers from the same lab can split the same text very
-        differently. Most of the gap comes from the vocabulary, and from what
-        happens to characters it never learned.
+        differently. Most of the gap comes from their vocabularies and from what
+        happens to characters they never learned.
       </p>
       <TokenizerInternals />
       <details class="expedition" data-testid="regex-expedition">
@@ -126,8 +126,8 @@
       <h2>6 · Terra Incognita: Glitch Tokens</h2>
       <p class="lede">
         Every map has a ragged edge. A few tokens were learned by the tokenizer
-        but barely seen by the model, and there the model stumbles over its own
-        vocabulary.
+        but barely seen by the model, and the model stumbles over those entries
+        in its own vocabulary.
       </p>
       <Plate
         mode="hero"
@@ -151,7 +151,7 @@
       <Plate
         mode="hero"
         src={asset('imagery/berghaus-sprachen-1892.webp')}
-        alt="An 1892 thematic world map titled Die Sprachen der Erde bis um 1890, showing the global distribution of languages in coloured regions across an elliptical world projection, surrounded by eight inset maps of language-dense regions."
+        alt="An 1892 thematic world map titled Die Sprachen der Erde bis um 1890, showing the global distribution of languages in colored regions across an elliptical world projection, surrounded by eight inset maps of language-dense regions."
         caption="Die Sprachen der Erde bis um 1890. Georg Gerland’s language map, plate XIV of the ethnography section of Berghaus’ Physikalischer Atlas (1892), surveys the world’s languages on a single sheet. Note the lopsidedness: dense detail across Europe, sweeping unsegmented blocks for Africa and inner Asia. Today’s tokenizers show a similar unevenness, for a different reason: their training text is dominated by a few languages."
         credit="Polona / Biblioteka Jagiellońska. Public domain."
         width={1600}
@@ -163,10 +163,10 @@
     <section id="cost" data-testid="section-cost">
       <h2>8 · What It Costs You</h2>
       <p class="lede">
-        Tokens are the unit of the bill. Below, the same text priced across
-        current models, output included: the price per token alone varies
-        100-fold between the cheapest and the dearest, far more than the token
-        counts do. Then what a real request contains, and the two levers that
+        Tokens are the unit of the bill. Below, the same text is priced across
+        current models, output included. The price per token alone varies
+        100-fold between the cheapest and the most expensive models, far more than
+        the token counts do. Then see what a real request contains and the two levers that
         cut the bill most.
       </p>
       <CostCalculator />

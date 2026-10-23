@@ -33,7 +33,7 @@ export interface GlitchToken {
 }
 
 export const GLITCH_SOURCE =
-  'Rumbelow & Watkins, “SolidGoldMagikarp (plus, prompt generation)”, LessWrong, 2023'
+  'Rumbelow & Watkins, “SolidGoldMagikarp (plus, prompt generation),” LessWrong, 2023'
 export const GLITCH_SOURCE_URL =
   'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation'
 
@@ -42,8 +42,8 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     string: ' SolidGoldMagikarp',
     display: 'SolidGoldMagikarp',
     gpt2Id: 43453,
-    origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, so heavily-repeated usernames earned their own token.',
-    failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”; other glitch tokens drew evasions, hallucinated substitutes, even insults.',
+    origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, so heavily repeated usernames earned their own tokens.',
+    failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”; other glitch tokens drew evasions, hallucinated substitutes and even insults.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
     monsterSrc: asset('imagery/cm-flyfish.jpg'),
     monsterCaption: 'Flying fish',
@@ -53,7 +53,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'petertodd',
     gpt2Id: 37444,
     origin: 'The handle of Bitcoin developer Peter Todd (his GitHub and Reddit name); completions involving it drift toward crypto, Bitcoin and online controversy.',
-    failure: 'Prompts around it produced an outpouring of negativity (“antagonist”, “tyrant”, “despot”) and a famous petertodd/Leilan “good-vs-evil” duality.',
+    failure: 'Prompts around it produced an outpouring of negativity (“antagonist,” “tyrant,” “despot”) and a famous petertodd/Leilan “good-vs-evil” duality.',
     source: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
     monsterSrc: asset('imagery/cm-leviathan.jpg'),
     monsterCaption: 'Leviathan',
@@ -73,7 +73,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'davidjl',
     gpt2Id: 23282,
     survivesCl100k: 99944,
-    origin: 'Reddit user davidjl123, one of the most prolific r/counting members; the tokenizer truncated the handle to davidjl.',
+    origin: 'Reddit user davidjl123, one of the most prolific r/counting members; GPT-2’s pre-tokenizer splits letters from digits, so only the davidjl part could become a token.',
     failure: 'Asked to repeat it, ChatGPT on GPT-4 answered with an unrelated string (one user got “ださい”).',
     source: 'https://news.ycombinator.com/item?id=36242914',
     monsterSrc: asset('imagery/cm-swordfish.jpg'),
@@ -84,7 +84,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'rawdownloadcloneembedreportprint',
     gpt2Id: 30906,
     origin: 'A Pastebin UI artifact: the run-together action-button labels (raw / download / clone / embed / report / print) scraped repeatedly as one undelimited string.',
-    failure: 'Famous more for its look than its behaviour: GPT-3 mostly repeated it with a predictable truncation, and it is common in Pastebin-scraped text, so it may not be undertrained at all.',
+    failure: 'Better known for its appearance than its behavior. GPT-3 mostly repeated it with a predictable truncation, and it is common in Pastebin-scraped text, so it may not be undertrained at all.',
     source: 'https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear',
     monsterSrc: asset('imagery/carta-marina-serpent.jpeg'),
     monsterCaption: 'Sea serpent',

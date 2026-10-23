@@ -56,7 +56,7 @@
       role="option"
       aria-selected={inspected === i}
       tabindex={i === focusIndex ? 0 : -1}
-      aria-label={`token ${token.id}: ${token.text === '' ? 'partial byte' : token.text}`}
+      aria-label={`Token ${token.id}: ${token.text === '' ? 'partial UTF-8 byte sequence' : token.text}`}
       onkeydown={(event) => moveFocus(event, i)}
       onclick={() => togglePin(i)}
       onmouseenter={() => setHovered(i)}

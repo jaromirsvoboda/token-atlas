@@ -12,7 +12,7 @@
   const TIMELINE: Milestone[] = [
     {
       year: '1994',
-      title: 'BPE, as data compression',
+      title: 'BPE as data compression',
       what: 'Byte-pair encoding is invented to compress text by repeatedly fusing the most frequent adjacent pair, decades before anyone applies it to language models.',
       cite: 'Gage, The C Users Journal',
       url: 'https://en.wikipedia.org/wiki/Byte_pair_encoding',
@@ -20,28 +20,28 @@
     {
       year: '2016',
       title: 'BPE repurposed for translation',
-      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies for neural machine translation, solving its rare-word problem, and BPE becomes the most widely used subword method. (Google’s WordPiece, built for voice search in 2012, came earlier.)',
+      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies for neural machine translation, solving its rare-word problem. BPE becomes the most widely used subword method. (Google’s WordPiece, built for voice search in 2012, came earlier.)',
       cite: 'Sennrich et al., ACL 2016 · arXiv:1508.07909',
       url: 'https://arxiv.org/abs/1508.07909',
     },
     {
       year: '2018',
       title: 'Unigram LM + SentencePiece',
-      what: 'Kudo’s Unigram model scores whole segmentations probabilistically (and enables subword regularization); SentencePiece trains directly from raw text with no pre-tokenization, in Unigram or BPE mode. T5 uses it in Unigram mode, the Llama 1/2 line in BPE mode.',
+      what: 'Kudo’s Unigram model scores whole segmentations probabilistically (and enables subword regularization); SentencePiece trains directly from raw text with no pre-tokenization, in Unigram or BPE mode. T5 uses SentencePiece in Unigram mode; the Llama 1/2 line uses it in BPE mode.',
       cite: 'Kudo 2018 (arXiv:1804.10959); Kudo & Richardson 2018 (arXiv:1808.06226); T5 Unigram: google-t5/t5-small spiece.model (model_type UNIGRAM)',
       url: 'https://arxiv.org/abs/1804.10959',
     },
     {
       year: '2019',
       title: 'Byte-level BPE in GPT-2',
-      what: 'GPT-2 runs BPE over the 256 raw bytes instead of characters, guaranteeing every possible string is encodable: no more [UNK]. The template for cl100k, o200k and Llama 3.',
+      what: 'GPT-2 runs BPE over the 256 raw bytes instead of characters, so every possible string is encodable without [UNK]. This becomes the template for cl100k, o200k and Llama 3.',
       cite: 'Radford et al., OpenAI',
       url: 'https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf',
     },
     {
       year: '2021',
       title: 'Tokenizer-free models',
-      what: 'CANINE and ByT5 drop the vocabulary entirely and operate on characters / bytes, language-agnostic but at the cost of much longer sequences.',
+      what: 'CANINE and ByT5 drop the vocabulary entirely and operate on characters or bytes. This makes them language-agnostic at the cost of much longer sequences.',
       cite: 'ByT5 (arXiv:2105.13626); CANINE (arXiv:2103.06874)',
       url: 'https://arxiv.org/abs/2105.13626',
     },
@@ -54,7 +54,7 @@
     },
     {
       year: '2024',
-      title: 'o200k, and the Byte Latent Transformer',
+      title: 'o200k and the Byte Latent Transformer',
       what: 'GPT-4o ships o200k (~200k vocab, far better at non-English). The same year, Meta’s BLT learns to group bytes into dynamic “patches” by entropy, matching Llama 3’s quality at equal training compute while using up to 50% fewer FLOPs at inference, with no fixed tokenizer.',
       cite: 'BLT, Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',

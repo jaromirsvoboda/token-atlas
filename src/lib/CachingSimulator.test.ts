@@ -38,7 +38,7 @@ describe('CachingSimulator (§8 companion)', () => {
     const allText = container.textContent ?? ''
     expect(allText).toContain('0.1 times input')
     expect(allText).toContain('0.05 times')
-    expect(getByTestId('cache-note')).toHaveTextContent('each later miss, from an expired entry or a changed prefix, writes it again')
+    expect(getByTestId('cache-note')).toHaveTextContent('Each later miss, caused by an expired entry or a changed prefix, writes it again')
     expect(allText).toMatch(/exact token sequence/i)
   })
 

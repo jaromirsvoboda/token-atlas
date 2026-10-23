@@ -51,17 +51,17 @@
 <div class="vocab">
   <p>
     Why not make the vocabulary enormous? A bigger vocabulary
-    <strong>compresses</strong> text into fewer tokens, which is cheaper to send
-    and fits more into the context window. But every token needs its own row in
+    <strong>compresses</strong> text into fewer tokens, making it cheaper to send
+    and leaving more room in the context window. But every token needs its own row in
     the model’s input embedding matrix (<code>vocab × d_model</code>) and its own
     score in the output layer, so a bigger vocabulary also
     <strong>inflates the model</strong>. The table measures compression as
-    <em>fertility</em>: tokens per word, lower is better.
+    <em>fertility</em>, or tokens per word. Lower is better.
   </p>
 
   <div class="controls">
     <div class="samples">
-      sample:
+      Sample:
       {#each Object.keys(SAMPLES) as k (k)}
         <button type="button" class:active={sampleKey === k} aria-pressed={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
       {/each}
@@ -81,14 +81,14 @@
 
   <table class="grid">
     <thead>
-      <tr><th scope="col">Tokenizer</th><th scope="col">Vocab</th><th scope="col">Fertility (tok/word)</th><th scope="col">Vocabulary matrices</th></tr>
+      <tr><th scope="col">Tokenizer</th><th scope="col">Vocabulary</th><th scope="col">Fertility</th><th scope="col">Vocabulary matrices</th></tr>
     </thead>
     <tbody>
       {#each MODELS as m (m.id)}
         <tr data-testid={`vrow-${m.id}`} data-fertility={fertility[m.id] ?? 0}>
           <th scope="row">{m.label}</th>
           <td>{m.vocab.toLocaleString()}</td>
-          <td>{(fertility[m.id] ?? 0).toFixed(2)} <span class="muted">tok/word</span></td>
+          <td>{(fertility[m.id] ?? 0).toFixed(2)} <span class="muted">tokens/word</span></td>
           <td data-testid={`params-${m.id}`}>{fmtParams(params(m.vocab))}</td>
         </tr>
       {/each}
@@ -98,10 +98,10 @@
   <p class="note muted">
     The last column counts the input and output matrices separately
     (2 × vocab × d_model) at the d_model you choose. Models that tie the two,
-    such as GPT-2, store one matrix and half the parameters.
+    such as GPT-2, store one matrix with half as many parameters.
   </p>
   <p data-testid="vocab-note">
-    On these two samples the four tokenizers produce different counts.
+    For these two samples, the four tokenizers produce different counts.
     Vocabulary size is one reason, but their training data and pre-tokenizers
     differ too, so the table cannot isolate the effect of size alone. Tao et
     al. (NeurIPS 2024, arXiv:2407.13623) fit a scaling law for vocabulary size
@@ -109,8 +109,8 @@
     seven times the 32K it shipped with (one paper’s prediction, not yet
     consensus). The catch at the top end is training signal: the rarer a token,
     the fewer examples the model sees, and some embeddings end up
-    undertrained. That is the leading explanation for the glitch tokens of §6,
-    next.
+    undertrained. That is the leading explanation for the glitch tokens in
+    the next section (§6).
   </p>
 </div>
 

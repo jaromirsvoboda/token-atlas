@@ -46,14 +46,14 @@
 <div class="spell">
   <p>
     So is <strong>strawberry</strong> one token or several? It depends on its
-    neighbours. With a leading space it is the single token #73700; in quotes
+    neighbors. With a leading space, it is the single token #73700; in quotes
     it splits into subwords; after a comma it splits differently again. Spelled
-    out with spaces, every letter finally gets a token of its own. Each line
-    is tokenized separately, and you can edit any of them:
+    out with spaces, every letter finally gets a token of its own. Edit any
+    line; each is tokenized separately.
   </p>
 
   <label class="field">
-    <span class="field-label">phrase (one version per line):</span>
+    <span class="field-label">Phrase (one version per line):</span>
     <textarea
       data-testid="spell-word"
       rows="4"
@@ -72,7 +72,7 @@
   </div>
 
   <p data-testid="spell-note">
-    The last line shows that the letters are recoverable: once each one is a
+    The last line shows that the letters are recoverable. Once each one is a
     token, counting them is easy. Tokenization is not the only obstacle,
     though. Knowledge of how words are spelled emerges late in training, and
     counting is hard for these models in its own right (arXiv:2505.14172,

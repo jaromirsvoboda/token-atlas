@@ -8,7 +8,7 @@
 
   const ALGOS: { id: Algo; label: string; how: string }[] = [
     { id: 'bpe', label: 'BPE', how: 'replays a ranked merge list' },
-    { id: 'wordpiece', label: 'WordPiece', how: 'greedy longest-match (## = continuation)' },
+    { id: 'wordpiece', label: 'WordPiece', how: 'greedy longest match (## = continuation)' },
     { id: 'unigram', label: 'Unigram', how: 'Viterbi over piece probabilities' },
   ]
 
@@ -63,7 +63,7 @@
   </div>
 
   <p class="note muted" data-testid="four-note">
-    GPT-style tokenizers add one twist: they run BPE over raw <em>bytes</em>
+    GPT-style tokenizers add one twist. They run BPE over raw <em>bytes</em>
     rather than characters, which is why they never need an “unknown” token.
     Every split above matches the output of Hugging Face’s own tokenizers
     library trained on the same text.
