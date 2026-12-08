@@ -8,12 +8,14 @@ import {
   PRICE_SPREAD,
   PRICING_VERIFIED,
   PRICING_SOURCES,
+  PRICING_DISCLAIMER,
   effectivePrice,
   priceSpread,
   pricesOn,
   todayIso,
   type ModelPrice,
 } from './pricing'
+import { freshnessNote } from './livePricing'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
@@ -26,9 +28,13 @@ describe('MODEL_PRICES dataset', () => {
 
   // Regression guard: a 2026-06 edit bumped PRICING_VERIFIED without touching
   // PRICING_SOURCES, leaving the file claiming two different verification
-  // dates at once. The sources line must carry the same date.
-  it('PRICING_SOURCES carries the same verification date', () => {
-    expect(PRICING_SOURCES).toContain(`Verified ${PRICING_VERIFIED}`)
+  // dates at once. Since pass 11 (re-grade P2) the date is stated once, in the
+  // freshness line, so neither the sources line nor the disclaimer may carry
+  // a date of its own to disagree with it.
+  it('states the verification date only in the freshness line', () => {
+    expect(PRICING_SOURCES).not.toMatch(/\d{4}-\d{2}-\d{2}/)
+    expect(PRICING_DISCLAIMER).not.toMatch(/\d{4}-\d{2}-\d{2}/)
+    expect(freshnessNote(null, 17, PRICING_VERIFIED)).toContain(PRICING_VERIFIED)
   })
 
   it('spans the three providers people ask about', () => {
@@ -172,8 +178,10 @@ describe('MODEL_PRICES dataset', () => {
   it('the §8 lede reads the price spread from the data', () => {
     const app = readFileSync(join(HERE, '../../App.svelte'), 'utf8')
     const section = app.slice(app.indexOf('id="cost"'), app.indexOf('id="frontier"'))
-    expect(section).toContain('{PRICE_SPREAD}-fold')
-    expect(section).not.toMatch(/\d+-fold/)
+    // Pass 11 wave 3: multipliers in prose are written "N times", never "-fold".
+    expect(section.replace(/\s+/g, ' ')).toContain('{PRICE_SPREAD} times as much')
+    expect(section).not.toMatch(/-fold/)
+    expect(section).not.toMatch(/\d+ times as much per input token/)
     const rates = MODEL_PRICES.map((m) => m.inputPerM)
     expect(PRICE_SPREAD).toBe(Math.round(Math.max(...rates) / Math.min(...rates)))
     // 2026-12-08 lineup: $8 (Fable 5.2, GPT-6.2 Astra) over $0.10 (Haiku 5.5, GPT-6 Luna).

@@ -54,18 +54,26 @@
   const notedRows = groups.flatMap((g) => g.models).filter((m) => m.note)
   const noteNumber = new Map(notedRows.map((m, i) => [m.id, i + 1]))
 
-  // Output costs this many times input, cheapest to dearest ratio, at the
-  // rates on screen (live when the refresh loaded).
+  // Output costs this many times input, lowest to highest ratio, at the rates
+  // on screen (live when the refresh loaded). One decimal where the ratio is
+  // not whole, so the range contains every row (facts-delta P3-2: 8.33 was
+  // rounded down to 8).
   const outputRatio = $derived.by(() => {
     const ratios = rows.map(priced).map((m) => m.outputPerM / m.inputPerM)
-    return { low: Math.round(Math.min(...ratios)), high: Math.round(Math.max(...ratios)) }
+    const lo = Math.min(...ratios)
+    const hi = Math.max(...ratios)
+    return { low: ratioText(lo), high: ratioText(hi), lowPrompt: Math.round(lo * 10) * 100, highPrompt: Math.round(hi * 10) * 100 }
   })
+  function ratioText(r: number) {
+    const tenth = Math.round(r * 10) / 10
+    return Number.isInteger(tenth) ? String(tenth) : tenth.toFixed(1)
+  }
 
   function estimateTooltip(m: ModelPrice) {
-    if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. This count assumes o200k.'
-    if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models. This count uses o200k as a proxy.'
-    if (m.provider === 'Google') return 'Google’s offline Gemma tokenizers do not cover this model. This count uses o200k as a proxy.'
-    return 'o200k proxy count.'
+    if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. We count with o200k as a stand-in.'
+    if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models. We count with o200k as a stand-in.'
+    if (m.provider === 'Google') return 'Google’s offline Gemma tokenizers do not cover this model. We count with o200k as a stand-in.'
+    return 'Counted with o200k as a stand-in.'
   }
 
   // Pricing row notes can contain an em dash; the page's house style has none.
@@ -209,20 +217,22 @@
 
   <p class="takeaway" data-testid="cost-takeaway">
     Every model here charges {outputRatio.low} to {outputRatio.high} times as
-    much for an output token as for an input token, and reasoning models bill
-    their thinking as output, so a long reply can cost more than a long prompt.
-    All three providers also sell a Batch API at half the standard rate, for
-    requests that can wait for an asynchronous answer.
+    much for an output token as for an input token. A 1,000-token reply costs
+    as much as {outputRatio.lowPrompt.toLocaleString('en-US')} to
+    {outputRatio.highPrompt.toLocaleString('en-US')} tokens of prompt, and a
+    reasoning model’s thinking is billed as part of the reply. All three providers
+    also sell a Batch API at half the standard rate, for requests that can
+    wait for an asynchronous answer.
   </p>
 
   {#if anyEstimated}
     <p class="estimate-note cartouche" data-testid="estimate-note">
-      <strong>≈ estimated.</strong> How to count exactly, under the request
-      ledger, gives each provider’s route to the real number. Here, counts for
-      the GPT-5 family, GPT-4o and GPT-3.5 Turbo come from their published
-      tokenizers and are exact. No published tokenizer covers the Claude, Gemini
-      or GPT-6 models, so their rows count with o200k as a stand-in, with no
-      correction applied.
+      <strong>≈ estimated.</strong> Counts for the GPT-5 family, GPT-4o and
+      GPT-3.5 Turbo come from their published tokenizers and are exact. No
+      published tokenizer covers the Claude, Gemini or GPT-6 models. For those
+      rows we count with o200k as a stand-in and apply no correction. The
+      reference panel at the end of this section gives each provider’s route
+      to the real number.
     </p>
   {/if}
 

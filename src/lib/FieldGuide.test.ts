@@ -52,7 +52,14 @@ describe('FieldGuide (§10)', () => {
     const rates = MODEL_PRICES.map((m) => m.inputPerM)
     const spread = Math.round(Math.max(...rates) / Math.min(...rates))
     const { getByTestId } = render(FieldGuide)
-    expect(getByTestId('rule-2').textContent).toContain(`span ${spread}×`)
+    // Prose multipliers are "N times" (pass 11 wave 3); × is for tables and read-outs.
+    expect(getByTestId('rule-2').textContent).toContain(`costs ${spread} times as much as the cheapest`)
+  })
+
+  // Re-grade P3: the references rendered as "§2,§8" with no visible space.
+  it('separates a rule’s section references with a comma and a space', () => {
+    const { getByTestId } = render(FieldGuide)
+    expect(getByTestId('rule-0').querySelector('.ref')?.textContent).toBe('§2, §8')
   })
 
   it('every rule carries a section cross-reference', () => {

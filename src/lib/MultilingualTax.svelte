@@ -199,13 +199,13 @@
   {/if}
 
   <p data-testid="tax-studies">
-    One passage is a small sample, and other texts give other ratios. Larger
-    studies point the same way: languages that need more tokens per word cost
-    more to process, take longer and fit less into a context window (Petrov
-    2023, arXiv:2305.15425), and their speakers tend to pay more for poorer
-    results (Ahia 2023, arXiv:2305.13707; Lundin 2025, arXiv:2509.05486).
-    Newer tokenizers narrow the gap, but it is likely to persist while
-    tokenizer training text is dominated by a few languages.
+    One passage is a small sample, but larger studies point the same way:
+    languages that need more tokens per word cost more to process, take
+    longer and fit less into a context window (Petrov 2023, arXiv:2305.15425),
+    and their speakers tend to pay more for poorer results (Ahia 2023,
+    arXiv:2305.13707; Lundin 2025, arXiv:2509.05486). Newer tokenizers narrow
+    the gap, as the three Hindi figures above show. It is likely to last as
+    long as the imbalance in tokenizer training text does.
   </p>
 
   <p data-testid="tax-nfc">

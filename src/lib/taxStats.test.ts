@@ -88,6 +88,14 @@ describe('figures quoted in the §7 prose', () => {
     expect(await ratio('am', 'o200k')).toBe('6.2')
   })
 
+  // The §8 lede (App.svelte) hands off from §7 with "Amharic, the most
+  // expensive language in §7" on GPT-4o's tokenizer.
+  it('Amharic is the most expensive language on GPT-4o', async () => {
+    const others = (await allStats('o200k')).filter((s) => s.code !== 'en')
+    const top = others.reduce((a, b) => (b.ratioVsEnglish > a.ratioVsEnglish ? b : a))
+    expect(top.name).toBe('Amharic')
+  })
+
   it('Hindi: 9.0 on GPT-2, 5.5 on GPT-4, 1.6 on GPT-4o', async () => {
     expect(await ratio('hi', 'gpt2')).toBe('9.0')
     expect(await ratio('hi', 'cl100k')).toBe('5.5')

@@ -40,7 +40,7 @@
     <p class="muted lede-credit">
       Every image on this page is in the public domain or released under CC0.
       Each entry quotes the license text of its source page word for word, with
-      any skipped sentence marked “…”, so you can check the licensing without
+      any skipped sentence marked “…”, and you can check the licensing without
       leaving the essay.
     </p>
     <ol>

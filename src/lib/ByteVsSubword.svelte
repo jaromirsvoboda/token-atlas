@@ -85,15 +85,15 @@
     This text has
     <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)}×`}</strong>
     as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
-    pay for every one of those extra positions. BLT and H-Net (2024 and 2025
-    in the timeline) group bytes into patches before their expensive layers
-    run.
+    pay for every one of those extra positions. MEGABYTE, BLT and H-Net (2023
+    to 2025 in the timeline) group bytes into patches or learned chunks before
+    their expensive layers run.
   </p>
 
   <p data-testid="bvs-note">
-    That multiplier is one reason frontier models still tokenize, since the
-    architectures that avoid paying for every byte date only from 2024 and
-    2025. The other reason is everything built around the models: prices,
+    That multiplier is one reason frontier models still tokenize, and the
+    architectures that avoid paying for every byte are only a few years old.
+    The other reason is everything built around the models: prices,
     context limits and prompt caches are all counted in tokens.
   </p>
 </div>

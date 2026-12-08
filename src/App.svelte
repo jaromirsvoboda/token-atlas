@@ -14,6 +14,7 @@
   import RequestLedger from './lib/RequestLedger.svelte'
   import StructuredTax from './lib/StructuredTax.svelte'
   import CachingSimulator from './lib/CachingSimulator.svelte'
+  import CostReference from './lib/CostReference.svelte'
   import { PRICE_SPREAD } from './lib/data/pricing'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
@@ -52,7 +53,7 @@
       height="56"
     />
     <h1>Token Atlas</h1>
-    <p class="subtitle">How language models cut your text into tokens and what each cut costs you.</p>
+    <p class="subtitle">How language models cut your text into tokens and what each token costs you.</p>
     <p class="byline" data-testid="byline">
       By Jaromír Svoboda and Claude · <time datetime="2026-12">December 2026</time>
     </p>
@@ -74,10 +75,11 @@
       <p data-testid="bridge">
         How many tokens a text becomes depends on the tokenizer and on the
         language. The same sentence can take several times as many tokens in
-        one language as in another, and every extra one takes room in the
-        context window and is billed at a price quoted per million. The next
-        sections show where tokens come from and why tokenizers disagree. If
-        you came for the bill, §8 has the prices and §10 the rules.
+        one language as in another, and every extra token takes room in the
+        context window and adds to the bill. §2 to §7 explain where those
+        differences come from. If you came only for the bill,
+        <a href="#cost">§8</a> has the prices and
+        <a href="#field-guide">§10</a> the rules.
       </p>
     </section>
 
@@ -124,11 +126,12 @@
     <section id="comparison" data-testid="section-comparison">
       <h2>4 · The same text, four mapmakers</h2>
       <p class="lede">
-        GPT-2, GPT-4, GPT-4o and Llama 3 come with four different vocabularies,
-        and each cuts the same text its own way. The presets show where they
-        part ways most: text outside English, emoji sequences, and code, where
-        GPT-2, the oldest of the four, needs almost twice as many tokens as the
-        others for the Python preset.
+        GPT-2, GPT-4, GPT-4o and Llama 3 each learned a vocabulary of their
+        own and cut the same text differently. The presets show where
+        they part ways most: text outside English, emoji sequences and code.
+        GPT-2, the oldest of the four, needs 2.3 times as many tokens as GPT-4o
+        for the default text in three languages, and almost twice as many as
+        the others for the Python preset.
       </p>
       <TokenizerComparison />
       <NumberTokens />
@@ -156,15 +159,15 @@
         Until a February 2023 patch, ChatGPT asked to repeat “TheNitromeFan”
         answered “182”. Strings like this one are glitch tokens: entries in a
         model’s own vocabulary that the model mishandles. We tested a published
-        observation, that glitch tokens sit near the center of the model’s
-        embedding space, and on GPT-2 small it holds for two of the seven
-        specimens below.
+        observation, that many glitch tokens sit near the center of a model’s
+        embedding space. On GPT-2 small it holds for two of the seven specimens
+        below.
       </p>
       <Plate
         mode="hero"
         src={asset('imagery/lenox-dragons.webp')}
         alt="Detail of the Hunt-Lenox Globe (c. 1510) showing the inscription HC SVNT DRACONES (“here be dragons”) along the eastern coast of Asia."
-        caption="The Hunt-Lenox Globe (c. 1510), the only historical map generally accepted to bear the literal inscription HC SVNT DRACONES at the edge of the known world."
+        caption="The Hunt-Lenox Globe (c. 1510). Of the early maps and globes generally accepted as authentic, it is the only one inscribed HC SVNT DRACONES, here on the eastern coast of Asia."
         credit="NYPL Rare Book Division. CC0."
         width={365}
         height={253}
@@ -197,28 +200,27 @@
     <section id="cost" data-testid="section-cost">
       <h2>8 · What it costs you</h2>
       <p class="lede">
-        Here one message, with a reply, is priced on current models from OpenAI,
-        Anthropic and Google, and on a few older ones kept for comparison. After
-        the table come what a real request contains and how compact formatting
-        and prompt caching cut the bill without a change of model. Across the
-        table, the price of a token varies {PRICE_SPREAD}-fold between the
-        cheapest model and the dearest, far more than token counts vary: the
-        model sets what each token costs, while the tokenizer and your language
-        set how many you send.
+        Amharic, the most expensive language in §7, needs 6.2 times as many
+        GPT-4o tokens as English. Between models, the price of a token varies
+        far more. The table below prices one message, with a
+        reply, on current models from OpenAI, Anthropic and Google and on a few
+        older ones kept for comparison. The most expensive of them charges
+        {PRICE_SPREAD} times as much per input token as the cheapest.
       </p>
       <CostCalculator />
       <RequestLedger />
       <StructuredTax />
       <CachingSimulator />
+      <CostReference />
     </section>
 
     <section id="frontier" data-testid="section-frontier">
       <h2>9 · Is tokenization on its way out?</h2>
       <p class="lede">
         Not yet: every model priced in §8 still bills by the token. Research
-        models have read raw bytes with no tokenizer since 2021, and the
-        newest, such as H-Net, learn for themselves where to split the bytes
-        into chunks.
+        models have read raw bytes with no tokenizer since 2015 (Gillick et
+        al., arXiv:1512.00103), and the newest, such as H-Net, learn for
+        themselves where to split the bytes into chunks.
       </p>
       <FrontierTimeline />
       <ByteVsSubword />

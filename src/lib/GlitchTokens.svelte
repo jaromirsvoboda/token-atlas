@@ -78,12 +78,15 @@
   <p class="footnote">
     These IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. GPT-4’s
     cl100k splits all of them except <code>␣davidjl</code> (still one cl100k
-    token, ID 99944), and o200k, the tokenizer of GPT-4o and the GPT-5 family,
-    splits all seven. Newer models have undertrained tokens of their own: Land
-    &amp; Bartolo find them in a diverse set of models. Newer vocabularies have
-    other oddities too. Some o200k tokens fail a decode-then-encode round trip
-    yet can still be produced in context: <code>\n//</code> encodes as [198,
-    393] on its own, but as token 3914 after <code>~</code>. Gallery after
+    token, ID 99944), and o200k splits all seven. The problem outlived these
+    seven. Land &amp; Bartolo find undertrained tokens in a diverse set of
+    newer models. o200k has an oddity of a different kind. Some of its tokens
+    fail a decode-then-encode round trip yet can still be produced in context:
+    <code>\n//</code> encodes as [198, 393] on its own, but as token 3914
+    after <code>~</code>.
+  </p>
+  <p class="footnote muted">
+    Specimen catalog after
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}<span class="sr-only"> (opens in a new tab)</span></a>.
   </p>
 </div>

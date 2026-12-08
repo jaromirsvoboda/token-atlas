@@ -115,8 +115,8 @@
   <Announce text={spoken} />
   {#if summary}<p class="summary" data-testid="compare-summary">{summary}</p>{/if}
   <p class="legend muted">
-    Where a column seems to drop letters, the missing character was cut into
-    byte fragments, the hatched <span class="chip-demo">◌</span> chips from §2,
+    A column that seems to drop letters has cut a character into byte
+    fragments, the hatched <span class="chip-demo">◌</span> chips from §2,
     which have no letter to show.
   </p>
 </div>

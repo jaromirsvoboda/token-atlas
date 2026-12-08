@@ -22,8 +22,8 @@
 <div class="rgx">
   <p>
     Here is that first stage on its own. Every GPT tokenizer since GPT-2
-    depends on such a regex, and the three patterns differ, so the chunks do
-    too.
+    starts with such a regex, and the three below put chunk boundaries in
+    different places.
   </p>
 
   <label class="field">
@@ -50,10 +50,11 @@
     digits, while GPT-2 keeps the whole run. Under o200k, CamelCase breaks at
     the case change. A leading space stays glued to the word after it. The
     default spells <em>isn’t</em> with a curly apostrophe, which the patterns
-    treat as punctuation; with a straight apostrophe (<code>isn't</code>) the
-    contraction rule splits off <code>'t</code>. Since no merge crosses a chunk
-    boundary, each chunk becomes at least one token, and no tokenizer can cut
-    this text into fewer tokens than its row shows chunks.
+    treat as punctuation. With a straight apostrophe (<code>isn't</code>),
+    GPT-2 and cl100k split off <code>'t</code>, while o200k keeps the
+    contraction in one chunk. No merge crosses a chunk boundary and each chunk
+    becomes at least one token, which is why no tokenizer can cut this text
+    into fewer tokens than its row shows chunks.
   </p>
 </div>
 

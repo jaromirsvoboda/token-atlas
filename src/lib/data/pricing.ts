@@ -63,13 +63,14 @@ export interface ModelPrice {
 
 export const PRICING_VERIFIED = '2026-12-08'
 
-// The verification date is shown by the freshness line (livePricing.ts
-// `freshnessNote`), so the disclaimer does not repeat it.
+// The verification date and "each provider’s pricing page" are in the
+// freshness line (livePricing.ts `freshnessNote`), which renders just before
+// this; neither the disclaimer nor PRICING_SOURCES repeats them.
 export const PRICING_DISCLAIMER =
-  `Prices are in USD per 1M tokens, standard tier. Providers change rates and retire models often; check each provider's pricing page before you budget.`
+  `Prices are in USD per 1M tokens, standard tier. Providers change rates and retire models often, so check again before you budget.`
 
 export const PRICING_SOURCES =
-  'OpenAI (developers.openai.com/api/docs/pricing, deprecations page, tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing, models overview), Google (ai.google.dev/gemini-api/docs/pricing, deprecations page); cross-checked against the LiteLLM cost map and the OpenRouter models API. Verified 2026-12-08.'
+  'OpenAI (developers.openai.com/api/docs/pricing, deprecations page, tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing, models overview), Google (aistudio.google.com/docs/pricing, deprecations page); cross-checked against the LiteLLM cost map and the OpenRouter models API.'
 
 // Grouped by provider; within a provider, flagship first then cheaper/older
 // tiers. `tokenizerLabel` is the model's REAL tokenizer: the count column
@@ -77,12 +78,12 @@ export const PRICING_SOURCES =
 // (GPT-3.5's cl100k_base, Claude Sonnet 4.6's pre-4.7 tokenizer).
 export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
   // OpenAI: GPT-5 family and GPT-4o exact (o200k_base), GPT-6 estimated
-  { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 8, outputPerM: 40, cachedInputPerM: 0.4, cacheWritePerM: 10, estimated: true, note: 'OpenAI’s flagship as of 2026-12-08. OpenAI has not published GPT-6’s tokenizer; this row assumes o200k. Short-context (≤272K) rate; longer prompts cost $16 / $60.' },
-  { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, cacheWritePerM: 2.5, estimated: true, note: 'OpenAI has not published GPT-6’s tokenizer; this row assumes o200k. Short-context (≤272K) rate; longer prompts cost $4 / $15.' },
-  { id: 'gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 0.1, outputPerM: 0.5, cachedInputPerM: 0.01, cacheWritePerM: 0.125, estimated: true, note: 'OpenAI has not published GPT-6’s tokenizer; this row assumes o200k. Short-context (≤272K) rate; longer prompts cost $0.20 / $0.75.' },
+  { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 8, outputPerM: 40, cachedInputPerM: 0.4, cacheWritePerM: 10, estimated: true, note: 'OpenAI’s flagship as of 2026-12-08. OpenAI has not published GPT-6’s tokenizer; we count with o200k as a stand-in. Short-context (≤272K) rate; longer prompts cost $16 / $60.' },
+  { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, cacheWritePerM: 2.5, estimated: true, note: 'OpenAI has not published GPT-6’s tokenizer; we count with o200k as a stand-in. Short-context (≤272K) rate; longer prompts cost $4 / $15.' },
+  { id: 'gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 0.1, outputPerM: 0.5, cachedInputPerM: 0.01, cacheWritePerM: 0.125, estimated: true, note: 'OpenAI has not published GPT-6’s tokenizer; we count with o200k as a stand-in. Short-context (≤272K) rate; longer prompts cost $0.20 / $0.75.' },
   { id: 'gpt-5.5', name: 'GPT-5.5', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 5, outputPerM: 30, cachedInputPerM: 0.5, note: 'Short-context (≤272K) rate; longer prompts cost $10 / $45.' },
   { id: 'gpt-5.4-mini', name: 'GPT-5.4 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.75, outputPerM: 4.5, cachedInputPerM: 0.075 },
-  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10, cachedInputPerM: 1.25, legacy: true, note: 'Kept as the o200k reference point. Its remaining snapshots are scheduled to shut down on 2027-01-14.' },
+  { id: 'gpt-4o', name: 'GPT-4o', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 2.5, outputPerM: 10, cachedInputPerM: 1.25, legacy: true, note: 'Kept as the o200k reference point. OpenAI shuts down its remaining snapshots on 2027-01-14.' },
   {
     id: 'gpt-3.5-turbo',
     name: 'GPT-3.5 Turbo',

@@ -103,12 +103,14 @@
   <p class="byte-floor muted" data-testid="byte-floor">
     The tokenizers on this page (GPT-2, GPT-4, GPT-4o and Llama 3) all start
     from the <strong>256 possible byte values</strong>, so any valid text can
-    be encoded, and none of them needs an “unknown” token. A character that
-    never earned a token of its own is stored as UTF-8 byte fragments, drawn
-    as hatched <span class="chip">◌</span> chips. In the default text, 🍓
-    (4 bytes) becomes two such fragments, and the rare CJK (Chinese, Japanese
-    and Korean) character 𠜎 (4 bytes) becomes four, while a common emoji such
-    as 🙏 is a single token.
+    be encoded, and none of them needs an “unknown” token.
+  </p>
+  <p class="byte-floor muted" data-testid="byte-fragments">
+    A character that never earned a token of its own is stored as UTF-8 byte
+    fragments, drawn as hatched <span class="chip">◌</span> chips. In the
+    default text, 🍓 (4 bytes) becomes two such fragments and the rare CJK
+    (Chinese, Japanese and Korean) character 𠜎 (4 bytes) becomes four, while
+    a common emoji such as 🙏 is a single token.
   </p>
 
 </div>

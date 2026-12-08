@@ -27,14 +27,15 @@
     {
       year: '2018',
       title: 'Unigram LM + SentencePiece',
-      what: 'Kudo’s Unigram model scores whole segmentations probabilistically (and enables subword regularization); SentencePiece trains directly from raw text with no pre-tokenization, in Unigram or BPE mode. T5 uses SentencePiece in Unigram mode; Llama 1 and 2 use it in BPE mode.',
-      cite: 'Kudo 2018 (arXiv:1804.10959); Kudo & Richardson 2018 (arXiv:1808.06226); T5 Unigram: google-t5/t5-small spiece.model (model_type UNIGRAM)',
+      what: 'Kudo’s Unigram model scores whole segmentations by probability, which also makes subword regularization possible. SentencePiece trains directly on raw text with no pre-tokenization, in Unigram or BPE mode. T5 uses it in Unigram mode, Llama 1 and 2 in BPE mode.',
+      // T5's Unigram mode: google-t5/t5-small spiece.model (model_type UNIGRAM); kept in the claims ledger.
+      cite: 'Kudo 2018 (arXiv:1804.10959); Kudo & Richardson 2018 (arXiv:1808.06226)',
       url: 'https://arxiv.org/abs/1804.10959',
     },
     {
       year: '2019',
       title: 'Byte-level BPE in GPT-2',
-      what: 'GPT-2 runs BPE over the 256 possible byte values instead of characters, so no string needs an unknown token (see §2). cl100k, o200k and Llama 3 are built the same way.',
+      what: 'GPT-2 runs BPE over the 256 possible byte values instead of characters, the byte floor of §2. cl100k, o200k and Llama 3 are built the same way.',
       cite: 'Radford et al., OpenAI',
       url: 'https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf',
     },
@@ -55,7 +56,7 @@
     {
       year: '2024',
       title: 'o200k and the Byte Latent Transformer',
-      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k that handles non-English text far better. The same year, Meta’s Byte Latent Transformer drops the fixed tokenizer and groups bytes into patches sized by entropy. It matches Llama 3 at equal training compute and uses up to 50% fewer FLOPs at inference.',
+      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k that cuts non-English text into far fewer tokens (in §7, Hindi drops from 5.5 times the English to 1.6). The same year, Meta’s Byte Latent Transformer drops the fixed tokenizer and groups bytes into patches sized by entropy. It matches Llama 3 at equal training compute and uses up to 50% fewer FLOPs at inference.',
       cite: 'BLT, Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',
     },
@@ -93,8 +94,8 @@
 
 <div class="timeline">
   <p>
-    Nine milestones from 1994 to 2025. Select a year; tokenizer-free models
-    begin in 2021.
+    Nine milestones from 1994 to 2025. Select a year; the tokenizer-free
+    entries begin in 2021.
   </p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">
