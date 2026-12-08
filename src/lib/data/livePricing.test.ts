@@ -143,7 +143,7 @@ describe('freshnessNote', () => {
   // Pass 11 Codex review P3-4: a row the refresh leaves alone is named.
   it('names the models kept at their published dated rates', () => {
     const note = freshnessNote(17, 17, '2026-12-08', ['Gemini 3.8 Flash'])
-    expect(note).toMatch(/Gemini 3\.8 Flash keeps its published rates, which change on a set date\.$/)
+    expect(note).toMatch(/Gemini 3\.8 Flash keeps its published dated rates\.$/)
   })
 })
 

@@ -92,7 +92,7 @@ export function freshnessNote(
 ): string {
   if (matched === null) return `Rates verified against each provider’s pricing page on ${verified}.`
   const exception = kept.length
-    ? ` ${kept.join(' and ')} ${kept.length === 1 ? 'keeps its' : 'keep their'} published rates, which change on a set date.`
+    ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'keeps its' : 'keep their'} published dated rates.`
     : ''
   return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too, and cache rates keep their verified ratio to the input rate. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.${exception}`
 }

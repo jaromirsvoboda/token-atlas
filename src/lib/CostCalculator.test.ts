@@ -264,7 +264,7 @@ describe('CostCalculator (§8)', () => {
     const note = await findByTestId('live-prices-note')
     expect(note.textContent).toMatch(/17 of 17 models matched/)
     // Codex review P3-4: the dated-change row the overlay skips is named.
-    expect(note.textContent).toContain('Gemini 3.8 Flash keeps its published rates')
+    expect(note.textContent).toContain('Gemini 3.8 Flash keeps its published dated rates')
     expect(urls).toEqual([LITELLM_URL])
     expect(liveOverlay.prices?.['gpt-5.5']).toEqual({ inputPerM: 5, outputPerM: 30 })
   })
