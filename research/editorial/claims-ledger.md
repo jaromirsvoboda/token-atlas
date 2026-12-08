@@ -6,7 +6,12 @@ Append claims as `## C-NNN · short title` blocks. Verbatim quotes are
 mandatory in the `quote:` field. Append-only history. Archived entries move
 to the `## Archived` section at the bottom; never delete.
 
-**Status:** pass #10b on 2026-10-20: final fact pass on 7fab96c..2fe1b16 (C-085 to
+**Status:** pass #11 wave 1 on 2026-12-08: fact pass on 083ee73..d8b7a89 (the pass-11 rewrite). New entries C-102 to C-130;
+C-102 to C-115 were proposed by the pass-11 facts review (`pass-11/facts.md`) and are entered here as re-verified after the rewrite.
+Three entries carry open findings (C-124, C-125, C-126; `pass-11/facts-delta.md`). Eight price rows for models no longer in the
+table are archived (C-012, C-016 to C-022). Locations in entries older than C-102 are as of their own pass unless a
+2026-12-08 history line gives a new one.
+Prior: pass #10b on 2026-10-20: final fact pass on 7fab96c..2fe1b16 (C-085 to
 C-101, all findings applied before launch; C-033 archived). Pass #10 on 2026-10-17/18: ten independent reviews
 (`pass-10/SYNTHESIS.md`). Citations all re-verified (18 arXiv ids); 24 of 82
 verifiable claims needed correction, applied in 07a5fa5 (data, pricing) and
@@ -38,6 +43,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     [{"id":73700,"text":" strawberry","bytes":[32,115,116,114,97,119,98,101,114,114,121]}]
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed; one token #73700, 3 R's in text
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89: cl100k " strawberry" -> 1: 73700. Locations now StrawberryHook.svelte:56-57 and SpellItOut.svelte:49
 
 ## C-002 · Bare "strawberry" cl100k splits into three subwords
 - claim: The bare string `"strawberry"` (no leading space) splits into three cl100k tokens: `str|aw|berry`.
@@ -53,6 +59,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     [{"id":496,"text":"str"},{"id":675,"text":"aw"},{"id":15717,"text":"berry"}]
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: 496:"str" | 675:"aw" | 15717:"berry". Prose now shows it in quotes (5 tokens with the two quote marks, three pieces of the word) at SpellItOut.svelte:49-51; see C-113
 
 ## C-003 · Sennrich 2016 tested 59.5k separate vs 89.5k joint BPE on EN-DE and EN-RU; joint won
 - claim: Sennrich, Haddow & Birch (arXiv:1508.07909) tested 59,500-merge separate BPE against 89,500-merge joint BPE on both English-German and English-Russian, and reported joint BPE as more effective.
@@ -84,6 +91,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     <tr><td>2026-10-23</td><td><code>gpt-3.5-turbo-0125</code> | <code>gpt-3.5-turbo</code>, <code>gpt-3.5-turbo-completions</code></td><td><code>gpt-5.4-mini</code></td></tr>
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · superseded by C-109: the shutdown happened on 2026-10-23 and the row note now says so (pricing.ts:95)
 
 ## C-011 · GPT-4o input $2.50 / output $10.00 per 1M
 - claim: OpenAI's API price for GPT-4o is $2.50 input / $10.00 output per 1M tokens.
@@ -100,20 +108,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "Pricing starts at $2.50 per million input tokens and $10.00 per million output tokens."
 - history:
   - 2026-05-23 pass-6 · TRUE · verified across 3 sources
-
-## C-012 · GPT-4o mini input $0.15 / output $0.60 per 1M
-- claim: OpenAI's API price for GPT-4o mini is $0.15 input / $0.60 output per 1M tokens.
-- locations:
-  - src/lib/data/pricing.ts:68
-- type: factual
-- verdict: TRUE
-- confidence: MEDIUM
-- volatility: volatile
-- source: https://pricepertoken.com/pricing-page/model/openai-gpt-4o-mini
-- quote: |
-    "$0.150 per 1M tokens" / "$0.600 per 1M tokens"
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched OpenAI pricing: "gpt-4o | $2.50 | $1.25 | $10.00". Row now at pricing.ts:85, legacy, shutdown note per C-109
 
 ## C-013 · GPT-3.5 Turbo input $0.50 / output $1.50 per 1M
 - claim: OpenAI's API price for GPT-3.5 Turbo is $0.50 input / $1.50 output per 1M tokens.
@@ -130,6 +125,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     (Note: pricepertoken.com dissents with $0.25/$0.75 — appears to be a scrape error on that one site; primary OpenAI page now requires login.)
 - history:
   - 2026-05-23 pass-6 · TRUE · two corroborating secondaries; one outlier flagged
+  - 2026-12-08 pass-11 wave 1 · TRUE as "last listed rate" · the model is shut down (C-109) and no longer on the pricing page, so the $0.50 / $1.50 figure could not be re-read; the row note says "the last listed rate is shown" (pricing.ts:87-96)
 
 ## C-015 · Claude Sonnet 4.6 input $3 / output $15 per 1M
 - claim: Anthropic's API price for Claude Sonnet 4.6 is $3 input / $15 output per 1M tokens.
@@ -144,104 +140,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "$3.00 per million input tokens" / "$15.00 per million output tokens"
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
-
-## C-016 · Claude Haiku 4.5 input $1 / output $5 per 1M
-- claim: Anthropic's API price for Claude Haiku 4.5 is $1 input / $5 output per 1M tokens.
-- locations:
-  - src/lib/data/pricing.ts:109-110
-- type: factual
-- verdict: TRUE
-- confidence: HIGH
-- volatility: volatile
-- source: https://pricepertoken.com/pricing-page/model/anthropic-claude-haiku-4.5
-- quote: |
-    "Pricing starts at $1.00 per million input tokens and $5.00 per million output tokens."
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified
-
-## C-017 · Gemini 2.5 Pro input $1.25 / output $10.00 per 1M (≤200K)
-- claim: Google's API price for Gemini 2.5 Pro is $1.25 input / $10.00 output per 1M tokens for prompts ≤200K.
-- locations:
-  - src/lib/data/pricing.ts:131-132
-- type: factual
-- verdict: TRUE
-- confidence: HIGH
-- volatility: volatile
-- source: https://ai.google.dev/gemini-api/docs/pricing
-- quote: |
-    "Input: $1.25, prompts <= 200k tokens" / "Output: $10.00, prompts <= 200k tokens"
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified against Google's own page
-
-## C-018 · Gemini 2.5 Flash input $0.30 / output $2.50 per 1M
-- claim: Google's API price for Gemini 2.5 Flash is $0.30 input / $2.50 output per 1M tokens.
-- locations:
-  - src/lib/data/pricing.ts:142-143
-- type: factual
-- verdict: TRUE
-- confidence: HIGH
-- volatility: volatile
-- source: https://ai.google.dev/gemini-api/docs/pricing
-- quote: |
-    "Input: $0.30 (text / image / video)" / "Output: $2.50"
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified
-
-## C-019 · Gemini 2.5 Flash-Lite input $0.10 / output $0.40 per 1M
-- claim: Google's API price for Gemini 2.5 Flash-Lite is $0.10 input / $0.40 output per 1M tokens.
-- locations:
-  - src/lib/data/pricing.ts:152-153
-- type: factual
-- verdict: TRUE
-- confidence: HIGH
-- volatility: volatile
-- source: https://ai.google.dev/gemini-api/docs/pricing
-- quote: |
-    "Input: $0.10 (text / image / video)" / "Output: $0.40"
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified
-
-## C-020 · Gemini 3.5 Flash input $1.50 / output $9.00 per 1M
-- claim: Google's API price for Gemini 3.5 Flash is $1.50 input / $9.00 output per 1M tokens.
-- locations:
-  - src/lib/data/pricing.ts:121-122
-- type: factual
-- verdict: TRUE
-- confidence: HIGH
-- volatility: volatile
-- source: https://ai.google.dev/gemini-api/docs/pricing
-- quote: |
-    "Input: $1.50" / "Output: $9.00"
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified
-
-## C-021 · Llama 3.3 70B on Groq input $0.59 / output $0.79 per 1M
-- claim: Groq's price for Llama 3.3 70B is $0.59 input / $0.79 output per 1M tokens.
-- locations:
-  - src/lib/data/pricing.ts:164-165
-- type: factual
-- verdict: TRUE
-- confidence: HIGH
-- volatility: volatile
-- source: https://groq.com/pricing
-- quote: |
-    "Llama 3.3 70B Versatile: Input: $0.59(1.69M / $1)*  Output: $0.79(1.27M / $1)*"
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified
-
-## C-022 · Llama 3.1 8B on Groq input $0.05 / output $0.08 per 1M
-- claim: Groq's price for Llama 3.1 8B is $0.05 input / $0.08 output per 1M tokens.
-- locations:
-  - src/lib/data/pricing.ts:174-175
-- type: factual
-- verdict: TRUE
-- confidence: HIGH
-- volatility: volatile
-- source: https://groq.com/pricing
-- quote: |
-    "Llama 3.1 8B Instant: Input: $0.05(20M / $1)*  Output: $0.08(12.5M / $1)*"
-- history:
-  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched: "| Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |". Row now at pricing.ts:103, legacy
 
 ## C-023 · GPT-4o cache read = 0.5× input (50% off)
 - claim: OpenAI's prompt-cache read price for GPT-4o is $1.25 / 1M, i.e. 0.5× the input rate (50% off).
@@ -258,6 +157,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "GPT-4o costs $2.50 per million input tokens and $10.00 per million output tokens" + "cached input pricing at $1.25 per million tokens (50% off)" (web-aggregator summary from artificialanalysis-class secondary).
 - history:
   - 2026-05-23 pass-6 · TRUE · CHANGED in 7637476; verified
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched: "gpt-4o | $2.50 | $1.25 | $10.00"; prose at CachingSimulator.svelte:40 ("GPT-4o, a legacy row, reads cached input at half price")
 
 ## C-024 · GPT-5 family cache read ≈ 0.1× input (90% off)
 - claim: For GPT-5 (the model the simulator's GPT-5-family claim points at), cached input is approximately 0.1× the standard input rate (90% off).
@@ -274,6 +174,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · CHANGED in 7637476; verified for both GPT-5 and GPT-5.5
   - 2026-06-11 pass-8 · TRUE · GPT-5.5/5.4 cached 0.10× re-confirmed; CachingSimulator script comment "GPT-5 family" updated to "GPT-5.4/5.5 era"
+  - 2026-12-08 pass-11 wave 1 · TRUE for the rows now shown · GPT-5.5 $0.50 / $5.00 and GPT-5.4 mini $0.075 / $0.75 are 0.1x; GPT-6.2 Astra and Sol are 0.05x (C-107, C-117)
 
 ## C-025 · Anthropic cache write = 1.25×, cache read = 0.1× at 5-min TTL
 - claim: Anthropic's 5-minute-TTL prompt-cache write tokens cost 1.25× the base input price, cache read tokens cost 0.1× the base input price.
@@ -291,6 +192,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "5-minute cache write tokens are 1.25 times the base input tokens price" / "Cache read tokens are 0.1 times the base input tokens price" / "By default, the cache has a 5-minute lifetime."
 - history:
   - 2026-05-23 pass-6 · TRUE · verified against Anthropic docs
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched; folded into C-118 with the 0.05x and 0.025x exceptions
 
 ## C-026 · OpenAI prompt cache idle TTL is 5–10 minutes
 - claim: OpenAI's prompt-cache prefixes evict after 5–10 minutes of inactivity in the default policy.
@@ -305,6 +207,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "Cached prefixes generally remain active for 5 to 10 minutes of inactivity, up to a maximum of one hour."
 - history:
   - 2026-05-23 pass-6 · TRUE · CHANGED in 7637476; verified
+  - 2026-12-08 pass-11 wave 1 · TRUE · "`in_memory`: Entries typically remain active for around 5 to 10 minutes of inactivity, up to one hour." Applies to pre-GPT-5.5 models only; see C-110
 
 ## C-027 · GPT-2 splits 1234567 into 123|45|67 (no 3-digit cap)
 - claim: The GPT-2 (r50k) tokenizer splits the number 1234567 into three tokens with text values "123", "45", "67"; it has no ≤3-digit cap.
@@ -319,6 +222,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     [{"id":10163,"text":"123"},{"id":2231,"text":"45"},{"id":3134,"text":"67"}]
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: gpt2 "1234567" -> 3: 10163:"123" | 2231:"45" | 3134:"67". Prose at NumberTokens.svelte:89-93
 
 ## C-028 · cl100k, o200k, Llama 3 all cap digit runs at 3
 - claim: cl100k, o200k, and Llama 3 split 1234567 into 123|456|7, evidencing a ≤3-digit cap in their pre-tokenization regex.
@@ -337,6 +241,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     llama3: 123 | 456 | 7
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: cl100k, o200k and llama3 all give "123" | "456" | "7"; with separators 1|,|234|,|567 (5 tokens, two more than without)
 
 ## C-029 · Спасибо is 1 o200k token / 6 cl100k tokens
 - claim: The Russian word "Спасибо" encodes to 1 o200k token and 6 cl100k tokens.
@@ -352,6 +257,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     cl100k: [{"id":19871,"text":"С"},{"id":8164,"text":"п"},{"id":18437,"text":"ас"},{"id":1840,"text":"и"},{"id":10124,"text":"б"},{"id":1482,"text":"о"}]  → 6 tokens
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "Спасибо" -> 1: 175687 ; cl100k -> 6. Prose at TokenizerInternals.svelte:110-111
 
 ## C-030 · CJK 3-byte char and 4-byte emoji are 1 o200k token / several cl100k fragments
 - claim: A typical CJK character (3 UTF-8 bytes) and a typical emoji (4 UTF-8 bytes) each encode to a single o200k token, but to multiple cl100k byte-fragment tokens.
@@ -369,6 +275,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
   - 2026-10-23 proofread merge · PARTLY FALSE in context · prose said the default's CJK characters are whole in o200k but fragments in cl100k; true only for 約 (読/を/解 whole in both; ␣🙏 and ␣購 split in o200k). Prose now names 約 and the leading-space split of ␣🙏
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "約" -> 1: 34212, cl100k -> 2 fragments; o200k "🙏" -> 1, cl100k -> 3
 
 ## C-031 · " davidjl" is a single cl100k token at id 99944 (lone survivor)
 - claim: The string " davidjl" remains a single cl100k_base token with id 99944, the only one of the listed GPT-2 glitch strings to survive as a single token in cl100k.
@@ -387,6 +294,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · re-computed
   - 2026-10-20 pass-10b · TRUE · re-computed [99944]
   - 2026-10-23 proofread merge · origin text said the tokenizer "truncated the handle"; reworded to the pre-tokenizer letter/digit split (glitchTokens.ts davidjl origin)
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: cl100k " davidjl" 1 99944 ; o200k 2 tokens. Prose at GlitchTokens.svelte:80-82
 
 ## C-032 · Seven GPT-2 glitch token IDs verify (SolidGoldMagikarp 43453, petertodd 37444, etc.)
 - claim: The seven GPT-2 (r50k_base) ids in `glitchTokens.ts` — 43453, 37444, 42090, 23282, 30906, 30212, 36173 — are all confirmed single tokens for the listed strings (with leading space where shown).
@@ -407,6 +315,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     " RandomRedditor"     → id 36173
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed all 7
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed all seven GPT-2 ids: 43453, 37444, 42090, 23282, 36173 (RandomRedditor), 30212, 30906; each is 1 gpt2 token
 
 ## C-034 · Sennrich et al. "Neural Machine Translation of Rare Words with Subword Units" cite
 - claim: Sennrich, Haddow & Birch (2016, ACL; arXiv:1508.07909) introduced subword segmentation for NMT and the paper title is as cited.
@@ -438,6 +347,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched abstract for the reworded sentence at MultilingualTax.svelte:148-150 ("cost more to process, take longer and fit less into a context window"): "the cost of accessing commercial language services" ; "the processing time and latency, as well as the amount of content that can be provided as context to the models."
 
 ## C-036 · Ahia 2023 (arXiv:2305.13707) "Do All Languages Cost the Same?"
 - claim: arXiv:2305.13707 is Ahia et al. on tokenizer-driven multilingual pricing inequity.
@@ -515,6 +425,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · MOSTLY_TRUE · prose says "a 70B model deserves a ~216K vocabulary" — paper specifies *Llama2*-70B and uses "at least 216K" as a lower bound, not "~216K". Minor under-specification; the prose softens the claim with its own caveat ("This is one paper's prediction, not yet cross-validated consensus.").
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-10-17 pass-10 · MOSTLY_TRUE → fixed 2026-10-18 (a139ffe): prose now says "Llama 2 70B should have had a vocabulary of at least 216K, seven times the 32K it shipped with".
+  - 2026-12-08 pass-11 wave 1 · unchanged claim, reworded sentence at VocabTradeoff.svelte:122-124 ("at least 216K tokens, seven times the 32K it shipped with"); matches the stored quote, not re-fetched
 
 ## C-041 · arXiv:2505.14172 — "Strawberry Problem" paper supports late-emergence character understanding
 - claim: arXiv:2505.14172 is "The Strawberry Problem: Emergence of Character-level Understanding in Tokenized Language Models" and supports the claim that character/spelling understanding emerges late in training.
@@ -530,6 +441,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched for the reworded sentence at SpellItOut.svelte:76-78 ("emerges late in training"): "we show that such capabilities emerge suddenly and only late in training." Authors Cosma, Ruseti, Radoi, Dascalu
 
 ## C-042 · arXiv:2412.18626 — counting letters in LLMs is its own difficulty
 - claim: arXiv:2412.18626 supports the claim that counting is a difficulty distinct from spelling/tokenization in LLMs.
@@ -545,6 +457,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched for SpellItOut.svelte:79-80 ("counting is hard for these models in its own right"): "the strongest correlation occurs with the number of letters with counts larger than one." ; models can "recognize the letters but not count them". Fu, Ferrando, Conde, Arriaga, Reviriego
 
 ## C-043 · ByT5 (arXiv:2105.13626) — tokenizer-free byte-level encoder
 - claim: arXiv:2105.13626 is the ByT5 paper, supporting that tokenizer-free byte-level models exist.
@@ -592,6 +505,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched; card reworded, see C-123 (c)
 
 ## C-046 · BLT (arXiv:2412.09871) matches Llama 3 at up to 50% fewer inference FLOPs
 - claim: The Byte Latent Transformer (Meta, arXiv:2412.09871) matches Llama 3 in benchmarks while using up to 50% fewer inference FLOPs via learned dynamic byte patches.
@@ -609,6 +523,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified (abstract doesn't say it; body does)
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-10-17 pass-10 · TRUE · "Overall, BLT matches training flop-controlled performance of Llama 3 while using up to 50% fewer flops at inference (§5)." §9 card reworded to match (a139ffe).
+  - 2026-12-08 pass-11 wave 1 · TRUE · abstract re-fetched ("Patches are segmented based on the entropy of the next byte."); the Llama 3 and 50% figures are in the body, not the abstract. Card reworded, see C-123 (d)
 
 ## C-047 · H-Net (arXiv:2507.07955) — learned chunking beats BPE on Chinese, code, DNA
 - claim: arXiv:2507.07955 (Hwang, Wang, Gu) is H-Net, dynamic-chunking architecture that outperforms BPE tokenized pipelines particularly on Chinese, code, and DNA.
@@ -625,6 +540,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched; card reworded, see C-123 (e)
 
 ## C-048 · Unigram LM + SentencePiece (arXiv:1804.10959, 1808.06226)
 - claim: arXiv:1804.10959 (Kudo 2018) introduces the Unigram subword segmentation algorithm with subword regularization, and arXiv:1808.06226 (Kudo & Richardson 2018) is the SentencePiece paper that trains directly from raw sentences with no pre-tokenization.
@@ -672,6 +588,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     Test suite green at HEAD (vitest run src/lib/editorial-invariants.test.ts → 5 passed).
 - history:
   - 2026-05-23 pass-6 · TRUE · mechanical invariant passes; deferred to test
+  - 2026-12-08 pass-11 wave 1 · TRUE · constants unchanged; "about twice the size" = 200,019 / 100,277 = 1.99 (C-123)
 
 ## C-052 · Petrov 2023 & Ahia 2023 scope = cost/length, NOT accuracy
 - claim: arXiv:2305.15425 (Petrov) and arXiv:2305.13707 (Ahia) address tokenization cost, latency, and context-window consumption across languages — not downstream model accuracy. Only Lundin 2025 (arXiv:2509.05486) supports the accuracy claim.
@@ -734,6 +651,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-06-11 pass-8 · TRUE · claim verified; the sentence's banned em-dash (introduced 1a0c117) fixed; invariant ceiling lowered 2 → 0, which immediately caught a second em-dash in the Berghaus caption (also fixed).
   - 2026-06-11 pass-9 · process note · the em-dash invariant had a blind spot: templateOnly() strips script blocks, so em-dashes in user-visible DEFAULT demo strings (TokenizerComparison, RegexPlayground, ByteVsSubword) escaped it. All three replaced and a new enforced check added covering script-block string literals.
   - 2026-10-17 pass-10 · FALSE · (a) Anthropic now says "approximately 30 percent more tokens for the same text than earlier models", not "up to 35%"; (b) FieldGuide and the Opus 4.8 note compared against "an o200k-based estimate", which Anthropic never says (present since b04e133; pass-8 missed it). Fixed: pricing.ts header and notes (07a5fa5), FieldGuide rule (a139ffe); CostCalculator footnote is being rebuilt in the §8 rework.
+  - 2026-12-08 pass-11 wave 1 · TRUE now · FieldGuide.svelte:50 and RequestLedger.svelte:94 say "about 30%" / "approximately 30%"; Anthropic: "This tokenizer produces approximately 30% more tokens for the same text."
 
 ## C-058 · Our own centroid reproduction: the GPT-2-small "glitch tokens crowd the centroid" legend holds only partly
 - claim: Measured on GPT-2 small wte (raw 768D, Euclidean dist-to-centroid, precompute 2026-06-11): ␣externalToEVA (percentile 0.00%) and ␣RandomRedditor (0.10%) sit essentially at the centroid; ␣SolidGoldMagikarp (28.6%), ␣petertodd (35.5%), ␣TheNitromeFan (41.7%), ␣davidjl (49.9%) sit mid-cloud; rawdownloadcloneembedreportprint (99.9%) is nearly the farthest token. L2 norms tell the same mixed story (Magikarp at the 53rd percentile of norms).
@@ -780,6 +698,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · PARTLY_TRUE · fix W7
   - 2026-10-18 · fix: 07a5fa5
+  - 2026-12-08 pass-11 wave 1 · unchanged claim, now also the §6 lede (App.svelte:142-143) and glitchTokens.ts:66; not re-fetched this pass
 
 ## C-061 · davidjl: 163,000 posts and the "jdnl" example
 - claim: davidjl123 made ~163,000 r/counting posts; GPT-4 spelled " davidjl" as "jdnl".
@@ -842,6 +761,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · adversarial finding W6
   - 2026-10-18 · fix: 07a5fa5 (card); cloud prose in the §6 rework
   - 2026-10-20 pass-10b · TRUE · re-fetched; "I used OpenWebText, a recreation of GPT2's training data"; cloud prose in EmbeddingCloud.svelte
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched the catalog: "the right column is # of files the token was present in (out of 20610)" ; ['30906', 'rawdownloadcloneembedreportprint', '4398'] ; the catalog reproduces a Pastebin page ("Not a member of Pastebin yet? ... rawdownloadcloneembedreportprint text 4.82 KB"). Prose at EmbeddingCloud.svelte:243-247; the "Pastebin-scraped" clause moved from the card to the cloud paragraph
 
 ## C-065 · Centroid hypothesis: true for GPT-2 small and GPT-J, opposite for GPT-2 XL
 - claim: Rumbelow & Watkins found anomalous tokens closest to the overall centroid in GPT-2 small and GPT-J, and farthest from it in GPT-2 XL; their headline top-50 list was GPT-J.
@@ -859,6 +779,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · GPT2-small closest list leads with ' externalToEVA', consistent with C-058
   - 2026-10-18 · fix: §6 rework (GlitchTokens/EmbeddingCloud)
   - 2026-10-20 pass-10b · TRUE · now in the EmbeddingCloud intro: GPT-J and GPT-2 small, opposite in XL
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched: "turned out to be correct for GPT2-small and GPT-J" ; "the opposite was true for GPT2-xl". mwatkins and Jessica Rumbelow, 2023-02-06. Prose at EmbeddingCloud.svelte:232-236
 
 ## C-066 · Google's SDK counts Gemini tokens locally with open Gemma tokenizers
 - claim: The official google-genai SDK maps gemini-2.5-pro, -flash and -flash-lite to the Gemma 3 tokenizer, and gemini-3.5-flash, -3.1-flash-lite and -3.1-pro-preview to the Gemma 4 tokenizer, for offline text token counting.
@@ -877,6 +798,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · finding W2
   - 2026-10-18 · fix: a139ffe (FieldGuide); §8 footnote in the §8 rework
   - 2026-10-20 pass-10b · TRUE · mapping unchanged (last commit 2026-08-10); §8 prose had over-extended it to the priced rows, corrected (C-090)
+  - 2026-12-08 pass-11 wave 1 · TRUE · see C-119
 
 ## C-067 · Current Claude lineup and Claude tokenizer status (Oct 2026)
 - claim: Current Claude models are Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5; Anthropic publishes no Claude tokenizer; Claude 4.7+ tokenizer ≈30% more tokens than earlier models.
@@ -894,6 +816,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · supersedes C-053
   - 2026-10-18 · fix: 07a5fa5
   - 2026-10-20 pass-10b · TRUE · "approximately 30 percent" verbatim in the CostCalculator footnote and RequestLedger
+  - 2026-12-08 pass-11 wave 1 · superseded by C-105 for the lineup (Fable 5.2 replaces Fable 5.1 as the top row); the tokenizer statements stand (C-118)
 
 ## C-068 · minbpe issue #11 is a code-reuse suggestion, not a companion request
 - claim: karpathy/minbpe#11, "Steal token visualisation code", opened 2024-02-18 by hauntsaninja and still open, suggests reusing tiktoken's visualisation code.
@@ -910,6 +833,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · FALSE · fix W3
   - 2026-10-18 · fix: 07a5fa5 (README), 2026-10-18 (CLAUDE.md)
+  - 2026-12-08 pass-11 wave 1 · TRUE · GitHub API: {"created_at":"2024-02-18T01:46:18Z","state":"open","title":"Steal token visualisation code"}. README.md:15
 
 ## C-069 · Berghaus 1892 language plate: designed by Gerland; Heinrich Berghaus died 1884
 - claim: "Die Sprachen der Erde bis um 1890" (Abt. VII No XIV, Berghaus' Physikalischer Atlas No 74, 1892 edition ed. Hermann Berghaus) is signed "Entw. v. Dr G. Gerland 188x, Ausg. 1890"; Heinrich Berghaus died 1884.
@@ -926,6 +850,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · FALSE · fix W5
   - 2026-10-18 · fix: 07a5fa5 (credits), a139ffe (caption)
+  - 2026-12-08 pass-11 wave 1 · caption reworded at App.svelte:171-173 (no new fact; "surveys the world’s languages on a single sheet" dropped); not re-fetched
 
 ## C-070 · "First atlas plate to survey every language on one sheet"
 - claim: The Gerland plate was the first atlas plate attempting a single-sheet survey of every language on Earth.
@@ -986,6 +911,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · TRUE · corrects C-052
   - 2026-10-18 · fix: a139ffe
+  - 2026-12-08 pass-11 wave 1 · unchanged claim, reworded at MultilingualTax.svelte:150-151 ("their speakers tend to pay more for poorer results"); matches the stored quote, not re-fetched
 
 ## C-074 · Land & Bartolo 2024: undertrained-token definition and detection
 - claim: arXiv:2405.05417 (EMNLP 2024) defines glitch tokens as tokens nearly or entirely absent from model training and detects them across models.
@@ -1002,6 +928,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · proposed citation (U7)
   - 2026-10-18 · fix: §6 rework (citation)
   - 2026-10-20 pass-10b · TRUE · citation live in GlitchTokens.svelte (ACL Anthology URL 200)
+  - 2026-12-08 pass-11 wave 1 · link https://aclanthology.org/2024.emnlp-main.649/ returns 200; not re-read
 
 ## C-075 · Bolmo (Ai2, 2025): byteified open models
 - claim: Bolmo converts existing subword models into fully open byte-level LLMs that approach subword capability.
@@ -1017,6 +944,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · stale-timeline finding S5
   - 2026-10-18 · fix: a139ffe (milestone added)
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched; see C-123 (f)
 
 ## C-076 · Prompt caching, Oct 2026: OpenAI write fees and 30-min TTL; Anthropic 0.025x/0.05x reads
 - claim: OpenAI lists cache-write prices for GPT-6 models and a 30-minute cache lifetime for GPT-5.6+; Anthropic cache reads are 0.025x (Fable 5.1, Mythos 5.1) and 0.05x (Opus/Sonnet 5.5).
@@ -1034,6 +962,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · defer row edits to pricing-audit (S3)
   - 2026-10-18 · fix: a139ffe (FieldGuide); simulator in the §8 rework
   - 2026-10-20 pass-10b · TRUE · extended by C-087/C-088
+  - 2026-12-08 pass-11 wave 1 · superseded by C-110 (OpenAI) and C-118 (Anthropic); Fable 5.2 now carries the 0.025x read
 
 ## C-077 · Carta Marina license quote is on a file page, not the cited category
 - claim: The quoted "The author died in 1557…" text appears on File:Carta_Marina_Blüsen.png; the cited category page has no license text; File:Carta_Marina_Orca.jpg uses a life+70 template.
@@ -1049,6 +978,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · fix I7
   - 2026-10-18 · fix: open (credits.ts source URL)
+  - 2026-12-08 pass-11 wave 1 · closed · sourceUrl now points to File:Carta_Marina_Blüsen.png, whose page carries the quoted text (C-115)
 
 ## C-078 · r/counting "single richest source" claim
 - claim: The counting subreddit is the single richest source of glitch tokens.
@@ -1096,6 +1026,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · fix S4
   - 2026-10-18 · fix: a139ffe ("GPT-4o / GPT-5")
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched tiktoken model.py; see C-111
 
 ## C-081 · 🍓 is two o200k tokens (byte fragments); 🙏 is one
 - claim: In o200k_base, "🍓" encodes to two byte-fragment tokens and "🙏" to a single token; "𠜎" is four byte tokens in both cl100k and o200k.
@@ -1111,6 +1042,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     o200k "🍓" 2 [102415,241]; o200k "🙏" 1 [110062]; o200k "𠜎" 4 [172,254,250,236]; o200k "café 🍓 𠜎" 9 tokens
 - history:
   - 2026-10-18 pass-10 · TRUE · replaces the old "an emoji (4 bytes) is one o200k token" (technical review finding 3)
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "🍓" -> 2: 102415 | 241 ; o200k "🙏" -> 1: 110062
 
 ## C-082 · UDHR Article 1 ratios vs English (o200k / cl100k)
 - claim: Under o200k most of the 39 non-English translations cost 1.1 to 1.9 times the English token count; seven reach 2 or more (Greek 2.15, Japanese 2.18, Thai 2.18, Tamil 2.30, Vietnamese 3.39, Khmer 3.52, Amharic 6.24). Hindi is 1.64 under o200k and 5.52 under cl100k.
@@ -1126,6 +1058,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     hi Hindi 1.64 5.52 ; am Amharic 6.24 9.24 ; sw Swahili 1.09 1.45 (o200k, cl100k)
 - history:
   - 2026-10-18 pass-10 · TRUE · passage-specific; the prose says so
+  - 2026-12-08 pass-11 wave 1 · superseded by C-103 (ratios changed with NFC, the Thai correction and the Chinese commas)
 
 ## C-083 · Gemma splits numbers into individual digits
 - claim: Gemma's tokenizer splits digits into individual tokens (alongside Llama 1 and 2).
@@ -1169,6 +1102,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · TRUE · Sonnet 5.5 mapping was missing at c369cf9; fixed in 2fe1b16
   - 2026-10-20 · fix: fixed in 2fe1b16
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched, unchanged figures; continued in C-118
 
 ## C-086 · Anthropic count_tokens: free, rate-limited, an estimate; accepts system, tools, images, PDFs
 - claim: POST /v1/messages/count_tokens is free, rate-limited per usage tier, returns an estimate, and accepts system prompts, tools, images and PDFs.
@@ -1183,6 +1117,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "Token counting is **free to use** but subject to requests per minute rate limits based on your usage tier." ; "The token count is an **estimate**." ; "including support for system prompts, tools, images, and PDFs."
 - history:
   - 2026-10-20 pass-10b · TRUE
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched: "Token counting is **free to use** but subject to requests per minute rate limits based on your usage tier." ; "The token count is an **estimate**." Prose at RequestLedger.svelte:94
 
 ## C-087 · OpenAI prompt caching by model generation (Oct 2026)
 - claim: GPT-5.6 and later (incl. GPT-6 rows): 1,024-token minimum, writes 1.25x input, 30-minute lifetime. GPT-5.5/5.5 Pro: no write charge, "24h" retention only, typically ~30 min up to 24 h. Other earlier models: no write charge, in_memory 5-10 min of inactivity (up to 1 h) or 24h. Before GPT-5.6 the minimum varies by request settings.
@@ -1199,6 +1134,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · PARTLY_TRUE · findings F2, F5; extends C-076
   - 2026-10-20 · fix: prose corrected 2026-10-20 (GPT-5.5 lifetime; assumed 1,024 minimum labelled)
+  - 2026-12-08 pass-11 wave 1 · superseded by C-110; the GPT-5.5 lifetime sentence is now right ("typically keeps entries around 30 minutes, up to 24 hours")
 
 ## C-088 · Anthropic prompt caching: lifetime, multipliers, 512-token minimum
 - claim: Default cache 5 min, refreshed on use; 1-hour option writes at 2x; 5-min write 1.25x; reads 0.1x except 0.05x Opus/Sonnet 5.5 and 0.025x Fable 5.1; 512-token minimum for Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5; 1,024 for Sonnet 4.6.
@@ -1214,6 +1150,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "By default, the cache has a 5-minute lifetime. The cache is refreshed for no additional cost each time the cached content is used." ; "1-hour cache write tokens are 2 times the base input tokens price" ; "512 tokens for Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Fable 5, Claude Mythos 5, and Claude Haiku 5.5"
 - history:
   - 2026-10-20 pass-10b · TRUE · extends C-076
+  - 2026-12-08 pass-11 wave 1 · superseded by C-118 (Fable 5.2 in place of Fable 5.1; figures otherwise unchanged)
 
 ## C-089 · Gemini caching: 4,096-token minimum for Argon and 3.8 Flash; storage only on explicit caches
 - claim: Gemini 4 Argon and 3.8 Flash have a 4,096-token implicit-caching minimum; 3.5 Flash-Lite is not listed. Hourly storage is priced for 3.8 Flash and 3.5 Flash-Lite; Argon is implicit caching only.
@@ -1230,6 +1167,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · findings F1, F6
   - 2026-10-20 · fix: code and prose corrected 2026-10-20 (4,096 gating, storage sentence)
+  - 2026-12-08 pass-11 wave 1 · superseded by C-106 (Argon deprecated; all Gemini 4 models implicit-only with a 4,096-token minimum)
 
 ## C-090 · Google local tokenizer covers no Gemini model priced in §8
 - claim: google-genai's experimental LocalTokenizer maps Gemini 2.x, 3 previews, 3.1 and 3.5 Flash to Gemma 3/4 tokenizers, and raises ValueError for gemini-4-argon, gemini-3.8-flash and gemini-3.5-flash-lite.
@@ -1247,6 +1185,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · finding F3
   - 2026-10-20 · fix: prose corrected 2026-10-20
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched the loader; see C-119. Prose at RequestLedger.svelte:95-96
 
 ## C-091 · OpenAI usage reports cached reads in input_tokens_details.cached_tokens
 - claim: The Responses API usage object has input_tokens_details.cached_tokens, the tokens retrieved from the cache.
@@ -1262,6 +1201,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · TRUE · page link at :88 is platform.openai.com (403 challenge); F10
   - 2026-10-20 · fix: link moved to developers.openai.com 2026-10-20
+  - 2026-12-08 pass-11 wave 1 · TRUE · "`usage.input_tokens_details.cached_tokens`" on the prompt-caching guide; the reference link https://developers.openai.com/api/reference/resources/responses returns 200
 
 ## C-092 · Reasoning/thinking tokens are billed as output (OpenAI, Anthropic, Google)
 - claim: All three providers bill reasoning or thinking tokens as output tokens.
@@ -1276,6 +1216,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "they still occupy space in the model's context window and are billed as output tokens." ; "how many of the billed output tokens were internal reasoning" ; "Output price (including thinking tokens)"
 - history:
   - 2026-10-20 pass-10b · TRUE
+  - 2026-12-08 pass-11 wave 1 · TRUE (OpenAI re-fetched: reasoning tokens "are billed as output tokens"; Google pricing column is "Output (incl. thinking)"; Anthropic not re-read). Prose at CostCalculator.svelte:191-192
 
 ## C-093 · Formatting tax on the StructuredTax default JSON (o200k)
 - claim: "    " alone is one o200k token (257); the default pretty JSON is 34 tokens, 36 with tab indents, 20 compact (41% fewer).
@@ -1291,6 +1232,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · TRUE · in context the indent is "   " + ' "' (F11)
   - 2026-10-20 · fix: four-space sentence reworded 2026-10-20
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: 34 / 20 / 36 (tabs), 41% fewer; see C-128
 
 ## C-094 · §4 preset token counts (gpt2 / cl100k / o200k / llama3)
 - claim: Mixed 52/29/23/27; Python 36/20/20/20; UUID+Base64 43/36/36/36; Emoji ZWJ 30/31/23/27; Strawberry 10/10/10/10; JSON 25/22/22/22.
@@ -1307,6 +1249,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · TRUE
   - 2026-10-23 proofread merge · TRUE · Mixed counts re-computed for the current preset (ledger had the pre-rewrite 52/32/22/28; test already asserted 52/29/23/27)
+  - 2026-12-08 pass-11 wave 1 · presets changed ("Three languages", "IDs and Base64", "Emoji sequences" reworded); recomputed gpt2/cl100k/o200k/llama3: Three languages 52/29/23/27, Python code 36/20/20/20, IDs and Base64 43/36/36/36, Emoji sequences 30/31/23/27, Strawberry 10/10/10/10, JSON 25/22/22/22
 
 ## C-095 · GPT-5.5 default cost arithmetic
 - claim: At the §8 default text (20 o200k tokens), 200 output tokens and 1,000 requests, GPT-5.5 ($5/$30 per 1M) costs $0.10 input, $6.00 output, $6.10 total.
@@ -1321,6 +1264,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     cost default o200k 20 input 0.0001 out200 0.006 total1 0.0061 x1000 6.1
 - history:
   - 2026-10-20 pass-10b · TRUE
+  - 2026-12-08 pass-11 wave 1 · price inputs re-confirmed ($5 / $30, C-107); the default text and its count were not re-run this pass
 
 ## C-096 · Glitch specimens in newer vocabularies
 - claim: cl100k splits six of the seven specimens (␣davidjl stays one token, 99944); o200k splits all seven (␣davidjl → [134317, 42627]). GPT-3 (davinci) shares r50k.
@@ -1336,6 +1280,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · TRUE · re-confirms C-031
   - 2026-10-20 · fix: prose corrected 2026-10-20
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: cl100k splits all but " davidjl"; o200k splits all seven (davidjl 134317,42627)
 
 ## C-097 · o200k "\n//" is reachable as 3914 in context (supersedes C-033)
 - claim: encode("\n//") is [198, 393], but encode("~\n//") is [93, 3914], and 3914 decodes to "\n//"; the token fails a decode-then-encode round trip yet is produced in context.
@@ -1350,6 +1295,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "\n//" alone [198,393]  after ~ [93,3914] decode3914 "\n//"
 - history:
   - 2026-10-20 pass-10b · TRUE · C-033 "unreachable" was wrong; archive it
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "\n//" -> 2: 198 | 393 ; o200k "~\n//" -> 2: 93:"~" | 3914:"\n//". Prose at GlitchTokens.svelte:84-86
 
 ## C-098 · GPT-2 ties input and output embeddings; output layer trains unseen tokens
 - claim: GPT-2 computes logits with the input embedding matrix wte, so a token never seen as input still receives gradient through the output layer (a generic push shared by all unseen tokens).
@@ -1379,6 +1325,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · finding F4; complements C-074
   - 2026-10-20 · fix: conclusion rewritten 2026-10-20
+  - 2026-12-08 pass-11 wave 1 · unchanged claim at GlitchTokens.svelte:82-83; not re-fetched
 
 ## C-100 · Embedding cloud pipeline and specimen percentiles
 - claim: Layout is PCA 768→50 then UMAP (cosine, n_neighbors 15); neighbours are cosine 10-NN in 768D; centroid percentile is the share of tokens with strictly smaller Euclidean distance to the 768D centroid; externalToEVA 0.0%, RandomRedditor 0.1%, rawdownloadcloneembedreportprint 99.9%.
@@ -1393,6 +1340,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     PCA(n_components=50, random_state=SEED) ; metric="cosine" ; NearestNeighbors(n_neighbors=11, metric="cosine").fit(E) ; 30906 0.9991
 - history:
   - 2026-10-20 pass-10b · TRUE · consistent with C-058
+  - 2026-12-08 pass-11 wave 1 · public/cloud unchanged since this entry; the reworded prose is checked against the metadata in C-120
 
 ## C-101 · Earlier-unsourced: ligatures, T5 Unigram, per-token billing
 - claim: (a) movable-type printers cast frequent letter combinations such as fi and fl as one sort; (b) T5's released SentencePiece model is Unigram; (c) every model priced in §8 bills per token.
@@ -1408,6 +1356,516 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · closes the three open items from the brief
   - 2026-10-20 · fix: (a) caption now says "some frequent letter pairs"; (b) T5 source added to the cite, 2026-10-20
+## C-102 · Vietnamese UDHR passage: 112 o200k tokens as the source stores it, 50 in NFC
+- claim: The Unicode UDHR project's Vietnamese Article 1 is not NFC (tone marks are combining characters; "cả" is c + a + U+0309 combining hook above); it costs 112 o200k tokens as stored and 50 after NFC. The shipped passage is now NFC.
+- locations:
+  - src/lib/MultilingualTax.svelte:156-163
+  - scripts/genUdhr.ts:128-140
+  - src/lib/data/udhr.json (Vietnamese)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_vie.xml (fetched 2026-12-08) ; computed locally (gpt-tokenizer o200k)
+- quote: |
+    vie upstream tokens 112 isNFC false isNFD false | upstream.NFC==shipped true | old tokens 112 shipped 50
+    first word+2nd: "Tất cả" U+0054 U+00E2 U+0301 U+0074 U+0020 U+0063 U+0061 U+0309
+    combining marks in upstream: {"U+0301":6,"U+0309":5,"U+0323":6,"U+0300":14,"U+0303":1}  precomposed non-ASCII letters: âươđêăô
+- history:
+  - 2026-12-08 pass-11 · FALSE as shipped (facts.md F1: decomposed passage, 112 tokens, ratio 3.4)
+  - 2026-12-08 pass-11 wave 1 · TRUE · fixed in 3947820..d8b7a89 (genUdhr.ts normalizes to NFC); re-fetched the source and recomputed. Fully decomposed NFD would be 151 tokens; the source is a mixed form (base vowels precomposed, tone marks combining), which is what "as the project stores it" describes.
+
+## C-103 · UDHR Article 1 ratios vs English after NFC and the Thai fix (supersedes C-082)
+- claim: On o200k, 29 of the 39 translations cost 1.2 to 2.0 times the English (33 tokens); 5 are below 1.2; 5 are above 2 (Greek 2.15, Japanese 2.18, Tamil 2.30, Khmer 3.52, Amharic 6.24). Hindi is 1.6x on o200k, 5.5x on cl100k and 9.0x on GPT-2. Vietnamese is 1.5x (50 tokens).
+- locations:
+  - src/App.svelte:166-169
+  - src/lib/MultilingualTax.svelte:82-83
+  - src/lib/FieldGuide.svelte:40
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (changes only if udhr.json is regenerated)
+- source: computed locally (gpt-tokenizer; src/lib/data/udhr.json at d8b7a89)
+- quote: |
+    o200k en 33 n 39 in[1.2,2.0] 29 <1.2 5 >2 Greek:71:2.152 Japanese:72:2.182 Tamil:76:2.303 Khmer:116:3.515 Amharic:206:6.242
+    Hindi o200k 54:1.636 ; cl100k 182:5.515 ; gpt2 296:8.97
+    langs 40 allNFC true
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89. FieldGuide "about 3.5 times for Khmer and 6 times for Amharic" and App.svelte "Khmer costs 3.5 times as many, and Amharic 6.2" both match. Ethiopic wordspace word-split in taxStats.ts is informational and not stated as a number in prose.
+
+## C-104 · Thai passage carries the source's bracketed correction
+- claim: The source marks a correction inline as `เกียรติศักด[เกียรติศักดิ์]`; the shipped passage keeps the corrected word, 63 o200k tokens instead of 72.
+- locations:
+  - scripts/genUdhr.ts:119-126
+  - src/lib/data/udhr.json (Thai; provenance line)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_tha.xml (fetched 2026-12-08)
+- quote: |
+    tha upstream tokens 72 ... shipped 63
+    upstream: มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักด[เกียรติศักดิ์]และสิทธิ ต่างมีเหตุผลและมโนธรรม และควรปฏิบัติต่อกันด้วยเจตนารมณ์แห่งภราดรภาพ
+- history:
+  - 2026-12-08 pass-11 · facts.md F2 (brackets shipped)
+  - 2026-12-08 pass-11 wave 1 · TRUE · fixed; provenance string now says so. Note: with a correction applied and NFC, "Reproduced unaltered" in the same provenance string is no longer literal (see facts-delta P3).
+
+## C-105 · Claude lineup, December 2026 (supersedes the lineup part of C-067)
+- claim: Anthropic's current models are Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5; Anthropic recommends starting with Opus 5.5 and using Fable 5.2 for the hardest work. Prices per 1M: Fable 5.2 $8/$40 (read $0.20, 5m write $10), Opus 5.5 $4/$20 ($0.20, $5), Sonnet 5.5 $2/$10 ($0.10, $2.50), Haiku 5.5 $0.10/$0.50 up to 100K-token prompts ($0.01, $0.125) and $0.50/$2.50 above, Sonnet 4.6 $3/$15 ($0.30, $3.75), Opus 4.8 $5/$25.
+- locations:
+  - src/lib/data/pricing.ts:99-103
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://platform.claude.com/docs/en/about-claude/pricing ; https://platform.claude.com/docs/en/about-claude/models/overview (both fetched 2026-12-08)
+- quote: |
+    (table rows; footnote markers omitted)
+    "| Claude Fable 5.2 | $8 / MTok | $10 / MTok | $16 / MTok | $0.20 / MTok | $40 / MTok |"
+    "| Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok | $20 / MTok |"
+    "| Claude Sonnet 5.5 | $2 / MTok | $2.50 / MTok | $4 / MTok | $0.10 / MTok | $10 / MTok |"
+    "| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok | $0.125 / MTok | $0.20 / MTok | $0.01 / MTok | $0.50 / MTok |" ; "(for prompts over 100,000 tokens) | $0.50 / MTok | ... | $2.50 / MTok |"
+    "| Claude Sonnet 4.6 | $3 / MTok | $3.75 / MTok | $6 / MTok | $0.30 / MTok | $15 / MTok |" ; "| Claude Opus 4.8 | $5 / MTok | ... | $25 / MTok |"
+    "If you’re unsure which model to use, start with Claude Opus 5.5 for most workloads. Use Claude Fable 5.2 for demanding reasoning and long-horizon agentic work"
+    "Claude Sonnet 4.6 and earlier models use the previous tokenizer."
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md (Fable 5.1 row stale)
+  - 2026-12-08 pass-11 wave 1 · TRUE · all five Anthropic rows and their notes ("top tier", "recommended starting point", "cheaper per token than Opus 4.8 ($5 / $25)", "last Claude generation on the previous tokenizer") match the pages
+
+## C-106 · Gemini lineup and caching, December 2026 (supersedes C-089)
+- claim: Gemini 4 Carbon $4/$20 (cache $0.20), Neon $3/$15 ($0.15), Hydrogen $1.50/$7.50 ($0.075), 3.8 Flash $0.75/$3.75 ($0.075) through 2026-12-31 then $1.50/$7.50 ($0.15) from 2027-01-01, 3.5 Flash-Lite $0.30/$2.50 ($0.03). Carbon is Google's "most capable reasoning model". Gemini 4 Argon is deprecated. All Gemini 4 models support implicit caching only; they and 3.8 Flash have a 4,096-token minimum; hourly storage is listed for 3.8 Flash and 3.5 Flash-Lite.
+- locations:
+  - src/lib/data/pricing.ts:106-111
+  - src/lib/CachingSimulator.svelte:42
+  - src/lib/cost.ts:35-36
+- type: factual
+- verdict: TRUE
+- confidence: MEDIUM (read through WebFetch's summarizer; table cells, not a raw page copy)
+- volatility: volatile
+- source: https://aistudio.google.com/docs/pricing ; https://aistudio.google.com/docs/caching (fetched 2026-12-08; ai.google.dev/gemini-api/docs/pricing now redirects to the first)
+- quote: |
+    pricing: "Our most capable reasoning model, built for complex software engineering, deep" (Gemini 4 Carbon) ; Carbon $4.00 / $20.00 / $0.20 ; Neon $3.00 / $15.00 / $0.15 ; Hydrogen $1.50 / $7.50 / $0.075 ; 3.8 Flash $0.75 → $1.50, $3.75 → $7.50, $0.075 → $0.15, storage $0.50 → $1.00 (second values from January 1, 2027) ; 3.5 Flash-Lite $0.30 / $2.50 / $0.03, storage $1.00 ; "Gemini 4 Argon (deprecated)"
+    caching: "The Interactions API and all Gemini 4 models support implicit caching only." ; "Requests need at least 4,096 input tokens on Gemini 4 and Gemini 3 models, or 2,048 tokens on Gemini 2.5 models."
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md (Argon deprecated)
+  - 2026-12-08 pass-11 wave 1 · TRUE · five Google rows, the dated 3.8 Flash change and the caching paragraph match
+
+## C-107 · OpenAI lineup, December 2026
+- claim: Per 1M tokens, short context (≤272K): GPT-6.2 Astra $8/$40 (cached $0.40, 30-min write $10; long $16/$60), GPT-6.2 Sol $2/$10 ($0.10, $2.50; long $4/$15), GPT-6 Luna $0.10/$0.50 ($0.01, $0.125; long $0.20/$0.75), GPT-5.5 $5/$30 ($0.50; long $10/$45), GPT-5.4 mini $0.75/$4.50 ($0.075), GPT-4o $2.50/$10 ($1.25). GPT-6.2 Astra is OpenAI's flagship.
+- locations:
+  - src/lib/data/pricing.ts:80-85
+- type: factual
+- verdict: TRUE
+- confidence: MEDIUM (WebFetch summarizer; cross-checked by the lane against LiteLLM and OpenRouter per pricing.md)
+- volatility: volatile
+- source: https://developers.openai.com/api/docs/pricing ; https://developers.openai.com/api/docs/models (fetched 2026-12-08)
+- quote: |
+    "gpt-6.2-astra | $8.00 | $0.40 | $10.00 / $20.00 | $40.00 | $16.00 | $0.80 | $20.00 / $40.00 | $60.00" ; "gpt-6.2-sol | $2.00 | $0.10 | $2.50 / $5.00 | $10.00 | $4.00 | ... | $15.00" ; "gpt-6-luna | $0.10 | $0.01 | $0.125 / $0.25 | $0.50 | $0.20 | ... | $0.75" ; "gpt-5.5 (<272K) | $5.00 | $0.50 | - | $30.00 | $10.00 | $1.00 | - | $45.00" ; "gpt-5.4-mini | $0.75 | $0.075 | $4.50" ; "gpt-4o | $2.50 | $1.25 | $10.00"
+    "If you're not sure where to start, use GPT-6.2 Astra, our flagship model for complex reasoning and coding."
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md
+  - 2026-12-08 pass-11 wave 1 · TRUE · six live OpenAI rows match; the models page no longer lists GPT-5.5 or GPT-5.4 mini, but both are on the pricing page and neither has a model row on the deprecations page
+
+## C-108 · OpenAI's input-token-count endpoint returns exact counts
+- claim: `POST /v1/responses/input_tokens` accepts the same input as the Responses API, including tools, images and files, and returns the exact count the model will receive.
+- locations:
+  - src/lib/RequestLedger.svelte:93
+  - src/lib/FieldGuide.svelte:15
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://developers.openai.com/api/docs/guides/token-counting (fetched 2026-12-08)
+- quote: |
+    "POST /v1/responses/input_tokens" ; "accepts the same input format as the Responses API." ; "the API returns the exact count the model will receive." ; "Tool definitions (function schemas, MCP servers, etc.) add tokens to the context." ; "Images consume tokens based on size and detail level."
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md
+  - 2026-12-08 pass-11 wave 1 · TRUE · now in prose; the page's own examples use gpt-6.2-astra, which supports "For GPT-6 ... returns the exact input count"
+
+## C-109 · GPT-3.5 Turbo is shut down; remaining GPT-4o snapshots go on 2027-01-14 (supersedes C-006)
+- claim: OpenAI shut down gpt-3.5-turbo on 2026-10-23; gpt-4o-2024-08-06 and gpt-4o-2024-11-20 are scheduled to shut down on 2027-01-14.
+- locations:
+  - src/lib/data/pricing.ts:85 (GPT-4o note)
+  - src/lib/data/pricing.ts:95 (GPT-3.5 note)
+- type: temporal
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile (the GPT-4o row needs a new note after 2027-01-14)
+- source: https://developers.openai.com/api/docs/deprecations (fetched 2026-12-08)
+- quote: |
+    "Oct 23, 2026" | "`gpt-3.5-turbo-0125`, `gpt-3.5-turbo`, `gpt-3.5-turbo-completions`" | "`gpt-5.6-terra`"
+    "Jan 14, 2027" | "GPT-4o (`gpt-4o-2024-08-06`, `gpt-4o-2024-11-20`)" | "`gpt-6-luna`"
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md
+  - 2026-12-08 pass-11 wave 1 · TRUE · both notes match
+
+## C-110 · OpenAI prompt caching, December 2026 (supersedes C-087 and the OpenAI half of C-076)
+- claim: GPT-5.6 and later: 1,024-token minimum, writes at 1.25x input for the default 30-minute lifetime, or a 12-hour minimum lifetime in the Responses API at 2.5x. Earlier models: no write charge. GPT-5.5: "24h" retention only, typically around 30 minutes, up to 24 hours. Older models: in-memory entries last around 5 to 10 minutes of inactivity (up to one hour), or up to 24 hours with extended retention; their minimum varies by request settings.
+- locations:
+  - src/lib/CachingSimulator.svelte:40
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://developers.openai.com/api/docs/guides/prompt-caching (fetched 2026-12-08, twice)
+- quote: |
+    "The minimum cacheable prompt length is 1,024 tokens for GPT-5.6 and later and varies by request settings for earlier models."
+    "For GPT-5.6 and later, cache writes cost 1.25× the standard, uncached input-token rate for the default 30-minute lifetime."
+    "In the Responses API, you can choose a 12-hour minimum lifetime at a write rate of 2.5× ordinary input."
+    "A 30-minute read refreshes coverage to at least 30 minutes after that read."
+    Other earlier models: "No additional cache-write charge." ; GPT-5.5: "`"24h"` only." / "Typically around 30 minutes, up to 24 hours."
+    "`in_memory`: Entries typically remain active for around 5 to 10 minutes of inactivity, up to one hour." ; "`24h`: Extended retention typically keeps entries available for around 30 minutes and can retain them for up to 24 hours."
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md
+  - 2026-12-08 pass-11 wave 1 · TRUE · every clause of the OpenAI paragraph has a matching sentence; pricing.ts cacheWritePerM values are 1.25x input on all three GPT-6 rows (10/8, 2.5/2, 0.125/0.1)
+
+## C-111 · No published GPT-6 tokenizer as of 2026-12-08 (supersedes the GPT-6 part of C-080)
+- claim: tiktoken maps the gpt-5 prefix, gpt-4o, o1, o3 and o4-mini to o200k_base and gpt-3.5-turbo to cl100k_base; no key contains gpt-6.
+- locations:
+  - src/lib/data/pricing.ts:21-22, 80-82
+  - src/lib/CostCalculator.svelte:60, 199-205
+  - src/lib/TokenizerInternals.svelte:50-51
+  - src/lib/FieldGuide.svelte:15
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (for the tiktoken mapping) / MEDIUM (for "unpublished": absence of evidence)
+- volatility: volatile
+- source: https://raw.githubusercontent.com/openai/tiktoken/main/tiktoken/model.py (fetched 2026-12-08)
+- quote: |
+    MODEL_PREFIX_TO_ENCODING: "gpt-5": "o200k_base", "gpt-4o-": "o200k_base", "gpt-4-": "cl100k_base", "gpt-3.5-turbo-": "cl100k_base" ; MODEL_TO_ENCODING: "gpt-5": "o200k_base", "gpt-4o": "o200k_base", "gpt-3.5-turbo": "cl100k_base" ; no key contains "gpt-6"
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched model.py
+
+## C-112 · Kerbal Space Program origin is in Magikarp III, not the first post
+- claim: The origin of ` externalToEVA` is documented in "SolidGoldMagikarp III: Glitch token archaeology" (mwatkins and Jessica Rumbelow, 2023-02-14), which also identifies the r/counting handles.
+- locations:
+  - src/lib/data/glitchTokens.ts:100
+  - src/lib/GlitchTokens.svelte:74
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://www.lesswrong.com/posts/8viQEp8KBg2QSW4Yc/solidgoldmagikarp-iii-glitch-token-archaeology (fetched 2026-12-08, HTTP 200)
+- quote: |
+    "these two tokens turn out to come from the same source, along with ExternalToEVA"
+    "this is a handle of one of the six Redditors who were part of a collective effort to 'count to infinity'" ; "The other three Redditors whose handles got scraped from the r/counting 'Hall of Counters' chart"
+- history:
+  - 2026-12-08 pass-11 · facts.md finding (card linked the first post)
+  - 2026-12-08 pass-11 wave 1 · TRUE · source link changed to the third post; link label "Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023" matches the byline order
+
+## C-113 · Token facts in §1, §2, §4, §5 and the regex playground
+- claim: (a) "How many R’s are in the word strawberry?" is 10 cl100k tokens; (b) "the" is 3 characters, 3 bytes, 1 token; (c) the §2 default "café 🍓 𠜎" is 8 characters and 9 o200k tokens, with 🍓 as two byte fragments and 𠜎 as four, while 🙏 is one o200k token; (d) in quotes strawberry is str|aw|berry, after a comma the comma fuses onto str, and spelled with spaces each letter is one token; (e) the Python preset is 36 GPT-2 tokens against 20 on cl100k, o200k and Llama 3; (f) the 256 bytes, the merges and a few special tokens make the vocabulary; ␣🙏 is two o200k byte fragments; 約 is one o200k token and two cl100k fragments.
+- locations:
+  - src/App.svelte:61, 116
+  - src/lib/WhatIsAToken.svelte:41-46, 73-76
+  - src/lib/SpellItOut.svelte:48-52
+  - src/lib/TokenizerInternals.svelte:109-116
+  - src/lib/TokenizerComparison.svelte:17
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally (gpt-tokenizer, llama3-tokenizer-js via src/lib/tokenize.ts)
+- quote: |
+    cl100k "How many R’s are in the word strawberry?" -> 10: 4438:"How" | 1690:" many" | 432:" R" | 753:"’s" | 527:" are" | 304:" in" | 279:" the" | 3492:" word" | 73700:" strawberry" | 30:"?"
+    o200k "the" -> 1 ; default chars 8 utf16 10 bytes 15 ; o200k 9 ; o200k "🍓" -> 2 ; o200k "𠜎" -> 4 ; o200k "🙏" -> 1: 110062 ; o200k " 🙏" -> 2: 113592 | 237 ; o200k "約" -> 1 / cl100k -> 2
+    cl100k "\"strawberry\"" -> 5: 1:"\"" | 496:"str" | 675:"aw" | 15717:"berry" | 1:"\"" ; cl100k ",strawberry" -> 3: 43421:",str" | 675:"aw" | 15717:"berry" ; cl100k "s t r a w b e r r y" -> 10
+    py gpt2 36 / cl100k 20 / o200k 20 / llama3 20 ; presets max/min: Three languages 2.26, Python code 1.80, Emoji sequences 1.35, IDs and Base64 1.19, JSON 1.14, Strawberry 1.00
+- history:
+  - 2026-12-08 pass-11 · proposed in facts.md
+  - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89; the og-card image (public/og-card.png) shows the same ten chips that index.html:19 describes
+
+## C-114 · Timeline, further reading and credits not previously in the ledger
+- claim: (a) BPE was first described by Philip Gage in 1994, as a compression method; (b) Karpathy's "Let's build the GPT Tokenizer" was published 2024-02-20; (c) Willison's "Understanding GPT tokenizers" is dated 2023-06-08; (d) the page ships gpt-tokenizer 3.4.0 and llama3-tokenizer-js 1.2.0, both MIT; (e) the compass rose is Lordoftheloch's 2010 drawing in the style of Norden's 1607 maps, CC0; (f) Der Buchdrucker is from Amman's Ständebuch, 1568.
+- locations:
+  - src/lib/FrontierTimeline.svelte:14-18
+  - src/lib/Credits.svelte:21-35
+  - src/lib/data/credits.ts:32-53
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (a: MEDIUM, secondary source)
+- volatility: stable
+- source: https://en.wikipedia.org/wiki/Byte_pair_encoding ; https://www.youtube.com/watch?v=zduSFxRajkE ; https://simonwillison.net/2023/Jun/8/gpt-tokenizers/ ; node_modules ; https://commons.wikimedia.org/wiki/File:Compass_rose_1607.svg ; https://en.wikipedia.org/wiki/Jost_Amman
+- quote: |
+    "an algorithm, first described in 1994 by Philip Gage" ; "uploadDate":"2024-02-20T09:11:35-08:00" ; <title>Understanding GPT tokenizers ; jq .version → 3.4.0, 1.2.0 ; "A Compass Rose in the style of those found in the 1607 maps of Hampshire by John Norden" ; "1568. From Das Ständebuch, a famous series of woodcuts of the trades by Amman"
+- history:
+  - 2026-12-08 pass-11 · TRUE · first ledger entry (evidence gathered by the pass-11 facts review; entered here unchanged)
+  - 2026-12-08 pass-11 wave 1 · (a) re-fetched: "first described in 1994 by Philip Gage, for encoding strings of text into smaller strings"; Wikipedia cites Gage, "A New Algorithm for Data Compression", which it spells "The C User Journal" (the card says "The C Users Journal", the journal's own title). (b) to (f) not re-fetched this pass.
+
+## C-115 · Licence quotes in credits.ts are verbatim, with skips marked
+- claim: Each licenceQuote is word for word from its Commons file page; the Amman quote marks its one skipped sentence with "…".
+- locations:
+  - src/lib/data/credits.ts:40, 51, 107
+  - src/lib/Credits.svelte:41-44
+- type: attribution
+- verdict: TRUE (three quotes dated 2026-12-08 re-fetched; the Berghaus and Lenox quotes, dated 2026-05-24, not re-fetched)
+- confidence: HIGH
+- volatility: stable
+- source: https://commons.wikimedia.org/wiki/File:Compass_rose_1607.svg ; https://commons.wikimedia.org/wiki/File:Buchdrucker-1568.png ; https://commons.wikimedia.org/wiki/File:Carta_Marina_Blüsen.png (all fetched 2026-12-08 with ?action=render)
+- quote: |
+    Compass: "This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication . The person who associated a work with this deed has dedicated the work to the public domain by waiving all of their rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law."
+    Amman: "This work is in the public domain in its country of origin and other countries and areas where the copyright term is the author's life plus 100 years or fewer . You must also include a United States public domain tag to indicate why this work is in the public domain in the United States. This file has been identified as being free of known restrictions und[er copyright law, including all related and neighboring rights.]"
+    Carta Marina: "The author died in 1557, so this work is in the public domain in its country of origin and other countries and areas where the copyright term is the author's life plus 100 years or fewer . This work is in the public domain in the United States because it was published (or registered with the U.S. Copyright Office ) before January 1, 1931."
+- history:
+  - 2026-12-08 pass-11 · PARTLY_TRUE · facts.md F10 (compass quote cut short; Amman quote joined two sentences silently)
+  - 2026-12-08 pass-11 wave 1 · TRUE · both fixed; the Carta Marina link now goes to a file page that carries the quoted text (closes C-077). The page uses a straight apostrophe where credits.ts has a curly one.
+
+## C-116 · All three providers sell a Batch API at half the standard rate
+- claim: OpenAI, Anthropic and Google each offer an asynchronous Batch API at a 50% discount.
+- locations:
+  - src/lib/CostCalculator.svelte:193-194
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (Anthropic, raw page) / MEDIUM (OpenAI, Google: WebFetch summarizer)
+- volatility: volatile
+- source: https://developers.openai.com/api/docs/guides/batch ; https://platform.claude.com/docs/en/about-claude/pricing ; https://aistudio.google.com/docs/pricing (fetched 2026-12-08)
+- quote: |
+    OpenAI: "50% cost discount compared to synchronous APIs" ; "Each batch completes within 24 hours (and often more quickly)"
+    Anthropic: "The Batch API allows asynchronous processing of large volumes of requests with a 50 percent discount on both input and output tokens." (table: Fable 5.2 batch $4 / $20, Haiku 5.5 $0.05 / $0.25)
+    Google: "Batch API (50% cost reduction)"
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · new claim in 3947820; fetched live, not from the lane's downloaded copies. OpenAI's pricing page itself carries a Batch table but no "50%" sentence; the sentence is in the Batch guide. (OpenAI also lists a separate 30%-off background tier, which the prose does not mention and need not.)
+
+## C-117 · §8 table arithmetic: 17 rows, 80x input spread, output 3 to 8 times input, cache reads at most 10% on current rows
+- claim: PRICE_SNAPSHOT has 17 rows. The dearest input rate ($8, GPT-6.2 Astra and Fable 5.2) is 80 times the cheapest ($0.10, GPT-6 Luna and Haiku 5.5). Output/input ratios run from 3.0 (GPT-3.5 Turbo) to 8.33 (Gemini 3.5 Flash-Lite), 5 or 6 on most rows. Cached-read/input is 0.025 to 0.10 on every non-legacy row; the legacy GPT-4o row is 0.50 and GPT-3.5 Turbo has none.
+- locations:
+  - src/lib/data/pricing.ts:79-112, 142-149
+  - src/App.svelte:190
+  - src/lib/FieldGuide.svelte:25, 35
+  - src/lib/CostCalculator.svelte:54-57, 190
+  - src/lib/CachingSimulator.svelte:22
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile (follows the table; with the live LiteLLM overlay the on-screen ratio is recomputed)
+- source: computed locally from src/lib/data/pricing.ts at d8b7a89
+- quote: |
+    rows 17 spread 80 ratios gpt-6.2-astra:5.00 gpt-6.2-sol:5.00 gpt-6-luna:5.00 gpt-5.5:6.00 gpt-5.4-mini:6.00 gpt-4o:4.00 gpt-3.5-turbo:3.00 claude-fable-5-2:5.00 claude-opus-5-5:5.00 claude-sonnet-5-5:5.00 claude-haiku-5-5:5.00 claude-sonnet-4-6:5.00 gemini-4-carbon:5.00 gemini-4-neon:5.00 gemini-4-hydrogen:5.00 gemini-3.8-flash:5.00 gemini-3.5-flash-lite:8.33
+    cache gpt-6.2-astra:0.050 gpt-6.2-sol:0.050 gpt-6-luna:0.100 gpt-5.5:0.100 gpt-5.4-mini:0.100 gpt-4o:0.500(legacy) gpt-3.5-turbo:none(legacy) claude-fable-5-2:0.025 claude-opus-5-5:0.050 claude-sonnet-5-5:0.050 claude-haiku-5-5:0.100 claude-sonnet-4-6:0.100(legacy) gemini-4-carbon:0.050 gemini-4-neon:0.050 gemini-4-hydrogen:0.050 gemini-3.8-flash:0.100 gemini-3.5-flash-lite:0.100
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · "3 to 8 times" is Math.round of 3.00 and 8.33, so Flash-Lite sits slightly above the stated top. "every current model in the table" holds only with the legacy rows excluded; the same paragraph block says GPT-4o reads at half price. The output spread is also 80x ($40 / $0.50).
+
+## C-118 · Anthropic caching and tool-use overhead, December 2026 (supersedes C-085, C-088 and the Anthropic half of C-076)
+- claim: Default cache 5 minutes, refreshed on use; 5-minute write 1.25x input, 1-hour write 2x; reads 0.1x, except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable 5.2 (and 5.1); minimum prefix 512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, 1,024 on Sonnet 4.6. Tool-use system prompt: 286 tokens (auto/none) on Opus 5.5, Sonnet 5.5 and Haiku 5.5; Haiku 5.5 406 (any/tool); Sonnet 4.6 497/589; no figure for Fable 5.2. count_tokens is free, rate-limited, an estimate, and accepts system prompts, tools, images and PDFs. Claude 4.7 and later produce approximately 30% more tokens than earlier models.
+- locations:
+  - src/lib/CachingSimulator.svelte:41
+  - src/lib/RequestLedger.svelte:43-46, 90, 94
+  - src/lib/FieldGuide.svelte:35, 50
+  - src/lib/cost.ts:33-34
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (raw markdown of the three pages, grepped)
+- volatility: volatile
+- source: https://platform.claude.com/docs/en/build-with-claude/prompt-caching ; https://platform.claude.com/docs/en/about-claude/pricing ; https://platform.claude.com/docs/en/build-with-claude/token-counting (fetched 2026-12-08)
+- quote: |
+    "By default, the cache has a 5-minute lifetime. The cache is refreshed for no additional cost each time the cached content is used."
+    "| 5-minute cache write | 1.25x base input price |" ; "| 1-hour cache write | 2x base input price |" ; "| Claude Fable 5.2 and Claude Mythos 5.2 | 0.025x | $0.20 USD |" ; "| Claude Opus 5.5 | 0.05x |" ; "| Claude Sonnet 5.5 | 0.05x |" ; "| All other models | 0.1x |"
+    "512 tokens for Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Fable 5, Claude Mythos 5, and Claude Haiku 5.5" ; "1,024 tokens for Claude Opus 4.8, Claude Sonnet 5, Claude Sonnet 4.6, Claude Opus 4.1, Claude Opus 4, and Claude Sonnet 4"
+    "| Claude Opus 5.5 | 286 tokens |  |" ; "| Claude Sonnet 5.5 | 286 tokens |  |" ; "| Claude Haiku 5.5 | 286 tokens | 406 tokens |" ; "| Claude Sonnet 4.6 | 497 tokens | 589 tokens |"
+    "Token counting is **free to use** but subject to requests per minute rate limits based on your usage tier." ; "The token count is an **estimate**." ; "including support for system prompts, tools, images" ; "Token counting supports base64-encoded PDFs"
+    "Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer ... This tokenizer produces approximately 30% more tokens for the same text."
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · Fable 5.1 replaced by Fable 5.2 in prose and data; every figure re-read from the live pages
+
+## C-119 · OpenAI usage path and Google token counting (re-check of C-066, C-090, C-091)
+- claim: OpenAI reports cached reads at usage.input_tokens_details.cached_tokens. The Gemini API has a count_tokens call. google-genai's local tokenizer table has no key for Gemini 4, 3.8 Flash or 3.5 Flash-Lite.
+- locations:
+  - src/lib/RequestLedger.svelte:93, 95-96
+  - src/lib/CostCalculator.svelte:62
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (python-genai source) / MEDIUM (docs via WebFetch)
+- volatility: volatile
+- source: https://developers.openai.com/api/docs/guides/prompt-caching ; https://aistudio.google.com/docs/tokens ; https://raw.githubusercontent.com/googleapis/python-genai/main/google/genai/_local_tokenizer_loader.py (fetched 2026-12-08)
+- quote: |
+    "`usage.input_tokens_details.cached_tokens`" ; "`cached_tokens` counts billed reads and excludes tokens charged as writes"
+    "Call `count_tokens` with the input of the request."
+    keys: "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3-pro-preview", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview" ; none contains "gemini-4" or "gemini-3.8" ; "gemini-3.5-flash-lite" absent
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · the three Google links moved from ai.google.dev to aistudio.google.com/docs/{caching,pricing,tokens}; all return 200 and carry the cited content
+
+## C-120 · §6 prose against the shipped cloud metadata: centroid ranks and SolidGoldMagikarp's neighbours
+- claim: In public/cloud/cloud.meta.json (GPT-2 small, 50,257 tokens, 768 dimensions): ␣externalToEVA is the closest token to the centroid; ␣RandomRedditor ranks 51st; 28.6%, 35.5%, 41.7% and 49.9% of tokens are closer than ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan and ␣davidjl; rawdownloadcloneembedreportprint is at the 99.91st percentile. ␣SolidGoldMagikarp's ten nearest neighbours in 768-d include ␣RandomRedditorWithNo (36174) and ␣davidjl (23282). Layout: PCA to 50 dimensions, then UMAP (cosine).
+- locations:
+  - src/App.svelte:142-147
+  - src/lib/EmbeddingCloud.svelte:238-252, 260-263, 269-274
+- type: computed
+- verdict: TRUE
+- confidence: HIGH that the prose matches the shipped metadata; the metadata itself was not recomputed from GPT-2 weights this pass (public/cloud is unchanged since C-100)
+- volatility: stable
+- source: public/cloud/cloud.meta.json ; gpt-tokenizer r50k decode
+- quote: |
+    {'id': 30212, 'token': ' externalToEVA', 'centroid_percentile': 0.0}
+    {'id': 36173, 'token': ' RandomRedditor', 'centroid_percentile': 0.0009948862844976819}  → round(0.000995 × 50257) + 1 = 51
+    {'id': 43453, 'token': ' SolidGoldMagikarp', 'centroid_percentile': 0.28565175000497445, 'neighbors_768d': [36174, 32437, 46600, 183, 178, 23282, 202, 30905, 189, 208]}
+    {'id': 37444, ' petertodd', 0.35497542630877293} ; {'id': 42090, ' TheNitromeFan', 0.41711602363849815} ; {'id': 23282, ' davidjl', 0.4988757784985176} ; {'id': 30906, 'rawdownloadcloneembedreportprint', 0.999124500069642}
+    SGM nbrs " RandomRedditorWithNo" " Smartstocks" " Adinida" "�" "�" " davidjl" "\u000e" "rawdownload" "\u0001" "\u0014"
+    'umap': {'n_neighbors': 15, 'min_dist': 0.1, 'metric': 'cosine', 'random_state': 42, 'pca_predims': 50}
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · "between 29% and 50%" rounds 28.57% and 49.89%; "two of the seven" (App.svelte) and "find two ... and miss four" (2 + 4 + rawdownload = 7) agree. Two more of the ten neighbours, ␣Smartstocks and ␣Adinida, are also r/counting handles (C-112), so "include two other r/counting usernames" understates rather than overstates.
+
+## C-121 · NFC is "what many keyboards produce"; UDHR translation count
+- claim: NFC is the precomposed normalization form that many, but not all, keyboards produce. The UDHR is one of the most widely translated texts.
+- locations:
+  - src/lib/MultilingualTax.svelte:159-161, 78-79
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (NFC) / MEDIUM (UDHR: search-result level; the OHCHR page returned 403)
+- volatility: stable
+- source: https://www.w3.org/International/questions/qa-html-css-normalization ; https://www.un.org/observances/human-rights-day/know-your-rights (via search, 2026-12-08)
+- quote: |
+    "NFC is, however, a good recommendation because this is what many (but not all) keyboards tend to produce." ; "Most keyboards for European languages output text in NFC already"
+    UN (search summary, not a page fetch): the UDHR "is available in more than 500 languages" and "is the most translated document in the world"
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · the prose hedge "many keyboards" matches W3C's wording. W3C's own "(but not all)" is why the hedge should stay.
+
+## C-122 · Chinese (Simplified) passage now has fullwidth commas, as the source does
+- claim: The Unicode UDHR project's cmn_hans Article 1 uses U+FF0C fullwidth commas; the shipped passage matches it and is 35 o200k tokens (1.06x English). The passage retrieved on 2026-05-21 had ASCII commas and was 37 tokens.
+- locations:
+  - src/lib/data/udhr.json:275
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_cmn_hans.xml (fetched 2026-12-08) ; computed locally
+- quote: |
+    cmn_hans upstream tokens 35 isNFC true | upstream.NFC==shipped true | upstream==old shipped false | old tokens 37 shipped 35
+    upstream: 人人生而自由，在尊严和权利上一律平等。他们赋有理性和良心，并应以兄弟关系的精神相对待。
+    zh old U+002C new U+FF0C
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · the change comes from re-running genUdhr.ts against today's upstream, not from NFC (NFC leaves both comma forms alone). Passages changed since 083ee73: Vietnamese, Chinese (Simplified), Bengali (NFC only, 56 tokens before and after), Thai.
+
+## C-123 · §9 timeline wording after the rewrite
+- claim: (a) Machine translation picked BPE up "two decades" after Gage (1994 → Sennrich et al., arXiv 2015, ACL 2016); (b) o200k is "about twice the size of cl100k"; (c) MEGABYTE is a multiscale transformer that reads bytes in patches, models sequences of over a million bytes and performs competitively with subword models; (d) BLT sizes patches by entropy, matches Llama 3 at equal training compute and uses up to 50% fewer inference FLOPs; (e) H-Net learns where to split bytes as part of end-to-end training, with the largest gains on Chinese, code and DNA; (f) Bolmo converts existing subword models into fully open byte-level models that approach the originals; (g) the timeline has nine milestones, 1994 to 2025.
+- locations:
+  - src/lib/FrontierTimeline.svelte:16, 51, 58, 65, 72, 94
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH (b, g computed; c, e abstract quotes) / MEDIUM (d "Llama 3" and "50%" are in the paper body per C-046, not the abstract; f "little extra training" rests on a WebFetch paraphrase)
+- volatility: stable
+- source: arxiv.org/abs/2305.07185 ; arxiv.org/abs/2412.09871 ; arxiv.org/abs/2507.07955 ; arxiv.org/abs/2512.15586 (abs pages fetched 2026-12-08) ; src/lib constants
+- quote: |
+    (b) 200,019 / 100,277 = 1.99
+    (c) "Megabyte segments sequences into patches and uses a local submodel within patches and a global model between patches." ; "enables end-to-end differentiable modeling of sequences of over one million bytes." ; "Megabyte allows byte-level models to perform competitively with subword models on long context language modeling."
+    (d) "Patches are segmented based on the entropy of the next byte." ; body, from C-046: "Overall, BLT matches training flop-controlled performance of Llama 3 while using up to 50% fewer flops at inference (§5)."
+    (e) "automatically learns content- and context- dependent segmentation strategies learned jointly with the rest of the model." ; "increased in languages and modalities with weaker tokenization heuristics, such as Chinese and code, or DNA sequences"
+    (f) "a family of fully open byte-level LLMs" ; "approach the capabilities of subword-based systems." ; no single supporting sentence retrieved for "little extra training"; closest (as returned by the fetch): "Using a two-stage conversion procedure, we transform existing subword-based models into byte-level models" "with minimal additional training"
+    (g) nine `year:` entries: 1994, 2016, 2018, 2019, 2021, 2023, 2024, 2025, 2025
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-check of C-045, C-046, C-047, C-075 after rewording. Bolmo authors as listed on arXiv: Minixhofer, Murray, Limisiewicz, Korhonen, Zettlemoyer, Smith, Ponti, Soldaini, Hofmann (v1 2025-12-17).
+
+## C-124 · "Research models have read raw bytes with no tokenizer since 2021"
+- claim: Byte-reading research models with no tokenizer date from 2021.
+- locations:
+  - src/App.svelte:204-205
+  - src/lib/FrontierTimeline.svelte:94-95 ("tokenizer-free models begin in 2021")
+- type: temporal
+- verdict: FALSE as an absolute statement (true only of the timeline's own entries)
+- confidence: HIGH
+- volatility: stable
+- source: https://arxiv.org/abs/1512.00103 ; https://arxiv.org/abs/1908.10322 (fetched 2026-12-08)
+- quote: |
+    Gillick, Brunk, Vinyals, Subramanya, "Multilingual Language Processing From Bytes", submitted 1 December 2015: "reads text as bytes and outputs span annotations."
+    Choe, Al-Rfou, Guo, Lee, Constant, "Bridging the Gap for Tokenizer-Free Language Models", submitted 27 August 2019: tokenizer-free models "with sufficient capacity can achieve competitive performance on a large scale dataset."
+- history:
+  - 2026-12-08 pass-11 wave 1 · FALSE · new sentence in the §9 lede; facts-delta P2-1 gives the replacement
+
+## C-125 · "The architectures that avoid paying for every byte date only from 2024 and 2025"
+- claim: Architectures that group bytes before their expensive layers first appear in 2024 (BLT) and 2025 (H-Net).
+- locations:
+  - src/lib/ByteVsSubword.svelte:68-70
+- type: temporal
+- verdict: MOSTLY_FALSE (contradicted by the page's own 2023 card)
+- confidence: HIGH
+- volatility: stable
+- source: https://arxiv.org/abs/2305.07185 ; src/lib/FrontierTimeline.svelte:51
+- quote: |
+    MEGABYTE (submitted 12 May 2023): "Megabyte segments sequences into patches and uses a local submodel within patches and a global model between patches."
+    FrontierTimeline.svelte:51: "A multiscale transformer that reads bytes in patches handles sequences of over a million bytes and performs competitively with subword models."
+- history:
+  - 2026-12-08 pass-11 wave 1 · MOSTLY_FALSE · facts-delta P2-2
+
+## C-126 · Regex playground: the contraction rule on a straight apostrophe
+- claim: With a straight apostrophe (isn't), "the contraction rule splits off 't".
+- locations:
+  - src/lib/RegexPlayground.svelte:52-54
+- type: computed
+- verdict: PARTLY_TRUE (true for the GPT-2 and cl100k rows; in the o200k row isn't stays one chunk)
+- confidence: HIGH
+- volatility: stable
+- source: computed locally (node_modules/gpt-tokenizer/cjs/encodingParams/constants.js)
+- quote: |
+    R50K_TOKEN_SPLIT_REGEX ["isn","'t"," that"]
+    CL100K_TOKEN_SPLIT_REGEX ["isn","'t"," that"]
+    O200K_TOKEN_SPLIT_REGEX ["isn't"," that"]
+    O200K pattern: [\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]*[\p{Ll}\p{Lm}\p{Lo}\p{M}]+(?:'(?:[sS]|[dD]|[mM]|[tT]|[lL][lL]|[vV][eE]|[rR][eE]))?
+- history:
+  - 2026-12-08 pass-11 wave 1 · PARTLY_TRUE · the sentence predates the rewrite (083ee73 had "try a straight apostrophe ... to see the contraction rule split off 't") but was reworded into a flat statement; facts-delta P2-3. The other playground claims hold: GPT-2 keeps " 1234567" whole, cl100k and o200k cut 123|456|7, o200k cuts " Lot|Of|Money".
+
+## C-127 · §2 price readout: $45 to send the default a million times to GPT-5.5
+- claim: The default "café 🍓 𠜎" is 9 o200k tokens; at GPT-5.5's $5 per 1M input tokens, a million sends cost 9 × $5 = $45. o200k is GPT-5.5's published tokenizer, so the count is exact.
+- locations:
+  - src/lib/WhatIsAToken.svelte:28-36, 63
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile (reads MODEL_PRICES; follows the GPT-5.5 row)
+- source: computed locally ; C-107 (price) ; C-111 (tokenizer)
+- quote: |
+    default chars 8 utf16 10 bytes 15 ; o200k 9 ; "gpt-5.5 (<272K) | $5.00 | $0.50 | - | $30.00" ; 9 × 5 = 45
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · new readout. It uses the baked table, not the live overlay, so it cannot disagree with the snapshot.
+
+## C-128 · Recomputed widget prose: BPE toy and StructuredTax (re-check of C-093)
+- claim: (a) The Sonnet 18 toy starts at 351 tokens over 39 single characters; after 57 merges the vocabulary has 96 pieces and the sonnet is 186 tokens, 53% of its starting length; the first merge is "e␣". (b) The default payload is 34 o200k tokens pretty-printed, 20 compact (41% fewer) and 36 indented with tabs; four spaces are one o200k token and each indent's last space merges with the following quote.
+- locations:
+  - src/lib/BpeAnimation.svelte:79-93
+  - src/lib/StructuredTax.svelte:87-91
+  - src/lib/FieldGuide.svelte:30
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally (src/lib/bpeTrain.ts applyMerges on src/lib/data/bpe-merges.json; gpt-tokenizer o200k)
+- quote: |
+    bpe start 351 end 186 init 39 steps 57 endVocab 96 share 53 [{"step":1,"a":"e","b":" ","merged":"e ","id":39,"count":11,...
+    struct 34 20 ... saving 0.4117647058823529 ; tabs 36 ; 4sp 1
+    "{\n"|"   "|" \""|"order"|"\":"|" {\n"|"       "|" \""|"id"|"\":"|" "|"123"|"456"|"7"|",\n"|...
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · the BPE figures are interpolated from the data at render time, so they cannot drift. Tabs: one tab per indent level in place of four spaces.
+
+## C-129 · Reasoning models "write out intermediate steps before they answer" and often spell the word out
+- claim: Reasoning models produce working text before the answer, and often count letters by spelling the word out there.
+- locations:
+  - src/lib/SpellItOut.svelte:83-85
+- type: causal
+- verdict: PARTLY_TRUE (first half sourced; "often ... spell the word out" has no citation)
+- confidence: MEDIUM
+- volatility: stable
+- source: https://developers.openai.com/api/docs/guides/reasoning (fetched 2026-12-08)
+- quote: |
+    "Reasoning models use internal reasoning tokens before producing a response." ; "The models use these reasoning tokens to "think,""
+    no supporting sentence found for the spelling-out behaviour; it is common in published reasoning traces but the page cites none
+- history:
+  - 2026-12-08 pass-11 wave 1 · PARTLY_TRUE · facts-delta P3-1. "Larger models have likely absorbed more spelling" is hedged opinion and not scored.
+
+## C-130 · README and page metadata
+- claim: (a) The essay compares English with 39 other languages; (b) the only request to another site is the LiteLLM cost map fetched at §8; (c) the OG card shows the strawberry question as ten chips; (d) minbpe issue #11, "Steal token visualisation code", has been open since February 2024.
+- locations:
+  - README.md:5, 9, 15
+  - index.html:19
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: (d) volatile ; others stable
+- source: src/lib/data/udhr.json ; grep of src and index.html ; public/og-card.png ; GitHub API
+- quote: |
+    langs 40 ; the only absolute-URL fetch in src is livePricing.ts:22 'https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json' (EmbeddingCloud fetches same-origin cloud/ files; index.html loads no external script, font or stylesheet)
+    og-card.png chips: How | ␣many | ␣R | ’s | ␣are | ␣in | ␣the | ␣word | ␣strawberry | ?
+    {"created_at":"2024-02-18T01:46:18Z","state":"open","title":"Steal token visualisation code"}
+- history:
+  - 2026-12-08 pass-11 wave 1 · TRUE · re-check of C-068 for (d). The published URL in README.md:3 and index.html:9 was not requested (it carries the owner's name; BRIEF rule).
 
 ## Archived
 
@@ -1581,3 +2039,123 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · PARTLY_TRUE · "unreachable" half verified computationally; the id↔text mapping for 3914 not re-verified this pass (would need a raw vocab dump). The text claim has been verified in prior passes per the source comment.
   - 2026-10-20 pass-10b · FALSE · encode("~\n//") = [93,3914]; superseded by C-097
+
+## C-012 · GPT-4o mini input $0.15 / output $0.60 per 1M
+- claim: OpenAI's API price for GPT-4o mini is $0.15 input / $0.60 output per 1M tokens.
+- locations:
+  - src/lib/data/pricing.ts:68
+- type: factual
+- verdict: TRUE
+- confidence: MEDIUM
+- volatility: volatile
+- source: https://pricepertoken.com/pricing-page/model/openai-gpt-4o-mini
+- quote: |
+    "$0.150 per 1M tokens" / "$0.600 per 1M tokens"
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · archived: GPT-4o mini is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-016 · Claude Haiku 4.5 input $1 / output $5 per 1M
+- claim: Anthropic's API price for Claude Haiku 4.5 is $1 input / $5 output per 1M tokens.
+- locations:
+  - src/lib/data/pricing.ts:109-110
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://pricepertoken.com/pricing-page/model/anthropic-claude-haiku-4.5
+- quote: |
+    "Pricing starts at $1.00 per million input tokens and $5.00 per million output tokens."
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · archived: Claude Haiku 4.5 is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-017 · Gemini 2.5 Pro input $1.25 / output $10.00 per 1M (≤200K)
+- claim: Google's API price for Gemini 2.5 Pro is $1.25 input / $10.00 output per 1M tokens for prompts ≤200K.
+- locations:
+  - src/lib/data/pricing.ts:131-132
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://ai.google.dev/gemini-api/docs/pricing
+- quote: |
+    "Input: $1.25, prompts <= 200k tokens" / "Output: $10.00, prompts <= 200k tokens"
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified against Google's own page
+  - 2026-12-08 pass-11 wave 1 · archived: Gemini 2.5 Pro is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-018 · Gemini 2.5 Flash input $0.30 / output $2.50 per 1M
+- claim: Google's API price for Gemini 2.5 Flash is $0.30 input / $2.50 output per 1M tokens.
+- locations:
+  - src/lib/data/pricing.ts:142-143
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://ai.google.dev/gemini-api/docs/pricing
+- quote: |
+    "Input: $0.30 (text / image / video)" / "Output: $2.50"
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · archived: Gemini 2.5 Flash is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-019 · Gemini 2.5 Flash-Lite input $0.10 / output $0.40 per 1M
+- claim: Google's API price for Gemini 2.5 Flash-Lite is $0.10 input / $0.40 output per 1M tokens.
+- locations:
+  - src/lib/data/pricing.ts:152-153
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://ai.google.dev/gemini-api/docs/pricing
+- quote: |
+    "Input: $0.10 (text / image / video)" / "Output: $0.40"
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · archived: Gemini 2.5 Flash-Lite is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-020 · Gemini 3.5 Flash input $1.50 / output $9.00 per 1M
+- claim: Google's API price for Gemini 3.5 Flash is $1.50 input / $9.00 output per 1M tokens.
+- locations:
+  - src/lib/data/pricing.ts:121-122
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://ai.google.dev/gemini-api/docs/pricing
+- quote: |
+    "Input: $1.50" / "Output: $9.00"
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · archived: Gemini 3.5 Flash is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-021 · Llama 3.3 70B on Groq input $0.59 / output $0.79 per 1M
+- claim: Groq's price for Llama 3.3 70B is $0.59 input / $0.79 output per 1M tokens.
+- locations:
+  - src/lib/data/pricing.ts:164-165
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://groq.com/pricing
+- quote: |
+    "Llama 3.3 70B Versatile: Input: $0.59(1.69M / $1)*  Output: $0.79(1.27M / $1)*"
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · archived: Llama 3.3 70B on Groq is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-022 · Llama 3.1 8B on Groq input $0.05 / output $0.08 per 1M
+- claim: Groq's price for Llama 3.1 8B is $0.05 input / $0.08 output per 1M tokens.
+- locations:
+  - src/lib/data/pricing.ts:174-175
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://groq.com/pricing
+- quote: |
+    "Llama 3.1 8B Instant: Input: $0.05(20M / $1)*  Output: $0.08(12.5M / $1)*"
+- history:
+  - 2026-05-23 pass-6 · TRUE · verified
+  - 2026-12-08 pass-11 wave 1 · archived: Llama 3.1 8B on Groq is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
