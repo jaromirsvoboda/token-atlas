@@ -11,6 +11,13 @@
   const tokens = $derived(applyMerges(data.corpus, data.steps.slice(0, step)))
   const vocabSize = $derived(data.initialVocab.length + step)
 
+  // The payoff paragraph's numbers come from the training data, so they stay
+  // true if the toy is retrained on another text.
+  const startTokens = applyMerges(data.corpus, []).length
+  const endTokens = applyMerges(data.corpus, data.steps).length
+  const endVocab = data.initialVocab.length + data.steps.length
+  const endShare = Math.round((100 * endTokens) / startTokens)
+
   // Make whitespace visible in chips/labels.
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
 
@@ -46,8 +53,8 @@
   </div>
 
   <div class="stats">
-    <span>vocabulary <strong data-testid="bpe-vocabsize">{vocabSize}</strong></span>
-    <span>tokens <strong data-testid="bpe-tokencount">{tokens.length}</strong></span>
+    <span>vocabulary <strong data-testid="bpe-vocabsize">{vocabSize}</strong> pieces</span>
+    <span>sonnet <strong data-testid="bpe-tokencount">{tokens.length}</strong> tokens</span>
     <span class="merge" data-testid="bpe-merge">
       {#if current}
         most frequent pair <code>{vis(current.a)}</code> +
@@ -69,14 +76,21 @@
   </div>
 
   <p class="source muted">Training text: {bpe.source}</p>
+  <p data-testid="bpe-payoff">
+    The vocabulary is the set of distinct pieces the toy knows. The token
+    count is how many pieces the sonnet is cut into. Each merge adds one piece to the
+    vocabulary and shortens the text. The sonnet starts as {startTokens} tokens
+    drawn from {data.initialVocab.length} single characters. After all
+    {data.steps.length} merges the vocabulary holds {endVocab} pieces and the
+    sonnet is down to {endTokens} tokens, {endShare}% of its starting length.
+  </p>
   <p class="note muted" data-testid="bpe-toy-note">
-    This toy trains on characters and has no pre-tokenizer, so its first
-    merges glue a space to the <em>end</em> of a word (<code>e␣</code>), and
-    some later ones cross word boundaries. It stops when no pair repeats and
-    breaks ties by first occurrence. Real GPT tokenizers start from bytes and
-    first split the text with a regex (§5), which keeps a space attached to
-    the <em>front</em> of the next word (<code>␣the</code>) and stops merges
-    from crossing words.
+    This toy trains on characters and merges across the whole text, so its
+    first merges glue a space to the <em>end</em> of a word (<code>e␣</code>),
+    and some later ones cross word boundaries. It stops when no pair repeats
+    and breaks ties by first occurrence. Real GPT tokenizers start from bytes
+    (§2) and split the text into chunks before merging (§5), which keeps a
+    space on the <em>front</em> of the next word (<code>␣the</code>).
   </p>
 </div>
 

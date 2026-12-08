@@ -9,13 +9,13 @@
   const ALGOS: { id: Algo; label: string; how: string }[] = [
     { id: 'bpe', label: 'BPE', how: 'replays a ranked merge list' },
     { id: 'wordpiece', label: 'WordPiece', how: 'greedy longest match (## = continuation)' },
-    { id: 'unigram', label: 'Unigram', how: 'Viterbi over piece probabilities' },
+    { id: 'unigram', label: 'Unigram', how: 'picks the most probable split (Viterbi)' },
   ]
 
   // Boundary markers: how each family writes a space or a continuation in its
   // vocabulary files (this page itself draws a leading space as ␣).
   const MARKERS = [
-    { mark: '␣', who: 'This atlas', means: 'a leading space, drawn visibly' },
+    { mark: '␣', who: 'This page', means: 'a leading space, drawn visibly' },
     { mark: 'Ġ', who: 'GPT-2 / GPT-style byte-level BPE', means: 'a leading space (“Ġthe” = “ the”)' },
     { mark: '▁', who: 'SentencePiece (T5, Llama 1/2)', means: 'a word boundary / space' },
     { mark: '##', who: 'WordPiece (BERT)', means: 'a continuation, glued to the previous piece' },
@@ -29,8 +29,8 @@
 <div class="four">
   <p>
     BPE is one of three common recipes. Train all three on the same text
-    (<em>Alice in Wonderland</em>) with the same 1,000-token budget, and each
-    still splits a word its own way:
+    (<em>Alice in Wonderland</em>) to the same vocabulary of 1,000 pieces, and
+    each still splits a word its own way:
   </p>
 
   <div class="words">
@@ -63,16 +63,14 @@
   </div>
 
   <p class="note muted" data-testid="four-note">
-    GPT-style tokenizers add one twist. They run BPE over raw <em>bytes</em>
-    rather than characters, which is why they never need an “unknown” token.
-    Every split above matches the output of Hugging Face’s own tokenizers
-    library trained on the same text.
+    Every split above matches what Hugging Face’s tokenizers library produces
+    when trained on the same text.
   </p>
 
   <h3>Where did the spaces go?</h3>
   <p>
-    Each family also marks word boundaries its own way, so the same token
-    shows up in different vocabulary files wearing a different costume:
+    Each family also marks word boundaries its own way, so the same token is
+    written differently in each family’s vocabulary files:
   </p>
   <table class="ring" data-testid="decoder-ring">
     <thead>

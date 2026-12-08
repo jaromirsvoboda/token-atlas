@@ -37,26 +37,32 @@
 
 <section class="hook">
   <label class="field">
-    <span class="label">Type a prompt. This is what GPT-4 actually receives:</span>
+    <span class="label">Type a prompt. This is what GPT-4 receives, one chip per token:</span>
     <textarea data-testid="prompt-input" rows="2" bind:value={prompt}></textarea>
   </label>
 
   <div class="display">
     <TokenizedText text={prompt} encoding="cl100k" />
+    <!-- First chips on the page, so the symbols are explained here (pass 11,
+         fresh-reader P1); every later widget relies on this key. -->
+    <p class="key" data-testid="chip-key">
+      ␣ marks a space and ⏎ a line break. The alternating shades only show
+      where one token ends and the next begins.
+    </p>
   </div>
 
   {#if strawberryToken}
     <p class="callout" data-testid="hook-callout">
-      Here GPT-4 packs <strong>␣strawberry</strong>, leading space included,
-      into <strong>one token</strong> (#{strawberryToken.id}). The model
-      receives that number, and the <strong>{hiddenRs}</strong> R’s inside the token
-      are invisible. It can count them only if it learned the word’s spelling
-      somewhere else in training.
+      Here GPT-4 packs ␣strawberry, leading space included, into
+      <strong>one token</strong> (#{strawberryToken.id}). The model receives
+      that number, and the {hiddenRs} R’s inside the token are invisible to
+      it. It can count them only if it learned the word’s spelling somewhere
+      else in training.
     </p>
   {:else if mentionsStrawberry}
     <p class="callout" data-testid="hook-callout-split">
-      Written this way, <strong>strawberry</strong> splits into several
-      multi-letter pieces, and the R’s still sit inside them.
+      Written this way, strawberry splits into several multi-letter pieces,
+      and the R’s still sit inside them.
     </p>
   {/if}
 </section>
@@ -79,6 +85,11 @@
   }
   .display {
     margin: 1rem 0;
+  }
+  .key {
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
   }
   .callout {
     margin: 0;
