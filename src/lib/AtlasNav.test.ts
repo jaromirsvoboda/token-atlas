@@ -46,4 +46,26 @@ describe('AtlasNav', () => {
     )
     expect(navNumbers).toEqual(headingNumbers)
   })
+
+  it('repeats each section heading word for word', () => {
+    const src = readFileSync(APP, 'utf8')
+    const headingTitles = [...src.matchAll(/<h2[^>]*>\d+\s*·\s*([^<]+)<\/h2>/g)].map((m) => m[1].trim())
+    const { container } = render(AtlasNav)
+    const navTitles = [...container.querySelectorAll('.title')].map((el) => el.textContent?.trim())
+    expect(navTitles).toEqual(headingTitles)
+  })
+
+  it('writes section headings in sentence case', () => {
+    // House style (pass 11): only the first word is capitalised, as in every
+    // widget sub-heading. Add a proper noun here if a heading ever needs one.
+    const PROPER_NOUNS = new Set<string>()
+    const src = readFileSync(APP, 'utf8')
+    const titles = [...src.matchAll(/<h2[^>]*>\d+\s*·\s*([^<]+)<\/h2>/g)].map((m) => m[1].trim())
+    expect(titles.length).toBe(10)
+    for (const title of titles) {
+      const later = title.split(/\s+/).slice(1).map((w) => w.replace(/[^\p{L}]/gu, ''))
+      const capped = later.filter((w) => /^\p{Lu}/u.test(w) && !PROPER_NOUNS.has(w))
+      expect(capped, `"${title}" capitalises ${capped.join(', ')}`).toEqual([])
+    }
+  })
 })

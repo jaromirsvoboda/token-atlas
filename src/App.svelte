@@ -43,7 +43,7 @@
 
   <article>
     <section id="strawberry" data-testid="section-strawberry">
-      <h2>1 · The Strawberry</h2>
+      <h2>1 · The strawberry</h2>
       <p class="lede">
         Every API bill and every context limit is counted in tokens, a unit
         most developers never see. Here is one. Models famously miscounted the
@@ -64,7 +64,7 @@
     </section>
 
     <section id="what-is-a-token" data-testid="section-what">
-      <h2>2 · What Is a Token?</h2>
+      <h2>2 · What is a token?</h2>
       <p class="lede">
         The unit you are billed for is a chunk of text the tokenizer chose, and
         every chunk is built from bytes.
@@ -73,7 +73,7 @@
     </section>
 
     <section id="bpe" data-testid="section-bpe">
-      <h2>3 · Where Tokens Come From</h2>
+      <h2>3 · Where tokens come from</h2>
       <p class="lede">
         Nobody writes a vocabulary by hand. Byte-pair encoding starts from
         single characters (raw bytes, in real GPT tokenizers) and keeps fusing
@@ -97,7 +97,7 @@
     </section>
 
     <section id="comparison" data-testid="section-comparison">
-      <h2>4 · The Same Text, Four Mapmakers</h2>
+      <h2>4 · The same text, four mapmakers</h2>
       <p class="lede">
         GPT-2, GPT-4, GPT-4o and Llama 3 carve the same string into different
         pieces. Try the presets and watch the counts diverge, most of all on
@@ -108,7 +108,7 @@
     </section>
 
     <section id="internals" data-testid="section-internals">
-      <h2>5 · Under the Hood: Why the Counts Differ</h2>
+      <h2>5 · Why the counts differ</h2>
       <p class="lede">
         Two tokenizers from the same lab can split the same text very
         differently. Most of the gap comes from their vocabularies and from what
@@ -123,7 +123,7 @@
     </section>
 
     <section id="anomalous" data-testid="section-anomalous">
-      <h2>6 · Terra Incognita: Glitch Tokens</h2>
+      <h2>6 · Terra incognita: glitch tokens</h2>
       <p class="lede">
         Every map has a ragged edge. A few tokens were learned by the tokenizer
         but barely seen by the model, and the model stumbles over those entries
@@ -143,7 +143,7 @@
     </section>
 
     <section id="multilingual" data-testid="section-multilingual">
-      <h2>7 · The Multilingual Tax</h2>
+      <h2>7 · The multilingual tax</h2>
       <p class="lede">
         The same sentence costs more tokens in some languages than in others, a
         hidden surcharge on non-English text in both money and context.
@@ -161,7 +161,7 @@
     </section>
 
     <section id="cost" data-testid="section-cost">
-      <h2>8 · What It Costs You</h2>
+      <h2>8 · What it costs you</h2>
       <p class="lede">
         Tokens are the unit of the bill. Below, the same text is priced across
         current models, output included. The price per token alone varies
@@ -176,21 +176,21 @@
     </section>
 
     <section id="frontier" data-testid="section-frontier">
-      <h2>9 · Is Tokenization on Its Way Out?</h2>
+      <h2>9 · Is tokenization on its way out?</h2>
       <p class="lede">
-        Tokenization is a compression trick, and a wave of “tokenizer-free”
-        models reads raw bytes instead. An epilogue on where the map may be
-        redrawn.
+        Not yet: every model priced in §8 still bills by the token. Research
+        models have read raw bytes with no tokenizer since 2021, and the
+        newest, such as H-Net, learn for themselves where to split the bytes
+        into chunks.
       </p>
       <FrontierTimeline />
       <ByteVsSubword />
     </section>
 
     <section id="field-guide" data-testid="section-field-guide">
-      <h2>10 · The Field Guide</h2>
+      <h2>10 · The field guide</h2>
       <p class="lede">
-        Everything above, folded into the notes you would take into the field:
-        rules for the token bill.
+        Eight rules for the token bill, each with the section that backs it.
       </p>
       <FieldGuide />
     </section>
