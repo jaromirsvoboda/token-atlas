@@ -69,7 +69,7 @@
     </div>
 
     <p class="src muted">
-      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : selected.gpt2Id === 30212 ? 'Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023' : 'Rumbelow & Watkins, LessWrong 2023'}<span class="sr-only"> (opens in a new tab)</span></a>.
+      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'a Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : selected.gpt2Id === 30212 ? 'Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023' : 'Rumbelow & Watkins, LessWrong 2023'}<span class="sr-only"> (opens in a new tab)</span></a>.
     </p>
   </div>
 

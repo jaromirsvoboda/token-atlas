@@ -218,9 +218,10 @@
     One passage is a small sample. Larger studies point the same way. Petrov
     et al. (2023, arXiv:2305.15425) find that text in languages that need
     more tokens per word costs more to process, takes longer and fills a
-    context window sooner. Ahia et al. (2023, arXiv:2305.13707) and Lundin et
-    al. (2025, arXiv:2509.05486) find that speakers of those languages tend
-    to pay more for poorer results. Newer tokenizers narrow
+    context window sooner. Ahia et al. (2023, arXiv:2305.13707) find that
+    speakers of those languages tend to pay more for poorer results, and
+    Lundin et al. (2025, arXiv:2509.05486) find that across 16 African
+    languages, models score lower where text needs more tokens per word. Newer tokenizers narrow
     the gap; the three Hindi figures above show by how much. The gap is likely
     to last as long as the imbalance in tokenizer training text does.
   </p>

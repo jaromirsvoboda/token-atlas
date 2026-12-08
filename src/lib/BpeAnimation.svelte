@@ -92,8 +92,8 @@
 
   <p class="source muted">Training text: {bpe.source}</p>
   <p data-testid="bpe-payoff">
-    The vocabulary is the set of distinct pieces, and the token count is how
-    many of them the text is cut into. Each merge adds one piece to the
+    The vocabulary is the set of distinct pieces; the token count is the
+    number of pieces the text is cut into. Each merge adds one piece to the
     vocabulary and shortens the text. The eight lines start as {startTokens}
     tokens drawn from {data.initialVocab.length} single characters. After all
     {data.steps.length} merges the vocabulary holds {endVocab} pieces and the

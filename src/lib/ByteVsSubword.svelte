@@ -82,10 +82,15 @@
   <Announce text={spoken} />
 
   <p class="mult">
-    This text has
-    <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)} times`}</strong>
-    as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
-    pay for every one of those extra positions. MEGABYTE, BLT and H-Net (2023
+    {#if chars === 0}
+      Type some text to compare its bytes with its tokens.
+    {:else}
+      This text has
+      <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)} times`}</strong>
+      as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
+      pay for every one of those extra positions.
+    {/if}
+    MEGABYTE, BLT and H-Net (2023
     to 2025 in the timeline) group bytes into patches or learned chunks before
     their expensive layers run.
   </p>

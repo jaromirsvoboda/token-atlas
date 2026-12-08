@@ -99,11 +99,11 @@
 
   <p class="note muted" data-testid="struct-note">
     Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer.
-    Indentation is the smaller part of that saving, 6 of the 14 tokens. A run
-    of four spaces is a single o200k token, and here the last space of each
-    indent merges with the quote after it, as the chips show. The other 8
-    tokens are the line breaks and the spaces after colons and commas.
-    Indenting with tabs instead raises the count to 36, so tabs save nothing.
+    Stripping the indentation alone brings it to 28, so 6 of the 14; removing
+    the line breaks and the spaces after colons and commas then saves the
+    other 8. A run of four spaces is a single o200k token, and the last space
+    of each indent merges with what follows it, a quote or a closing brace,
+    as the chips show. Indenting with tabs instead raises the count to 36, so tabs save nothing.
   </p>
 </div>
 

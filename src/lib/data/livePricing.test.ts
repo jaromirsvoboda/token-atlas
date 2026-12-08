@@ -141,9 +141,14 @@ describe('freshnessNote', () => {
   })
 
   // Pass 11 Codex review P3-4: a row the refresh leaves alone is named.
-  it('names the models kept at their published dated rates', () => {
+  // Re-grade 5 P2-5: say plainly that the row is not refreshed, and why.
+  it('names the models kept at their published rates, and why', () => {
     const note = freshnessNote(17, 17, '2026-12-08', ['Gemini 3.8 Flash'])
-    expect(note).toMatch(/Gemini 3\.8 Flash keeps its published dated rates\.$/)
+    expect(note).toMatch(
+      /Gemini 3\.8 Flash is not refreshed\. Its row already shows a dated price change, which a live rate could undo or bring in early\.$/,
+    )
+    expect(freshnessNote(17, 17, '2026-12-08', ['A', 'B'])).toContain('A and B are not refreshed. Their rows')
+    expect(note).toContain('Each cache rate is the refreshed input rate multiplied by the ratio we verified.')
   })
 })
 

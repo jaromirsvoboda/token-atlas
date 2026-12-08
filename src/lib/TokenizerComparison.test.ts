@@ -76,9 +76,17 @@ describe('TokenizerComparison (§4)', () => {
         'GPT-2 needs 36 tokens for this text, 1.8 times as many as GPT-4, GPT-4o and Llama 3 (20).',
       ),
     )
+    // Re-grade 5 P3-17: the preset now matches §1's question, curly
+    // apostrophe included, which GPT-2 alone splits into byte fragments.
     await fireEvent.click(getByTestId('preset-Strawberry'))
     await waitFor(() =>
-      expect(getByTestId('compare-summary')).toHaveTextContent('All four tokenizers need 10 tokens for this text.'),
+      expect(getByTestId('compare-summary')).toHaveTextContent(
+        'GPT-2 needs 12 tokens for this text, 1.2 times as many as GPT-4, GPT-4o and Llama 3 (10).',
+      ),
+    )
+    await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hello world' } })
+    await waitFor(() =>
+      expect(getByTestId('compare-summary')).toHaveTextContent('All four tokenizers need 2 tokens for this text.'),
     )
   })
 

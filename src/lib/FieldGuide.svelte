@@ -15,7 +15,7 @@
   const rulesAt = (priceSpread: number): { rule: string; why: string; ref: string }[] => [
     {
       rule: 'Count tokens before you send.',
-      why: 'The rule of thumb of roughly 4 characters per token does not carry across languages. In §7 the English passage averages about 5 characters per GPT-4o token, the Hindi passage 3.5 and the Amharic passage half a character. GPT-4o and the GPT-5 family use o200k, an open lookup table that gpt-tokenizer or tiktoken can run in CI. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint.',
+      why: 'The rule of thumb of roughly 4 characters per token does not carry across languages. In §7 the English passage averages about 5 characters per GPT-4o token, the Hindi passage 3.5 and the Amharic passage half a character. GPT-4o and the GPT-5 family use o200k, an open lookup table; gpt-tokenizer or tiktoken can count with it in CI. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint.',
       ref: '§7, §8',
     },
     {
@@ -25,7 +25,7 @@
     },
     {
       rule: 'Choose the model by cost per finished task.',
-      why: `The most expensive input token in §8 costs ${priceSpread} times as much as the cheapest, a far wider spread than token counts show between tokenizers. The essay does not measure quality, and a cheap model that needs retries or longer answers can still cost more per finished task.`,
+      why: `The most expensive input token in §8 costs ${priceSpread} times as much as the cheapest, a far wider spread than token counts show between tokenizers. This page does not measure quality, and a cheap model that needs retries or longer answers can still cost more per finished task.`,
       ref: '§4, §8',
     },
     {

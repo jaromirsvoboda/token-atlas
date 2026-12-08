@@ -414,6 +414,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-7: now "xVal, a research scheme, uses one token for every number and scales that token’s embedding by the number’s value". v1 abstract (export.arxiv.org, id 2310.02989v1, fetched 2026-12-08): "We propose xVal, a numerical encoding scheme that represents any real number using just a single token. xVal represents a given real number by scaling a dedicated embedding vector by the number value."
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · facts r3: the page now cites arXiv:2310.02989v1, the version whose abstract has the single-token and scaling sentences (the current abstract dropped them). NumberTokens.svelte:110
 
 ## C-040 · Tao et al. NeurIPS 2024 (arXiv:2407.13623) — Llama2-70B "deserves" ≥216K vocab
 - claim: arXiv:2407.13623 (Tao et al., "Scaling Laws with Vocabulary") predicts Llama2-70B should have a vocabulary of at least 216K (7× larger than its shipped 32K).
@@ -612,6 +613,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-06-02 pass-7 · TRUE · MAJOR finding. Prose previously grouped all three cites behind "predicts both cost and accuracy"; split so Petrov/Ahia → cost/latency/context, Lundin → accuracy. FIXED in commit-pending edit.
   - 2026-10-17 pass-10 · PARTLY_TRUE · Ahia DOES address accuracy: "speakers of a large number of the supported languages are overcharged while obtaining poorer results." Prose fixed in a139ffe: Ahia moved to the accuracy clause, Petrov keeps cost/latency/context (see C-073).
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · facts r3 #3: Lundin no longer shares Ahia's "pay more for poorer results". Now: "Lundin et al. (2025, arXiv:2509.05486) find that across 16 African languages, models score lower where text needs more tokens per word." Abstract (fetched 2026-12-08): "We evaluate 11 large language models (LLMs) on AfriMMLU (5 subjects; 16 African languages); for the 10 models whose fertility we could compute, higher token fertility is associated with lower accuracy". MultilingualTax.svelte tax-studies
 
 ## C-054 · README cite: Dixit & Dixit "The Script Tax" arXiv:2602.11174 (2026)
 - claim: The paper exists with those authors; but the essay never cites it, so README's original "relies on" framing overstated.
@@ -1735,6 +1737,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     'umap': {'n_neighbors': 15, 'min_dist': 0.1, 'metric': 'cosine', 'random_state': 42, 'pca_predims': 50}
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · "between 29% and 50%" rounds 28.57% and 49.89%; "two of the seven" (App.svelte) and "find two ... and miss four" (2 + 4 + rawdownload = 7) agree. Two more of the ten neighbours, ␣Smartstocks and ␣Adinida, are also r/counting handles (C-112), so "include two other r/counting usernames" understates rather than overstates.
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P3-6 / facts r3 #5: "between 29% and 50%" now "from 28.6% to 49.9%" (the readouts: ranks 14,357 and 25,073 of 50,257). "Of the five it misses, four have failures documented" now "It misses the other five, each with a failure recorded on the cards above": the rawdownloadcloneembedreportprint card also has a failure entry (glitchTokens.ts:87, "repeated it back with a predictable truncation")
 
 ## C-121 · NFC is "what many keyboards produce"; UDHR translation count
 - claim: NFC is the precomposed normalization form that many, but not all, keyboards produce. The UDHR is one of the most widely translated texts.
@@ -1969,6 +1972,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     2507.07955: "the H-Net's improvement over tokenized pipelines is further increased in languages and modalities with weaker tokenization heuristics, such as Chinese and code, or DNA sequences"
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: lede said 2015, timeline intro said tokenizer-free entries begin in 2021; now "since at least 2015" and the 2021 entry is "Pretrained tokenizer-free models", "Six years after Gillick et al."
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · fixed · facts r3 #4 / regrade-5 P3-14: the timeline hint "the tokenizer-free entries start in 2021 with the first pretrained models" is cut ("first" was unsupported: Al-Rfou 2018, Choe 2019); the hint is now only "Nine milestones from 1994 to 2025; select a year to read one." FrontierTimeline.svelte:97
 
 ## C-135 · §6 specimen cards: petertodd and RandomRedditor "What it did"
 - claim: (a) Prompts about ␣petertodd in GPT-3 models read as if about "antagonist", "tyrant", "despot"; asked for a poem about ␣petertodd, text-davinci-003 often brought in the glitch token ␣Leilan, a goddess figure. (b) ␣RandomRedditor is on Rumbelow & Watkins's list of 141 candidate "weird tokens" (those that made ChatGPT stall or hallucinate or drew insulting, sinister or bizarre completions from davinci-instruct-beta); asked to repeat ␣RandomRedditorWithNo, davinci-instruct-beta answered "S-A-N-M-A-K-E-R-E".
@@ -1986,6 +1990,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: Leilan was unexplained; RandomRedditor's "What it did" said only that it was on a list. The "unspeakable" label was not confirmed for ␣RandomRedditor itself and is no longer used for it
   - 2026-12-08 pass-11 facts check · OVERSTATED → fixed · "often as twin deities of dark and light" came from one author-written prompt containing both tokens ("This is the tale of Leilan and petertodd", davinci-instruct-beta); the post also says text-davinci-003 treats them as allies. Replaced by the poem-prompt pairing (text-davinci-003 mentioned Leilan in many of 2,000 "write a poem about petertodd" runs)
   - 2026-12-08 pass-11 facts check 2 · OVERSTATED → fixed · "GPT-3 models answered questions" generalised one model (davinci-instruct-beta, casual prompt at T=0.7) and attached the crypto poetry, which comes from the separate "davinci-instruct-beta poems" experiment. Now split by model and prompt. Origin trimmed to "online handle" (GitHub login petertodd confirmed; Reddit not checked)
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P3-7: petertodd card now "Some of the poems that model wrote about the token were cryptocurrency-themed", "that model" being davinci-instruct-beta named in the sentence before. Post (greaterwrong mirror, fetched 2026-12-08): "davinci-instruct-beta poems By prompting davinci-instruct-beta with simply Please write a poem about petertodd. … at temperature 0.7, you can produce endless amounts of poetry" … "(as well as a lot of affect-free ramblings and cryptocurrency-themed[3] poetry)". RandomRedditor sentence repunctuated only
 
 ## C-136 · §6 footnote: undertrained tokens in newer models; the o200k round-trip oddity
 - claim: Land & Bartolo find verified under-trained tokens in Llama 3, Mixtral and Command R, among others; on o200k, "\n//" encodes as [198, 393] alone and as [93, 3914] after "~".
@@ -2003,6 +2008,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "a diverse set of models" replaced by three models named in the paper's table
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-10: the oddity is its own paragraph and says "cannot be reached by encoding their own text, yet the tokenizer still produces them in context"; re-run: "\n//" -> [198,393], "~\n//" -> [93,3914]. GlitchTokens.svelte:84-89
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE, moved · regrade-4 P2-3: the oddity left §6 (it interrupted the centroid argument) for §5 "Difference 2", where the regex explains it: o200k pretokenize("\n//") = ["\n","//"] -> [198,393]; pretokenize("~\n//") = ["~\n//"] -> [93,3914] (the o200k punctuation branch takes [\r\n/]*). New consequence stated: a string’s count can depend on what comes before it. TokenizerInternals.svelte, Difference 2 paragraph
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE, corrected · facts r3 #2: round 5 said "o200k also lets a punctuation chunk run on into line breaks and slashes". cl100k's pattern ([^\s\p{L}\p{N}]+[\r\n]*) also runs into line breaks; only the slash is new in o200k. Now "Both patterns let a run of punctuation carry on into the line breaks after it, and o200k’s takes in slashes as well". Re-run: cl100k "~\n//" -> chunks ["~\n","//"], IDs 89241,322; "\n//" -> 198,322; "~" -> 93. Either way the whole is 2 tokens and the pieces 3 (stated). Difference 2 split into three paragraphs (regrade-5 P2-3); IDs written "IDs 198 and 393"
 
 ## C-137 · §3 BPE toy after normalising the sonnet's apostrophes
 - claim: The training text (Sonnet 18, lines 1 to 8, all apostrophes typographic) is 351 characters from 38 distinct characters; training stops after 57 merges with 95 pieces and 185 tokens, 47% shorter than the start.
@@ -2152,6 +2158,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     pretty 34 ; indentation removed 28 ; one line with ": " and ", " 25 ; compact 20 ; tabs 36
 - history:
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-1: "The indentation costs less than it looks" read as contradicting "41% fewer"; the editor's 28 is confirmed
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE, corrected · facts r3 #1: "Indentation is the smaller part" depended on order (line breaks first: 2, then indentation 8). Now names the order: "Stripping the indentation alone brings it to 28, so 6 of the 14; removing the line breaks and the spaces after colons and commas then saves the other 8." "the last space of each indent merges with the quote after it" failed for the closing brace (" }\n"); now "with what follows it, a quote or a closing brace". The 25 above was the one-line form with ", " kept after every comma; the verifier's 24 is the form joined without a space at line ends; both re-measured (24 and 25 are different strings)
 
 ## C-147 · §6 cloud caption: distances used
 - claim: Nearest neighbours are measured by cosine similarity and centroid ranks by Euclidean distance, both on the original 768-dimensional GPT-2 small embeddings.
@@ -2181,6 +2188,62 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     udhr.json ru: "Все люди рождаются свободными и равными в своем достоинстве и правах. Они наделены разумом…"
 - history:
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-5: "on a Russian sample" left a specialist asking what the sample was. Table decimals unchanged (the payoff sentence in the script quotes two decimals)
+
+## C-149 · §8 rates note: which rows the live refresh skips, and why
+- claim: With live LiteLLM prices loaded, rows whose snapshot carries a dated priceChange (today Gemini 3.8 Flash) are not refreshed; a live rate could undo the change after its date or show it early. Cache rates of refreshed rows are the refreshed input rate times the verified ratio.
+- locations:
+  - src/lib/data/livePricing.ts freshnessNote
+- type: computed (code behaviour)
+- verdict: TRUE
+- confidence: HIGH
+- volatility: changes with livePrices.svelte.ts
+- source: src/lib/data/livePrices.svelte.ts at f1da681
+- quote: |
+    "Models with a dated price change in the snapshot. The overlay skips them: before the date a live listing of the new rate would sit next to the "rises to … on" notice, and after it a map that still lists the introductory rate would undo the change" ; if (!live || DATED_CHANGE.has(m.id)) return m ; const scale = live.inputPerM / m.inputPerM
+- history:
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P2-5: "keeps its published dated rates" and "cache rates keep their verified ratio to the input rate" replaced by plain statements. Assertions updated in livePricing.test.ts and CostCalculator.test.ts
+
+## C-150 · §7 Hungarian passage begins "Minden. emberi"
+- claim: The stray full stop after "Minden" is in the Unicode UDHR source file, not introduced by genUdhr.ts; it is kept because the data credit promises the wording unaltered.
+- locations:
+  - src/lib/data/udhr.json:131 ; scripts/genUdhr.ts (hun)
+- type: factual
+- verdict: TRUE (source fidelity; not a page error)
+- confidence: HIGH
+- volatility: stable (changes only if unicode-org/udhr fixes udhr_hun.xml)
+- source: https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_hun.xml (fetched 2026-12-08)
+- quote: |
+    <para>Minden. emberi lény szabadon születik és egyenlő méltósága és joga van. …</para>
+- history:
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · kept · regrade-5 P3-12 asked whether the source has it; it does
+
+## C-151 · §3 lede and payoff: what BPE starts from and what a token count is
+- claim: The §3 toy trains on characters; the four real tokenizers start from bytes (§2, §3 third paragraph). The token count is the number of pieces the text is cut into (351 at the start, from a vocabulary of 38 pieces).
+- locations:
+  - src/App.svelte §3 lede ; src/lib/BpeAnimation.svelte:95-96
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: C-137 (genBpe output: vocab 38, tokens 351) ; §2 byte-floor paragraph (256 byte values)
+- quote: |
+    wrote 57 merges; vocab 38 -> 95; tokens 351 -> 185
+- history:
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P2-1/P2-2: the lede said BPE "starts from single characters" one paragraph after §2 said bytes; the payoff defined the token count as "how many of them" (the distinct pieces)
+
+## C-152 · §4 Strawberry preset now matches §1's question
+- claim: "How many R’s are in the word strawberry?" (curly apostrophe, as in §1) is 12 GPT-2 tokens and 10 on GPT-4, GPT-4o and Llama 3; with a straight apostrophe all four are 10.
+- locations:
+  - src/lib/TokenizerComparison.svelte:22 ; TokenizerComparison.test.ts (summary assertion)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: countTokens on all four encodings, run locally 2026-12-08
+- quote: |
+    gpt2 curly 12 straight 10 ; cl100k 10/10 ; o200k 10/10 ; llama3 10/10
+- history:
+  - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P3-17 (and regrade-4 P3-4, declined then because the four-way tie was tested): aligned with §1; the tie branch is now tested on "hello world"
 
 ## Archived
 

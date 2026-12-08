@@ -115,7 +115,8 @@
     <strong>one o200k token and six cl100k tokens</strong>, and 約 is one o200k
     token but two byte fragments in cl100k. A whole-character token helps only
     when the text matches it exactly. 🙏 alone is a single o200k token, but the
-    default’s ␣🙏, with its leading space, splits into two byte fragments.
+    ␣🙏 in the default text, with its leading space, splits into two byte
+    fragments.
     Plain English barely differs between the
     two, because both vocabularies cover Latin text densely.
   </p>
@@ -123,18 +124,26 @@
   <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
     The regexes differ less. Both cap digit runs at three, which is where §4’s
-    <code>123|456|7</code> comes from. o200k also splits a run of letters
-    where the <em>case</em> or the Unicode letter category changes. CamelCase
-    becomes Camel and Case. A combining mark stays in its word’s chunk;
-    cl100k splits the word at the mark. o200k also lets a punctuation chunk
-    run on into line breaks and slashes, so the count for a string can
-    depend on what comes before it. <code>\n//</code> on its own is two chunks and two
-    tokens, [198, 393]. After <code>~</code> it joins the tilde’s chunk and
-    becomes the single token ID 3914, which encoding <code>\n//</code> alone
-    never produces. Counting a prompt piece by piece can get the total wrong. The box above changes
-    vocabulary, merges and regex at once and cannot separate them. The byte
-    fragments in non-Latin scripts are still the vocabulary’s doing, because
-    the regex only decides where each chunk ends.
+    <code>123|456|7</code> comes from. They part ways on letters. o200k splits
+    a run of letters where the <em>case</em> or the Unicode letter category
+    changes, so CamelCase becomes Camel and Case, and it keeps a combining
+    mark in its word’s chunk, where cl100k splits the word at the mark.
+  </p>
+  <p>
+    Both patterns let a run of punctuation carry on into the line breaks
+    after it, and o200k’s takes in slashes as well, so the count for a
+    string can depend on what comes before it. On its own,
+    <code>\n//</code> is two chunks and two o200k tokens (IDs 198 and 393).
+    After <code>~</code> it joins the tilde’s chunk and becomes the single
+    token ID 3914, which encoding <code>\n//</code> alone never produces. In
+    cl100k only the line break joins the tilde. Either way the whole costs
+    two tokens and the pieces, counted apart, three. Counting a prompt piece
+    by piece can get the total wrong.
+  </p>
+  <p>
+    The box above changes vocabulary, merges and regex at once and cannot
+    separate them. The byte fragments in non-Latin scripts are still the
+    vocabulary’s doing, because the regex only decides where each chunk ends.
   </p>
   <details>
     <summary>The two patterns, abridged</summary>

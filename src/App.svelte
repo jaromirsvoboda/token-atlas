@@ -104,10 +104,10 @@
     <section id="what-is-a-token" data-testid="section-what">
       <h2>2 · What is a token?</h2>
       <p class="lede">
-        A token is one entry in a tokenizer’s vocabulary: a whole word, a piece
-        of a word, a single character or a fragment of one. So any text has
-        three sizes. It can be counted in characters, in the UTF-8 bytes a
-        computer stores it as, and in tokens, the count you are billed for.
+        Each token is one entry in a tokenizer’s vocabulary: a whole word, a
+        piece of a word, a single character or a fragment of one. Any text has
+        three sizes: its characters, the UTF-8 bytes a computer stores it as,
+        and its tokens, the count you are billed for.
       </p>
       <WhatIsAToken />
     </section>
@@ -117,8 +117,9 @@
       <p class="lede">
         Nobody writes a vocabulary by hand. Byte-pair encoding (BPE), the
         method behind the GPT and Llama 3 tokenizers on this page, learns one
-        from text. It starts from single characters and keeps fusing the most
-        frequent adjacent pair into a new token. Below, it does that to the
+        from text. It starts from the smallest pieces of the text (single
+        characters in the demonstration below, bytes in the real tokenizers)
+        and keeps fusing the most frequent adjacent pair into a new token. Below, it does that to the
         first eight lines of Shakespeare’s Sonnet 18, one merge at a time.
       </p>
       <Plate

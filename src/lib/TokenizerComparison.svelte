@@ -19,7 +19,7 @@
     { name: 'Python code', text: 'def normalize(name):\n    if name == "":\n        return None\n    return name.strip().lower()' },
     { name: 'IDs and Base64', text: 'request_id=550e8400-e29b-41d4-a716-446655440000 payload=SGVsbG8sIHdvcmxkIQ==' },
     { name: 'Emoji sequences', text: 'Family: 👨‍👩‍👧‍👦; coder: 👩🏽‍💻' },
-    { name: 'Strawberry', text: "How many R's are in the word strawberry?" },
+    { name: 'Strawberry', text: 'How many R’s are in the word strawberry?' },
     { name: 'JSON', text: '{"user_id":42,"active":true,"tags":["atlas","tokens"],"note":"hello world"}' },
   ] as const
   const DEFAULT = PRESETS[0].text

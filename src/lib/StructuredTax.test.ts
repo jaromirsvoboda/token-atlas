@@ -70,7 +70,7 @@ describe('StructuredTax', () => {
     const noIndent = pretty.split('\n').map((l) => l.trimStart()).join('\n')
     expect(await countTokens(pretty, 'o200k')).toBe(34)
     expect(await countTokens(noIndent, 'o200k')).toBe(28)
-    expect(getByTestId('struct-note').textContent?.replace(/\s+/g, ' ')).toContain('6 of the 14 tokens')
+    expect(getByTestId('struct-note').textContent?.replace(/\s+/g, ' ')).toContain('Stripping the indentation alone brings it to 28, so 6 of the 14')
   })
 
   // a11y P3-4: the status region is mounted before it has anything to say,

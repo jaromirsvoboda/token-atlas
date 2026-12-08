@@ -82,8 +82,9 @@ export function completeOverlay(
 
 /** The one freshness line under the §8 table: either the live refresh or the
  *  snapshot date, never two dates that seem to contradict each other.
- *  `kept` names the models the refresh leaves alone because their published
- *  rate changes on a set date (see livePrices.svelte.ts). */
+ *  `kept` names the models the refresh leaves alone: their snapshot row has a
+ *  dated priceChange, and a live rate could undo it or pre-empt it (see
+ *  livePrices.svelte.ts). */
 export function freshnessNote(
   matched: number | null,
   total: number,
@@ -92,9 +93,9 @@ export function freshnessNote(
 ): string {
   if (matched === null) return `Rates verified against each provider’s pricing page on ${verified}.`
   const exception = kept.length
-    ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'keeps its' : 'keep their'} published dated rates.`
+    ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'is not refreshed. Its row already shows a dated price change' : 'are not refreshed. Their rows already show dated price changes'}, which a live rate could undo or bring in early.`
     : ''
-  return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too, and cache rates keep their verified ratio to the input rate. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.${exception}`
+  return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too. Each cache rate is the refreshed input rate multiplied by the ratio we verified. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.${exception}`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {

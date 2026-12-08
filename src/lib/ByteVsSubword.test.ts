@@ -39,6 +39,15 @@ describe('ByteVsSubword', () => {
     expect(note).toMatch(/counted in tokens\.$/)
   })
 
+  // Re-grade 5 P2-4: an empty box left "This text has … as many" for good.
+  it('asks for text instead of a multiplier when the box is empty', async () => {
+    const { getByTestId, queryByTestId, container } = render(ByteVsSubword)
+    await fireEvent.input(getByTestId('bvs-input'), { target: { value: '' } })
+    const mult = container.querySelector('.mult')!.textContent!.replace(/\s+/g, ' ').trim()
+    expect(mult).toMatch(/^Type some text to compare its bytes with its tokens\. MEGABYTE/)
+    expect(queryByTestId('bvs-multiplier')).toBeNull()
+  })
+
   it('labels a count of one in the singular', async () => {
     const { getByTestId, container } = render(ByteVsSubword)
     await fireEvent.input(getByTestId('bvs-input'), { target: { value: 'a' } })

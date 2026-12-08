@@ -76,8 +76,8 @@
     A bigger vocabulary compresses text into fewer tokens, which cost less to
     send and take less of the context window. But the model stores every token as an
     <em>embedding</em>, a row of numbers as long as the model is wide
-    (<code>d_model</code>), and needs one more score per token in its output
-    layer, so a bigger vocabulary also <strong>makes the model bigger</strong>.
+    (<code>d_model</code>), and its output layer must compute a score for
+    every token, so a bigger vocabulary also <strong>makes the model bigger</strong>.
     The table measures compression as <em>fertility</em>, or tokens per word;
     lower is cheaper. By default the sample is the first sentence of Article 1
     of the Universal Declaration of Human Rights in Russian, 11 words long.

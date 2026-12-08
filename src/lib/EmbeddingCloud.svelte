@@ -269,15 +269,16 @@
     We measured it on GPT-2 small. ␣externalToEVA is the closest of all 50,257
     tokens to the centroid, and ␣RandomRedditor ranks 51st. The other five sit
     mid-cloud or beyond. ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan and
-    ␣davidjl each have between 29% and 50% of all tokens closer to the
+    ␣davidjl each have from 28.6% to 49.9% of all tokens closer to the
     centroid than they are, and rawdownloadcloneembedreportprint is farther
     out than 99.9% of them. That
     last one is probably not undertrained at all. It is common in
     Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
     files
     (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog<span class="sr-only"> (opens in a new tab)</span></a>).
-    So on GPT-2 small, a search near the centroid finds two of the seven. Of
-    the five it misses, four have failures documented on the cards above.
+    So on GPT-2 small, a search near the centroid finds two of the seven
+    specimens. It misses the other five, each with a failure recorded on the
+    cards above.
   </p>
   {#if failed}
     <p class="muted" data-testid="cloud-missing">
@@ -332,7 +333,7 @@
       <div class="neighbors" role="group" data-testid="cloud-neighbors" aria-label="Ten nearest neighbors in the original 768-dimensional space">
         <strong>Nearest neighbors:</strong>
         {#each neighborLabels as neighbor (neighbor.id)}
-          <span class="neighbor" title={`GPT-2 token ${neighbor.id}`}><small>#{neighbor.id}</small> {neighbor.label}</span>
+          <span class="neighbor" title={`GPT-2 token ID ${neighbor.id}`}><small>ID {neighbor.id}</small> {neighbor.label}</span>
         {/each}
       </div>
     {/if}

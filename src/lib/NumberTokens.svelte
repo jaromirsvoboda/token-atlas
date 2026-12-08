@@ -107,7 +107,7 @@
     Other designs go to the extremes. Llama 1 and 2 and Gemma give every
     digit its own token. xVal, a research scheme, uses one token for every
     number and scales that token’s embedding by the number’s value
-    (arXiv:2310.02989).
+    (arXiv:2310.02989v1).
   </p>
   <p>
     The grouping matters for arithmetic. Grouped from the left, the pieces of

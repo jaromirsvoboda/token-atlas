@@ -94,9 +94,7 @@
 
 <div class="timeline">
   <p>
-    Nine milestones from 1994 to 2025; select a year to read one. The
-    tokenizer-free entries start in 2021 with the first pretrained models,
-    six years after the 2015 byte model named above.
+    Nine milestones from 1994 to 2025; select a year to read one.
   </p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">
