@@ -17,7 +17,7 @@
   const startTokens = applyMerges(data.corpus, []).length
   const endTokens = applyMerges(data.corpus, data.steps).length
   const endVocab = data.initialVocab.length + data.steps.length
-  const endShare = Math.round((100 * endTokens) / startTokens)
+  const endSaving = Math.round(100 - (100 * endTokens) / startTokens)
 
   // Make whitespace visible in chips/labels.
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
@@ -93,22 +93,22 @@
   <p class="source muted">Training text: {bpe.source}</p>
   <p data-testid="bpe-payoff">
     The vocabulary is the set of distinct pieces, and the token count is how
-    many of them the sonnet is cut into. Each merge adds one piece to the
-    vocabulary and shortens the text. The sonnet starts as {startTokens} tokens
-    drawn from {data.initialVocab.length} single characters. After all
+    many of them the text is cut into. Each merge adds one piece to the
+    vocabulary and shortens the text. The eight lines start as {startTokens}
+    tokens drawn from {data.initialVocab.length} single characters. After all
     {data.steps.length} merges the vocabulary holds {endVocab} pieces and the
-    sonnet is down to {endTokens} tokens, {endShare}% of its starting length:
-    {data.steps.length} more pieces to store bought a text {100 - endShare}%
-    shorter. §5 returns to that trade at full size.
+    text is down to {endTokens} tokens: {data.steps.length} more pieces to
+    store bought a text {endSaving}% shorter. §5 returns to that trade at full
+    size.
   </p>
   <p class="note muted" data-testid="bpe-toy-note">
     This toy trains on characters and lets merges run across the whole text.
     That is why its first merges glue a space to the <em>end</em> of a word
     (<code>e␣</code>) and some later ones cross word boundaries. It stops when
-    no pair repeats and breaks ties by first occurrence. The GPT and Llama 3
-    tokenizers start from bytes (§2) and split the text into chunks before
+    no pair repeats and breaks ties by first occurrence. The four tokenizers
+    compared in §4 start from bytes (§2) and split the text into chunks before
     merging (§5), which keeps a space on the <em>front</em> of the next word
-    (<code>␣the</code>). §4 sets those four side by side.
+    (<code>␣the</code>).
   </p>
 </div>
 

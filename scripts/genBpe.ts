@@ -4,12 +4,14 @@
 import { writeFileSync } from 'node:fs'
 import { trainBpe } from '../src/lib/bpeTrain.ts'
 
-// Shakespeare, Sonnet 18 (public domain) — short, recognizable, English.
+// Shakespeare, Sonnet 18, lines 1 to 8 (public domain): short, recognizable,
+// English. Apostrophes are all typographic (’), so the training text has one
+// apostrophe character, not two.
 const corpus = [
-  "Shall I compare thee to a summer's day?",
+  'Shall I compare thee to a summer’s day?',
   'Thou art more lovely and more temperate:',
   'Rough winds do shake the darling buds of May,',
-  "And summer's lease hath all too short a date;",
+  'And summer’s lease hath all too short a date;',
   'Sometime too hot the eye of heaven shines,',
   'And often is his gold complexion dimmed;',
   'And every fair from fair sometime declines,',
@@ -21,7 +23,7 @@ const result = trainBpe(corpus, MAX_MERGES)
 
 const out = {
   generatedBy: 'scripts/genBpe.ts (npm run gen:bpe)',
-  source: 'William Shakespeare, Sonnet 18 (public domain)',
+  source: 'William Shakespeare, Sonnet 18, lines 1 to 8 (public domain)',
   algorithm: 'char-level byte-pair encoding (most-frequent adjacent pair first)',
   ...result,
 }

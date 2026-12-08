@@ -256,7 +256,7 @@
     GPT-2 small stores each token’s embedding (§5) as a list of 768 numbers.
     <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
     found many glitch tokens crowding the <em>centroid</em>, the average of all those
-    embeddings, in GPT-2 small and GPT-J (in GPT-2 XL the pattern was reversed).
+    embeddings, in GPT-2 small and GPT-J. In GPT-2 XL the pattern was reversed.
   </p>
   <p data-testid="cloud-result">
     We measured it on GPT-2 small. ␣externalToEVA is the closest of all 50,257
@@ -274,9 +274,7 @@
   </p>
   {#if failed}
     <p class="muted" data-testid="cloud-missing">
-      The embedding-cloud plate could not be loaded. (The precomputed
-      artifacts live in <code>public/cloud/</code>; see
-      <code>precompute/build_embedding_cloud.py</code>.)
+      The embedding map could not be loaded.
       <button type="button" class="retry" onclick={() => { failed = false; attempt += 1 }}>Try again</button>
     </p>
   {:else}
@@ -312,7 +310,7 @@
 
     {#if selected && meta}
       <p class="reading cartouche" data-testid="cloud-reading" aria-live="polite">
-        <strong>{selected.token.trim()}</strong> (token #{selected.id})
+        <strong>{selected.token.trim()}</strong> (ID {selected.id})
         {band(selected.centroid_percentile)}.
         In the original 768-dimensional space, {pct(selected.centroid_percentile)}%
         of tokens are closer to the centroid than it is:

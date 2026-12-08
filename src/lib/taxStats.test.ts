@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { tokenStats, allStats } from './taxStats'
+import { tokenStats, allStats, O200K_BAND } from './taxStats'
 import { countTokens } from './tokenize'
 import { UDHR_ARTICLE1 } from './data/udhr'
 
@@ -69,16 +69,23 @@ describe('taxStats', () => {
 
 // The §7 prose (App.svelte lede, MultilingualTax.svelte) quotes these figures as
 // literals. If the data or a tokenizer changes, this fails: update the prose
-// and the claims ledger (C-103, C-104, C-102) together with the numbers here.
+// and the claims ledger (C-103, C-104, C-102, C-133) together with the numbers here.
 describe('figures quoted in the §7 prose', () => {
   const ratio = async (code: string, enc: 'gpt2' | 'cl100k' | 'o200k') =>
     (await tokenStats(code, enc)).ratioVsEnglish.toFixed(1)
 
-  it('GPT-4o: 39 translations, 29 of them at 1.2 to 2 times English', async () => {
-    const others = (await allStats('o200k')).filter((s) => s.code !== 'en')
+  it('GPT-4o: all 39 translations cost more than English; O200K_BAND of them 1.2 to 1.9 times, as displayed', async () => {
+    const all = await allStats('o200k')
+    const english = all.find((s) => s.code === 'en')!
+    const others = all.filter((s) => s.code !== 'en')
     expect(others).toHaveLength(39)
-    const band = others.filter((s) => s.ratioVsEnglish >= 1.2 && s.ratioVsEnglish < 2)
-    expect(band).toHaveLength(29)
+    expect(others.every((s) => s.tokens > english.tokens)).toBe(true)
+    // Same rounding as the button labels (toFixed(1)); taxBand.test.ts checks
+    // the rendered labels themselves.
+    const shown = (s: { ratioVsEnglish: number }) => Number(s.ratioVsEnglish.toFixed(1))
+    const band = others.filter((s) => shown(s) >= O200K_BAND.low && shown(s) <= O200K_BAND.high)
+    expect(band).toHaveLength(O200K_BAND.count)
+    expect(O200K_BAND.count).toBe(31)
     const high = others.filter((s) => s.ratioVsEnglish >= 2).map((s) => s.name).sort()
     expect(high).toEqual(['Amharic', 'Greek', 'Japanese', 'Khmer', 'Tamil'])
   })

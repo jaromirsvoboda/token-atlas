@@ -31,6 +31,11 @@ export interface LangStats {
   ratioVsEnglish: number
 }
 
+// The §7 lede quotes this band. It counts ratios as the language buttons
+// show them, rounded to one decimal, so the sentence agrees with what a reader
+// counts under it. taxBand.test.ts checks it against the rendered buttons.
+export const O200K_BAND = { count: 31, low: 1.2, high: 1.9 } as const
+
 const find = (code: string): UdhrLanguage | undefined =>
   UDHR_ARTICLE1.find((l) => l.code === code)
 

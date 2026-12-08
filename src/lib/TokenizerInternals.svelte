@@ -110,8 +110,8 @@
     <strong>one o200k token and six cl100k tokens</strong>, and 約 is one o200k
     token but two byte fragments in cl100k. A whole-character token helps only
     when the text matches it exactly. 🙏 alone is a single o200k token, but the
-    default’s ␣🙏, with its leading space, splits into two byte fragments, and
-    🍓 splits into two even alone. Plain English barely differs between the
+    default’s ␣🙏, with its leading space, splits into two byte fragments.
+    Plain English barely differs between the
     two, because both vocabularies cover Latin text densely.
   </p>
 
@@ -119,8 +119,9 @@
   <p>
     The regexes differ less. Both cap digit runs at three, which is where §4’s
     <code>123|456|7</code> comes from. o200k also splits a run of letters
-    where the <em>case</em> or the Unicode letter category changes, and so
-    handles CamelCase and combining marks more cleanly. The box above changes
+    where the <em>case</em> or the Unicode letter category changes. CamelCase
+    becomes Camel and Case, and a combining mark stays in its word’s chunk,
+    where cl100k starts a new chunk at every mark. The box above changes
     vocabulary, merges and regex at once and cannot separate them. The byte
     fragments in non-Latin scripts are still the vocabulary’s doing, because
     the regex only decides where each chunk ends.

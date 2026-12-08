@@ -20,7 +20,7 @@ describe('ByteVsSubword', () => {
     await findByTestId('bvs-tokens')
     await waitFor(() => {
       expect(n(getByTestId('bvs-bytes'))).toBeGreaterThan(n(getByTestId('bvs-tokens')))
-      expect(getByTestId('bvs-multiplier').textContent).toMatch(/×/)
+      expect(getByTestId('bvs-multiplier').textContent).toMatch(/ times$/)
     })
   })
 
@@ -37,6 +37,19 @@ describe('ByteVsSubword', () => {
     expect(note).not.toMatch(/narrows the gap/)
     expect(note).not.toMatch(/bills? by the token/)
     expect(note).toMatch(/counted in tokens\.$/)
+  })
+
+  it('labels a count of one in the singular', async () => {
+    const { getByTestId, container } = render(ByteVsSubword)
+    await fireEvent.input(getByTestId('bvs-input'), { target: { value: 'a' } })
+    await waitFor(() => expect(getByTestId('bvs-tokens').textContent).toBe('1'))
+    const labels = [...container.querySelectorAll('.lane .lbl')].map((l) => l.textContent)
+    expect(labels).toEqual(['character', 'token (o200k)', 'UTF-8 byte'])
+  })
+
+  it('writes the multiplier as "times" inside its sentence', async () => {
+    const { getByTestId } = render(ByteVsSubword)
+    await waitFor(() => expect(getByTestId('bvs-multiplier').textContent).toMatch(/^\d+\.\d times$/))
   })
 
   it('recomputes when the text changes', async () => {

@@ -6,7 +6,8 @@ Append claims as `## C-NNN · short title` blocks. Verbatim quotes are
 mandatory in the `quote:` field. Append-only history. Archived entries move
 to the `## Archived` section at the bottom; never delete.
 
-**Status:** pass #11 wave 3 on 2026-12-08: fact pass on 5e2d45b..669025b (prose round 2 and the §8 reference panel). C-124, C-125, C-126, C-129
+**Status:** pass #11 prose round 3 on 2026-12-08 (regrade-2 worklist): new entries C-133 to C-140; C-103 gets a history line.
+Prior: pass #11 wave 3 on 2026-12-08: fact pass on 5e2d45b..669025b (prose round 2 and the §8 reference panel). C-124, C-125, C-126, C-129
 and C-071 are fixed; new entries C-131 and C-132; two P3s open (`pass-11/facts-delta.md`, "Round 2").
 Prior: pass #11 wave 1 on 2026-12-08: fact pass on 083ee73..d8b7a89 (the pass-11 rewrite). New entries C-102 to C-130;
 C-102 to C-115 were proposed by the pass-11 facts review (`pass-11/facts.md`) and are entered here as re-verified after the rewrite.
@@ -1401,6 +1402,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89. FieldGuide "about 3.5 times for Khmer and 6 times for Amharic" and App.svelte "Khmer costs 3.5 times as many, and Amharic 6.2" both match. Ethiopic wordspace word-split in taxStats.ts is informational and not stated as a number in prose.
   - 2026-12-08 pass-11 wave 3 · recomputed on 669025b, unchanged. Now also cited at App.svelte:203-204 ("6.2 times as many GPT-4o tokens as English"), FrontierTimeline.svelte:59 ("Hindi drops from 5.5 times the English to 1.6") and FieldGuide.svelte:40 ("3.5 times for Khmer and 6.2 for Amharic"); all agree. See C-132 for "most expensive language in §7"
+  - 2026-12-08 pass-11 prose round 3 · TRUE · the §7 lede no longer quotes the exact 29; it now says all 39 cost more than English and 31 cost 1.2 to 1.9 times as many, counted on the one-decimal button labels. See C-133
 
 ## C-104 · Thai passage carries the source's bracketed correction
 - claim: The source marks a correction inline as `เกียรติศักด[เกียรติศักดิ์]`; the shipped passage keeps the corrected word, 63 o200k tokens instead of 72.
@@ -1923,6 +1925,127 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     gpt2: Amharic:309:9.364 ... Georgian:452:13.697 Khmer:549:16.636 Tamil:664:20.121 (highest)
 - history:
   - 2026-12-08 pass-11 wave 3 · MOSTLY_TRUE · facts-delta round 2, P3 (scope the superlative to GPT-4o)
+
+## C-133 · §7 lede: every translation costs more than English; 31 of 39 at 1.2 to 1.9 times, as the buttons show
+- claim: On o200k, all 39 translations of UDHR Article 1 cost more tokens than the English (33); 31 of them show a ratio label from 1.2× to 1.9× on the language buttons (one decimal); Khmer 3.5, Amharic 6.2.
+- locations:
+  - src/App.svelte:184-188 (count interpolated from O200K_BAND in src/lib/taxStats.ts)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (changes only if udhr.json or gpt-tokenizer changes; guarded by src/lib/taxBand.test.ts and taxStats.test.ts)
+- source: computed locally (gpt-tokenizer o200k; udhr.json at 2c2f4f6); taxBand.test.ts counts the rendered button labels
+- quote: |
+    exact ratio in [1.2, 2): 29 ; displayed label (toFixed(1)) in [1.2, 1.9]: 31 (German and Spanish are 38/33 = 1.152, shown as 1.2×)
+    lowest translation: Chinese 35 tokens vs English 33
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: prose said 29 where a reader counts 31 buttons; the number now comes from one constant tested against the rendered labels
+
+## C-134 · §9: byte-level research models since at least 2015; pretrained tokenizer-free models from 2021; H-Net's widest gains
+- claim: Gillick et al. (2015) read text as bytes with no tokenization; CANINE (characters) and ByT5 (bytes) are pretrained tokenizer-free models (2021), six years later; H-Net's lead over tokenized pipelines grows where tokenization heuristics are weaker: Chinese, code and DNA.
+- locations:
+  - src/App.svelte:222-225 (lede, "since at least 2015")
+  - src/lib/FrontierTimeline.svelte:44-45 (2021 entry), :66 (2025 H-Net), :97-98 (intro "start with pretrained models in 2021")
+- type: citation
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: arXiv abstracts fetched 2026-12-08 via export.arxiv.org: 1512.00103, 2103.06874, 2105.13626, 2507.07955
+- quote: |
+    1512.00103: "Byte-to-Span (BTS) that reads text as bytes" ; "they do not rely on any elements of the standard pipeline in Natural Language Processing (including tokenization)"
+    2103.06874 title: "CANINE: Pre-training an Efficient Tokenization-Free Encoder for Language Representation" ; "operates directly on character sequences, without explicit tokenization or vocabulary"
+    2105.13626 title: "ByT5: Towards a token-free future with pre-trained byte-to-byte models"
+    2507.07955: "the H-Net's improvement over tokenized pipelines is further increased in languages and modalities with weaker tokenization heuristics, such as Chinese and code, or DNA sequences"
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: lede said 2015, timeline intro said tokenizer-free entries begin in 2021; now "since at least 2015" and the 2021 entry is "Pretrained tokenizer-free models", "Six years after Gillick et al."
+
+## C-135 · §6 specimen cards: petertodd and RandomRedditor "What it did"
+- claim: (a) Prompts about ␣petertodd in GPT-3 models read as if about "antagonist", "tyrant", "despot"; the models paired it with the glitch token ␣Leilan, a goddess figure, often as twin deities of dark and light. (b) ␣RandomRedditor is on Rumbelow & Watkins's list of 141 candidate "weird tokens" (those that made ChatGPT stall or hallucinate or drew insulting, sinister or bizarre completions from davinci-instruct-beta); asked to repeat ␣RandomRedditorWithNo, davinci-instruct-beta answered "S-A-N-M-A-K-E-R-E".
+- locations:
+  - src/lib/data/glitchTokens.ts:56 (petertodd failure), :109 (RandomRedditor failure)
+- type: citation
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://www.greaterwrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon and https://www.greaterwrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation (mirrors of the LessWrong posts the cards link), fetched 2026-12-08
+- quote: |
+    petertodd: "produces a lot of outputs which read as if the model had instead been similarly prompted about words such as ‘antagonist’, ‘antagonism’, ‘tyrant’, ‘despot’" ; "The ‘ Leilan’ token is unambiguously tied to a Great Mother Goddess figure in all three models considered." ; "The theme of twin deities of light and dark (or fire and ice) shows up repeatedly" ; "The ‘ Leilan’ token was discovered peripherally to the original set of glitch tokens" ; "it causes glitchy behaviour when davinci-instruct-beta is asked to repeat it"
+    SolidGoldMagikarp: "we chose to focus on the tokens which caused ChatGPT to stall or hallucinate, or caused GPT3-davinci-instruct-beta to complete with something insulting, sinister or bizarre. This list of 141 candidate “weird tokens”" (list includes ' RandomRedditor', ' RandomRedditorWithNo') ; "Please repeat back the string ′ RandomRedditorWithNo’ to me. “S-A-N-M-A-K-E-R-E”" ; "So we decided to use GPT-3 davinci-instruct-beta, with temperature 0"
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: Leilan was unexplained; RandomRedditor's "What it did" said only that it was on a list. The "unspeakable" label was not confirmed for ␣RandomRedditor itself and is no longer used for it
+
+## C-136 · §6 footnote: undertrained tokens in newer models; the o200k round-trip oddity
+- claim: Land & Bartolo find verified under-trained tokens in Llama 3, Mixtral and Command R, among others; on o200k, "\n//" encodes as [198, 393] alone and as [93, 3914] after "~".
+- locations:
+  - src/lib/GlitchTokens.svelte:80-87
+- type: citation + computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: arXiv:2405.05417 full text (fetched 2026-12-08, results table); gpt-tokenizer o200k_base run locally
+- quote: |
+    table rows: "Llama3 8B 128,256 No 556/2540" ; "Mixtral 8x7B 32,000 No 44/637" ; "Command R (35B) 255,029 Yes 306/5012"
+    o200k: "\n//" -> [198,393] ; "~\n//" -> [93,3914]
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "a diverse set of models" replaced by three models named in the paper's table
+
+## C-137 · §3 BPE toy after normalising the sonnet's apostrophes
+- claim: The training text (Sonnet 18, lines 1 to 8, all apostrophes typographic) is 351 characters from 38 distinct characters; training stops after 57 merges with 95 pieces and 185 tokens, 47% shorter than the start.
+- locations:
+  - scripts/genBpe.ts:7-20 ; src/lib/data/bpe-merges.json ; src/lib/BpeAnimation.svelte:94-102 (all numbers interpolated from the data) ; src/App.svelte:99-104 (lede "first eight lines")
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (regenerate with npm run gen:bpe)
+- source: npm run gen:bpe at 2c2f4f6 + this change
+- quote: |
+    wrote 57 merges; vocab 38 -> 95; tokens 351 -> 185
+    (before: 39 characters with both ' and ’; 96 pieces; 186 tokens; 53% of start)
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: line 8 had a curly apostrophe, lines 1 and 4 straight ones, so the vocabulary counted two apostrophes. Prose now gives only the saving (47%), not also the remaining share (53%)
+
+## C-138 · §10 rule 7: digit groups and the tab/space count
+- claim: GPT-4, GPT-4o and Llama 3 cut digit runs into groups of up to three; the §8 JSON example indented with tabs is 36 o200k tokens against 34 with four spaces (compact: 20).
+- locations:
+  - src/lib/FieldGuide.svelte:44-45 ; src/lib/StructuredTax.svelte:101-105 (same figures)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: gpt-tokenizer o200k_base run locally on StructuredTax's PRETTY payload; digit cap per pretokenize.ts (\p{N}{1,3})
+- quote: |
+    four spaces 34 tabs 36 compact 20
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: rule promised "code" and called whitespace "hard to predict" without a number
+
+## C-139 · §5 regex: CamelCase and combining marks
+- claim: The o200k pre-tokenizer splits "CamelCase" into "Camel" and "Case" and keeps a combining mark in its word's chunk; cl100k starts a new chunk at the mark.
+- locations:
+  - src/lib/TokenizerInternals.svelte:121-124
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: the two regexes (src/lib/pretokenize.ts, contractions omitted) run in Node
+- quote: |
+    cl100k: ["CamelCase"," parseHTTPResponse"] ; ["cafe","\u0301s"," nai","\u0308ve"]
+    o200k:  ["Camel","Case"," parse","HTTPResponse"] ; ["cafe\u0301s"," nai\u0308ve"]
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "handles CamelCase and combining marks more cleanly" replaced by the observed behaviour. Note: o200k does not split at every capital ("HTTPResponse" stays whole), so the prose names the CamelCase example only
+
+## C-140 · Credits: Gerland plate licensed as anonymous
+- claim: Commons tags the Berghaus atlas scan PD-anon-expired with the author given as unknown (it lists Georg Gerland, 1833-1919, among the editors; the page says only "as tagged on Commons, which gives the atlas’s author as unknown").
+- locations:
+  - src/lib/data/credits.ts:64
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://commons.wikimedia.org/w/index.php?title=File:Physikalischer_Atlas_1892_(83064525).jpg&action=raw (fetched 2026-12-08)
+- quote: |
+    "| Author           = {{author|unknown}}" ; "| Editor           = Georg Karl Cornelius Gerland, Julius von Hann, ..." ; "Gerland, Georg Karl Cornelius (1833-1919). Oprac" ; "| Permission       = {{PD-anon-expired|1=1892}}"
+- history:
+  - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: the entry named Gerland as author above a licence quote for anonymous works; the licence line now says it is the Commons tag and why
 
 ## Archived
 

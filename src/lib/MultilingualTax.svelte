@@ -121,7 +121,7 @@
     Rights, one of the most widely translated texts, in English and
     {UDHR_ARTICLE1.length - 1} other languages. The buttons run from
     cheapest to most expensive relative to the English and re-sort for each
-    tokenizer. Hindi, selected first, costs 1.6 times the English on GPT-4o,
+    tokenizer. Hindi, selected by default, costs 1.6 times the English on GPT-4o,
     5.5 times on GPT-4 (2023) and 9.0 times on GPT-2 (2019).
   </p>
   <div class="controls">
@@ -184,7 +184,7 @@
         <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>.
       {:else}
         For this passage, {stats.name} needs
-        <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>
+        <strong data-testid="tax-ratio">{stats.ratioVsEnglish.toFixed(1)} times</strong>
         as many tokens as English, and the input bill grows by the same factor.
       {/if}
     </p>
@@ -204,8 +204,8 @@
     longer and fit less into a context window (Petrov 2023, arXiv:2305.15425),
     and their speakers tend to pay more for poorer results (Ahia 2023,
     arXiv:2305.13707; Lundin 2025, arXiv:2509.05486). Newer tokenizers narrow
-    the gap, as the three Hindi figures above show. It is likely to last as
-    long as the imbalance in tokenizer training text does.
+    the gap; the three Hindi figures above show by how much. The gap is likely
+    to last as long as the imbalance in tokenizer training text does.
   </p>
 
   <p data-testid="tax-nfc">

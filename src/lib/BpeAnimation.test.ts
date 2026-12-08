@@ -64,7 +64,8 @@ describe('BpeAnimation (§3)', () => {
     const endTokens = Number(getByTestId('bpe-tokencount').textContent)
     expect(numbers()).toContain(endTokens)
     expect(numbers()).toContain(Number(getByTestId('bpe-vocabsize').textContent))
-    expect(numbers()).toContain(Math.round((100 * endTokens) / startTokens))
+    // "bought a text N% shorter": the saving, not the remaining share.
+    expect(numbers()).toContain(Math.round(100 - (100 * endTokens) / startTokens))
   })
 
   it('play/pause button toggles its label', async () => {

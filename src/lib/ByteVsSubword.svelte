@@ -67,15 +67,15 @@
   <div class="lanes">
     <div class="lane">
       <div class="num" data-testid="bvs-chars">{chars}</div>
-      <div class="lbl">characters</div>
+      <div class="lbl">{chars === 1 ? 'character' : 'characters'}</div>
     </div>
     <div class="lane lane--tokens">
       <div class="num" data-testid="bvs-tokens">{tokens ?? pending}</div>
-      <div class="lbl">tokens (o200k)</div>
+      <div class="lbl">{tokens === 1 ? 'token' : 'tokens'} (o200k)</div>
     </div>
     <div class="lane lane--bytes">
       <div class="num" data-testid="bvs-bytes">{bytes}</div>
-      <div class="lbl">UTF-8 bytes</div>
+      <div class="lbl">UTF-8 {bytes === 1 ? 'byte' : 'bytes'}</div>
     </div>
   </div>
 
@@ -83,7 +83,7 @@
 
   <p class="mult">
     This text has
-    <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)}×`}</strong>
+    <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)} times`}</strong>
     as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
     pay for every one of those extra positions. MEGABYTE, BLT and H-Net (2023
     to 2025 in the timeline) group bytes into patches or learned chunks before
@@ -91,7 +91,7 @@
   </p>
 
   <p data-testid="bvs-note">
-    That multiplier is one reason frontier models still tokenize, and the
+    That multiplier is one reason frontier models still tokenize: the
     architectures that avoid paying for every byte are only a few years old.
     The other reason is everything built around the models: prices,
     context limits and prompt caches are all counted in tokens.

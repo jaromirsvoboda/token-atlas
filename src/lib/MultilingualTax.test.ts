@@ -14,9 +14,9 @@ describe('MultilingualTax (§7)', () => {
     expect(Number(tokensEl.textContent)).toBeGreaterThan(0)
   })
 
-  it('shows a cost multiplier formatted with × for the default language', async () => {
+  it('writes the default language multiplier as "N times" in its sentence', async () => {
     const { findByTestId } = render(MultilingualTax)
-    expect((await findByTestId('tax-ratio')).textContent).toMatch(/[\d.]+×/)
+    expect((await findByTestId('tax-ratio')).textContent).toMatch(/^[\d.]+ times$/)
   })
 
   it('updates the stats when the language changes', async () => {
@@ -119,7 +119,7 @@ describe('MultilingualTax (§7)', () => {
       expect(m, `intro does not quote Hindi on ${enc}`).not.toBeNull()
       await fireEvent.click(getByTestId(`enc-${enc}`))
       await waitFor(() =>
-        expect(getByTestId('tax-ratio').textContent).toBe(`${m![1]}×`),
+        expect(getByTestId('tax-ratio').textContent).toBe(`${m![1]} times`),
       )
     }
   })

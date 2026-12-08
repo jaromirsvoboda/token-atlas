@@ -89,14 +89,14 @@
   <p data-testid="number-note">
     With thousands separators, GPT-4, GPT-4o and Llama 3 cut
     <code>1|,|234|,|567</code>, in step with place value, at the price of two
-    extra tokens for the commas. GPT-2 has no three-digit cap and splits a digit
-    run wherever its merges happen to fall (<code>123|45|67</code> without
-    separators). Llama 1 and 2 and Gemma take the other route and give every
-    digit its own token. Grouping from the left matters for arithmetic,
-    because the groups of two numbers in a sum need not line up by place
-    value. Forcing right-to-left grouping, for example with thousands
-    separators, improves accuracy (arXiv:2402.14903), and xVal encodes each
-    number as a single value-scaled token instead (arXiv:2310.02989).
+    extra tokens for the commas. Other schemes go their own way. GPT-2 has no
+    three-digit cap and splits a digit run wherever its merges happen to fall
+    (<code>123|45|67</code> without separators). Llama 1 and 2 and Gemma give
+    every digit its own token, and xVal encodes each number as a single
+    value-scaled token (arXiv:2310.02989). The grouping matters for
+    arithmetic. Grouped from the left, the pieces of two numbers in a sum need
+    not line up by place value; forcing right-to-left grouping, for example
+    with thousands separators, improves accuracy (arXiv:2402.14903).
   </p>
 </div>
 

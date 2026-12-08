@@ -16,6 +16,7 @@
   import CachingSimulator from './lib/CachingSimulator.svelte'
   import CostReference from './lib/CostReference.svelte'
   import { PRICE_SPREAD } from './lib/data/pricing'
+  import { O200K_BAND } from './lib/taxStats'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
   import Plate from './lib/Plate.svelte'
@@ -98,14 +99,14 @@
         Nobody writes a vocabulary by hand. Byte-pair encoding (BPE), the
         method behind the GPT and Llama 3 tokenizers on this page, learns one
         from text. It starts from single characters and keeps fusing the most
-        frequent adjacent pair into a new token. Below, it does that to
-        Shakespeare’s Sonnet 18, one merge at a time.
+        frequent adjacent pair into a new token. Below, it does that to the
+        first eight lines of Shakespeare’s Sonnet 18, one merge at a time.
       </p>
       <Plate
         mode="hero"
         src={asset('imagery/amman-buchdrucker.webp')}
         alt="Sixteenth-century woodcut of a printer in his workshop selecting individual metal letters from a type case and assembling them on a composing stick."
-        caption="A compositor sets words from single pieces of metal type. Printers also cast some frequent letter pairs, such as fi and fl, as one piece (ligatures). Think of it as a merge table in lead."
+        caption="A compositor sets words from single pieces of metal type. Printers also cast some frequent letter pairs, such as fi and fl, as one piece (ligatures). A ligature is a merge cast in lead."
         credit="Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain."
         width={600}
         height={702}
@@ -181,9 +182,10 @@
       <p class="lede">
         The same sentence costs more tokens in some languages than in others, a
         hidden surcharge on non-English text in both money and context. On
-        GPT-4o’s tokenizer, 29 of the 39 translations below cost 1.2 to 2 times
-        as many tokens as the English. Khmer costs 3.5 times as many, and
-        Amharic 6.2.
+        GPT-4o’s tokenizer, every one of the 39 translations below costs more
+        tokens than the English, and {O200K_BAND.count} of them cost
+        {O200K_BAND.low} to {O200K_BAND.high} times as many. Khmer costs 3.5
+        times as many, and Amharic 6.2.
       </p>
       <Plate
         mode="hero"
@@ -218,9 +220,9 @@
       <h2>9 · Is tokenization on its way out?</h2>
       <p class="lede">
         Not yet: every model priced in §8 still bills by the token. Research
-        models have read raw bytes with no tokenizer since 2015 (Gillick et
-        al., arXiv:1512.00103), and the newest, such as H-Net, learn for
-        themselves where to split the bytes into chunks.
+        models have read raw bytes with no tokenizer since at least 2015
+        (Gillick et al., arXiv:1512.00103). The newest, such as H-Net, learn
+        for themselves where to split the bytes into chunks.
       </p>
       <FrontierTimeline />
       <ByteVsSubword />

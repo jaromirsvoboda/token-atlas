@@ -58,13 +58,13 @@
 
     <div class="modern">
       <p class="modern-head">
-        How GPT-4’s tokenizer (cl100k) reads the same string:
+        In GPT-4’s tokenizer (cl100k) the same string
         {#if selected.survivesCl100k}
           <span class="survivor"
-            >Still one token (ID {selected.survivesCl100k}), the lone survivor.</span
+            >is still one token (ID {selected.survivesCl100k}), the only one of the seven.</span
           >
         {:else}
-          <span class="shattered">No longer one token: it splits into ordinary subwords.</span>
+          <span class="shattered">is no longer one token. It splits into ordinary subwords:</span>
         {/if}
       </p>
       <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" label={`${selected.string.trim()}, GPT-4`} /></div>
@@ -79,11 +79,12 @@
     These IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. GPT-4’s
     cl100k splits all of them except <code>␣davidjl</code> (still one cl100k
     token, ID 99944), and o200k splits all seven. The problem outlived these
-    seven. Land &amp; Bartolo find undertrained tokens in a diverse set of
-    models. o200k has an oddity of a different kind. Some of its tokens
-    fail a decode-then-encode round trip yet can still be produced in context:
-    <code>\n//</code> encodes as [198, 393] on its own, but as token 3914
-    after <code>~</code>.
+    seven: Land &amp; Bartolo find undertrained tokens in newer models too,
+    among them Llama 3, Mixtral and Command R. o200k has an oddity of a
+    different kind: some of its tokens fail a decode-then-encode round trip
+    yet can still be produced in context. <code>\n//</code> encodes as
+    [198, 393] on its own, but as the single token ID 3914 after
+    <code>~</code>.
   </p>
   <p class="footnote muted">
     Specimen catalog after

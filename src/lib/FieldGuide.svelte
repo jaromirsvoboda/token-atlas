@@ -41,8 +41,8 @@
       ref: '§7',
     },
     {
-      rule: 'Treat numbers and code as their own dialects.',
-      why: 'GPT-4, GPT-4o and Llama 3 cut digit runs into groups of up to three with no regard for place value, and whitespace changes counts in ways that are hard to predict. Measure your own payloads.',
+      rule: 'Measure numbers and whitespace; do not estimate them.',
+      why: 'GPT-4, GPT-4o and Llama 3 cut digit runs into groups of up to three with no regard for place value. Whitespace is no easier to guess: in the §8 example, indenting with tabs takes 36 tokens against 34 for four spaces. Run your own payloads through the tokenizer.',
       ref: '§4, §8',
     },
     {

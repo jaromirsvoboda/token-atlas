@@ -68,9 +68,8 @@
   {#if strawberryToken}
     <p class="callout" data-testid="hook-callout">
       Here GPT-4 packs ␣strawberry, leading space included, into
-      <strong>one token</strong> (#{strawberryToken.id}). The model receives
-      that number, and the {hiddenRs} R’s inside the token are invisible to
-      it. It can count them only if it learned the word’s spelling somewhere
+      <strong>one token</strong> (ID {strawberryToken.id}). The model receives
+      that number. It cannot see the {hiddenRs} R’s inside. It can count them only if it learned the word’s spelling somewhere
       else in training.
     </p>
   {:else if mentionsStrawberry}

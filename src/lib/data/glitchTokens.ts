@@ -33,7 +33,7 @@ export interface GlitchToken {
 }
 
 export const GLITCH_SOURCE =
-  'Rumbelow & Watkins, “SolidGoldMagikarp (plus, prompt generation),” LessWrong, 2023'
+  'Rumbelow & Watkins, “SolidGoldMagikarp (plus, prompt generation)”, LessWrong, 2023'
 export const GLITCH_SOURCE_URL =
   'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation'
 
@@ -42,7 +42,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     string: ' SolidGoldMagikarp',
     display: 'SolidGoldMagikarp',
     gpt2Id: 43453,
-    origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, where heavily repeated usernames earned their own tokens.',
+    origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer’s training text, where heavily repeated usernames earned their own tokens.',
     failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”. Other glitch tokens drew evasions, hallucinated substitutes and even insults.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
     monsterSrc: asset('imagery/cm-flyfish.jpg'),
@@ -53,7 +53,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'petertodd',
     gpt2Id: 37444,
     origin: 'The handle of Bitcoin developer Peter Todd (his GitHub and Reddit name); completions involving it drift toward crypto, Bitcoin and online controversy.',
-    failure: 'Prompts around it produced an outpouring of negativity (“antagonist,” “tyrant,” “despot”) and a petertodd/Leilan “good-vs-evil” duality.',
+    failure: 'GPT-3 models answered questions about it as if asked about “antagonist”, “tyrant” or “despot”. They also paired it with another glitch token, ␣Leilan, a goddess figure, often as twin deities of dark and light.',
     source: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
     monsterSrc: asset('imagery/cm-leviathan.jpg'),
     monsterCaption: 'Leviathan',
@@ -106,7 +106,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'RandomRedditor',
     gpt2Id: 36173,
     origin: 'Another prolific r/counting member, RandomRedditorWithNo; both the full handle and its RandomRedditor prefix became tokens.',
-    failure: 'One of the “unspeakable” tokens on Rumbelow & Watkins’s original list.',
+    failure: 'Rumbelow & Watkins list it among 141 candidate “weird tokens” that made ChatGPT stall or hallucinate or drew bizarre completions from GPT-3. Asked to repeat the full handle, ␣RandomRedditorWithNo, davinci-instruct-beta answered “S-A-N-M-A-K-E-R-E”.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
     monsterSrc: asset('imagery/cm-blusen.webp'),
     monsterCaption: 'Blüsen (spouting whale)',

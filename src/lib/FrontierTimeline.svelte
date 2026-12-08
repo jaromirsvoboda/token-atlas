@@ -35,14 +35,14 @@
     {
       year: '2019',
       title: 'Byte-level BPE in GPT-2',
-      what: 'GPT-2 runs BPE over the 256 possible byte values instead of characters, the byte floor of §2. cl100k, o200k and Llama 3 are built the same way.',
+      what: 'GPT-2 runs BPE over the 256 possible byte values instead of characters (§2). cl100k, o200k and Llama 3 are built the same way.',
       cite: 'Radford et al., OpenAI',
       url: 'https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf',
     },
     {
       year: '2021',
-      title: 'Tokenizer-free models',
-      what: 'CANINE reads characters and ByT5 reads bytes, with no vocabulary at all. That makes them language-agnostic, at the cost of much longer sequences.',
+      title: 'Pretrained tokenizer-free models',
+      what: 'Six years after Gillick et al., CANINE reads characters and ByT5 reads bytes. Both are pretrained models with no vocabulary at all, which makes them language-agnostic, at the cost of much longer sequences.',
       cite: 'ByT5 (arXiv:2105.13626); CANINE (arXiv:2103.06874)',
       url: 'https://arxiv.org/abs/2105.13626',
     },
@@ -63,7 +63,7 @@
     {
       year: '2025',
       title: 'H-Net: learned chunking',
-      what: 'H-Net learns where to split raw bytes into chunks as part of end-to-end training. Its lead over tokenized pipelines is widest on the hard cases: Chinese, code and DNA.',
+      what: 'H-Net learns where to split raw bytes into chunks as part of end-to-end training. Its lead over tokenized pipelines is widest where tokenization heuristics are weak: Chinese, code and DNA.',
       cite: 'Hwang, Wang & Gu 2025 · arXiv:2507.07955',
       url: 'https://arxiv.org/abs/2507.07955',
     },
@@ -95,7 +95,7 @@
 <div class="timeline">
   <p>
     Nine milestones from 1994 to 2025. Select a year; the tokenizer-free
-    entries begin in 2021.
+    entries start with pretrained models in 2021.
   </p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">
