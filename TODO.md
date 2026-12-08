@@ -9,6 +9,18 @@ Deploy target decided: GitHub Pages (do NOT wire CI / deploy until launch prep).
 
 ---
 
+## Pass 11 (2026-12-08): pre-publication review and launch
+
+Six independent Fable reviews (AI tells, editor-in-chief, facts/currency, pricing/lineup,
+design/QA, technical/deploy): `research/editorial/pass-11/` (brief: `BRIEF.md`).
+Owner decisions (2026-12-08):
+- **Go live autonomously** once fixes are applied and checks pass (tests, build, QA, leak
+  scan): fast-forward `main`, push, make the repo public, enable Pages, verify the live URL.
+- **Structural edits allowed** where reviewers converge; report each in the summary.
+- **Refresh the pricing lineup** to the models a reader would use on launch day.
+
+---
+
 ## Pass 10 (2026-10-17/18): decisions and plan
 
 Ten reviews and a synthesis: `research/editorial/pass-10/` (start with SYNTHESIS.md).
