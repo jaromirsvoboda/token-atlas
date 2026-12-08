@@ -40,7 +40,7 @@ describe('StructuredTax', () => {
     await fireEvent.input(input, { target: { value: 'let a=1\nlet b=2' } })
     await fireEvent.click(getByRole('button', { name: 'Compact JSON' }))
     expect(input.value).toBe('let a=1\nlet b=2')
-    expect(getByRole('status').textContent).toBe('Not valid JSON; nothing to compact.')
+    expect(getByTestId('struct-invalid').textContent).toBe('Not valid JSON; nothing to compact.')
   })
 
   it('shows the measured o200k chips before and after compacting', async () => {
@@ -64,11 +64,12 @@ describe('StructuredTax', () => {
   // so screen readers announce the message when it appears.
   it('keeps an empty status region mounted until there is a message', async () => {
     const { getByRole, getByTestId } = render(StructuredTax)
-    const status = getByRole('status')
+    const status = getByTestId('struct-invalid')
+    expect(status.getAttribute('role')).toBe('status')
     expect(status.textContent).toBe('')
     await fireEvent.input(getByTestId('struct-input'), { target: { value: 'not json' } })
     await fireEvent.click(getByRole('button', { name: 'Compact JSON' }))
-    expect(getByRole('status')).toBe(status)
+    expect(getByTestId('struct-invalid')).toBe(status)
     expect(status.textContent).toBe('Not valid JSON; nothing to compact.')
   })
 })

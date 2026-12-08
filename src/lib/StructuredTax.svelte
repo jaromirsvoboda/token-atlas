@@ -82,7 +82,7 @@
     {/if}
   </div>
   <!-- Always mounted, so the message is announced when it appears. -->
-  <p class="invalid" role="status">{invalidJson ? 'Not valid JSON; nothing to compact.' : ''}</p>
+  <p class="invalid" role="status" data-testid="struct-invalid">{invalidJson ? 'Not valid JSON; nothing to compact.' : ''}</p>
 
   <p class="note muted" data-testid="struct-note">
     Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer. The
