@@ -3,6 +3,10 @@
   import { whenSectionNear } from './inView'
   import { loadEncoding } from './tokenize'
   import { glitchSelection } from './glitchSelection.svelte'
+  import { GLITCH_TOKENS } from './data/glitchTokens'
+  import EmbeddingProjection from './EmbeddingProjection.svelte'
+  import CentroidChart from './CentroidChart.svelte'
+  import type { CloudFigures } from './cloudFigures'
   // §6 companion: the precomputed GPT-2 token-embedding cloud (50,257 points,
   // PCA 768D to 50D, then UMAP to 2D, baked offline).
   // The browser only plays back coordinates on Canvas2D; there is no live
@@ -25,6 +29,8 @@
   let canvas = $state<HTMLCanvasElement | null>(null)
   let meta = $state<CloudMeta | null>(null)
   let xy = $state<Float32Array | null>(null)
+  // The two explanatory figures; optional, so a failed fetch hides only them.
+  let figures = $state<CloudFigures | null>(null)
   let failed = $state(false)
   let attempt = $state(0) // bumped by "Try again" to re-run the load
   let visible = $state(false)
@@ -50,6 +56,8 @@
     }
   })
   const selected = $derived(meta?.glitch_tokens.find((g) => g.id === glitchSelection.id) ?? null)
+  const selectedFigure = $derived(figures?.tokens.find((t) => t.id === glitchSelection.id) ?? null)
+  const specimenFigures = $derived(figures?.tokens.filter((t) => GLITCH_TOKENS.some((g) => g.gpt2Id === t.id)) ?? [])
   let neighborLabels = $state<{ id: number; label: string }[]>([])
 
   const W = 680
@@ -72,6 +80,10 @@
       if (signal.aborted) return
       meta = m
       xy = new Float32Array(buf)
+      fetch(`${prefix}cloud/figures.json`, { signal })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((f) => { if (f && !signal.aborted) figures = f as CloudFigures })
+        .catch(() => {})
     } catch {
       if (!signal.aborted) failed = true
     }
@@ -260,27 +272,6 @@
 </script>
 
 <div class="cloud">
-  <p>
-    GPT-2 small stores each token’s embedding (<SectionRef n={5} />) as a list of 768 numbers.
-    <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
-    found many glitch tokens crowding the <em>centroid</em>, the average of all those
-    embeddings, in GPT-2 small and GPT-J. In GPT-2 XL the pattern was reversed.
-  </p>
-  <p data-testid="cloud-result">
-    We measured it on GPT-2 small. ␣externalToEVA is the closest of all 50,257
-    tokens to the centroid, and ␣RandomRedditor ranks 51st. The other five sit
-    mid-cloud or beyond. ␣SolidGoldMagikarp has 28.6% of all tokens closer
-    to the centroid than it is, ␣petertodd 35.5%, ␣TheNitromeFan 41.7% and
-    ␣davidjl 49.9%. rawdownloadcloneembedreportprint is farther out than
-    99.9% of all tokens, and it is probably not undertrained at all. It is common in
-    Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
-    files
-    (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog<span class="sr-only"> (opens in a new tab)</span></a>).
-    So on GPT-2 small, a search near the centroid finds two of the seven
-    specimens. It misses the other five: four with a failure recorded on the
-    cards above, and rawdownloadcloneembedreportprint, whose card records
-    only a truncated echo.
-  </p>
   {#if failed}
     <p class="muted" data-testid="cloud-missing">
       The embedding map could not be loaded.
@@ -288,10 +279,22 @@
     </p>
   {:else}
     <p>
-      Select a card above or a circled specimen to list its ten nearest
-      neighbors and draw lines to them. ␣SolidGoldMagikarp’s include two other
+      The map below places all 50,257 GPT-2 tokens by meaning, as the model
+      learned it. Pick a specimen, here, on a card above or on the map, to see
+      its ten nearest neighbors. ␣SolidGoldMagikarp’s include two other
       r/counting usernames, ␣RandomRedditorWithNo and ␣davidjl.
     </p>
+    <div class="picker" role="group" aria-label="Specimen on the map">
+      {#each GLITCH_TOKENS as g (g.gpt2Id)}
+        <button
+          type="button"
+          data-testid={`cloud-pick-${g.gpt2Id}`}
+          class:active={glitchSelection.id === g.gpt2Id}
+          aria-pressed={glitchSelection.id === g.gpt2Id}
+          onclick={() => (glitchSelection.id = g.gpt2Id)}>{g.display}</button
+        >
+      {/each}
+    </div>
 
     <div class="plot">
       <div
@@ -310,14 +313,6 @@
         </ul>
       </div>
     </div>
-    <p class="layout-note muted">
-      Each dot is one of GPT-2 small’s 50,257 token embeddings, laid out with
-      PCA from 768 to 50 dimensions, then UMAP (cosine) to two. Neighbors (by
-      cosine) and centroid ranks (by Euclidean distance) are measured on the
-      original 768-dimensional vectors,
-      and distances on the drawing do not preserve them.
-    </p>
-
     {#if selected && meta}
       <p class="reading cartouche" data-testid="cloud-reading" aria-live="polite">
         <strong>{selected.token.trim()}</strong> (ID {selected.id})
@@ -338,6 +333,22 @@
         {/each}
       </div>
     {/if}
+    {#if selectedFigure && figures}
+      <EmbeddingProjection token={selectedFigure} keptVariance={figures.pca_explained_variance} />
+    {/if}
+  {/if}
+  <h4 class="centroid-head">Do glitch tokens gather at the center?</h4>
+  <p data-testid="cloud-result">
+    <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
+    found many of them crowding the <em>centroid</em>, the average of all the
+    embeddings, in GPT-2 small and GPT-J; in GPT-2 XL the pattern was
+    reversed. On GPT-2 small, two of our seven fit: ␣externalToEVA is the
+    closest of all 50,257 tokens to the centroid, and ␣RandomRedditor ranks
+    51st. The other five sit in the crowd or far out, so a search near the
+    centroid would miss them.
+  </p>
+  {#if figures}
+    <CentroidChart hist={figures.centroid_hist} specimens={specimenFigures} selectedId={glitchSelection.id} vocabSize={figures.vocab_size} />
   {/if}
   <p data-testid="glitch-bridge">
     A tokenizer’s vocabulary is fixed before the model trains (<SectionRef n={2} />), and it
@@ -377,9 +388,30 @@
     overflow-wrap: anywhere;
   }
   .neighbor small { color: var(--ink-soft); }
-  .layout-note {
-    font-size: 0.85rem;
-    line-height: 1.5;
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.5rem 0 0.8rem;
+  }
+  .picker button {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.1rem 0.55rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .picker button.active {
+    background: var(--ink);
+    color: var(--parchment-light);
+    border-color: var(--ink);
+  }
+  .centroid-head {
+    margin: 2rem 0 0.4rem;
   }
   .reading {
     font-size: 0.92rem;

@@ -35,7 +35,22 @@ function fixtureMeta() {
   }
 }
 
+let withFigures = false
+function fixtureFigures() {
+  const tok = (id: number, token: string, d: number, rank: number) => ({
+    id, token, embedding: Array.from({ length: 768 }, (_, i) => Math.sin(i + id) / 4),
+    pca50: Array.from({ length: 50 }, (_, i) => Math.cos(i + id)), xy: [1, 2], dist_to_centroid: d, centroid_rank: rank,
+  })
+  return {
+    vocab_size: VOCAB,
+    pca_explained_variance: 0.2165,
+    centroid_hist: { edges: [1.5, 2.5, 3.5, 4.5, 5.5], counts: [10, 300, 900, 40] },
+    tokens: [tok(43453, ' SolidGoldMagikarp', 3.17, 14357), tok(37444, ' petertodd', 3.24, 17841), tok(262, ' the', 3.14, 12685)],
+  }
+}
+
 beforeEach(() => {
+  withFigures = false
   glitchSelection.id = 43453
   const xy = new Float32Array(VOCAB * 2)
   xy[2 * 43453] = 1
@@ -47,6 +62,9 @@ beforeEach(() => {
     vi.fn(async (url: string) => {
       if (String(url).endsWith('cloud.meta.json')) {
         return new Response(JSON.stringify(fixtureMeta()), { status: 200 })
+      }
+      if (String(url).endsWith('figures.json') && withFigures) {
+        return new Response(JSON.stringify(fixtureFigures()), { status: 200 })
       }
       if (String(url).endsWith('cloud.f32.bin')) {
         return new Response(xy.buffer.slice(0), { status: 200 })
@@ -243,7 +261,34 @@ describe('EmbeddingCloud (§6)', () => {
   it('marks its new-tab links for screen readers', () => {
     const { container } = render(EmbeddingCloud)
     const links = container.querySelectorAll('a[target="_blank"]')
-    expect(links.length).toBe(2)
+    expect(links.length).toBe(1)
     for (const a of links) expect(a.textContent).toContain('(opens in a new tab)')
+  })
+
+  it('puts a specimen picker next to the map that drives the shared selection', async () => {
+    const { findByTestId, getByTestId } = render(EmbeddingCloud)
+    await findByTestId('cloud-reading')
+    expect(getByTestId('cloud-pick-43453')).toHaveAttribute('aria-pressed', 'true')
+    await fireEvent.click(getByTestId('cloud-pick-37444'))
+    await waitFor(() => expect(getByTestId('cloud-reading')).toHaveTextContent('petertodd'))
+    expect(glitchSelection.id).toBe(37444)
+  })
+
+  it('explains the map with the selected token’s own numbers and charts the centroid distances', async () => {
+    withFigures = true
+    // jsdom has no ResizeObserver; the chart binds its width with one.
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+    const { findByTestId, getByTestId } = render(EmbeddingCloud)
+    const fig = await findByTestId('cloud-projection')
+    expect(fig.querySelectorAll('rect')).toHaveLength(768 + 50)
+    expect(fig.querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(/␣SolidGoldMagikarp.*768.*50/)
+    expect(fig).toHaveTextContent('about 22% of their variation')
+    const chart = await findByTestId('centroid-chart')
+    expect(chart.querySelectorAll('rect.bar')).toHaveLength(4)
+    // Only the glitch specimens are marked, not the reference token " the".
+    expect(chart.querySelectorAll('line.mark')).toHaveLength(2)
+    expect(chart.querySelector('desc')?.textContent).toMatch(/␣SolidGoldMagikarp rank 14,357/)
+    await fireEvent.click(getByTestId('cloud-pick-37444'))
+    await waitFor(() => expect(chart.querySelector('text.label')?.textContent).toBe('␣petertodd'))
   })
 })
