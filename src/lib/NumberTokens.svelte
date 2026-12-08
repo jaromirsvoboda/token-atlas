@@ -3,6 +3,7 @@
   import TokenChips from './TokenChips.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import { whenSectionNear } from './inView'
+  import { sharedPin } from './sharedPin.svelte'
 
   let visible = $state(false)
   $effect(() => whenSectionNear('comparison', () => (visible = true)))
@@ -29,25 +30,37 @@
     { id: 'llama3', label: 'Llama 3' },
   ]
 
+  // Empty until the four tokenizers answer: the counts say "…" meanwhile,
+  // and "?" if a tokenizer never arrives (never a made-up 0).
   let groups = $state<Record<string, Token[]>>({})
+  let failed = $state(false)
   $effect(() => {
     if (!visible) return
     const t = shown
     let cancelled = false
-    Promise.all(ENCODINGS.map((e) => tokenize(t, e.id))).then((results) => {
-      if (cancelled) return
-      const next: Record<string, Token[]> = {}
-      ENCODINGS.forEach((e, i) => (next[e.id] = results[i]))
-      groups = next
-    })
+    Promise.all(ENCODINGS.map((e) => tokenize(t, e.id))).then(
+      (results) => {
+        if (cancelled) return
+        const next: Record<string, Token[]> = {}
+        ENCODINGS.forEach((e, i) => (next[e.id] = results[i]))
+        groups = next
+        failed = false
+      },
+      () => {
+        if (cancelled) return
+        groups = {}
+        failed = true
+      },
+    )
     return () => {
       cancelled = true
     }
   })
 
   // One shared inspector strip under the table: whichever chip is hovered,
-  // in any tokenizer's row, reports here.
+  // in any tokenizer's row, reports here, and the rows share one pin.
   let active = $state<Token | null>(null)
+  const pin = sharedPin()
 </script>
 
 <div class="numbers">
@@ -74,11 +87,12 @@
     <caption class="sr-only">How each tokenizer cuts your number into tokens</caption>
     <tbody>
       {#each ENCODINGS as e (e.id)}
+        {@const row = groups[e.id]}
         <tr>
           <th scope="row">{e.label}</th>
           <td data-testid={`groups-${e.id}`}>
-            <TokenChips tokens={groups[e.id] ?? []} label={e.label} onhover={(t) => (active = t)} />
-            <span class="cnt muted">{(groups[e.id] ?? []).length} token{(groups[e.id] ?? []).length === 1 ? '' : 's'}</span>
+            <TokenChips tokens={row ?? []} label={e.label} {pin} onhover={(t) => (active = t)} />
+            <span class="cnt muted" data-testid={`groups-count-${e.id}`}>{row ? row.length : failed ? '?' : '…'} token{row?.length === 1 ? '' : 's'}</span>
           </td>
         </tr>
       {/each}

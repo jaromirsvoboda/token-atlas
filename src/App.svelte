@@ -15,7 +15,8 @@
   import StructuredTax from './lib/StructuredTax.svelte'
   import CachingSimulator from './lib/CachingSimulator.svelte'
   import CostReference from './lib/CostReference.svelte'
-  import { PRICE_SPREAD } from './lib/data/pricing'
+  import { priceSpread } from './lib/data/pricing'
+  import { livePriceRows } from './lib/data/livePrices.svelte'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
   import Plate from './lib/Plate.svelte'
@@ -24,19 +25,34 @@
   import FieldGuide from './lib/FieldGuide.svelte'
   import EmbeddingCloud from './lib/EmbeddingCloud.svelte'
   import { asset } from './lib/asset'
+  import { scrollToSharedSection } from './lib/sharedLink'
+  import { onMount } from 'svelte'
+
+  // The §8 lede's spread, at the rates the §8 table shows (live once the
+  // refresh lands), so the two never quote different numbers.
+  const PRICE_SPREAD = $derived(priceSpread(livePriceRows()))
+
+  onMount(scrollToSharedSection)
 
   // The §3 side expedition ships ~140 kB of trained-tokenizer tables, so its
   // chunk is fetched the first time the reader opens the disclosure, not with
   // the entry script.
   let FourAlgorithms = $state<typeof import('./lib/FourAlgorithms.svelte').default | null>(null)
   let algorithmsRequested = false
-  function loadAlgorithms() {
+  let algorithmsFailed = $state(false)
+  // try/catch, not a rejection handler on import(): Vite wraps the import in
+  // its preload helper, and a failed CSS preload rejects around it. Reopening
+  // the disclosure after a failure tries again.
+  async function loadAlgorithms() {
     if (algorithmsRequested) return
     algorithmsRequested = true
-    import('./lib/FourAlgorithms.svelte').then(
-      (m) => (FourAlgorithms = m.default),
-      () => (algorithmsRequested = false),
-    )
+    algorithmsFailed = false
+    try {
+      FourAlgorithms = (await import('./lib/FourAlgorithms.svelte')).default
+    } catch {
+      algorithmsRequested = false
+      algorithmsFailed = true
+    }
   }
 </script>
 
@@ -118,7 +134,9 @@
         {#if FourAlgorithms}
           <FourAlgorithms />
         {:else}
-          <p class="muted" role="status">Loading the tokenizers…</p>
+          <p class="muted" role="status" data-testid="algorithms-status">{algorithmsFailed
+              ? 'The tokenizers could not be loaded. Reload the page to try again.'
+              : 'Loading the tokenizers…'}</p>
         {/if}
       </details>
     </section>

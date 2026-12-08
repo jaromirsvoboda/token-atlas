@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import WhatIsAToken from './WhatIsAToken.svelte'
 import { MODEL_PRICES } from './data/pricing'
+import { liveOverlay } from './data/livePrices.svelte'
 
 const n = (el: HTMLElement) => Number(el.textContent)
 
@@ -52,6 +53,22 @@ describe('WhatIsAToken (§2)', () => {
       expect(n(getByTestId('tokens-count'))).toBe(1)
       expect(usd(getByTestId('price-usd'))).toBeCloseTo(rate, 6)
     })
+  })
+
+  // Pass 11 code review P3-3: §2 quotes the rate the §8 table shows, so a
+  // live refresh that moves GPT-5.5 moves §2 with it.
+  it('follows the live overlay once it lands', async () => {
+    const usd = (el: HTMLElement) => Number((el.textContent ?? '').replace(/[$,]/g, ''))
+    const { getByTestId } = render(WhatIsAToken)
+    await fireEvent.input(getByTestId('what-input'), { target: { value: 'the' } })
+    await waitFor(() => expect(n(getByTestId('tokens-count'))).toBe(1))
+    liveOverlay.prices = { 'gpt-5.5': { inputPerM: 7, outputPerM: 42 } }
+    try {
+      await waitFor(() => expect(usd(getByTestId('price-usd'))).toBeCloseTo(7, 6))
+      expect(getByTestId('price-readout').textContent).toContain('$7')
+    } finally {
+      liveOverlay.prices = null
+    }
   })
 
   it('re-counts when the text changes', async () => {

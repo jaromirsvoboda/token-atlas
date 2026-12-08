@@ -3,6 +3,7 @@
   import { whenSectionNear } from './inView'
   import TokenInspector from './TokenInspector.svelte'
   import { countTokens, type Token } from './tokenize'
+  import { sharedPin } from './sharedPin.svelte'
 
   let visible = $state(false)
   let TokenizedText = $state<typeof TokenizedTextComponent | null>(null)
@@ -22,11 +23,16 @@
   // o200k has whole tokens.
   let text = $state('Спасибо! 🙏 購読を解約')
 
-  // One shared inspector strip for both splits (see TokenizedText).
+  // One shared inspector strip for both splits (see TokenizedText), and
+  // so one pin across them.
   let active = $state<Token | null>(null)
+  const pin = sharedPin()
 
-  let clCount = $state(0)
-  let oCount = $state(0)
+  // null while counting: "…", then "?" if a tokenizer never arrives.
+  let clCount = $state<number | null>(null)
+  let oCount = $state<number | null>(null)
+  let failed = $state(false)
+  const shownCount = (n: number | null) => n ?? (failed ? '?' : '…')
   $effect(() => {
     if (!visible) return
     const t = text
@@ -36,6 +42,14 @@
         if (!cancelled) {
           clCount = cl
           oCount = o
+          failed = false
+        }
+      },
+      () => {
+        if (!cancelled) {
+          clCount = null
+          oCount = null
+          failed = true
         }
       },
     )
@@ -61,20 +75,20 @@
       <p class="enc-head">
         <span class="enc-name">cl100k_base</span>
         <span class="muted">GPT-3.5 / GPT-4</span>
-        <span class="token-count"><strong data-testid="count-cl100k">{clCount}</strong> token{clCount === 1 ? '' : 's'}</span>
+        <span class="token-count"><strong data-testid="count-cl100k">{shownCount(clCount)}</strong> token{clCount === 1 ? '' : 's'}</span>
       </p>
       <div data-testid="split-cl100k">
-        <TokenizedText {text} encoding="cl100k" inspector={false} onhover={(t) => (active = t)} />
+        <TokenizedText {text} encoding="cl100k" inspector={false} label="cl100k_base, GPT-4" {pin} onhover={(t) => (active = t)} />
       </div>
     </div>
     <div class="enc">
       <p class="enc-head">
         <span class="enc-name">o200k_base</span>
         <span class="muted">GPT-4o / GPT-5</span>
-        <span class="token-count"><strong data-testid="count-o200k">{oCount}</strong> token{oCount === 1 ? '' : 's'}</span>
+        <span class="token-count"><strong data-testid="count-o200k">{shownCount(oCount)}</strong> token{oCount === 1 ? '' : 's'}</span>
       </p>
       <div data-testid="split-o200k">
-        <TokenizedText {text} encoding="o200k" inspector={false} onhover={(t) => (active = t)} />
+        <TokenizedText {text} encoding="o200k" inspector={false} label="o200k_base, GPT-4o" {pin} onhover={(t) => (active = t)} />
       </div>
     </div>
   </div>

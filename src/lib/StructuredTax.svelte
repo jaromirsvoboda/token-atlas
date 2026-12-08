@@ -80,7 +80,7 @@
     <textarea data-testid="struct-input" rows="8" bind:value={text}></textarea>
   </label>
 
-  <div data-testid="struct-chips">{#if visible}<TokenizedText {text} encoding="o200k" />{/if}</div>
+  <div data-testid="struct-chips">{#if visible}<TokenizedText {text} encoding="o200k" label="Your JSON, GPT-4o" />{/if}</div>
 
   <div class="bar">
     <button type="button" data-testid="minify-btn" onclick={minify}>Compact JSON</button>

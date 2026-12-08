@@ -2,6 +2,8 @@
   import { tokenize, type Token } from './tokenize'
   import TokenChips from './TokenChips.svelte'
   import TokenInspector from './TokenInspector.svelte'
+  import { MAX_DRAWN } from './TokenizedText.svelte'
+  import { sharedPin } from './sharedPin.svelte'
 
   // §1 companion. The point of this demo is the SPLIT — how surrounding
   // characters re-cut the same word into different chunks. Each line of the
@@ -53,8 +55,24 @@
   })
 
   // One shared inspector strip under the whole block: whichever chip is
-  // hovered, on any line, reports here.
+  // hovered, on any line, reports here, and the lines share one pin.
   let active = $state<Token | null>(null)
+  const pin = sharedPin()
+
+  // A long paste draws at most MAX_DRAWN chips over all its lines, like a
+  // single TokenizedText row, and scrolls inside its box (final QA P3-7).
+  const total = $derived(lineTokens.reduce((n, t) => n + t.length, 0))
+  const drawnLines = $derived.by(() => {
+    if (total <= MAX_DRAWN) return lineTokens
+    let budget = MAX_DRAWN
+    const out: Token[][] = []
+    for (const t of lineTokens) {
+      if (budget <= 0) break
+      out.push(t.slice(0, budget))
+      budget -= t.length
+    }
+    return out
+  })
 </script>
 
 <div class="spell">
@@ -80,11 +98,24 @@
     {#if failed}
       <p role="status" data-testid="spell-failed">The tokenizer could not be loaded. Reload the page to try again.</p>
     {/if}
-    {#each lineTokens as tokens, i (i)}
-      <div class="line" data-testid="spell-line">
-        <TokenChips {tokens} onhover={(t) => (active = t)} />
-      </div>
-    {/each}
+    <div class="lines" class:lines--capped={total > MAX_DRAWN} data-testid="spell-lines">
+      {#each drawnLines as tokens, i (i)}
+        <div class="line" data-testid="spell-line">
+          <TokenChips
+            {tokens}
+            total={lineTokens[i].length}
+            label={`Line ${i + 1}, GPT-4`}
+            {pin}
+            onhover={(t) => (active = t)}
+          />
+        </div>
+      {/each}
+    </div>
+    {#if total > MAX_DRAWN}
+      <p class="capped" data-testid="chips-capped">
+        {`Showing the first ${MAX_DRAWN.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} tokens.`}
+      </p>
+    {/if}
     <TokenInspector token={active} />
   </div>
 
@@ -129,6 +160,21 @@
     flex-direction: column;
     gap: 0.45rem;
     margin: 0.5rem 0 1rem;
+  }
+  .lines {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .lines--capped {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .capped {
+    margin: 0;
+    font-size: 0.85rem;
+    font-style: italic;
+    color: var(--ink-soft);
   }
   /* Each tokenized line is its own row of chips (TokenChips wraps and
      spaces itself). */

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/svelte'
+import { tick } from 'svelte'
+import { liveOverlay } from './data/livePrices.svelte'
 import FieldGuide from './FieldGuide.svelte'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -12,6 +14,23 @@ describe('FieldGuide (§10)', () => {
     const list = getByTestId('field-guide-list')
     const rules = list.querySelectorAll('[data-testid^="rule-"]')
     expect(rules.length).toBeGreaterThanOrEqual(5)
+  })
+
+  // Pass 11 code review P3-3: rule 3 quotes the spread at the rates the §8
+  // table shows, so it follows a live refresh.
+  it('states the price spread at live rates once the overlay lands', async () => {
+    const { getByTestId } = render(FieldGuide)
+    expect(getByTestId('field-guide-list').textContent).toContain('costs 80 times as much as the cheapest')
+    liveOverlay.prices = {
+      'gpt-6-luna': { inputPerM: 0.2, outputPerM: 1 },
+      'claude-haiku-5-5': { inputPerM: 0.2, outputPerM: 1 },
+    }
+    try {
+      await tick()
+      expect(getByTestId('field-guide-list').textContent).toContain('costs 40 times as much as the cheapest')
+    } finally {
+      liveOverlay.prices = null
+    }
   })
 
   it('covers the essay’s main practical levers', () => {

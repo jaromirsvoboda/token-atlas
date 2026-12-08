@@ -13,7 +13,7 @@ import {
   MAX_PRICE_BYTES,
   refreshedModelIds,
 } from './livePricing'
-import { MODEL_PRICES, PRICING_VERIFIED, pricesOn } from './pricing'
+import { MODEL_PRICES, PRICE_SNAPSHOT, PRICING_VERIFIED, pricesOn, todayIso } from './pricing'
 import { liveOverlay, priced } from './livePrices.svelte'
 
 // Verbatim entries for every table model, copied from the real LiteLLM map
@@ -144,6 +144,44 @@ describe('priced (shared overlay)', () => {
       expect(p.cacheWritePerM).toBeUndefined()
       const sonnet = MODEL_PRICES.find((m) => m.id === 'claude-sonnet-5-5')!
       expect(priced(sonnet)).toBe(sonnet)
+    } finally {
+      liveOverlay.prices = null
+    }
+  })
+})
+
+// Pass 11 code review P3-2: the overlay must not undo a dated price change
+// (LiteLLM may still list the introductory rate) nor show the new rate early
+// next to a "rises to … on" notice.
+describe('priced with a dated price change', () => {
+  const ids = PRICE_SNAPSHOT.map((m) => m.id)
+  function flashOn(year: number, monthIndex: number, day: number) {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(year, monthIndex, day, 12))
+    try {
+      return pricesOn(todayIso()).find((m) => m.id === 'gemini-3.8-flash')!
+    } finally {
+      vi.useRealTimers()
+    }
+  }
+
+  it('keeps the new rate after the change date with the 2026-12-08 map', () => {
+    liveOverlay.prices = completeOverlay(parseLiteLlm(REAL_MAP, ids), ids)
+    try {
+      expect(liveOverlay.prices?.['gemini-3.8-flash']).toEqual({ inputPerM: 0.75, outputPerM: 3.75 })
+      const p = priced(flashOn(2027, 0, 2))
+      expect([p.inputPerM, p.outputPerM, p.cachedInputPerM]).toEqual([1.5, 7.5, 0.15])
+    } finally {
+      liveOverlay.prices = null
+    }
+  })
+
+  it('does not show the new rate before its date while the notice is up', () => {
+    liveOverlay.prices = { 'gemini-3.8-flash': { inputPerM: 1.5, outputPerM: 7.5 } }
+    try {
+      const p = priced(flashOn(2026, 11, 20))
+      expect([p.inputPerM, p.outputPerM]).toEqual([0.75, 3.75])
+      expect(p.priceChange?.from).toBe('2027-01-01')
     } finally {
       liveOverlay.prices = null
     }

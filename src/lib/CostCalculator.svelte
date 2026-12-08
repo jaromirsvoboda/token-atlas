@@ -14,6 +14,11 @@
   import { liveOverlay, priced } from './data/livePrices.svelte'
   import { whenSectionNear } from './inView'
 
+  // `fetchFn` is the live-price fetch; tests pass one that serves the
+  // LiteLLM fixture. Without it the refresh is skipped under vitest, so
+  // tests never touch the network.
+  let { fetchFn }: { fetchFn?: typeof fetch } = $props()
+
   let visible = $state(false)
   $effect(() => whenSectionNear('cost', () => (visible = true), 'cost'))
 
@@ -86,16 +91,16 @@
   // Live price overlay: the baked snapshot is the fallback, but at view time
   // we try to refresh the rates from the LiteLLM cost map (static JSON, no
   // key, no model API). It is stored in the shared overlay so the ledger and
-  // the caching simulator price at the same rates. Skipped under vitest so
-  // tests never touch the network.
+  // the caching simulator price at the same rates. Skipped under vitest
+  // unless a test injects `fetchFn`.
   const ids = rows.map((m) => m.id)
   $effect(() => {
     if (!visible) return
-    if (import.meta.env.MODE === 'test') return
+    if (!fetchFn && import.meta.env.MODE === 'test') return
     // Data saver on: keep the baked prices rather than fetch 281 KiB of JSON.
     if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
     let cancelled = false
-    fetchLivePrices(ids).then((p) => {
+    fetchLivePrices(ids, fetchFn).then((p) => {
       const complete = completeOverlay(p, ids)
       if (!cancelled && complete) liveOverlay.prices = complete
     })
@@ -104,7 +109,10 @@
     }
   })
 
+  // A row whose tokenizer chunk never arrives shows "?" rather than "…"
+  // forever (pass 11 code review P2-2).
   let estimates = $state<Record<string, CostEstimate>>({})
+  let failed = $state<Record<string, boolean>>({})
   $effect(() => {
     if (!visible) return
     const current = text
@@ -112,9 +120,19 @@
     const atRates = rows.map(priced) // tracks liveOverlay
     let cancelled = false
     for (const m of atRates) {
-      estimateCost(current, m, output).then((e) => {
-        if (!cancelled) estimates = { ...estimates, [m.id]: e }
-      })
+      estimateCost(current, m, output).then(
+        (e) => {
+          if (cancelled) return
+          estimates = { ...estimates, [m.id]: e }
+          failed = { ...failed, [m.id]: false }
+        },
+        () => {
+          if (cancelled) return
+          const { [m.id]: _stale, ...rest } = estimates
+          estimates = rest
+          failed = { ...failed, [m.id]: true }
+        },
+      )
     }
     return () => {
       cancelled = true
@@ -168,6 +186,7 @@
         </tr>
         {#each g.models as m (m.id)}
           {@const est = estimates[m.id]}
+          {@const pending = failed[m.id] ? '?' : '…'}
           {@const n = noteNumber.get(m.id)}
           <tr data-testid={`row-${m.id}`}>
             <th scope="row">
@@ -189,17 +208,17 @@
               title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : undefined}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</td
             >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
-              {#if est}{m.estimated ? APPROX : ''}{est.tokens}{:else}…{/if}
+              {#if est}{m.estimated ? APPROX : ''}{est.tokens.toLocaleString('en-US')}{:else}{pending}{/if}
             </td>
-            <td class="cost split">{#if est}{formatUsd(est.inputUsd * requests)}{:else}…{/if}</td>
-            <td class="cost split">{#if est}{formatUsd(est.outputUsd * requests)}{:else}…{/if}</td>
+            <td class="cost split">{#if est}{formatUsd(est.inputUsd * requests)}{:else}{pending}{/if}</td>
+            <td class="cost split">{#if est}{formatUsd(est.outputUsd * requests)}{:else}{pending}{/if}</td>
             <td
               class="cost"
               class:est={m.estimated}
               data-testid={`cost-${m.id}`}
               data-total-usd={(est?.totalUsd ?? 0) * requests}
             >
-              {#if est}{m.estimated ? APPROX : ''}{formatUsd(est.totalUsd * requests)}{:else}…{/if}
+              {#if est}{m.estimated ? APPROX : ''}{formatUsd(est.totalUsd * requests)}{:else}{pending}{/if}
             </td>
           </tr>
         {/each}

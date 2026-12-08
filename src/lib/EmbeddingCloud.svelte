@@ -110,10 +110,11 @@
     return [x, y]
   }
 
-  function selectFromCanvas(event: MouseEvent) {
-    if (!canvas || !meta || !xy) return
+  /** The glitch specimen whose ring is under the pointer, or null. */
+  function ringAt(event: MouseEvent): number | null {
+    if (!canvas || !meta || !xy) return null
     const rect = canvas.getBoundingClientRect()
-    if (!rect.width || !rect.height) return
+    if (!rect.width || !rect.height) return null
     const x = ((event.clientX - rect.left) / rect.width) * W
     const y = ((event.clientY - rect.top) / rect.height) * H
     let nearest: number | null = null
@@ -126,8 +127,14 @@
         nearest = g.id
       }
     }
+    return nearest
+  }
+  function selectFromCanvas(event: MouseEvent) {
+    const nearest = ringAt(event)
     if (nearest !== null) glitchSelection.id = nearest
   }
+  // A pointer cursor over a ring says it can be clicked (final QA P3-11).
+  let overRing = $state(false)
 
   // getContext can THROW (jsdom does; some headless browsers too), and an
   // exception inside an $effect during Svelte's flush kills the component's
@@ -292,7 +299,7 @@
         aria-label="Map of all 50,257 GPT-2 small token embeddings, with the glitch specimens circled. In the original 768 dimensions, externalToEVA and RandomRedditor are among the tokens closest to the centroid and rawdownloadcloneembedreportprint among the farthest; the map does not show those distances. Details follow below."
       >
         <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} data-testid="cloud-canvas"></canvas>
+        <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} onmousemove={(e) => (overRing = ringAt(e) !== null)} onmouseleave={() => (overRing = false)} class:over-ring={overRing} data-testid="cloud-canvas"></canvas>
       </div>
       <!-- The map legend: what a dot, a ring and a line stand for. -->
       <div class="legend cartouche" data-testid="cloud-legend" aria-hidden="true">
@@ -343,6 +350,9 @@
     border: 1px solid var(--line);
     border-radius: 5px;
     background: var(--parchment-light, transparent);
+  }
+  canvas.over-ring {
+    cursor: pointer;
   }
   .neighbors {
     display: flex;

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import SpellItOut from './SpellItOut.svelte'
+import { MAX_DRAWN } from './TokenizedText.svelte'
 
 describe('SpellItOut (§1 companion)', () => {
   it('renders one chip row per input line (4 versions by default)', async () => {
@@ -68,5 +69,16 @@ describe('SpellItOut (§1 companion)', () => {
     const links = container.querySelectorAll('a[target="_blank"]')
     expect(links.length).toBe(2)
     for (const a of links) expect(a.textContent).toContain('(opens in a new tab)')
+  })
+
+  // Pass 11 final QA P3-7: a long paste draws a capped number of chips over
+  // all its lines and scrolls inside its box, as a single row does.
+  it('caps a long paste across its lines', async () => {
+    const { getByTestId, container } = render(SpellItOut)
+    const line = 'a '.repeat(700)
+    await fireEvent.input(getByTestId('spell-word'), { target: { value: [line, line, line, line].join('\n') } })
+    await waitFor(() => expect(getByTestId('chips-capped')).toBeInTheDocument())
+    expect(container.querySelectorAll('.token').length).toBe(MAX_DRAWN)
+    expect(getByTestId('spell-lines').classList.contains('lines--capped')).toBe(true)
   })
 })

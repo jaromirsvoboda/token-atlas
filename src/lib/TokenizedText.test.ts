@@ -119,12 +119,19 @@ describe('TokenizedText', () => {
     expect(getByTestId('chips-capped').textContent).toContain(
       `first ${MAX_DRAWN.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} tokens`,
     )
+     // Pass 11 P3-6/P3-7: the row's name states the full count, not the
+    // drawn one, and the truncated row scrolls inside its own box.
+    expect(getByTestId('tokenized').getAttribute('aria-label')).toBe(
+      `${total.toLocaleString('en-US')} tokens`,
+    )
+    expect(getByTestId('chips-box').classList.contains('chips--capped')).toBe(true)
   })
 
   it('draws every chip and no cap note for ordinary text', async () => {
     const { container, queryByTestId } = render(TokenizedText, { text: 'a b c', encoding: 'cl100k' })
     await waitFor(() => expect(container.querySelectorAll('.token').length).toBe(3))
     expect(queryByTestId('chips-capped')).toBeNull()
+    expect(container.querySelector('.chips--capped')).toBeNull()
   })
 
   it('says the tokenizer is loading until the first result arrives', async () => {

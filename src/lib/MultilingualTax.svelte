@@ -35,11 +35,18 @@
     if (!visible) return
     const enc = encoding
     let cancelled = false
-    allStats(enc).then((all) => {
-      if (!cancelled) {
-        ranked = [...all].sort((a, b) => a.ratioVsEnglish - b.ratioVsEnglish)
-      }
-    })
+    // If the tokenizer never arrives, the buttons stay in source order
+    // without ratios, and the passage row below says it could not load.
+    allStats(enc).then(
+      (all) => {
+        if (!cancelled) {
+          ranked = [...all].sort((a, b) => a.ratioVsEnglish - b.ratioVsEnglish)
+        }
+      },
+      () => {
+        if (!cancelled) ranked = []
+      },
+    )
     return () => {
       cancelled = true
     }
@@ -61,12 +68,21 @@
     const code = selected
     const enc = encoding
     let cancelled = false
-    tokenStats(code, enc).then((s) => {
-      if (!cancelled) {
-        stats = s
-        statsEncoding = enc
-      }
-    })
+    tokenStats(code, enc).then(
+      (s) => {
+        if (!cancelled) {
+          stats = s
+          statsEncoding = enc
+        }
+      },
+      () => {
+        // No read-out rather than one for another language or tokenizer.
+        if (!cancelled) {
+          stats = null
+          statsEncoding = null
+        }
+      },
+    )
     return () => {
       cancelled = true
     }

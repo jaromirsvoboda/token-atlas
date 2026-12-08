@@ -114,4 +114,38 @@ describe('CachingSimulator (§8 companion)', () => {
       { timeout: 4000 },
     )
   })
+
+  // Pass 11 final QA P3-3: impossible entries are clamped, in the result and
+  // in the field once the reader leaves it.
+  it('clamps the hit rate to 100% and the requests to at least 1', async () => {
+    const { getByTestId } = render(CachingSimulator)
+    const saved = () => getByTestId('cache-saved').textContent
+    const hit = getByTestId('cache-hit-rate') as HTMLInputElement
+    await fireEvent.input(hit, { target: { value: '100' } })
+    const atFull = saved()
+    await fireEvent.input(hit, { target: { value: '150' } })
+    await fireEvent.change(hit)
+    expect(saved()).toBe(atFull)
+    expect(hit.value).toBe('100')
+
+    const req = getByTestId('cache-requests') as HTMLInputElement
+    await fireEvent.input(req, { target: { value: '0' } })
+    expect(getByTestId('cache-eligibility').textContent).toMatch(/meets/)
+    await fireEvent.change(req)
+    expect(req.value).toBe('1')
+  })
+
+  // Pass 11 code review P3-5: the overlay landing is not the reader's doing,
+  // so the polite region does not speak the re-priced figures.
+  it('does not announce when the live overlay lands', async () => {
+    const { getByRole } = render(CachingSimulator)
+    const region = getByRole('status')
+    liveOverlay.prices = { [MODEL_PRICES.find((m) => m.cachedInputPerM != null)!.id]: { inputPerM: 50, outputPerM: 100 } }
+    try {
+      await new Promise((r) => setTimeout(r, 900))
+      expect(region.textContent).toBe('')
+    } finally {
+      liveOverlay.prices = null
+    }
+  })
 })

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { MAX_COUNT, cacheEstimate, formatUsd, minimumCacheTokens } from './cost'
+  import { MAX_COUNT, cacheEstimate, clampCount, formatUsd, minimumCacheTokens } from './cost'
   import Announce from './Announce.svelte'
   import { pricesOn, todayIso } from './data/pricing'
-  import { priced } from './data/livePrices.svelte'
+  import { liveOverlay, priced } from './data/livePrices.svelte'
 
   const cacheRows = pricesOn(todayIso()).filter((m) => m.cachedInputPerM != null)
   let modelId = $state(cacheRows[0]?.id ?? '')
@@ -12,7 +12,12 @@
   let hitRate = $state(80)
   // Same rates as the table above: live when the refresh loaded.
   const model = $derived(priced(cacheRows.find((m) => m.id === modelId) ?? cacheRows[0]))
-  const result = $derived(cacheEstimate(model, prefix, unique, requests, Number(hitRate) / 100))
+  // Impossible entries are clamped (final QA P3-3): a hit rate above 100%
+  // or no requests at all. The field shows the clamped value once the reader
+  // leaves it, so the box and the result agree.
+  const calls = $derived(Math.max(1, clampCount(requests)))
+  const hits = $derived(Math.min(100, Math.max(0, Number(hitRate) || 0)))
+  const result = $derived(cacheEstimate(model, prefix, unique, calls, hits / 100))
   const savedPct = $derived(result.naiveUsd > 0 ? Math.round((result.naiveUsd - result.cachedUsd) / result.naiveUsd * 100) : 0)
   // Writes cost more than plain input, so with few hits caching can lose.
   const savedLabel = $derived(savedPct < 0 ? 'Costs more' : 'Saved')
@@ -31,8 +36,8 @@
     <label>Model <select data-testid="cache-model" bind:value={modelId}>{#each cacheRows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
     <label>Shared prefix tokens <input type="number" min="0" max={MAX_COUNT} placeholder="0" data-testid="cache-prefix" bind:value={prefix} /></label>
     <label>Unique tokens per call <input type="number" min="0" max={MAX_COUNT} placeholder="0" data-testid="cache-unique" bind:value={unique} /></label>
-    <label>Requests <input type="number" min="1" max={MAX_COUNT} placeholder="0" data-testid="cache-requests" bind:value={requests} /></label>
-    <label>Cache hit rate (%) <input type="number" min="0" max="100" placeholder="0" data-testid="cache-hit-rate" bind:value={hitRate} /></label>
+    <label>Requests <input type="number" min="1" max={MAX_COUNT} placeholder="0" data-testid="cache-requests" bind:value={requests} onchange={() => (requests = calls)} /></label>
+    <label>Cache hit rate (%) <input type="number" min="0" max="100" placeholder="0" data-testid="cache-hit-rate" bind:value={hitRate} onchange={() => (hitRate = hits)} /></label>
   </div>
 
   <p data-testid="cache-eligibility">{minimumCacheTokens(model) === 0 ? 'Google lists no caching minimum for this model, and we apply none.' : result.eligible ? `Prefix meets the ${minimumCacheTokens(model).toLocaleString()}-token minimum${openAiAssumed ? ' (our assumption; OpenAI says it varies with request settings for this model)' : ''}.` : `Prefix is below the ${minimumCacheTokens(model).toLocaleString()}-token minimum${openAiAssumed ? ' (our assumption)' : ''}; no cache discount applies.`}</p>
@@ -41,7 +46,7 @@
     <div class="res res--win"><div class="lbl">With caching</div><div class="amt" data-testid="cache-cached" data-usd={result.cachedUsd}>{formatUsd(result.cachedUsd)}</div></div>
     <div class="res"><div class="lbl" data-testid="cache-saved-label">{savedLabel}</div><div class="amt" data-testid="cache-saved">{Math.abs(savedPct)}%</div></div>
   </div>
-  <Announce text={spoken} />
+  <Announce text={spoken} baseline={liveOverlay.prices} />
 
   <p class="note muted" data-testid="cache-note">In our estimate, only a shared prefix that meets the minimum is cached. The first request writes it, and each later miss, caused by an expired entry or a changed prefix, writes it again. Hits pay the selected model’s cached-read price; unique input always pays the full input price. Each provider’s minimums, write prices and lifetimes are in the reference panel below.</p>
 </div>

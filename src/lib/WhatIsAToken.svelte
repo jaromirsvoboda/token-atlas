@@ -2,7 +2,7 @@
   import Announce from './Announce.svelte'
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens } from './tokenize'
-  import { MODEL_PRICES } from './data/pricing'
+  import { livePriceRows } from './data/livePrices.svelte'
   import { formatUsd } from './cost'
   import { whenSectionNear } from './inView'
 
@@ -48,10 +48,10 @@
 
   // Money early (pass 11, editor-in-chief P2-3): price the o200k count as
   // GPT-5.5 input. o200k is GPT-5.5's published tokenizer, so the count is
-  // exact, and the rate is read from the pricing table so it cannot drift
-  // from §8. N tokens sent a million times at $R per 1M tokens cost N × R
-  // dollars.
-  const PRICED = MODEL_PRICES.find((m) => m.id === 'gpt-5.5')!
+  // exact, and the rate is the one the §8 table shows (live once its refresh
+  // lands), so it cannot drift from §8. N tokens sent a million times at $R
+  // per 1M tokens cost N × R dollars.
+  const PRICED = $derived(livePriceRows().find((m) => m.id === 'gpt-5.5')!)
   const usd = (v: number) =>
     v < 1 ? formatUsd(v) : `$${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
   const perMillionSends = $derived(tokens === null ? pending : usd(tokens * PRICED.inputPerM))
@@ -97,7 +97,7 @@
   </div>
 
   <div class="token-split" data-testid="token-split">
-    {#if near}<TokenizedText {text} encoding="o200k" />{/if}
+    {#if near}<TokenizedText {text} encoding="o200k" label="Your text, GPT-4o" />{/if}
   </div>
 
   <p class="byte-floor muted" data-testid="byte-floor">

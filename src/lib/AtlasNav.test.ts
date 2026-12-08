@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+import { tick } from 'svelte'
 import { render, fireEvent } from '@testing-library/svelte'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -112,5 +113,59 @@ describe('AtlasNav', () => {
       const capped = later.filter((w) => /^\p{Lu}/u.test(w) && !PROPER_NOUNS.has(w))
       expect(capped, `"${title}" capitalises ${capped.join(', ')}`).toEqual([])
     }
+  })
+
+  function scrollTo(y: number) {
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true })
+    window.dispatchEvent(new Event('scroll'))
+  }
+
+  // Pass 11 final QA P3-1: at the top of the page the observer band never
+  // meets §1, so Home used to leave the last section highlighted.
+  it('marks the first section current again back at the top', async () => {
+    let report: IntersectionObserverCallback = () => {}
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: IntersectionObserverCallback) {
+          report = cb
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    try {
+      const { getByTestId } = render(AtlasNav)
+      scrollTo(9000)
+      report([{ isIntersecting: true, target: { id: 'frontier' } } as unknown as IntersectionObserverEntry], {} as IntersectionObserver)
+      await tick()
+      expect(getByTestId('nav-frontier')).toHaveAttribute('aria-current', 'location')
+      scrollTo(0)
+      await tick()
+      expect(getByTestId('nav-strawberry')).toHaveAttribute('aria-current', 'location')
+    } finally {
+      vi.unstubAllGlobals()
+      scrollTo(0)
+    }
+  })
+
+  // Pass 11 final QA P3-10: on a phone the fixed Contents button covered
+  // text; it tucks away while the reader scrolls down and returns on the
+  // way up. It stays while its menu is open.
+  it('tucks the Contents button away while scrolling down', async () => {
+    const { getByTestId, getByRole } = render(AtlasNav)
+    const nav = getByTestId('atlas-nav')
+    scrollTo(0)
+    scrollTo(600)
+    await tick()
+    expect(nav).toHaveClass('tucked')
+    scrollTo(500)
+    await tick()
+    expect(nav).not.toHaveClass('tucked')
+    await fireEvent.click(getByRole('button', { name: 'Contents' }))
+    scrollTo(1200)
+    await tick()
+    expect(nav).not.toHaveClass('tucked')
+    scrollTo(0)
   })
 })

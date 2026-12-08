@@ -1,16 +1,31 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
+
   // A polite live region for results that change as the reader types or picks.
   // It speaks a short summary ~700 ms after the last change, never on every
   // keystroke. The first non-empty value is the baseline and stays silent, so
   // a section loading its tokenizer does not talk on scroll; empty values
   // (still loading) are never spoken.
-  let { text, delay = 700 }: { text: string; delay?: number } = $props()
+  // `baseline` marks changes the reader did not make: when it changes, the
+  // value that comes with it is a new silent baseline (the live price
+  // overlay landing re-prices the caching estimate unprompted).
+  let {
+    text,
+    delay = 700,
+    baseline,
+  }: { text: string; delay?: number; baseline?: unknown } = $props()
 
   let spoken = $state('')
   let armed = false
+  // The value at mount, not a change: read once, deliberately untracked.
+  let lastBaseline: unknown = untrack(() => baseline)
 
   $effect(() => {
     const t = text
+    if (baseline !== lastBaseline) {
+      lastBaseline = baseline
+      armed = false
+    }
     if (!t) return
     if (!armed) {
       armed = true
