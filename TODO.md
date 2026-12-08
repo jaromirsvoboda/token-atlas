@@ -1,11 +1,10 @@
 # token-atlas — TODO
 
 The single source of truth for open work. (CLAUDE.md's "Current status" is the
-snapshot; this is the action list.) Last updated 2026-06-11.
+snapshot; this is the action list.) Last updated 2026-12-08.
 
-**State:** built (18 sections incl. §10 Field Guide + embedding cloud), tests
-green, editor pass-8 findings fixed. **Not deployed yet — intentionally.**
-Deploy target decided: GitHub Pages (do NOT wire CI / deploy until launch prep).
+**State:** pass 11 nearly done (see below); launching to GitHub Pages is authorised
+once the remaining fixes pass their checks.
 
 ---
 
@@ -18,6 +17,23 @@ Owner decisions (2026-12-08):
   scan): fast-forward `main`, push, make the repo public, enable Pages, verify the live URL.
 - **Structural edits allowed** where reviewers converge; report each in the summary.
 - **Refresh the pricing lineup** to the models a reader would use on launch day.
+- **Prose bar:** every section at A from an independent editor, not just "passes a tell scanner".
+
+**State 2026-12-08 17:00** (branch `pass-10`; local `main` points at it, not pushed):
+three waves applied and merged (wave 1 prose/pricing/NFC data, `REWRITE-BRIEF.md`; wave 2
+code/design/a11y, `WAVE2-BRIEF.md`; wave 3 prose round 2 + leftovers, `WAVE3-BRIEF.md`).
+Checks at merge: svelte-check 0 errors, 410/410 tests, Pages build OK. Facts round 2 clean
+(ledger to C-132). Re-grade 2 (`regrade-2.md`): 5 parts A, 9 A-.
+
+**Remaining before launch:**
+1. Read `final-qa.md` (final QA of the build, if written) and `code-review.md`.
+2. One last fix lane: `regrade-2.md` P1s (§7 "29 of 39" vs the 31 the rounded buttons show;
+   §9 2015 vs "tokenizer-free entries begin in 2021") and its P2/P3s toward all-A;
+   `code-review.md` P2s (§1 split callout while loading; six widgets without failure
+   handling; cross-row pin in the shared inspector) and P3s; `final-qa.md` findings.
+3. Verify: re-grade the changed sections, run check, full tests, Pages build, quick visual QA.
+4. Launch: fast-forward `main`, push, make the repo public, enable Pages (workflow build),
+   set description/homepage/topics, verify the live URL. Re-run the private-path scrub first.
 
 ---
 
