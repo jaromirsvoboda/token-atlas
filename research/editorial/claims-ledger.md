@@ -1981,6 +1981,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: Leilan was unexplained; RandomRedditor's "What it did" said only that it was on a list. The "unspeakable" label was not confirmed for ␣RandomRedditor itself and is no longer used for it
   - 2026-12-08 pass-11 facts check · OVERSTATED → fixed · "often as twin deities of dark and light" came from one author-written prompt containing both tokens ("This is the tale of Leilan and petertodd", davinci-instruct-beta); the post also says text-davinci-003 treats them as allies. Replaced by the poem-prompt pairing (text-davinci-003 mentioned Leilan in many of 2,000 "write a poem about petertodd" runs)
+  - 2026-12-08 pass-11 facts check 2 · OVERSTATED → fixed · "GPT-3 models answered questions" generalised one model (davinci-instruct-beta, casual prompt at T=0.7) and attached the crypto poetry, which comes from the separate "davinci-instruct-beta poems" experiment. Now split by model and prompt. Origin trimmed to "online handle" (GitHub login petertodd confirmed; Reddit not checked)
 
 ## C-136 · §6 footnote: undertrained tokens in newer models; the o200k round-trip oddity
 - claim: Land & Bartolo find verified under-trained tokens in Llama 3, Mixtral and Command R, among others; on o200k, "\n//" encodes as [198, 393] alone and as [93, 3914] after "~".
