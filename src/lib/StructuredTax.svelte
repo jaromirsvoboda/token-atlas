@@ -86,7 +86,7 @@
 
   <p class="note muted" data-testid="struct-note">
     Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer. The
-    indentation costs less than it looks: a run of four spaces is a single
+    indentation costs less than it looks. A run of four spaces is a single
     o200k token, and here the last space of each indent merges with the quote
     after it, as the chips show. Indenting with tabs instead raises the count
     to 36, so tabs save nothing.

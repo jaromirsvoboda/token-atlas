@@ -255,7 +255,7 @@
   <p>
     GPT-2 small stores each token’s embedding (§5) as a list of 768 numbers.
     <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
-    found glitch tokens crowding the <em>centroid</em>, the average of all those
+    found many glitch tokens crowding the <em>centroid</em>, the average of all those
     embeddings, in GPT-2 small and GPT-J (in GPT-2 XL the pattern was reversed).
   </p>
   <p data-testid="cloud-result">
@@ -264,7 +264,7 @@
     our specimens sit mid-cloud or beyond: between 29% and 50% of all tokens are closer than
     ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan or ␣davidjl, and
     rawdownloadcloneembedreportprint is farther out than 99.9% of them. That
-    last one is probably not undertrained at all: it is common in
+    last one is probably not undertrained at all. It is common in
     Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
     files
     (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog<span class="sr-only"> (opens in a new tab)</span></a>).
@@ -306,8 +306,8 @@
     <p class="layout-note muted">
       Each dot is one of GPT-2 small’s 50,257 token embeddings, laid out with
       PCA from 768 to 50 dimensions, then UMAP (cosine) to two. Neighbors and
-      centroid ranks use the original 768-dimensional vectors, so distances on
-      the drawing do not represent distances in that space.
+      centroid ranks are measured on the original 768-dimensional vectors,
+      and distances on the drawing do not preserve them.
     </p>
 
     {#if selected && meta}

@@ -12,32 +12,32 @@
   const RULES: { rule: string; why: string; ref: string }[] = [
     {
       rule: 'Count tokens before you send.',
-      why: 'GPT-4o and the GPT-5 family use o200k, an open lookup table, so you can count their tokens in CI with gpt-tokenizer or tiktoken. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint. The rule of thumb of roughly 4 characters per token breaks badly on non-English text and code.',
+      why: 'GPT-4o and the GPT-5 family use o200k, an open lookup table that gpt-tokenizer or tiktoken can run in CI. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint. The rule of thumb of roughly 4 characters per token breaks badly on non-English text and code.',
       ref: '§2, §8',
     },
     {
       rule: 'Price the whole request, output included.',
-      why: 'Output tokens cost several times more than input on every model in §8, and reasoning models bill their thinking as output. System prompts, tool definitions and conversation history are billed again on every call.',
+      why: 'Output tokens cost several times as much as input on every model in §8, and reasoning models bill their thinking as output. System prompts, tool definitions and conversation history are billed again on every call.',
       ref: '§8',
     },
     {
       rule: 'Choose the model by cost per finished task.',
-      why: `Per-token input prices in §8 span ${priceSpread}×, far more than token counts vary between tokenizers. A cheap model that needs more retries or longer answers can still cost more, so compare total cost at the quality you need.`,
+      why: `The most expensive input token in §8 costs ${priceSpread} times as much as the cheapest, a far wider spread than token counts show between tokenizers. The essay does not measure quality, and a cheap model that needs retries or longer answers can still cost more per finished task.`,
       ref: '§4, §8',
     },
     {
       rule: 'Compact machine-to-machine JSON.',
-      why: 'Indentation and newlines are billed like any other text, although runs of spaces often share a token, so the saving depends on the payload. In the §8 example, compact JSON uses 41% fewer tokens than the same data pretty-printed.',
+      why: 'Indentation and newlines are billed like any other text. Runs of spaces often share a token, and the saving varies with the payload: in the §8 example, compact JSON uses 41% fewer tokens than the same data pretty-printed.',
       ref: '§8',
     },
     {
       rule: 'Keep your prompt prefix identical, and cache it.',
-      why: 'The cache matches the exact token sequence, so one changed byte near the top of the prompt, such as a timestamp, breaks the match from that point on and everything after it is billed at full price. Past each model’s minimum cacheable length, cache reads cost 10% or less of fresh input on current OpenAI and Anthropic models, and 2.5% on Anthropic’s top tier.',
+      why: 'The cache matches the exact token sequence: one changed byte near the top of the prompt, such as a timestamp, breaks the match, and everything after it is billed at full price. Past each model’s minimum cacheable length, cache reads cost 10% or less of fresh input on every current model in §8, and 2.5% on Anthropic’s top tier.',
       ref: '§8',
     },
     {
       rule: 'Budget more tokens for non-English text.',
-      why: 'For the passage in §7, o200k needs 1.2 to 2 times as many tokens as English for most languages, about 3.5 times for Khmer and 6 times for Amharic. A context window holds proportionally less text in those languages, and the same content costs proportionally more to send.',
+      why: 'For the passage in §7, o200k needs 1.2 to 2 times as many tokens as English for most languages, 3.5 times for Khmer and 6.2 for Amharic. A context window holds proportionally less text in those languages, and the same content costs that much more to send.',
       ref: '§7',
     },
     {
@@ -47,7 +47,7 @@
     },
     {
       rule: 'Recount when you switch models.',
-      why: 'A new model can bring a new tokenizer. Anthropic says the one it has used since Claude 4.7 produces about 30% more tokens for the same text than earlier Claude models, so a prompt that fit one model’s window or budget may not fit the next.',
+      why: 'A new model can bring a new tokenizer. Anthropic says the one it has used since Claude 4.7 produces about 30% more tokens for the same text than earlier Claude models. A prompt that fit one model’s window or budget may not fit the next.',
       ref: '§8',
     },
   ]
@@ -69,7 +69,7 @@
     {#each RULES as r, i (i)}
       <li data-testid={`rule-${i}`}>
         <p class="rule">{r.rule}</p>
-        <p class="why">{r.why} <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0},&thinsp;{/if}<a
+        <p class="why">{r.why} <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0}{', '}{/if}<a
             href={'#' + SECTIONS[ref].id}
             aria-label={`Section ${ref.slice(1)}: ${SECTIONS[ref].title}`}>{ref}</a
           >{/each}</span></p>

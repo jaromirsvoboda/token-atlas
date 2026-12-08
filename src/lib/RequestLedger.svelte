@@ -89,21 +89,12 @@
   </tbody></table>
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd" data-usd={totalUsd} data-input-tokens={inputTokens}>{formatUsd(totalUsd)}</strong> for one request</p>
   {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
-  <p>Some of the tokens come from the provider. Role markers and special tokens add a few per message (the framing row approximates them), and each tool call and result in the conversation adds more. When a request includes tools, Anthropic also inserts its own tool-use system prompt: 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Models without a published figure show zero in that row, so their real total can be higher.</p>
+  <p>Some of the tokens come from the provider. Role markers and special tokens add a few per message (the framing row approximates them), and each tool call and result in the conversation adds more. When a request includes tools, Anthropic also inserts its own tool-use system prompt: 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Where no figure is published we enter zero in that row, and the real total can be higher.</p>
   <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
-  <h3>How to count exactly</h3>
-  <p>Every API response reports the tokens a request used, and OpenAI lists cached reads in <code>usage.input_tokens_details.cached_tokens</code>. Before sending, you can count text for the GPT-5 family and GPT-4o on your own machine with tiktoken or gpt-tokenizer and o200k_base, and allow a few more tokens per message for framing. For GPT-6, whose tokenizer is unpublished, and for any request with tools or images, OpenAI’s <code>POST /v1/responses/input_tokens</code> returns the exact input count.</p>
-  <p>Anthropic publishes no tokenizer for current Claude models. Its free, rate-limited <code>POST /v1/messages/count_tokens</code> accepts system prompts, tools, images and PDFs, and Anthropic calls the result an estimate. Count again when you move between Claude generations: Anthropic says Claude 4.7 and later produce approximately 30% more tokens for the same text than earlier Claude models. That figure compares Claude with Claude, not with o200k, so the Claude rows in the table do not apply it.</p>
-  <p>Google’s Gemini API has a count_tokens call. The Python SDK can also count offline with open Gemma tokenizers, but only for some earlier Gemini models, none of those priced here.</p>
-  <p class="sources">Sources: <a href="https://developers.openai.com/api/docs/guides/token-counting">OpenAI token counting</a>, <a href="https://developers.openai.com/api/reference/resources/responses">OpenAI response usage</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://aistudio.google.com/docs/tokens">Gemini token counting</a>, <a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py">google-genai local tokenizer</a>.</p>
   <aside class="cartouche"><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too; each provider sets the counts, often by resolution or page count. This page counts text only.</aside>
 </div>
 
 <style>
-  /* Long API field names must wrap on phones instead of widening the page. */
-  .ledger code {
-    overflow-wrap: anywhere;
-  }
   .ledger { margin: 2rem 0; }
   .ledger p { line-height: 1.55; }
   .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }

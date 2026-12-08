@@ -46,7 +46,7 @@
 <div class="spell">
   <p>
     Whether strawberry is one token depends on what comes before it. With a
-    leading space it is the single token #73700. In quotes it falls into three
+    leading space it is the single token shown above. In quotes it falls into three
     pieces, <code>str</code>, <code>aw</code> and <code>berry</code>, and with
     a comma in front, the comma fuses onto <code>str</code>. Spelled out with spaces,
     each letter finally gets a token of its own.
@@ -72,17 +72,17 @@
   </div>
 
   <p data-testid="spell-note">
-    The last line puts the letters in plain view, one token each.
-    Tokenization is one obstacle among several. Knowledge of how words are
-    spelled emerges late in training
+    Tokenization is only one of the obstacles. Models pick up how words are
+    spelled late in training
     (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">arXiv:2505.14172<span class="sr-only"> (opens in a new tab)</span></a>),
-    and counting is hard for these models in its own right
+    and counting is hard for them in its own right
     (<a href="https://arxiv.org/abs/2412.18626" target="_blank" rel="noreferrer">arXiv:2412.18626<span class="sr-only"> (opens in a new tab)</span></a>).
-    Today’s models usually get the count right anyway. Larger models have
+    Today’s models usually get the count right anyway. Larger ones have
     likely absorbed more spelling from training text such as dictionaries and
-    code that manipulates strings. Reasoning models, which write out
-    intermediate steps before they answer, often do what the last line does:
-    they spell the word out in that working text and count the letters there.
+    code that manipulates strings. Reasoning models write out intermediate
+    steps before they answer, and they can do what the last line of the box
+    does: spell the word out in that working text and count the letters
+    there.
   </p>
 </div>
 

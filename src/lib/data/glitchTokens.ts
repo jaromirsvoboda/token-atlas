@@ -42,7 +42,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     string: ' SolidGoldMagikarp',
     display: 'SolidGoldMagikarp',
     gpt2Id: 43453,
-    origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, so heavily repeated usernames earned their own tokens.',
+    origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, where heavily repeated usernames earned their own tokens.',
     failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”. Other glitch tokens drew evasions, hallucinated substitutes and even insults.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
     monsterSrc: asset('imagery/cm-flyfish.jpg'),

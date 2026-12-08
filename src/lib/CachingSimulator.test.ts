@@ -37,8 +37,10 @@ describe('CachingSimulator (§8 companion)', () => {
   it('explains the cache-read discount and the tokenization-defines-cache point', () => {
     const { container, getByTestId } = render(CachingSimulator)
     const allText = container.textContent ?? ''
-    expect(allText).toContain('0.1 times input')
-    expect(allText).toContain('0.05 times')
+    // Cache reads are percentages, in the prose and in the reference panel
+    // (pass 11 wave 3: "%" for cache reads, never "0.1 times").
+    expect(allText).toContain('10% of the input price or less')
+    expect(allText).not.toMatch(/0\.\d+ times/)
     expect(getByTestId('cache-note')).toHaveTextContent('each later miss, caused by an expired entry or a changed prefix, writes it again')
     expect(allText).toMatch(/exact token sequence/i)
   })
@@ -60,13 +62,12 @@ describe('CachingSimulator (§8 companion)', () => {
   })
 
   // Pass 11: rules follow the 2026-12-08 lineup (pricing.md P2-4, P3-1; facts F4).
-  it('names the current models and both OpenAI cache lifetimes', () => {
+  // The provider rules moved to the §8 reference panel (CostReference.test.ts);
+  // the simulator points there and no longer repeats them.
+  it('points to the reference panel instead of repeating the provider rules', () => {
     const text = render(CachingSimulator).container.textContent ?? ''
-    expect(text).toContain('0.025 times on Fable 5.2')
-    expect(text).toContain('512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5')
-    expect(text).toContain('The Gemini 4 models support implicit caching only; they and 3.8 Flash have a 4,096-token minimum.')
-    expect(text).toContain('at least 30 minutes')
-    expect(text).toContain('12-hour')
+    expect(text).toContain('reference panel below')
+    expect(text).not.toContain('512 tokens')
     expect(text).not.toMatch(/Argon|Fable 5\.1/)
   })
 

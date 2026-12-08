@@ -28,6 +28,19 @@ describe('RegexPlayground', () => {
     )
   })
 
+  // facts-delta P2-3: the note says GPT-2 and cl100k split off 't while o200k
+  // keeps the contraction whole; a reader who types it must see exactly that.
+  it('splits a straight-apostrophe contraction as the note says, per pattern', async () => {
+    const { getByTestId } = render(RegexPlayground)
+    await fireEvent.input(getByTestId('regex-input'), { target: { value: "isn't that" } })
+    const chunks = (e: string) =>
+      [...getByTestId(`chunks-${e}`).querySelectorAll('.pchunk')].map((c) => c.getAttribute('data-chunk'))
+    await waitFor(() => expect(chunks('o200k')).toEqual(["isn't", ' that']))
+    expect(chunks('gpt2')).toEqual(['isn', "'t", ' that'])
+    expect(chunks('cl100k')).toEqual(['isn', "'t", ' that'])
+    expect(getByTestId('regex-note').textContent).toMatch(/GPT-2 and cl100k split off 't, while o200k keeps the\s+contraction in one chunk/)
+  })
+
   it('explains that merges never cross these boundaries', () => {
     const { getByTestId } = render(RegexPlayground)
     expect(getByTestId('regex-note').textContent ?? '').toMatch(/never\s+cross|boundary|before/i)

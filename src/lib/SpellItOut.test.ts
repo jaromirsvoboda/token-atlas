@@ -33,11 +33,13 @@ describe('SpellItOut (§1 companion)', () => {
     })
   })
 
-  it('reconciles the one-token hook with the multi-token splits (leading space, #73700)', () => {
+  // The ID itself is stated once, in StrawberryHook's callout just above
+  // (pass 11 re-grade P2); this paragraph points back to it.
+  it('reconciles the one-token hook with the multi-token splits (leading space, the token above)', () => {
     const { container } = render(SpellItOut)
     const txt = container.textContent ?? ''
-    expect(txt).toMatch(/leading space/i)
-    expect(txt).toContain('73700')
+    expect(txt.replace(/\s+/g, ' ')).toMatch(/with a leading space it is the single token shown above/i)
+    expect(txt).not.toContain('73700')
   })
 
   it('frames the cause honestly (representation + counting, with a citation)', () => {

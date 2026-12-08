@@ -4,6 +4,7 @@ import RequestLedger from './RequestLedger.svelte'
 import CostCalculator from './CostCalculator.svelte'
 import StructuredTax from './StructuredTax.svelte'
 import CachingSimulator from './CachingSimulator.svelte'
+import CostReference from './CostReference.svelte'
 import { liveOverlay } from './data/livePrices.svelte'
 import { MODEL_PRICES } from './data/pricing'
 
@@ -60,7 +61,7 @@ describe('RequestLedger', () => {
   })
 
   it('gives an exact count route for each provider, OpenAI included', () => {
-    const text = render(RequestLedger).container.textContent ?? ''
+    const text = render(CostReference).container.textContent ?? ''
     expect(text).toContain('POST /v1/responses/input_tokens')
     expect(text).toContain('POST /v1/messages/count_tokens')
     expect(text).toContain('count_tokens call')
@@ -69,12 +70,14 @@ describe('RequestLedger', () => {
   })
 })
 
-// Pass 11 decision 1: §8 states each of these once, in "How to count exactly".
+// Pass 11 decision 1: §8 states each of these once, in "How to count exactly"
+// (since wave 3 a table in the reference panel, CostReference).
 // Rendered text only; tooltips may repeat a short form.
 describe('§8 states each counting caveat once', () => {
-  it('across the calculator, ledger, formatting and caching widgets', async () => {
+  it('across the calculator, ledger, formatting and caching widgets and the reference panel', async () => {
     const text = [CostCalculator, RequestLedger, StructuredTax, CachingSimulator]
       .map((c) => render(c).container.textContent ?? '')
+      .concat(render(CostReference).container.textContent ?? '')
       .join('\n')
     const count = (re: RegExp) => text.match(re)?.length ?? 0
     expect(count(/30%/g)).toBe(1)

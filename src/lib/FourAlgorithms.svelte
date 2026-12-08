@@ -30,7 +30,7 @@
   <p>
     BPE is one of three common recipes. Train all three on the same text
     (<em>Alice in Wonderland</em>) to the same vocabulary of 1,000 pieces, and
-    each still splits a word its own way:
+    they still disagree on how to split a word:
   </p>
 
   <div class="words">
@@ -69,8 +69,9 @@
 
   <h3>Where did the spaces go?</h3>
   <p>
-    Each family also marks word boundaries its own way, so the same token is
-    written differently in each family’s vocabulary files:
+    The families also mark word boundaries differently, and the same word
+    looks different in each one’s vocabulary files. The first row is the
+    marker this page draws:
   </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
   <div class="table-scroll" tabindex="0" role="region" aria-label="Word-boundary markers"><table class="ring" data-testid="decoder-ring">

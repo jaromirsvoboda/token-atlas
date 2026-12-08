@@ -147,12 +147,24 @@ describe('CostCalculator (§8)', () => {
     expect(getByTestId('tokenizer-gpt-5.5').textContent).toContain('o200k_base')
   })
 
-  it('states the output-to-input price ratio from the data', () => {
+  // facts-delta P3-2: "3 to 8 times" rounded Flash-Lite's 8.33 down, so the
+  // range left a row out. The stated range must contain every row's ratio and
+  // match the extremes to one decimal.
+  it('states the output-to-input price ratio from the data, containing every row', () => {
     const { getByTestId } = render(CostCalculator)
     const ratios = MODEL_PRICES.map((m) => m.outputPerM / m.inputPerM)
-    expect(getByTestId('cost-takeaway')).toHaveTextContent(
-      `${Math.round(Math.min(...ratios))} to ${Math.round(Math.max(...ratios))} times`,
-    )
+    const text = (getByTestId('cost-takeaway').textContent ?? '').replace(/\s+/g, ' ')
+    const m = text.match(/charges ([\d.]+) to ([\d.]+) times/)
+    expect(m).not.toBeNull()
+    const [low, high] = [Number(m![1]), Number(m![2])]
+    expect(Math.abs(low - Math.min(...ratios))).toBeLessThanOrEqual(0.05)
+    expect(Math.abs(high - Math.max(...ratios))).toBeLessThanOrEqual(0.05)
+    expect(low).toBeLessThanOrEqual(Math.min(...ratios) + 0.05)
+    expect(high).toBeGreaterThanOrEqual(Math.max(...ratios) - 0.05)
+    // The prompt-equivalent of a 1,000-token reply follows the same extremes.
+    const lowPrompt = (Math.round(Math.min(...ratios) * 10) * 100).toLocaleString('en-US')
+    const highPrompt = (Math.round(Math.max(...ratios) * 10) * 100).toLocaleString('en-US')
+    expect(text).toContain(`A 1,000-token reply costs as much as ${lowPrompt} to ${highPrompt} tokens of prompt`)
   })
 
   it('shows one freshness date and no live-refresh claim when nothing was refreshed', () => {

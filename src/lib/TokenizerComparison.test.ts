@@ -8,6 +8,26 @@ const PRESETS = ['Three languages', 'Python code', 'IDs and Base64', 'Emoji sequ
 afterEach(() => window.history.replaceState({}, '', '/'))
 
 describe('TokenizerComparison (§4)', () => {
+  // The §4 lede (App.svelte) quotes two figures from the presets as literals:
+  // GPT-2 needs 2.3 times GPT-4o's count on the default text, and almost twice
+  // (1.8 times) each other tokenizer's on the Python preset.
+  it('backs the figures the §4 lede quotes', async () => {
+    const { getByTestId } = render(TokenizerComparison)
+    await waitFor(() =>
+      expect(getByTestId('compare-summary').textContent).toMatch(/^GPT-2 needs \d+ tokens for this text, 2\.3 times as many as GPT-4o \(/),
+    )
+    await fireEvent.click(getByTestId('preset-Python code'))
+    const count = (id: string) => Number(getByTestId(`count-${id}`).textContent)
+    // Counts update per column; retry until all four belong to the preset.
+    await waitFor(() => {
+      for (const e of ['cl100k', 'o200k', 'llama3']) {
+        const r = count('gpt2') / count(e)
+        expect(r).toBeGreaterThanOrEqual(1.7)
+        expect(r).toBeLessThan(2)
+      }
+    })
+  })
+
   it('renders a column for each of the four tokenizers', () => {
     const { getByTestId } = render(TokenizerComparison)
     for (const id of IDS) expect(getByTestId(`col-${id}`)).toBeInTheDocument()

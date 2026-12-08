@@ -83,7 +83,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       'Detail from the Hunt-Lenox Globe (c. 1510), Rare Book Division, The New York Public Library. CC0.',
   },
   {
-    // Seven sea-creature crops used as the §6 specimen bestiary, all from
+    // Seven sea-creature crops used in the §6 specimen catalog, all from
     // the same source-work and license-heritage (Olaus Magnus 1539, PD-old).
     srcs: [
       '/imagery/cm-flyfish.jpg',
@@ -95,7 +95,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       '/imagery/cm-blusen.webp',
     ],
     work:
-      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539): seven specimens paired with the glitch-token bestiary.',
+      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539): the seven creatures in the §6 specimen catalog.',
     // The license text is on each file page, not on the category page, so
     // the link goes to one of the seven (ledger C-077).
     source:

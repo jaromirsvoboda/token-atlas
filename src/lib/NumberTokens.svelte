@@ -24,8 +24,8 @@
 
   const ENCODINGS: { id: EncodingName; label: string }[] = [
     { id: 'gpt2', label: 'GPT-2' },
-    { id: 'cl100k', label: 'GPT-4 (cl100k)' },
-    { id: 'o200k', label: 'GPT-4o (o200k)' },
+    { id: 'cl100k', label: 'GPT-4' },
+    { id: 'o200k', label: 'GPT-4o' },
     { id: 'llama3', label: 'Llama 3' },
   ]
 
@@ -87,16 +87,16 @@
   <TokenInspector token={active} />
 
   <p data-testid="number-note">
-    With thousands separators, those three tokenizers cut
+    With thousands separators, GPT-4, GPT-4o and Llama 3 cut
     <code>1|,|234|,|567</code>, in step with place value, at the price of two
     extra tokens for the commas. GPT-2 has no three-digit cap and splits a digit
     run wherever its merges happen to fall (<code>123|45|67</code> without
     separators). Llama 1 and 2 and Gemma take the other route and give every
-    digit its own token. Grouping from the left misaligns place value between
-    the numbers in a sum, and forcing right-to-left grouping, for example with
-    thousands separators, measurably improves arithmetic accuracy
-    (arXiv:2402.14903). Encoding each number as a single value-scaled token is
-    another fix (xVal, arXiv:2310.02989).
+    digit its own token. Grouping from the left matters for arithmetic,
+    because the groups of two numbers in a sum need not line up by place
+    value. Forcing right-to-left grouping, for example with thousands
+    separators, improves accuracy (arXiv:2402.14903), and xVal encodes each
+    number as a single value-scaled token instead (arXiv:2310.02989).
   </p>
 </div>
 

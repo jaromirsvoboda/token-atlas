@@ -106,11 +106,10 @@
     corpora, but the new vocabulary points to a more multilingual one.
   </p>
   <p>
-    Where a vocabulary has no token for a character, the tokenizer falls back
-    to its UTF-8 bytes (§2), and the count climbs. <code>Спасибо</code> is
+    The box shows what a missing token costs. <code>Спасибо</code> is
     <strong>one o200k token and six cl100k tokens</strong>, and 約 is one o200k
     token but two byte fragments in cl100k. A whole-character token helps only
-    when the text matches it exactly: 🙏 alone is a single o200k token, but the
+    when the text matches it exactly. 🙏 alone is a single o200k token, but the
     default’s ␣🙏, with its leading space, splits into two byte fragments, and
     🍓 splits into two even alone. Plain English barely differs between the
     two, because both vocabularies cover Latin text densely.
@@ -119,15 +118,15 @@
   <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
     The regexes differ less. Both cap digit runs at three, which is where §4’s
-    <code>123|456|7</code> comes from, and o200k also splits letter runs at a
-    change of <em>case</em> or Unicode letter category, which handles CamelCase
-    and combining marks more cleanly. The box above changes vocabulary, merges
-    and regex at once, so it cannot weigh each one exactly. For non-Latin
-    scripts, though, the byte fragments are the vocabulary’s doing, since the
-    regex only decides where each chunk ends.
+    <code>123|456|7</code> comes from. o200k also splits a run of letters
+    where the <em>case</em> or the Unicode letter category changes, and so
+    handles CamelCase and combining marks more cleanly. The box above changes
+    vocabulary, merges and regex at once and cannot separate them. The byte
+    fragments in non-Latin scripts are still the vocabulary’s doing, because
+    the regex only decides where each chunk ends.
   </p>
   <details>
-    <summary>The patterns, simplified (faithful to the shipped tables, lightly abridged)</summary>
+    <summary>The two patterns, abridged</summary>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The code sample can scroll horizontally. -->
     <pre tabindex="0"><code>cl100k: (?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]?\p&lbrace;L&rbrace;+
         |\p&lbrace;N&rbrace;&lbrace;1,3&rbrace;| ?[^\s\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]+[\r\n]*|\s+

@@ -164,7 +164,7 @@ const out = {
   generatedBy: 'scripts/genUdhr.ts (npm run gen:udhr)',
   source: 'Universal Declaration of Human Rights, Article 1',
   provenance:
-    'Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced unaltered with credit to the UN, as the UDHR terms require. Passages are normalized to Unicode NFC, and the Thai passage carries the correction its source marks in brackets.',
+    'Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced with credit to the UN, as the UDHR terms require; the wording is unaltered. Passages are normalized to Unicode NFC, and the Thai passage carries the correction its source marks in brackets.',
   dataset: 'https://github.com/unicode-org/udhr',
   retrieved: new Date().toISOString().slice(0, 10),
   languages,
