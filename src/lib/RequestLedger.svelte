@@ -1,7 +1,8 @@
 <script lang="ts">
   import { countTokens } from './tokenize'
-  import { formatUsd } from './cost'
-  import { MODEL_PRICES } from './data/pricing'
+  import { clampCount, formatUsd } from './cost'
+  import { pricesOn, todayIso } from './data/pricing'
+  import { priced } from './data/livePrices.svelte'
   import { readTextParam } from './urlState'
   import { whenSectionNear } from './inView'
 
@@ -14,7 +15,8 @@
   let output = $state(1500)
   let windowSize = $state(128000)
   let toolChoice = $state<'auto' | 'any'>('auto')
-  let modelId = $state(MODEL_PRICES[0]?.id ?? '')
+  const rows = pricesOn(todayIso())
+  let modelId = $state(rows[0]?.id ?? '')
   let userTokens = $state(0)
   let near = $state(false)
   $effect(() => whenSectionNear('cost', () => (near = true), 'cost'))
@@ -23,32 +25,36 @@
     window.addEventListener('atlas-cost-text', onText)
     return () => window.removeEventListener('atlas-cost-text', onText)
   })
+  // Same rates as the table above: live when the refresh loaded.
+  const model = $derived(priced(rows.find(m => m.id === modelId) ?? rows[0]))
+  // Count with the model's own tokenizer, as the table does (o200k stands in
+  // where none is published).
   $effect(() => {
     if (!near) return
     const current = message
+    const encoding = model.encoding
     let cancelled = false
-    countTokens(current, 'o200k').then(n => { if (!cancelled) userTokens = n })
+    countTokens(current, encoding).then(n => { if (!cancelled) userTokens = n })
     return () => { cancelled = true }
   })
-  const model = $derived(MODEL_PRICES.find(m => m.id === modelId) ?? MODEL_PRICES[0])
   const TOOL_PROMPT: Record<string, [number, number | null]> = {
     // Anthropic pricing page, "Tool use system prompt tokens" (auto/none, any/tool);
-    // null where the page lists no figure. Only rows that exist in MODEL_PRICES.
+    // null where the page lists no figure. Only rows that exist in the table.
     'claude-opus-5-5': [286, null],
     'claude-sonnet-5-5': [286, null],
     'claude-sonnet-4-6': [497, 589],
     'claude-haiku-5-5': [286, 406],
   }
-  const toolPrompt = $derived(Number(tools) <= 0 ? 0 :
+  const toolPrompt = $derived(clampCount(tools) === 0 ? 0 :
     (TOOL_PROMPT[model?.id]?.[toolChoice === 'auto' ? 0 : 1] ?? 0))
   const parts = $derived([
-    { label: 'System prompt', tokens: Math.max(0, Number(system) || 0), editable: 'system' },
-    { label: 'Tool definitions (names, descriptions, schemas)', tokens: Math.max(0, Number(tools) || 0), editable: 'tools' },
+    { label: 'System prompt', tokens: clampCount(system), editable: 'system' },
+    { label: 'Tool definitions (names, descriptions, schemas)', tokens: clampCount(tools), editable: 'tools' },
     { label: 'Provider tool-use system prompt', tokens: toolPrompt, editable: '' },
-    { label: 'Message framing (approximate)', tokens: Math.max(0, Number(framing) || 0), editable: 'framing' },
-    { label: 'Conversation history', tokens: Math.max(0, Number(history) || 0), editable: 'history' },
-    { label: 'User message (o200k)', tokens: userTokens, editable: '' },
-    { label: 'Reserved output, including thinking', tokens: Math.max(0, Number(output) || 0), editable: 'output' },
+    { label: 'Message framing (approximate)', tokens: clampCount(framing), editable: 'framing' },
+    { label: 'Conversation history', tokens: clampCount(history), editable: 'history' },
+    { label: `User message (${model.estimated ? 'o200k estimate' : model.tokenizerLabel})`, tokens: userTokens, editable: '' },
+    { label: 'Reserved output, including thinking', tokens: clampCount(output), editable: 'output' },
   ])
   const inputTokens = $derived(parts.slice(0, 6).reduce((sum, p) => sum + p.tokens, 0))
   const totalTokens = $derived(inputTokens + parts[6].tokens)
@@ -56,10 +62,10 @@
 </script>
 
 <div class="ledger">
-  <h3>What a request really contains</h3>
-  <p>The calculator’s message is one slice of the request. Edit these illustrative counts to see how tool schemas, history and reserved output fill the context window and change the price.</p>
+  <h3>What a request contains</h3>
+  <p>The table priced your message alone. In the illustrative request below, which you can edit, the message sits beside a system prompt, the definitions of any tools (functions the model may call) and the conversation so far. Every one of those parts is sent, and billed, again on every call.</p>
   <div class="controls">
-    <label>Model <select data-testid="ledger-model" bind:value={modelId}>{#each MODEL_PRICES as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
+    <label>Model <select data-testid="ledger-model" bind:value={modelId}>{#each rows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
     <label>Tool choice <select data-testid="ledger-tool-choice" bind:value={toolChoice}><option value="auto">auto / none</option><option value="any">any / tool</option></select></label>
     <label>Context window <select data-testid="ledger-window" bind:value={windowSize}><option value={128000}>128K</option><option value={200000}>200K</option><option value={1000000}>1M</option></select></label>
   </div>
@@ -79,14 +85,16 @@
       </td></tr>
     {/each}
   </tbody></table>
-  <p class="totals"><strong data-testid="ledger-total-tokens">{totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd">{formatUsd(totalUsd)}</strong> for one request</p>
+  <p class="totals"><strong data-testid="ledger-total-tokens">{totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd" data-usd={totalUsd} data-input-tokens={inputTokens}>{formatUsd(totalUsd)}</strong> for one request</p>
   {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
-  <p>When you pass tools, Anthropic adds its own tool-use system prompt. It adds 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Models without a published figure show zero here, so the real total can be higher. Tool definitions and the calls and results in the conversation add tokens too. Message framing (role markers and special tokens) adds a few tokens per message, so the framing count here is approximate.</p>
+  <p>Some of the tokens come from the provider. Role markers and special tokens add a few per message (the framing row approximates them), and each tool call and result in the conversation adds more. When a request includes tools, Anthropic also inserts its own tool-use system prompt: 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. Models without a published figure show zero in that row, so their real total can be higher.</p>
   <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
   <h4>How to count exactly</h4>
-  <p>For the GPT-5 family and GPT-4o, count text locally with tiktoken or gpt-tokenizer and o200k_base. Allow a few more tokens per message for request framing. Anthropic’s free, rate-limited <code>POST /v1/messages/count_tokens</code> accepts system prompts, tools, images and PDFs. Anthropic calls its result an estimate. Claude 4.7 and later use a newer tokenizer that produces approximately 30% more tokens for the same text than earlier models, so recount when switching. Google offers the Gemini API count_tokens call. Its Python SDK also has an experimental local tokenizer built on open Gemma tokenizers. It covers some earlier Gemini models and none of the Gemini rows priced here. API responses report actual usage. OpenAI includes cached reads in <code>usage.input_tokens_details.cached_tokens</code>.</p>
-  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://ai.google.dev/gemini-api/docs/tokens">Gemini token counting</a>, <a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py">google-genai local tokenizer</a>, <a href="https://developers.openai.com/api/reference/resources/responses">OpenAI response usage</a>.</p>
-  <aside><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too. Each provider sets the counts, often by resolution or page count. This page counts text only.</aside>
+  <p>Every API response reports the tokens a request used, and OpenAI lists cached reads in <code>usage.input_tokens_details.cached_tokens</code>. Before sending, you can count text for the GPT-5 family and GPT-4o on your own machine with tiktoken or gpt-tokenizer and o200k_base, and allow a few more tokens per message for framing. For GPT-6, whose tokenizer is unpublished, and for any request with tools or images, OpenAI’s <code>POST /v1/responses/input_tokens</code> returns the exact input count.</p>
+  <p>Anthropic publishes no tokenizer for current Claude models. Its free, rate-limited <code>POST /v1/messages/count_tokens</code> accepts system prompts, tools, images and PDFs, and Anthropic calls the result an estimate. Count again when you move between Claude generations: Anthropic says Claude 4.7 and later produce approximately 30% more tokens for the same text than earlier Claude models. That figure compares Claude with Claude, not with o200k, so the Claude rows in the table do not apply it.</p>
+  <p>Google’s Gemini API has a count_tokens call. The Python SDK can also count offline with open Gemma tokenizers, but only for some earlier Gemini models, none of those priced here.</p>
+  <p class="sources">Sources: <a href="https://developers.openai.com/api/docs/guides/token-counting">OpenAI token counting</a>, <a href="https://developers.openai.com/api/reference/resources/responses">OpenAI response usage</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://aistudio.google.com/docs/tokens">Gemini token counting</a>, <a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py">google-genai local tokenizer</a>.</p>
+  <aside><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too; each provider sets the counts, often by resolution or page count. This page counts text only.</aside>
 </div>
 
 <style>

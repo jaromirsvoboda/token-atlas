@@ -15,6 +15,7 @@
   import RequestLedger from './lib/RequestLedger.svelte'
   import StructuredTax from './lib/StructuredTax.svelte'
   import CachingSimulator from './lib/CachingSimulator.svelte'
+  import { PRICE_SPREAD } from './lib/data/pricing'
   import ByteVsSubword from './lib/ByteVsSubword.svelte'
   import FrontierTimeline from './lib/FrontierTimeline.svelte'
   import Plate from './lib/Plate.svelte'
@@ -163,11 +164,14 @@
     <section id="cost" data-testid="section-cost">
       <h2>8 · What It Costs You</h2>
       <p class="lede">
-        Tokens are the unit of the bill. Below, the same text is priced across
-        current models, output included. The price per token alone varies
-        100-fold between the cheapest and the most expensive models, far more than
-        the token counts do. Then see what a real request contains and the two levers that
-        cut the bill most.
+        Here one message, with a reply, is priced on current models from OpenAI,
+        Anthropic and Google, and on a few older ones kept for comparison. After
+        the table come what a real request contains and how compact formatting
+        and prompt caching cut the bill without a change of model. Across the
+        table, the price of a token varies {PRICE_SPREAD}-fold between the
+        cheapest model and the dearest, far more than token counts vary: the
+        model sets what each token costs, while the tokenizer and your language
+        set how many you send.
       </p>
       <CostCalculator />
       <RequestLedger />

@@ -1,5 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
+  completeOverlay,
+  freshnessNote,
   parseLiteLlm,
   fetchLivePrices,
   LITELLM_ALIASES,
@@ -8,7 +13,15 @@ import {
   MAX_PRICE_BYTES,
   refreshedModelIds,
 } from './livePricing'
-import { MODEL_PRICES } from './pricing'
+import { MODEL_PRICES, PRICING_VERIFIED, pricesOn } from './pricing'
+import { liveOverlay, priced } from './livePrices.svelte'
+
+// Verbatim entries for every table model, copied from the real LiteLLM map
+// downloaded on 2026-12-08 (research/editorial/pass-11/pricing.md). The
+// Gemini 4 models exist there only under a `gemini/` prefix.
+const REAL_MAP: Record<string, unknown> = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'litellm-2026-12-08.fixture.json'), 'utf8'),
+)
 
 // Shape mirrors the real LiteLLM cost map: USD per TOKEN, 0 = unknown.
 const FIXTURE = {
@@ -17,9 +30,9 @@ const FIXTURE = {
     input_cost_per_token: 1e-7,
     output_cost_per_token: 5e-7,
   },
-  'gemini/gemini-4-argon': {
-    input_cost_per_token: 0.000002,
-    output_cost_per_token: 0.00001,
+  'gemini/gemini-4-carbon': {
+    input_cost_per_token: 0.000004,
+    output_cost_per_token: 0.00002,
   },
   'zero-priced': { input_cost_per_token: 0, output_cost_per_token: 0 },
   'absurd-priced': { input_cost_per_token: 5, output_cost_per_token: 5 },
@@ -35,8 +48,8 @@ describe('parseLiteLlm', () => {
   })
 
   it('resolves aliased ids through LITELLM_ALIASES', () => {
-    const p = parseLiteLlm(FIXTURE, ['gemini-4-argon'])
-    expect(p['gemini-4-argon']).toEqual({ inputPerM: 2, outputPerM: 10 })
+    const p = parseLiteLlm(FIXTURE, ['gemini-4-carbon'])
+    expect(p['gemini-4-carbon']).toEqual({ inputPerM: 4, outputPerM: 20 })
   })
 
   it('rejects 0 (LiteLLM "unknown"), absurd, partial and mistyped entries', () => {
@@ -60,6 +73,79 @@ describe('parseLiteLlm', () => {
     const ids = new Set(MODEL_PRICES.map((m) => m.id))
     for (const alias of Object.keys(LITELLM_ALIASES)) {
       expect(ids.has(alias), `alias '${alias}' has no MODEL_PRICES row`).toBe(true)
+    }
+  })
+})
+
+// The table applies the overlay only when every row resolved, so one
+// unresolved id switches the live refresh off for every reader.
+describe('the overlay against the real LiteLLM map', () => {
+  const ids = MODEL_PRICES.map((m) => m.id)
+
+  it('resolves every table id, the Gemini 4 rows through their aliases', () => {
+    const p = parseLiteLlm(REAL_MAP, ids)
+    expect(Object.keys(p).sort()).toEqual([...ids].sort())
+    expect(completeOverlay(p, ids)).toBe(p)
+    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']) {
+      expect(REAL_MAP[id], `${id} has no bare key in LiteLLM`).toBeUndefined()
+    }
+  })
+
+  it('matches the snapshot rates on the verification date', () => {
+    const p = parseLiteLlm(REAL_MAP, ids)
+    for (const m of pricesOn(PRICING_VERIFIED)) {
+      expect(p[m.id], m.id).toEqual({ inputPerM: m.inputPerM, outputPerM: m.outputPerM })
+    }
+  })
+
+  it('is withheld when a single id fails to resolve', () => {
+    const { 'gemini/gemini-4-neon': _dropped, ...partial } = REAL_MAP
+    const p = parseLiteLlm(partial, ids)
+    expect(Object.keys(p)).toHaveLength(ids.length - 1)
+    expect(completeOverlay(p, ids)).toBeNull()
+    expect(completeOverlay(null, ids)).toBeNull()
+  })
+})
+
+// One freshness line, never two dates that contradict each other (pass 11,
+// editor-in-chief P1-2).
+describe('freshnessNote', () => {
+  it('without a live refresh, dates the snapshot', () => {
+    const note = freshnessNote(null, 17, '2026-12-08')
+    expect(note).toContain('2026-12-08')
+    expect(note).not.toMatch(/refreshed/i)
+  })
+
+  it('with a live refresh, says what was refreshed and what still uses the snapshot', () => {
+    const note = freshnessNote(17, 17, '2026-12-08')
+    expect(note).toContain('17 of 17')
+    expect(note).toMatch(/refreshed/i)
+    expect(note).toContain('2026-12-08')
+    expect(note).toMatch(/ledger and the caching estimate/)
+    expect(note).not.toMatch(/as of/i)
+  })
+})
+
+// Technical review P1-3: one overlay for the whole section.
+describe('priced (shared overlay)', () => {
+  const carbon = MODEL_PRICES.find((m) => m.id === 'gemini-4-carbon')!
+
+  it('returns the dated row while no overlay has loaded', () => {
+    liveOverlay.prices = null
+    expect(priced(carbon)).toBe(carbon)
+  })
+
+  it('applies the live rates and keeps cache rates in their published ratio', () => {
+    liveOverlay.prices = { 'gemini-4-carbon': { inputPerM: 8, outputPerM: 40 } }
+    try {
+      const p = priced(carbon)
+      expect([p.inputPerM, p.outputPerM]).toEqual([8, 40])
+      expect(p.cachedInputPerM).toBeCloseTo(0.4)
+      expect(p.cacheWritePerM).toBeUndefined()
+      const sonnet = MODEL_PRICES.find((m) => m.id === 'claude-sonnet-5-5')!
+      expect(priced(sonnet)).toBe(sonnet)
+    } finally {
+      liveOverlay.prices = null
     }
   })
 })

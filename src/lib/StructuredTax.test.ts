@@ -49,4 +49,15 @@ describe('StructuredTax', () => {
     await fireEvent.click(getByTestId('minify-btn'))
     await waitFor(() => expect(getByTestId('struct-chips').querySelectorAll('.token').length).toBe(20))
   })
+
+  // Editor-in-chief P2-4: the result is the payoff under the widget, not a
+  // spoiler above it.
+  it('states the measured result below the widget only', () => {
+    const { getByTestId, container } = render(StructuredTax)
+    const note = getByTestId('struct-note').textContent ?? ''
+    for (const fact of ['34', '20', '41%', '36']) expect(note).toContain(fact)
+    const intro = container.querySelector('h3 + p')?.textContent ?? ''
+    expect(intro).not.toMatch(/41%|\b34\b/)
+  })
 })
+
