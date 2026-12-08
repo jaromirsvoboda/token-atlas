@@ -88,7 +88,7 @@
     <span class="count">
       <strong data-testid="struct-tokens">{tokens ?? (failed ? '?' : '…')}</strong> token{tokens === 1 ? '' : 's'} (o200k)
     </span>
-    {#if saved > 0}
+    {#if saved > 0 && text.trim() !== ''}
       <span class="savings" data-testid="struct-savings">
         −{saved} token{saved === 1 ? '' : 's'} ({savedPct}% fewer)
       </span>
@@ -99,9 +99,9 @@
 
   <p class="note muted" data-testid="struct-note">
     Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer.
-    Stripping the indentation alone brings it to 28, so 6 of the 14; removing
-    the line breaks and the spaces after colons and commas then saves the
-    other 8. A run of four spaces is a single o200k token, and the last space
+    Stripping the indentation alone brings it to 28 and accounts for 6 of
+    the 14 tokens saved; removing the line breaks and the spaces after colons
+    and commas saves the other 8. A run of four spaces is a single o200k token, and the last space
     of each indent merges with what follows it, a quote or a closing brace,
     as the chips show. Indenting with tabs instead raises the count to 36, so tabs save nothing.
   </p>

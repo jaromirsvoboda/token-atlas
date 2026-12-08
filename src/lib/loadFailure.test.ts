@@ -44,11 +44,17 @@ describe('tokenizer load failure', () => {
     expect(getByTestId('bvs-multiplier').textContent).toBe('…')
   })
 
-  it('ByteVsSubword shows ? on failure', async () => {
+  // Final QA: the ratio sentence read "This text has ? as many UTF-8 bytes"
+  // with no failure line; now it gives way to the standard status line.
+  it('ByteVsSubword shows ? and the failure line, not the ratio sentence', async () => {
     mode.value = 'fail'
-    const { getByTestId } = render(ByteVsSubword)
+    const { getByTestId, findByTestId, queryByTestId } = render(ByteVsSubword)
     await waitFor(() => expect(getByTestId('bvs-tokens').textContent).toBe('?'))
-    expect(getByTestId('bvs-multiplier').textContent).toBe('?')
+    expect((await findByTestId('bvs-failed')).textContent).toBe(
+      'The tokenizer could not be loaded. Reload the page to try again.',
+    )
+    expect(getByTestId('bvs-failed').getAttribute('role')).toBe('status')
+    expect(queryByTestId('bvs-multiplier')).toBeNull()
   })
 
   it('StructuredTax shows … then ?', async () => {

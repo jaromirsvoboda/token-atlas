@@ -59,9 +59,10 @@
 
 <div class="what">
   <p>
-    For common English the token count is the smallest of the three: the word
-    “the” is 3 characters, 3 bytes and a single token. The default text below
-    runs the other way: 8 characters, 9 tokens.
+    In common English the tokens are the fewest of the three. The word “the”
+    is 3 characters, 3 bytes and a single token. The default text below runs
+    the other way: 8 characters, 9 tokens. Characters here are Unicode code
+    points, so a flag such as 🇺🇦 counts as two.
   </p>
 
   <label class="field">

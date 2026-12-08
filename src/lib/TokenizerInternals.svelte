@@ -136,8 +136,9 @@
     <code>\n//</code> is two chunks and two o200k tokens (IDs 198 and 393).
     After <code>~</code> it joins the tilde’s chunk and becomes the single
     token ID 3914, which encoding <code>\n//</code> alone never produces. In
-    cl100k only the line break joins the tilde. Either way the whole costs
-    two tokens and the pieces, counted apart, three. Counting a prompt piece
+    cl100k only the line break joins the tilde. In both tokenizers
+    <code>~\n//</code> costs two tokens, while <code>~</code> and
+    <code>\n//</code> counted separately cost three. Counting a prompt piece
     by piece can get the total wrong.
   </p>
   <p>

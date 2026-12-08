@@ -189,7 +189,7 @@ describe('CostCalculator (§8)', () => {
       expect(totalUsd(getByTestId('cost-gpt-4o'))).toBeCloseTo(((tokens * 5 + 200 * 20) / 1e6) * 1000),
     )
     const note = getByTestId('price-disclaimer').textContent ?? ''
-    expect(note).toContain(`${MODEL_PRICES.length} of ${MODEL_PRICES.length} models matched`)
+    expect(note).toContain(`lists all ${MODEL_PRICES.length} of our models`)
     expect(getByTestId('live-prices-note').textContent).toMatch(/refreshed just now/)
     // Pass 11 P1-2: no second, older-looking "Prices as of" date beside it.
     expect(note).not.toMatch(/as of/i)
@@ -262,9 +262,9 @@ describe('CostCalculator (§8)', () => {
     }) as typeof fetch
     const { findByTestId } = render(CostCalculator, { props: { fetchFn } })
     const note = await findByTestId('live-prices-note')
-    expect(note.textContent).toMatch(/17 of 17 models matched/)
+    expect(note.textContent).toMatch(/lists all 17 of our models/)
     // Codex review P3-4: the dated-change row the overlay skips is named.
-    expect(note.textContent).toContain('Gemini 3.8 Flash is not refreshed.')
+    expect(note.textContent).toContain('Gemini 3.8 Flash is listed there but keeps its verified rate')
     expect(urls).toEqual([LITELLM_URL])
     expect(liveOverlay.prices?.['gpt-5.5']).toEqual({ inputPerM: 5, outputPerM: 30 })
   })

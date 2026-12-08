@@ -81,10 +81,14 @@
 
   <Announce text={spoken} />
 
+  {#if failed}
+    <p role="status" data-testid="bvs-failed">The tokenizer could not be loaded. Reload the page to try again.</p>
+  {/if}
+
   <p class="mult">
     {#if chars === 0}
       Type some text to compare its bytes with its tokens.
-    {:else}
+    {:else if !failed}
       This text has
       <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)} times`}</strong>
       as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
@@ -96,9 +100,10 @@
   </p>
 
   <p data-testid="bvs-note">
-    That multiplier is one reason frontier models still tokenize, and the
-    byte-level architectures that avoid its cost are only a few years old. The other
-    reason is everything built around the models. Prices, context limits and
+    Reading bytes instead of tokens multiplies the positions a model has to
+    process. That cost is one reason frontier models still tokenize; the
+    byte-level architectures that avoid it are only a few years old. The
+    other reason is everything built around the models. Prices, context limits and
     prompt caches are all counted in tokens.
   </p>
 </div>

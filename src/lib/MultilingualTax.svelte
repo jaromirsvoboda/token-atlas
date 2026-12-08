@@ -207,9 +207,10 @@
 
     {#if selected !== 'en'}
       <p class="window" data-testid="tax-window">
-        If that ratio held across a whole document, a 128K-token context window
-        would hold only about <strong>{windowPct}%</strong> as much
-        {stats.name} text as English.
+        If that ratio held across a whole document ({stats.tokens} tokens here
+        for every {Math.round(stats.tokens / stats.ratioVsEnglish)} in
+        English), a 128K-token context window would hold {windowPct < 90 ? 'only ' : ''}about
+        <strong>{windowPct}%</strong> as much {stats.name} text as English.
       </p>
     {/if}
   {/if}

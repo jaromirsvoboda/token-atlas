@@ -92,10 +92,14 @@ export function freshnessNote(
   kept: readonly string[] = [],
 ): string {
   if (matched === null) return `Rates verified against each provider’s pricing page on ${verified}.`
+  const listed = matched === total ? `all ${total} of our models` : `${matched} of our ${total} models`
+  const missing = total - matched
+  const unlisted =
+    missing === 0 ? '' : missing === 1 ? ' The other one keeps its verified rate.' : ` The other ${missing} keep their verified rates.`
   const exception = kept.length
-    ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'is not refreshed. Its row already shows a dated price change' : 'are not refreshed. Their rows already show dated price changes'}, which a live rate could undo or bring in early.`
+    ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'is listed there but keeps its verified rate: its row already shows a dated price change' : 'are listed there but keep their verified rates: their rows already show dated price changes'}, which a live rate could undo or bring in early.`
     : ''
-  return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too. Each cache rate is the refreshed input rate multiplied by the ratio we verified. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.${exception}`
+  return `Rates refreshed just now from the community-maintained LiteLLM cost map, which lists ${listed}.${unlisted}${exception} The request ledger and the caching estimate below use the refreshed rates too; a refreshed row’s cache rates are its new input rate multiplied by the ratio we verified. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {

@@ -268,17 +268,17 @@
   <p data-testid="cloud-result">
     We measured it on GPT-2 small. ␣externalToEVA is the closest of all 50,257
     tokens to the centroid, and ␣RandomRedditor ranks 51st. The other five sit
-    mid-cloud or beyond. ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan and
-    ␣davidjl each have from 28.6% to 49.9% of all tokens closer to the
-    centroid than they are, and rawdownloadcloneembedreportprint is farther
-    out than 99.9% of them. That
-    last one is probably not undertrained at all. It is common in
+    mid-cloud or beyond. ␣SolidGoldMagikarp has 28.6% of all tokens closer
+    to the centroid than it is, ␣petertodd 35.5%, ␣TheNitromeFan 41.7% and
+    ␣davidjl 49.9%. rawdownloadcloneembedreportprint is farther out than
+    99.9% of all tokens, and it is probably not undertrained at all. It is common in
     Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
     files
     (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog<span class="sr-only"> (opens in a new tab)</span></a>).
     So on GPT-2 small, a search near the centroid finds two of the seven
-    specimens. It misses the other five, each with a failure recorded on the
-    cards above.
+    specimens. It misses the other five: four with a failure recorded on the
+    cards above, and rawdownloadcloneembedreportprint, whose card records
+    only a truncated echo.
   </p>
   {#if failed}
     <p class="muted" data-testid="cloud-missing">

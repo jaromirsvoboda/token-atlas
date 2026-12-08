@@ -92,7 +92,7 @@
   // Spoken after an edit: the four counts in column order, once all are in.
   const spoken = $derived(
     COLUMNS.every((c) => counts[c.id] !== undefined)
-      ? `${COLUMNS.map((c) => `${c.label} ${counts[c.id]}`).join(', ')} tokens`
+      ? COLUMNS.map((c) => `${c.label} ${counts[c.id]} token${counts[c.id] === 1 ? '' : 's'}`).join(', ')
       : '',
   )
 </script>

@@ -6,6 +6,17 @@ import { countTokens } from './tokenize'
 const n = (el: HTMLElement) => Number(el.textContent)
 
 describe('StructuredTax', () => {
+  // Re-grade 6 P3-8: an emptied box read "−34 tokens (100% fewer)".
+  it('claims no saving when the box is emptied', async () => {
+    const { getByTestId, findByTestId } = render(StructuredTax)
+    await waitFor(async () => expect(n(await findByTestId('struct-tokens'))).toBeGreaterThan(0))
+    await fireEvent.click(getByTestId('minify-btn'))
+    await waitFor(() => expect(getByTestId('struct-savings')).toBeInTheDocument())
+    await fireEvent.input(getByTestId('struct-input'), { target: { value: '' } })
+    await waitFor(() => expect(n(getByTestId('struct-tokens'))).toBe(0))
+    expect(document.querySelector('[data-testid="struct-savings"]')).toBeNull()
+  })
+
   it('shows a token count for the default pretty JSON', async () => {
     const { findByTestId } = render(StructuredTax)
     const c = await findByTestId('struct-tokens')
@@ -70,7 +81,7 @@ describe('StructuredTax', () => {
     const noIndent = pretty.split('\n').map((l) => l.trimStart()).join('\n')
     expect(await countTokens(pretty, 'o200k')).toBe(34)
     expect(await countTokens(noIndent, 'o200k')).toBe(28)
-    expect(getByTestId('struct-note').textContent?.replace(/\s+/g, ' ')).toContain('Stripping the indentation alone brings it to 28, so 6 of the 14')
+    expect(getByTestId('struct-note').textContent?.replace(/\s+/g, ' ')).toContain('Stripping the indentation alone brings it to 28 and accounts for 6 of the 14 tokens saved')
   })
 
   // a11y P3-4: the status region is mounted before it has anything to say,

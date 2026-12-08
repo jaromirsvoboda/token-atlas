@@ -61,6 +61,21 @@ describe('MultilingualTax (§7)', () => {
     expect(getByTestId('tax-fertility').textContent).toMatch(/tokens\/word/)
   })
 
+  // Re-grade 6 P3-3/P3-4: "only" is dropped near parity, and the token
+  // counts behind the percentage are shown so 61% beside "1.6 times" checks.
+  it('words the context-window share by its size and shows the counts behind it', async () => {
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-tokens')
+    await fireEvent.click(getByTestId('lang-zh-Hans'))
+    await waitFor(() => expect(getByTestId('tax-window').textContent).toMatch(/hold about 9\d%/))
+    await fireEvent.click(getByTestId('lang-hi'))
+    await waitFor(() => {
+      const text = getByTestId('tax-window').textContent!.replace(/\s+/g, ' ')
+      expect(text).toContain('(54 tokens here for every 33 in English)')
+      expect(text).toContain('hold only about 61%')
+    })
+  })
+
   it('shows English at the 1.0× baseline (no tax)', async () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     await findByTestId('tax-ratio')

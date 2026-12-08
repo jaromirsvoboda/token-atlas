@@ -50,7 +50,7 @@
   </div>
 
   <div class="detail" data-testid="specimen-detail">
-    <h3>{selected.display} <span class="muted">· GPT-2 token {selected.gpt2Id}</span></h3>
+    <h3>{selected.display} <span class="muted">· GPT-2 ID {selected.gpt2Id}</span></h3>
     <p class="origin"><strong>Where it came from.</strong> {selected.origin}</p>
     <p class="failure"><strong>What it did.</strong> {selected.failure}</p>
 

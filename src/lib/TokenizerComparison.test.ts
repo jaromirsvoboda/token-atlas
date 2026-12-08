@@ -128,13 +128,24 @@ describe('TokenizerComparison (§4)', () => {
     })
   })
 
+  // Re-grade 6 P3-1: a one-token input was announced as "… Llama 3 1 tokens".
+  it('announces a count of one in the singular', async () => {
+    const { getByTestId, getByRole } = render(TokenizerComparison)
+    await waitFor(() => expect(Number(getByTestId('count-llama3').textContent)).toBeGreaterThan(0))
+    await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi' } })
+    await waitFor(
+      () => expect(getByRole('status').textContent).toBe('GPT-2 1 token, GPT-4 1 token, GPT-4o 1 token, Llama 3 1 token'),
+      { timeout: 4000 },
+    )
+  })
+
   // a11y P2-4: the four counts are announced after typing stops.
   it('announces the four counts after an edit', async () => {
     const { getByTestId, getByRole } = render(TokenizerComparison)
     await waitFor(() => expect(Number(getByTestId('count-llama3').textContent)).toBeGreaterThan(0))
     await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi there' } })
     await waitFor(
-      () => expect(getByRole('status').textContent).toBe('GPT-2 2, GPT-4 2, GPT-4o 2, Llama 3 2 tokens'),
+      () => expect(getByRole('status').textContent).toBe('GPT-2 2 tokens, GPT-4 2 tokens, GPT-4o 2 tokens, Llama 3 2 tokens'),
       { timeout: 4000 },
     )
   })

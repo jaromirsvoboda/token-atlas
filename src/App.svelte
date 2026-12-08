@@ -104,10 +104,10 @@
     <section id="what-is-a-token" data-testid="section-what">
       <h2>2 · What is a token?</h2>
       <p class="lede">
-        Each token is one entry in a tokenizer’s vocabulary: a whole word, a
-        piece of a word, a single character or a fragment of one. Any text has
-        three sizes: its characters, the UTF-8 bytes a computer stores it as,
-        and its tokens, the count you are billed for.
+        Each token is one entry in a tokenizer’s vocabulary, and an entry can
+        be smaller than a character. Any text has three sizes: its characters,
+        the UTF-8 bytes a computer stores it as, and its tokens. You are billed
+        for the tokens.
       </p>
       <WhatIsAToken />
     </section>

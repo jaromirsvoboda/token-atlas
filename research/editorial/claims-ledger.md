@@ -1312,6 +1312,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · TRUE · C-033 "unreachable" was wrong; archive it
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "\n//" -> 2: 198 | 393 ; o200k "~\n//" -> 2: 93:"~" | 3914:"\n//". Prose at GlitchTokens.svelte:84-86
+  - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P2-2: "Either way the whole costs two tokens and the pieces, counted apart, three" now "In both tokenizers ~\n// costs two tokens, while ~ and \n// counted separately cost three." Re-run: cl100k "~\n//" 89241,322; "~" 93; "\n//" 198,322. o200k "~\n//" 93,3914; "~" 93; "\n//" 198,393. 2 vs 1+2 in both. TokenizerInternals.svelte Difference 2
 
 ## C-098 · GPT-2 ties input and output embeddings; output layer trains unseen tokens
 - claim: GPT-2 computes logits with the input embedding matrix wte, so a token never seen as input still receives gradient through the output layer (a generic push shared by all unseen tokens).
@@ -1738,6 +1739,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · "between 29% and 50%" rounds 28.57% and 49.89%; "two of the seven" (App.svelte) and "find two ... and miss four" (2 + 4 + rawdownload = 7) agree. Two more of the ten neighbours, ␣Smartstocks and ␣Adinida, are also r/counting handles (C-112), so "include two other r/counting usernames" understates rather than overstates.
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P3-6 / facts r3 #5: "between 29% and 50%" now "from 28.6% to 49.9%" (the readouts: ranks 14,357 and 25,073 of 50,257). "Of the five it misses, four have failures documented" now "It misses the other five, each with a failure recorded on the cards above": the rawdownloadcloneembedreportprint card also has a failure entry (glitchTokens.ts:87, "repeated it back with a predictable truncation")
+  - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE, corrected · regrade-6 P2-3 / final fixes #1: the four percentages now given one by one (28.6, 35.5, 41.7, 49.9; cloud.meta.json centroid_percentile re-read) and rawdownloadcloneembedreportprint "farther out than 99.9% of all tokens" (was "of them"). "each with a failure recorded on the cards above" overstated the rawdownload card, which records only an echo ("GPT-3 mostly repeated it back with a predictable truncation", glitchTokens.ts:87); now "four with a failure recorded on the cards above, and rawdownloadcloneembedreportprint, whose card records only a truncated echo"
 
 ## C-121 · NFC is "what many keyboards produce"; UDHR translation count
 - claim: NFC is the precomposed normalization form that many, but not all, keyboards produce. The UDHR is one of the most widely translated texts.
@@ -2127,6 +2129,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     const scale = live.inputPerM / m.inputPerM ; cachedInputPerM: m.cachedInputPerM * scale ; cacheWritePerM: m.cacheWritePerM * scale
 - history:
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-17: "with cache rates scaled in proportion" now "cache rates keep their verified ratio to the input rate"
+  - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE, scoped · final fixes #2: "Each cache rate is the refreshed input rate multiplied by the ratio we verified" also covered unmatched rows and Gemini 3.8 Flash, which keep snapshot cache rates (livePrices.svelte.ts priced(): `if (!live || DATED_CHANGE.has(m.id)) return m`). Now "a refreshed row’s cache rates are its new input rate multiplied by the ratio we verified"
 
 ## C-145 · §3 side expedition: which of the nine words the three algorithms agree on
 - claim: Trained on the same text to 1,000 pieces, BPE and WordPiece make the same cuts on "tokenization" and Unigram cuts "ken" in two; all three agree on "lowering" and "wonderland"; no two agree on "unbelievable".
@@ -2159,6 +2162,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-1: "The indentation costs less than it looks" read as contradicting "41% fewer"; the editor's 28 is confirmed
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE, corrected · facts r3 #1: "Indentation is the smaller part" depended on order (line breaks first: 2, then indentation 8). Now names the order: "Stripping the indentation alone brings it to 28, so 6 of the 14; removing the line breaks and the spaces after colons and commas then saves the other 8." "the last space of each indent merges with the quote after it" failed for the closing brace (" }\n"); now "with what follows it, a quote or a closing brace". The 25 above was the one-line form with ", " kept after every comma; the verifier's 24 is the form joined without a space at line ends; both re-measured (24 and 25 are different strings)
+  - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P2-4: "so 6 of the 14" now "accounts for 6 of the 14 tokens saved"; numbers unchanged (34 / 28 / 20, tabs 36). Empty-box readout no longer shows "−34 tokens (100% fewer)": the savings span needs non-empty text (tested)
 
 ## C-147 · §6 cloud caption: distances used
 - claim: Nearest neighbours are measured by cosine similarity and centroid ranks by Euclidean distance, both on the original 768-dimensional GPT-2 small embeddings.
@@ -2202,6 +2206,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "Models with a dated price change in the snapshot. The overlay skips them: before the date a live listing of the new rate would sit next to the "rises to … on" notice, and after it a map that still lists the introductory rate would undo the change" ; if (!live || DATED_CHANGE.has(m.id)) return m ; const scale = live.inputPerM / m.inputPerM
 - history:
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P2-5: "keeps its published dated rates" and "cache rates keep their verified ratio to the input rate" replaced by plain statements. Assertions updated in livePricing.test.ts and CostCalculator.test.ts
+  - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P2-5: "(17 of 17 models matched)" beside "Gemini 3.8 Flash is not refreshed" read as a contradiction. `matched` is Object.keys(liveOverlay.prices).length, and keptAtPublishedRate() returns ids inside prices, so a kept row is listed by LiteLLM but not applied. Now "…LiteLLM cost map, which lists all 17 of our models. Gemini 3.8 Flash is listed there but keeps its verified rate: its row already shows a dated price change, which a live rate could undo or bring in early." When fewer match: "which lists N of our 17 models. The other M keep their verified rates." The exception now follows the count directly
 
 ## C-150 · §7 Hungarian passage begins "Minden. emberi"
 - claim: The stray full stop after "Minden" is in the Unicode UDHR source file, not introduced by genUdhr.ts; it is kept because the data credit promises the wording unaltered.
@@ -2244,6 +2249,35 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     gpt2 curly 12 straight 10 ; cl100k 10/10 ; o200k 10/10 ; llama3 10/10
 - history:
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P3-17 (and regrade-4 P3-4, declined then because the four-way tie was tested): aligned with §1; the tie branch is now tested on "hello world"
+
+## C-153 · §7 context-window readout: the counts behind the percentage
+- claim: The readout shows the passage's token counts beside the share: Hindi on o200k "(54 tokens here for every 33 in English)" and about 61% of the English text in the same window (33/54 = 61.1%; the 1.6 times above is 54/33 = 1.64 rounded). "only" is dropped when the share is 90% or more (Chinese (Simplified) about 94%).
+- locations:
+  - src/lib/MultilingualTax.svelte tax-window
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (follows the UDHR passages and o200k)
+- source: MultilingualTax.test.ts "words the context-window share by its size and shows the counts behind it", run 2026-12-08
+- quote: |
+    hi o200k 54 tokens, en 33 → 61% ; zh-Hans → "hold about 9N%"
+- history:
+  - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P3-3 ("only about 94%") and P3-4 (61% beside 1.6 times)
+
+## C-154 · §2: characters are Unicode code points; a flag counts as two
+- claim: The §2 widget counts characters as Unicode code points ([...text].length), so 🇺🇦 (two regional-indicator code points) counts as 2. An entry in the vocabulary can be smaller than a character (🍓 is two byte fragments in o200k, per the default readout).
+- locations:
+  - src/lib/WhatIsAToken.svelte opening paragraph
+  - src/App.svelte §2 lede
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: WhatIsAToken.svelte `const chars = $derived([...text].length)`; [...'🇺🇦'].length = 2, run 2026-12-08
+- quote: |
+    flag codepoints 2
+- history:
+  - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P2-1 (lede rewritten, kinds-of-token list not repeated from §1) and P3-5 (flag reads "2 characters")
 
 ## Archived
 

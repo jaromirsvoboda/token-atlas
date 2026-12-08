@@ -132,7 +132,7 @@ describe('freshnessNote', () => {
 
   it('with a live refresh, says what was refreshed and what still uses the snapshot', () => {
     const note = freshnessNote(17, 17, '2026-12-08')
-    expect(note).toContain('17 of 17')
+    expect(note).toContain('all 17 of our models')
     expect(note).toMatch(/refreshed/i)
     expect(note).toContain('2026-12-08')
     expect(note).toMatch(/ledger and the caching estimate/)
@@ -142,13 +142,22 @@ describe('freshnessNote', () => {
 
   // Pass 11 Codex review P3-4: a row the refresh leaves alone is named.
   // Re-grade 5 P2-5: say plainly that the row is not refreshed, and why.
+  // Re-grade 6 P2-5: "17 of 17 models matched" sat three sentences before
+  // "is not refreshed". The count now says what the map lists, the exception
+  // follows it at once, and the cache-rate sentence covers refreshed rows only.
   it('names the models kept at their published rates, and why', () => {
     const note = freshnessNote(17, 17, '2026-12-08', ['Gemini 3.8 Flash'])
-    expect(note).toMatch(
-      /Gemini 3\.8 Flash is not refreshed\. Its row already shows a dated price change, which a live rate could undo or bring in early\.$/,
+    expect(note).toContain(
+      'which lists all 17 of our models. Gemini 3.8 Flash is listed there but keeps its verified rate: its row already shows a dated price change, which a live rate could undo or bring in early. The request ledger',
     )
-    expect(freshnessNote(17, 17, '2026-12-08', ['A', 'B'])).toContain('A and B are not refreshed. Their rows')
-    expect(note).toContain('Each cache rate is the refreshed input rate multiplied by the ratio we verified.')
+    expect(note).not.toMatch(/models matched/)
+    expect(freshnessNote(17, 17, '2026-12-08', ['A', 'B'])).toContain('A and B are listed there but keep their verified rates: their rows')
+    expect(note).toContain('a refreshed row’s cache rates are its new input rate multiplied by the ratio we verified.')
+  })
+
+  it('says which rows the map did not list', () => {
+    expect(freshnessNote(15, 17, '2026-12-08')).toContain('which lists 15 of our 17 models. The other 2 keep their verified rates.')
+    expect(freshnessNote(16, 17, '2026-12-08')).toContain('The other one keeps its verified rate.')
   })
 })
 
