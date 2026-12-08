@@ -51,9 +51,59 @@ describe('taxStats', () => {
     expect(en.fertility).toBeCloseTo(en.tokens / en.words, 10)
   })
 
+  // Amharic separates words with the Ethiopic wordspace (U+1361), not spaces.
+  // Splitting on whitespace alone counted the passage as one word and showed
+  // 206 tokens/word.
+  it('counts Amharic words at the Ethiopic wordspace', async () => {
+    const am = await tokenStats('am', 'o200k')
+    expect(am.words).toBe(20)
+    expect(am.fertility).toBeCloseTo(am.tokens / 20, 10)
+  })
+
   it('leaves fertility null for non-segmented scripts (Chinese, Japanese, Thai)', async () => {
     for (const code of ['zh-Hans', 'ja', 'th']) {
       expect((await tokenStats(code, 'cl100k')).fertility).toBeNull()
     }
+  })
+})
+
+// The §7 prose (App.svelte lede, MultilingualTax.svelte) quotes these figures as
+// literals. If the data or a tokenizer changes, this fails: update the prose
+// and the claims ledger (C-103, C-104, C-102) together with the numbers here.
+describe('figures quoted in the §7 prose', () => {
+  const ratio = async (code: string, enc: 'gpt2' | 'cl100k' | 'o200k') =>
+    (await tokenStats(code, enc)).ratioVsEnglish.toFixed(1)
+
+  it('GPT-4o: 39 translations, 29 of them at 1.2 to 2 times English', async () => {
+    const others = (await allStats('o200k')).filter((s) => s.code !== 'en')
+    expect(others).toHaveLength(39)
+    const band = others.filter((s) => s.ratioVsEnglish >= 1.2 && s.ratioVsEnglish < 2)
+    expect(band).toHaveLength(29)
+    const high = others.filter((s) => s.ratioVsEnglish >= 2).map((s) => s.name).sort()
+    expect(high).toEqual(['Amharic', 'Greek', 'Japanese', 'Khmer', 'Tamil'])
+  })
+
+  it('Khmer 3.5 and Amharic 6.2 times English on GPT-4o', async () => {
+    expect(await ratio('km', 'o200k')).toBe('3.5')
+    expect(await ratio('am', 'o200k')).toBe('6.2')
+  })
+
+  it('Hindi: 9.0 on GPT-2, 5.5 on GPT-4, 1.6 on GPT-4o', async () => {
+    expect(await ratio('hi', 'gpt2')).toBe('9.0')
+    expect(await ratio('hi', 'cl100k')).toBe('5.5')
+    expect(await ratio('hi', 'o200k')).toBe('1.6')
+  })
+
+  it('Vietnamese: 112 GPT-4o tokens with tone marks apart, 50 in NFC', async () => {
+    const vi = UDHR_ARTICLE1.find((l) => l.code === 'vi')!.text
+    // The Unicode project's file keeps circumflex, breve and horn on the letter
+    // but stores the five tone marks as combining characters; this rebuilds
+    // that form from the NFC text (verified byte-identical to the source).
+    const TONES = /[\u0300\u0301\u0303\u0309\u0323]/g
+    const tonesApart = vi.normalize('NFD').replace(/(\p{L})(\p{M}*)/gu, (_, b, marks) =>
+      (b + marks.replace(TONES, '')).normalize('NFC') + (marks.match(TONES) ?? []).join(''),
+    )
+    expect(await countTokens(vi, 'o200k')).toBe(50)
+    expect(await countTokens(tonesApart, 'o200k')).toBe(112)
   })
 })

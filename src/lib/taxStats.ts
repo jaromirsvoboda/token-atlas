@@ -9,13 +9,18 @@ import { UDHR_ARTICLE1, type UdhrLanguage } from './data/udhr'
 // well defined for these, so we report it as null and footnote the method.
 const NON_SEGMENTED = new Set(['Han', 'Kana+Han', 'Thai', 'Khmer'])
 
+// Word boundaries: whitespace, plus the Ethiopic wordspace (U+1361) that
+// Amharic writes between words instead of a space.
+const WORD_BREAK = /[\s\u1361]+/
+
 export interface LangStats {
   code: string
   name: string
   script: string
   /** Unicode code-point count of the passage. */
   chars: number
-  /** Whitespace-delimited word count (informational; ill-defined for CJK/Thai). */
+  /** Word count at whitespace or the Ethiopic wordspace (informational;
+   *  ill-defined for CJK/Thai/Khmer). */
   words: number
   /** Tokens the passage costs in the given encoding. */
   tokens: number
@@ -40,7 +45,7 @@ export async function tokenStats(
     countTokens(lang.text, encoding),
     countTokens(english.text, encoding),
   ])
-  const words = lang.text.trim().split(/\s+/).filter(Boolean).length
+  const words = lang.text.trim().split(WORD_BREAK).filter(Boolean).length
   const fertility = NON_SEGMENTED.has(lang.script) ? null : tokens / words
   return {
     code: lang.code,
