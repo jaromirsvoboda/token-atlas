@@ -91,9 +91,9 @@
       <SpellItOut />
       <p data-testid="bridge">
         How many tokens a text becomes depends on the tokenizer and on the
-        language. The same sentence can take several times as many tokens in
-        one language as in another, and every extra token takes room in the
-        context window and adds to the bill. §2 to §7 explain where those
+        language. The same sentence can need several times as many tokens in
+        one language as in another, and every extra token uses up context
+        window and adds to the bill. §2 to §7 explain where those
         differences come from. If you came only for the bill,
         <a href="#cost">§8</a> has the prices and
         <a href="#field-guide">§10</a> the rules.
@@ -148,9 +148,9 @@
         GPT-2, GPT-4, GPT-4o and Llama 3 each learned a vocabulary of their
         own and cut the same text differently. The presets show where
         they part ways most: text outside English, emoji sequences and code.
-        GPT-2, the oldest of the four, needs 2.3 times as many tokens as GPT-4o
-        for the default text in three languages, and almost twice as many as
-        the others for the Python preset.
+        GPT-2, the oldest of the four, needs more than twice as many tokens as
+        GPT-4o for the default text in three languages, and almost twice as
+        many as the others for the Python preset.
       </p>
       <TokenizerComparison />
       <NumberTokens />
@@ -198,12 +198,11 @@
     <section id="multilingual" data-testid="section-multilingual">
       <h2>7 · The multilingual tax</h2>
       <p class="lede">
-        The same sentence costs more tokens in some languages than in others, a
-        hidden surcharge on non-English text in both money and context. On
-        GPT-4o’s tokenizer, every one of the 39 translations below costs more
-        tokens than the English, and {O200K_BAND.count} of them cost
-        {O200K_BAND.low} to {O200K_BAND.high} times as many. Khmer costs 3.5
-        times as many, and Amharic 6.2.
+        The same sentence needs more tokens in some languages than in others,
+        a hidden surcharge on non-English text in both money and context. On
+        GPT-4o’s tokenizer, every one of the 39 translations below needs more
+        tokens than the English: {O200K_BAND.count} of them {O200K_BAND.low}
+        to {O200K_BAND.high} times as many, Khmer 3.5 times and Amharic 6.2.
       </p>
       <Plate
         mode="hero"
@@ -221,11 +220,13 @@
       <h2>8 · What it costs you</h2>
       <p class="lede">
         Amharic, the most expensive language in §7 for GPT-4o, needs 6.2
-        times as many tokens as English. Between models, the price of a token varies
-        far more. The table below prices one message, with a
-        reply, on current models from OpenAI, Anthropic and Google and on a few
-        older ones kept for comparison. The most expensive of them charges
-        {PRICE_SPREAD} times as much per input token as the cheapest.
+        times as many tokens as English. Between models, the price of a token
+        varies far more. The table below opens on a short message and a
+        200-token reply, sent 1,000 times, and prices them on current models
+        from OpenAI, Anthropic and Google and on a few older ones kept for
+        comparison. The most expensive of those models charges {PRICE_SPREAD}
+        times as much per input token as the cheapest. Under the table, the
+        ledger takes a single request apart.
       </p>
       <CostCalculator />
       <RequestLedger />
@@ -237,10 +238,11 @@
     <section id="frontier" data-testid="section-frontier">
       <h2>9 · Is tokenization on its way out?</h2>
       <p class="lede">
-        Not yet: every model priced in §8 still bills by the token. Research
-        models have read raw bytes with no tokenizer since at least 2015
-        (Gillick et al., arXiv:1512.00103). The newest, such as H-Net, learn
-        for themselves where to split the bytes into chunks.
+        Not for the models you pay for. Every model priced in §8 still reads
+        its input as tokens and bills by them. Research models have read raw
+        bytes, with no tokenizer at all, since at least 2015 (Gillick et al.,
+        arXiv:1512.00103). The newest, such as H-Net, learn for themselves
+        where to cut the bytes into chunks.
       </p>
       <FrontierTimeline />
       <ByteVsSubword />

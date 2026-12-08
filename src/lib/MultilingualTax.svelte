@@ -215,10 +215,10 @@
   {/if}
 
   <p data-testid="tax-studies">
-    One passage is a small sample, but larger studies point the same way:
-    languages that need more tokens per word cost more to process, take
-    longer and fit less into a context window (Petrov 2023, arXiv:2305.15425),
-    and their speakers tend to pay more for poorer results (Ahia 2023,
+    One passage is a small sample. Larger studies point the same way: text in
+    languages that need more tokens per word costs more to process, takes
+    longer and fills a context window sooner (Petrov 2023, arXiv:2305.15425),
+    and speakers of those languages tend to pay more for poorer results (Ahia 2023,
     arXiv:2305.13707; Lundin 2025, arXiv:2509.05486). Newer tokenizers narrow
     the gap; the three Hindi figures above show by how much. The gap is likely
     to last as long as the imbalance in tokenizer training text does.

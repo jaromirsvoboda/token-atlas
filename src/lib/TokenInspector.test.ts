@@ -12,6 +12,20 @@ describe('TokenInspector', () => {
     expect(container.querySelector('[role="status"]')).toBeNull()
   })
 
+  // Re-grade 3 P3-22: the page has nine strips, and the full instruction
+  // printed under every one of them. Only the first strip on the page spells
+  // it out; the rest show a short cue.
+  it('spells out the hint on the first strip only', () => {
+    const first = render(TokenInspector, { token: null })
+    const second = render(TokenInspector, { token: null })
+    expect(first.container.querySelector('.hint')?.textContent).toMatch(/arrow keys/)
+    expect(second.container.querySelector('.hint')?.textContent).toBe('Hover or tap a token.')
+    first.unmount()
+    second.unmount()
+    const again = render(TokenInspector, { token: null })
+    expect(again.container.querySelector('.hint')?.textContent).toMatch(/arrow keys/)
+  })
+
   it('announces the readout once, from one live region', async () => {
     const { container, getByTestId, rerender } = render(TokenInspector, { token: null })
     await rerender({ token })

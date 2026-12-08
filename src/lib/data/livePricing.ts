@@ -81,7 +81,7 @@ export function completeOverlay(
  *  snapshot date, never two dates that seem to contradict each other. */
 export function freshnessNote(matched: number | null, total: number, verified: string): string {
   if (matched === null) return `Rates verified against each provider’s pricing page on ${verified}.`
-  return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too, with cache rates scaled in proportion. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
+  return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too, and cache rates keep their verified ratio to the input rate. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {

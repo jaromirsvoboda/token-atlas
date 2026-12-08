@@ -72,15 +72,15 @@
 </script>
 
 <div class="vocab">
+  <h3>The limit: why not a bigger vocabulary?</h3>
   <p>
-    Why not make the vocabulary enormous? A bigger vocabulary compresses text
-    into fewer tokens, which cost less to send and take less of the context
-    window. But the model stores every token as an
+    A bigger vocabulary compresses text into fewer tokens, which cost less to
+    send and take less of the context window. But the model stores every token as an
     <em>embedding</em>, a row of numbers as long as the model is wide
     (<code>d_model</code>), and needs one more score per token in its output
     layer, so a bigger vocabulary also <strong>makes the model bigger</strong>.
-    The table measures compression as <em>fertility</em>, or tokens per word;
-    lower is cheaper.
+    The table measures compression as <em>fertility</em>, or tokens per word,
+    on a Russian sample by default; lower is cheaper.
   </p>
 
   <div class="controls">

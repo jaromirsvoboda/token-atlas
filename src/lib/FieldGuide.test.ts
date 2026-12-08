@@ -7,6 +7,12 @@ import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { MODEL_PRICES } from './data/pricing'
+import { UDHR_ARTICLE1 } from './data/udhr'
+import { countTokens } from './tokenize'
+import { O200K_BAND } from './taxStats'
+
+const getByTestIdText = (id: string) =>
+  (render(FieldGuide).getByTestId(id).textContent ?? '').replace(/\s+/g, ' ')
 
 describe('FieldGuide (§10)', () => {
   it('renders a substantive checklist', () => {
@@ -78,7 +84,30 @@ describe('FieldGuide (§10)', () => {
   // Re-grade P3: the references rendered as "§2,§8" with no visible space.
   it('separates a rule’s section references with a comma and a space', () => {
     const { getByTestId } = render(FieldGuide)
-    expect(getByTestId('rule-0').querySelector('.ref')?.textContent).toBe('§2, §8')
+    expect(getByTestId('rule-0').querySelector('.ref')?.textContent).toBe('§7, §8')
+  })
+
+  // Re-grade 3 P1-1: rule 1 said the 4-characters rule "breaks badly on
+  // non-English text and code", which no section measured. It now quotes the
+  // §7 readouts (characters and o200k tokens per passage); recompute them.
+  it('backs the characters-per-token point with the §7 passages', async () => {
+    const perToken = async (code: string) => {
+      const text = UDHR_ARTICLE1.find((l) => l.code === code)!.text
+      return [...text].length / (await countTokens(text, 'o200k'))
+    }
+    const rule = getByTestIdText('rule-0')
+    expect(rule).not.toMatch(/breaks badly|code/)
+    expect(rule).toContain(`about ${Math.round(await perToken('en'))} characters per GPT-4o token`)
+    expect(rule).toContain(`the Hindi passage ${(await perToken('hi')).toFixed(1)}`)
+    expect(await perToken('am')).toBe(0.5)
+    expect(rule).toContain('the Amharic passage half a character')
+  })
+
+  // Re-grade 3 P2-1: rule 6 said "1.2 to 2" where §7 says 1.2 to 1.9.
+  it('quotes the §7 band from the same constant as the §7 lede', () => {
+    expect(getByTestIdText('rule-5')).toContain(
+      `most languages need ${O200K_BAND.low} to ${O200K_BAND.high} times as many o200k tokens as English`,
+    )
   })
 
   it('every rule carries a section cross-reference', () => {

@@ -32,7 +32,7 @@ The multilingual tax (§7) draws on:
 
 The merge animation in §3:
 
-- [minbpe issue #11](https://github.com/karpathy/minbpe/issues/11), "Steal token visualisation code" (open since February 2024), suggests showing BPE's intermediate steps visually; the animation is one answer to that suggestion.
+- [minbpe issue #11](https://github.com/karpathy/minbpe/issues/11), "Steal token visualisation code" (open since February 2024), suggests that minbpe reuse the token-visualisation code in tiktoken's `_educational.py`, because showing people the intermediate steps helps them. The §3 animation shows those steps for a toy BPE.
 
 Further reading (not cited in the essay):
 

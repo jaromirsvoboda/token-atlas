@@ -49,7 +49,7 @@
       </thead>
       <tbody>
         <tr>
-          <th scope="row">OpenAI GPT-5.6 and later (the GPT-6 rows)</th>
+          <th scope="row">OpenAI GPT-6 models (rules from GPT-5.6 on)</th>
           <td>1,024 tokens</td>
           <td>1.25× input; 2.5× for the 12-hour lifetime</td>
           <td>5% of input on GPT-6.2 Astra and Sol, 10% on GPT-6 Luna</td>

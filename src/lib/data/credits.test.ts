@@ -2,6 +2,14 @@ import { describe, it, expect } from 'vitest'
 import { IMAGE_CREDITS } from './credits'
 
 describe('IMAGE_CREDITS', () => {
+  // Re-grade 3 P3-23/24: the meta line joins source and license with " · ",
+  // so a closing period printed ". ·"; two titles ended in a period, three not.
+  it('ends no title, source or license with a period', () => {
+    for (const c of IMAGE_CREDITS) {
+      for (const field of [c.work, c.source, c.license]) expect(field, c.work).not.toMatch(/\.$/)
+    }
+  })
+
   it('links each entry to the Commons file page that carries its license text', () => {
     // A category page has no license statement (ledger C-077), so a reader
     // following the link could not check the quote.

@@ -2,8 +2,6 @@
   import TokenizedText from './TokenizedText.svelte'
   import {
     GLITCH_TOKENS,
-    GLITCH_SOURCE,
-    GLITCH_SOURCE_URL,
     type GlitchToken,
   } from './data/glitchTokens'
   import { glitchSelection } from './glitchSelection.svelte'
@@ -80,15 +78,13 @@
     cl100k splits all of them except <code>␣davidjl</code> (still one cl100k
     token, ID 99944), and o200k splits all seven. The problem outlived these
     seven: Land &amp; Bartolo find undertrained tokens in newer models too,
-    among them Llama 3, Mixtral and Command R. o200k has an oddity of a
-    different kind: some of its tokens fail a decode-then-encode round trip
-    yet can still be produced in context. <code>\n//</code> encodes as
-    [198, 393] on its own, but as the single token ID 3914 after
-    <code>~</code>.
+    among them Llama 3, Mixtral and Command R.
   </p>
-  <p class="footnote muted">
-    Specimen catalog after
-    <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}<span class="sr-only"> (opens in a new tab)</span></a>.
+  <p class="footnote">
+    o200k has an oddity of a different kind. Some of its tokens cannot be
+    reached by encoding their own text, yet the tokenizer still produces them
+    in context. <code>\n//</code> encodes as [198, 393] on its own, but as
+    the single token ID 3914 after <code>~</code>.
   </p>
 </div>
 

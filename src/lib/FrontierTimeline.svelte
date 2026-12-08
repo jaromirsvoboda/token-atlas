@@ -27,7 +27,7 @@
     {
       year: '2018',
       title: 'Unigram LM + SentencePiece',
-      what: 'Kudo’s Unigram model scores whole segmentations by probability, which also makes subword regularization possible. SentencePiece trains directly on raw text with no pre-tokenization, in Unigram or BPE mode. T5 uses it in Unigram mode, Llama 1 and 2 in BPE mode.',
+      what: 'Kudo’s Unigram model scores whole segmentations by probability, so training can sample a different split of the same word on each pass (subword regularization). SentencePiece trains directly on raw text with no pre-tokenization, in Unigram or BPE mode. T5 uses it in Unigram mode, Llama 1 and 2 in BPE mode.',
       // T5's Unigram mode: google-t5/t5-small spiece.model (model_type UNIGRAM); kept in the claims ledger.
       cite: 'Kudo 2018 (arXiv:1804.10959); Kudo & Richardson 2018 (arXiv:1808.06226)',
       url: 'https://arxiv.org/abs/1804.10959',
