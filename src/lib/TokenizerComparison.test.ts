@@ -3,7 +3,7 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import TokenizerComparison from './TokenizerComparison.svelte'
 
 const IDS = ['gpt2', 'cl100k', 'o200k', 'llama3'] as const
-const PRESETS = ['Mixed default', 'Python code', 'UUID and Base64', 'Emoji with ZWJ', 'Strawberry', 'JSON']
+const PRESETS = ['Three languages', 'Python code', 'IDs and Base64', 'Emoji sequences', 'Strawberry', 'JSON']
 
 afterEach(() => window.history.replaceState({}, '', '/'))
 
@@ -30,7 +30,7 @@ describe('TokenizerComparison (§4)', () => {
       expect(getByTestId('count-o200k')).toHaveTextContent('23')
       expect(getByTestId('count-llama3')).toHaveTextContent('27')
     })
-    expect(getByTestId('preset-Mixed default')).toHaveAttribute('aria-pressed', 'true')
+    expect(getByTestId('preset-Three languages')).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('offers six presets and updates the input and pressed state', async () => {
@@ -42,11 +42,30 @@ describe('TokenizerComparison (§4)', () => {
     await waitFor(() => expect(getByTestId('count-gpt2')).toHaveTextContent('36'))
   })
 
+  it('states the spread in one computed sentence under the columns', async () => {
+    const { getByTestId } = render(TokenizerComparison)
+    await waitFor(() =>
+      expect(getByTestId('compare-summary')).toHaveTextContent(
+        'GPT-2 needs 52 tokens for this text, 2.3 times as many as GPT-4o (23).',
+      ),
+    )
+    await fireEvent.click(getByTestId('preset-Python code'))
+    await waitFor(() =>
+      expect(getByTestId('compare-summary')).toHaveTextContent(
+        'GPT-2 needs 36 tokens for this text, 1.8 times as many as GPT-4, GPT-4o and Llama 3 (20).',
+      ),
+    )
+    await fireEvent.click(getByTestId('preset-Strawberry'))
+    await waitFor(() =>
+      expect(getByTestId('compare-summary')).toHaveTextContent('All four tokenizers need 10 tokens for this text.'),
+    )
+  })
+
   it('lets a text query parameter override the default preset', () => {
     window.history.replaceState({}, '', '/?text=custom%20sample')
     const { getByTestId } = render(TokenizerComparison)
     expect(getByTestId('compare-input')).toHaveValue('custom sample')
-    expect(getByTestId('preset-Mixed default')).toHaveAttribute('aria-pressed', 'false')
+    expect(getByTestId('preset-Three languages')).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('re-tokenizes every column when the input changes', async () => {

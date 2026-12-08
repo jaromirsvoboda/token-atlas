@@ -7,7 +7,7 @@
   let visible = $state(false)
   $effect(() => whenSectionNear('comparison', () => (visible = true)))
 
-  // §: how tokenizers chop numbers — and why it hurts arithmetic.
+  // §4: how tokenizers chop numbers, and why it hurts arithmetic.
   let raw = $state('1234567')
   let commas = $state(false)
 
@@ -53,10 +53,12 @@
 <div class="numbers">
   <h3>How numbers are cut</h3>
   <p>
-    GPT-4, GPT-4o and Llama 3 don’t tokenize numbers digit by digit. They chop
-    digit runs into groups of <strong>up to three</strong> digits, left to right, so
-    the token <code>123</code> can stand for 123, 123 thousand or 123 million,
-    depending on how many digits follow. Type a sequence of digits:
+    GPT-4, GPT-4o and Llama 3 do not read a number digit by digit. They cut a
+    run of digits into groups of <strong>up to three</strong>, counting from the
+    left, so the token <code>123</code> can stand for 123, 123 thousand or 123
+    million, depending on how many digits follow. The default 1234567 comes out
+    as <code>123|456|7</code>, while place value groups it as
+    <code>1|234|567</code>.
   </p>
 
   <div class="controls">
@@ -84,14 +86,16 @@
   <TokenInspector token={active} />
 
   <p data-testid="number-note">
-    GPT-2 has no cap and splits a digit run wherever its merges happen to
-    fall (<code>123|45|67</code> for the default input). <strong>Llama 1 and 2</strong> and
-    <strong>Gemma</strong> take the other route and give every digit its own
-    token. Left-to-right grouping misaligns place value between the numbers in
-    a sum. Forcing right-to-left grouping, for example with thousands
-    separators, measurably improves arithmetic accuracy (arXiv:2402.14903).
-    Encoding each number as a single value-scaled token is another fix (xVal,
-    arXiv:2310.02989).
+    With thousands separators, those three tokenizers cut
+    <code>1|,|234|,|567</code>, in step with place value, at the price of two
+    extra tokens for the commas. GPT-2 has no three-digit cap and splits a digit
+    run wherever its merges happen to fall (<code>123|45|67</code> without
+    separators). Llama 1 and 2 and Gemma take the other route and give every
+    digit its own token. Grouping from the left misaligns place value between
+    the numbers in a sum, and forcing right-to-left grouping, for example with
+    thousands separators, measurably improves arithmetic accuracy
+    (arXiv:2402.14903). Encoding each number as a single value-scaled token is
+    another fix (xVal, arXiv:2310.02989).
   </p>
 </div>
 

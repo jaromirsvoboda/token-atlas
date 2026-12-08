@@ -16,16 +16,13 @@
 <div class="museum">
   <p class="plate-head" aria-hidden="true">Plate VI · Specimen catalog</p>
   <p data-testid="glitch-mechanism" class="mechanism">
-    A string can appear often enough in the <em>tokenizer’s</em> training text
-    to earn its own token, yet be rare or absent in the <em>model’s</em>
-    training data, leaving its embedding poorly trained. That is the
+    Each specimen below is a single token in GPT-2’s vocabulary. A string can
+    turn up often enough in the <em>tokenizer’s</em> training text to earn a
+    token, yet be rare or absent in the <em>model’s</em> training data, so its
+    embedding stays poorly trained. That mismatch between two training sets is the
     best-supported explanation for the refusals, substitutions and
     hallucinations these tokens are known for
-    (<a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo, EMNLP 2024</a>),
-    though this page cannot measure undertraining for each specimen. GPT-2 also ties its
-    input and output embeddings, so even a token that never appears as input
-    still gets a training signal from the output layer, though it is the same
-    generic push every unseen token receives.
+    (<a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo, EMNLP 2024</a>).
   </p>
 
   <div class="grid" aria-label="Specimens">
@@ -61,31 +58,32 @@
 
     <div class="modern">
       <p class="modern-head">
-        How a modern tokenizer (cl100k) reads the same string:
+        How GPT-4’s tokenizer (cl100k) reads the same string:
         {#if selected.survivesCl100k}
           <span class="survivor"
             >Still one token (ID {selected.survivesCl100k}), the lone survivor.</span
           >
         {:else}
-          <span class="shattered">In cl100k this splits into ordinary subwords; model behavior is not tested here.</span>
+          <span class="shattered">No longer one token: it splits into ordinary subwords.</span>
         {/if}
       </p>
       <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" /></div>
     </div>
 
     <p class="src muted">
-      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : 'Rumbelow & Watkins, LessWrong 2023'}</a>.
+      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : selected.gpt2Id === 30212 ? 'Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023' : 'Rumbelow & Watkins, LessWrong 2023'}</a>.
     </p>
   </div>
 
   <p class="footnote muted">
-    These IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. GPT-4’s cl100k splits
-    all of them except <code>␣davidjl</code>, which is still a single cl100k token
-    (ID 99944), and GPT-4o’s o200k splits all seven. These particular strings
-    belong to GPT-2; Land &amp; Bartolo find other undertrained tokens in a
-    diverse set of newer models. Newer vocabularies have other oddities too. Some o200k tokens fail a
-    decode-then-encode round trip yet can still be produced in context. <code>\n//</code> encodes as
-    [198, 393] on its own, but as token 3914 after <code>~</code>. Gallery after
+    These IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. GPT-4’s
+    cl100k splits all of them except <code>␣davidjl</code> (still one cl100k
+    token, ID 99944), and o200k, the tokenizer of GPT-4o and the GPT-5 family,
+    splits all seven. Newer models have undertrained tokens of their own: Land
+    &amp; Bartolo find them in a diverse set of models. Newer vocabularies have
+    other oddities too. Some o200k tokens fail a decode-then-encode round trip
+    yet can still be produced in context: <code>\n//</code> encodes as [198,
+    393] on its own, but as token 3914 after <code>~</code>. Gallery after
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}</a>.
   </p>
 </div>

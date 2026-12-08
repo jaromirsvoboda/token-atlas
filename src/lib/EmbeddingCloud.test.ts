@@ -77,6 +77,14 @@ describe('EmbeddingCloud (§6)', () => {
     expect(reading.textContent).toContain('0.4%') // 0.0042 → "0.4"
   })
 
+  it('gives the percentile a scale: a plain-words band and a rank out of the vocabulary', async () => {
+    const { findByTestId } = render(EmbeddingCloud)
+    const reading = await findByTestId('cloud-reading')
+    expect(reading).toHaveTextContent('sits almost at the centroid')
+    // 0.0042 × 50,257 = 211.08 → 211 tokens closer → rank 212.
+    expect(reading).toHaveTextContent('rank 212 of 50,257, where 1 is closest')
+  })
+
   it('syncs card selection into the cloud and canvas selection back to the cards', async () => {
     const gallery = render(GlitchTokens)
     const cloud = render(EmbeddingCloud)
@@ -86,6 +94,7 @@ describe('EmbeddingCloud (§6)', () => {
       const reading = cloud.getByTestId('cloud-reading')
       expect(reading.textContent).toContain('petertodd')
       expect(reading.textContent).toContain('1.1%')
+      expect(reading).toHaveTextContent('is closer to the centroid than most tokens')
     })
     const canvas = cloud.getByTestId('cloud-canvas')
     vi.spyOn(canvas, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 680, height: 520, right: 680, bottom: 520, x: 0, y: 0, toJSON: () => ({}) })
@@ -115,8 +124,11 @@ describe('EmbeddingCloud (§6)', () => {
       'fetch',
       vi.fn(async () => new Response('nope', { status: 404 })),
     )
-    const { findByTestId } = render(EmbeddingCloud)
+    const { findByTestId, getByTestId } = render(EmbeddingCloud)
     expect(await findByTestId('cloud-missing')).toBeInTheDocument()
+    // The measured result and the bridge to §7 do not depend on the plate.
+    expect(getByTestId('cloud-result')).toHaveTextContent('closest of all 50,257 tokens to the centroid')
+    expect(getByTestId('glitch-bridge')).toHaveTextContent('§7')
   })
 
   it('scales the backing canvas and exposes an image description', () => {
