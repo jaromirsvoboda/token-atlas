@@ -8,7 +8,7 @@
 
   // The on-thesis trade-off: a bigger vocabulary compresses text into fewer
   // tokens (fertility down) but inflates the token-embedding + softmax matrices
-  // (each vocab × d_model). Measured live on the four real tokenizers we ship.
+  // (each vocab × model width). Measured live on the four real tokenizers we ship.
   const MODELS: { id: EncodingName; label: string; vocab: number }[] = [
     { id: 'gpt2', label: 'GPT-2 (r50k)', vocab: 50_257 },
     { id: 'cl100k', label: 'GPT-4 (cl100k)', vocab: 100_277 },
@@ -24,7 +24,28 @@
   const sample = $derived(SAMPLES[sampleKey])
   const words = $derived(sample.trim().split(/\s+/).filter(Boolean).length)
 
-  let dModel = $state(4096)
+  // Real models to put the vocabularies in (ledger C-156). Widths and totals
+  // from each model's config and its Hugging Face parameter count; Llama 3's
+  // totals also follow exactly from the paper's Table 3 hyperparameters.
+  // GPT-2 ties the input and output matrices (one V × d matrix); Llama 3
+  // keeps two. `rest` is everything that is not vocabulary.
+  type Arch = { id: string; label: string; width: number; total: number; ties: boolean; own: EncodingName }
+  const ARCHS: Arch[] = [
+    { id: 'gpt2-small', label: 'GPT-2 small', width: 768, total: 124_439_808, ties: true, own: 'gpt2' },
+    { id: 'llama3-8b', label: 'Llama 3 8B', width: 4_096, total: 8_030_261_248, ties: false, own: 'llama3' },
+    { id: 'llama3-70b', label: 'Llama 3 70B', width: 8_192, total: 70_553_706_496, ties: false, own: 'llama3' },
+    { id: 'llama31-405b', label: 'Llama 3.1 405B', width: 16_384, total: 405_853_388_800, ties: false, own: 'llama3' },
+  ]
+  const vocabOf = (e: EncodingName) => MODELS.find((m) => m.id === e)!.vocab
+  // Vocabulary parameters of vocabulary `vocab` in model `a`, and the share
+  // of the model they would be with the rest of the model unchanged.
+  const vocabParams = (a: Arch, vocab: number) => (a.ties ? 1 : 2) * vocab * a.width
+  const rest = (a: Arch) => a.total - vocabParams(a, vocabOf(a.own))
+  const share = (a: Arch, vocab: number) => vocabParams(a, vocab) / (rest(a) + vocabParams(a, vocab))
+  const pct = (x: number) => (x >= 0.1 ? `${Math.round(x * 100)}%` : `${(x * 100).toFixed(1)}%`)
+
+  let archId = $state('llama3-8b')
+  const arch = $derived(ARCHS.find((a) => a.id === archId)!)
 
   // Empty while counting ("…" in the table, not a made-up 0.00), and "?"
   // if a tokenizer never arrives.
@@ -53,8 +74,7 @@
     }
   })
 
-  // Embedding + unembedding matrices ≈ 2 × vocab × d_model parameters.
-  const params = (vocab: number) => 2 * vocab * dModel
+  const fmtTotal = (p: number) => (p >= 1e9 ? `${(p / 1e9).toPrecision(3)} B` : `${(p / 1e6).toFixed(0)} M`)
   const fmtParams = (p: number) =>
     p >= 1e9 ? `${(p / 1e9).toFixed(2)} B` : `${(p / 1e6).toFixed(0)} M`
 
@@ -67,7 +87,9 @@
     const fl = fertility[large.id]
     if (!fs || !fl) return null
     const ratio = Math.round(large.vocab / small.vocab)
-    return `On the ${sampleKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. The bigger vocabulary costs about ${ratio} times as many vocabulary parameters.`
+    const tiny = ARCHS[0]
+    const huge = ARCHS[ARCHS.length - 1]
+    return `On the ${sampleKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. The bigger vocabulary costs about ${ratio} times as many vocabulary parameters. In ${tiny.label}, o200k’s vocabulary would be ${pct(share(tiny, large.vocab))} of the model; in ${huge.label}, ${pct(share(huge, large.vocab))}.`
   })
 </script>
 
@@ -76,12 +98,12 @@
   <p>
     A bigger vocabulary compresses text into fewer tokens, which cost less to
     send and take less of the context window. But the model stores every token as an
-    <em>embedding</em>, a row of numbers as long as the model is wide
-    (<code>d_model</code>), and its output layer must compute a score for
+    <em>embedding</em>, a row of numbers as long as the model is wide, and its output layer must compute a score for
     every token, so a bigger vocabulary also <strong>makes the model bigger</strong>.
     The table measures compression as <em>fertility</em>, or tokens per word;
     lower is cheaper. By default the sample is the first sentence of Article 1
     of the Universal Declaration of Human Rights in Russian, 11 words long.
+    Pick a real model to see how large a share of it each vocabulary would be.
   </p>
 
   <div class="controls">
@@ -91,43 +113,41 @@
         <button type="button" class:active={sampleKey === k} aria-pressed={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
       {/each}
     </div>
-    <label class="dm">
-      Model width (d_model): <strong>{dModel.toLocaleString()}</strong>
-      <input
-        data-testid="dmodel-slider"
-        type="range"
-        min="768"
-        max="8192"
-        step="256"
-        aria-label="Model width (d_model)"
-        aria-valuetext={dModel.toLocaleString('en-US')}
-        bind:value={dModel}
-      />
-    </label>
+    <div class="samples" role="group" aria-label="Model">
+      <span aria-hidden="true">Model:</span>
+      {#each ARCHS as a (a.id)}
+        <button type="button" data-testid={`arch-${a.id}`} class:active={archId === a.id} aria-pressed={archId === a.id} onclick={() => (archId = a.id)}>{a.label}</button>
+      {/each}
+    </div>
   </div>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
   <div class="table-scroll" tabindex="0" role="region" aria-label="Vocabulary size trade-off"><table class="grid">
-    <caption class="sr-only">Vocabulary size, fertility and vocabulary parameters of four tokenizers</caption>
+    <caption class="sr-only">Vocabulary size, fertility, and vocabulary parameters and their share of {arch.label}, for four tokenizers</caption>
     <thead>
-      <tr><th scope="col">Tokenizer</th><th scope="col">Vocabulary</th><th scope="col">Fertility</th><th scope="col">Vocabulary parameters</th></tr>
+      <tr><th scope="col">Tokenizer</th><th scope="col" class="vcol">Vocabulary</th><th scope="col">Fertility <span class="unit">(tokens/word)</span></th><th scope="col">Vocabulary parameters</th><th scope="col">Share of the model</th></tr>
     </thead>
     <tbody>
       {#each MODELS as m (m.id)}
         <tr data-testid={`vrow-${m.id}`} data-fertility={fertility[m.id] ?? 0}>
-          <th scope="row">{m.label}</th>
-          <td>{m.vocab.toLocaleString()}</td>
-          <td data-testid={`fertility-${m.id}`}>{fertility[m.id]?.toFixed(2) ?? (failed[m.id] ? '?' : '…')} <span class="muted">tokens/word</span></td>
-          <td data-testid={`params-${m.id}`}>{fmtParams(params(m.vocab))}</td>
+          <th scope="row">{m.label}{#if m.id === arch.own}<span class="own" title="the vocabulary this model shipped with">&nbsp;●</span><span class="sr-only"> (the vocabulary {arch.label} shipped with)</span>{/if}<span class="vsize" aria-hidden="true">{m.vocab.toLocaleString('en-US')} tokens</span></th>
+          <td class="vcol">{m.vocab.toLocaleString()}</td>
+          <td data-testid={`fertility-${m.id}`}>{fertility[m.id]?.toFixed(2) ?? (failed[m.id] ? '?' : '…')}</td>
+          <td data-testid={`params-${m.id}`}>{fmtParams(vocabParams(arch, m.vocab))}</td>
+          <td data-testid={`share-${m.id}`}>{pct(share(arch, m.vocab))}</td>
         </tr>
       {/each}
     </tbody>
   </table></div>
 
   <p class="note muted">
-    The last column counts the input and output matrices separately
-    (2 × vocab × d_model) at the d_model you choose. Models that tie the two,
-    such as GPT-2, store one matrix with half as many parameters.
+    {arch.label} represents each token as a row of
+    {arch.width.toLocaleString('en-US')} numbers and has {fmtTotal(arch.total)}
+    parameters. Each row shows what share of the model a tokenizer’s
+    vocabulary would be if it replaced the shipped one, with everything else
+    unchanged. ● marks the vocabulary the model shipped with. {arch.ties
+      ? 'GPT-2 uses one matrix for both the input and the output layer (vocab × width).'
+      : 'Llama 3 keeps separate input and output matrices (2 × vocab × width).'}
   </p>
   {#if tradeoff}
     <p class="payoff" data-testid="vocab-payoff">{tradeoff}</p>
@@ -158,11 +178,13 @@
   }
   .samples {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.3rem;
     align-items: center;
   }
   .samples button {
     font: inherit;
+    white-space: nowrap;
     padding: 0.15rem 0.6rem;
     border: 1px solid var(--line);
     border-radius: 4px;
@@ -175,10 +197,8 @@
     color: var(--parchment-light);
     border-color: var(--ink);
   }
-  .dm {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+  .own {
+    color: var(--ink-soft);
   }
   /* On narrow phones the table scrolls in its own box, never the page. */
   .table-scroll {
@@ -210,6 +230,22 @@
   }
   .muted {
     color: var(--ink-soft);
+  }
+  /* On phones the vocabulary size moves under the tokenizer's name, so the
+     share column fits without scrolling. */
+  .vsize {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .grid .vcol {
+      display: none;
+    }
+    .vsize {
+      display: block;
+      font-weight: normal;
+      font-size: 0.85em;
+      color: var(--ink-soft);
+    }
   }
   @media (max-width: 640px) {
     .grid {

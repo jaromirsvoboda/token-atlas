@@ -2297,6 +2297,22 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 post-launch · TRUE · owner: the byte-floor sentence was unclear and 𠜎 needed a meaning; §2 bridge also gained links for §2 and §7
 
+## C-156 · §5 vocabulary trade-off: real models instead of a d_model slider
+- claim: (a) GPT-2 small is 768 wide with 124,439,808 parameters and ties its input and output matrices (r50k vocabulary 50,257 × 768 ≈ 39 M, about 31% of the model). (b) Llama 3 8B / 70B and Llama 3.1 405B are 4,096 / 8,192 / 16,384 wide with 8,030,261,248 / 70,553,706,496 / 405,853,388,800 parameters and keep separate input and output matrices (2 × 128,256 × width: 1.05 B ≈ 13%, 2.10 B ≈ 3%, 4.20 B ≈ 1.0%). (c) Computed: with the rest of each model unchanged, o200k's vocabulary would be 64% of GPT-2 small and 1.6% of Llama 3.1 405B.
+- locations:
+  - src/lib/VocabTradeoff.svelte (ARCHS, table, note, payoff line)
+- type: factual + computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: GPT-2: huggingface.co/openai-community/gpt2 config.json (n_embd 768, n_layer 12, vocab 50257); 124,439,808 computed from it (wte 38,597,376 + wpe 786,432 + 12 × 7,087,872 + ln_f 1,536); HF safetensors total 137,022,720 = that + 12 × 1024² causal-mask buffers. Llama 3: arXiv:2407.21783 Table 3 ; ungated config mirrors NousResearch/Meta-Llama-3-8B and -70B (hidden_size, vocab_size 128256, tie_word_embeddings false) ; HF API safetensors totals for meta-llama/Meta-Llama-3-8B, Meta-Llama-3-70B, Llama-3.1-405B, each reproduced exactly from Table 3 (layers, width, FFN, 8 KV heads, untied 2 × 128,256 × width). Fetched 2026-12-08.
+- quote: |
+    Llama 3 paper Table 3: "Layers 32 80 126 Model Dimension 4,096 8192 16,384 FFN Dimension 14,336 28,672 53,248 Attention Heads 32 64 128 Key/Value Heads 8 8 8"
+    HF API safetensors.total: Meta-Llama-3-8B 8030261248 ; Meta-Llama-3-70B 70553706496 ; Llama-3.1-405B 405853388800 ; openai-community/gpt2 137022720
+    NousResearch/Meta-Llama-3-8B config: hidden_size 4096, vocab_size 128256, tie_word_embeddings False
+- history:
+  - 2026-12-08 post-launch · TRUE · owner asked what the d_model slider was for (width is fixed per model); replaced by four real models and a share-of-the-model column
+
 ## Archived
 
 <!-- Archived claims move here with full history preserved. Empty for now. -->

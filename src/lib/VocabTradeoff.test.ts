@@ -21,19 +21,27 @@ describe('VocabTradeoff', () => {
     )
   })
 
-  it('changing d_model rescales the embedding-matrix cost', async () => {
+  it('puts each vocabulary into a real model: parameters and share of the model', async () => {
     const { getByTestId, findByTestId } = render(VocabTradeoff)
-    const cell = await findByTestId('params-o200k')
-    const before = cell.textContent
-    await fireEvent.input(getByTestId('dmodel-slider'), { target: { value: '8192' } })
-    await waitFor(() => expect(getByTestId('params-o200k').textContent).not.toBe(before))
+    // Default Llama 3 8B: its own vocabulary as shipped, 2 × 128,256 × 4,096.
+    expect((await findByTestId('params-llama3')).textContent).toBe('1.05 B')
+    expect(getByTestId('share-llama3').textContent).toBe('13%')
+    expect(getByTestId('vrow-llama3').textContent).toMatch(/shipped with/)
+    // GPT-2 small ties its matrices: r50k is 50,257 × 768 of 124,439,808.
+    await fireEvent.click(getByTestId('arch-gpt2-small'))
+    await waitFor(() => expect(getByTestId('share-gpt2').textContent).toBe('31%'))
+    expect(getByTestId('params-gpt2').textContent).toBe('39 M')
+    expect(getByTestId('vrow-gpt2').textContent).toMatch(/shipped with/)
+    // The same vocabulary is a small share of a very large model.
+    await fireEvent.click(getByTestId('arch-llama31-405b'))
+    await waitFor(() => expect(getByTestId('share-llama3').textContent).toBe('1.0%'))
   })
 
   it('states the trade-off for the current sample in one computed line', async () => {
     const { findByTestId } = render(VocabTradeoff)
     const line = await findByTestId('vocab-payoff')
     expect(line).toHaveTextContent(
-      'On the Russian sample, GPT-4o (o200k) needs 1.64 tokens per word and GPT-2 (r50k) needs 6.73. The bigger vocabulary costs about 4 times as many vocabulary parameters.',
+      'On the Russian sample, GPT-4o (o200k) needs 1.64 tokens per word and GPT-2 (r50k) needs 6.73. The bigger vocabulary costs about 4 times as many vocabulary parameters. In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, 1.6%.',
     )
   })
 
@@ -44,14 +52,15 @@ describe('VocabTradeoff', () => {
     expect(note).toMatch(/glitch|undertrained|rare/i)
   })
 
-  // a11y P3-12: a stable slider name; the value is spoken once, as its value.
-  it('names the d_model slider without its value and speaks the value', async () => {
+  it('offers the four models as a named group of pressed-state buttons', async () => {
     const { getByRole } = render(VocabTradeoff)
-    const slider = getByRole('slider', { name: 'Model width (d_model)' })
-    expect(slider).toHaveAttribute('aria-valuetext', '4,096')
-    await fireEvent.input(slider, { target: { value: '8192' } })
-    await waitFor(() => expect(slider).toHaveAttribute('aria-valuetext', '8,192'))
-    expect(getByRole('slider', { name: 'Model width (d_model)' })).toBe(slider)
+    const group = getByRole('group', { name: 'Model' })
+    const buttons = [...group.querySelectorAll('button')]
+    expect(buttons.map((b) => b.textContent)).toEqual(['GPT-2 small', 'Llama 3 8B', 'Llama 3 70B', 'Llama 3.1 405B'])
+    expect(buttons[1]).toHaveAttribute('aria-pressed', 'true')
+    await fireEvent.click(buttons[3])
+    await waitFor(() => expect(buttons[3]).toHaveAttribute('aria-pressed', 'true'))
+    expect(buttons[1]).toHaveAttribute('aria-pressed', 'false')
   })
 
   // a11y P2-7 / P3-2 / P3-10: the table scrolls in its own focusable region
