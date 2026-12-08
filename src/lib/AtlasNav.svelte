@@ -3,19 +3,19 @@
   // you are. Rendered only on wide viewports (the 720px column's left
   // margin); on narrow screens the §-anchors in the URL still work.
   //
-  // The list must mirror App.svelte's <section id>/<h2> pairs — guarded by
+  // The list must mirror App.svelte's <section id>/<h2> pairs, as guarded by
   // AtlasNav.test.ts, which parses App.svelte and cross-checks every entry.
   const SECTIONS: { id: string; title: string }[] = [
-    { id: 'strawberry', title: 'The Strawberry' },
-    { id: 'what-is-a-token', title: 'What Is a Token?' },
-    { id: 'bpe', title: 'Where Tokens Come From' },
-    { id: 'comparison', title: 'The Same Text, Four Mapmakers' },
-    { id: 'internals', title: 'Under the Hood: Why the Counts Differ' },
-    { id: 'anomalous', title: 'Terra Incognita: Glitch Tokens' },
-    { id: 'multilingual', title: 'The Multilingual Tax' },
-    { id: 'cost', title: 'What It Costs You' },
-    { id: 'frontier', title: 'Is Tokenization on Its Way Out?' },
-    { id: 'field-guide', title: 'The Field Guide' },
+    { id: 'strawberry', title: 'The strawberry' },
+    { id: 'what-is-a-token', title: 'What is a token?' },
+    { id: 'bpe', title: 'Where tokens come from' },
+    { id: 'comparison', title: 'The same text, four mapmakers' },
+    { id: 'internals', title: 'Why the counts differ' },
+    { id: 'anomalous', title: 'Terra incognita: glitch tokens' },
+    { id: 'multilingual', title: 'The multilingual tax' },
+    { id: 'cost', title: 'What it costs you' },
+    { id: 'frontier', title: 'Is tokenization on its way out?' },
+    { id: 'field-guide', title: 'The field guide' },
   ]
 
   let active = $state<string>(SECTIONS[0].id)

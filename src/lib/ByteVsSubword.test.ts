@@ -29,6 +29,16 @@ describe('ByteVsSubword', () => {
     expect(getByTestId('bvs-note').textContent ?? '').toMatch(/BLT|ByT5|byte/i)
   })
 
+  it('gives the reasons once, without the "narrows the gap, but" ending', () => {
+    // Pass-11 decision 2: "narrows the gap, but …" is §7's ending only, and
+    // "every model priced in §8 bills by the token" is stated once, in the §9 lede.
+    const { getByTestId } = render(ByteVsSubword)
+    const note = (getByTestId('bvs-note').textContent ?? '').replace(/\s+/g, ' ').trim()
+    expect(note).not.toMatch(/narrows the gap/)
+    expect(note).not.toMatch(/bills? by the token/)
+    expect(note).toMatch(/counted in tokens\.$/)
+  })
+
   it('recomputes when the text changes', async () => {
     const { getByTestId, findByTestId } = render(ByteVsSubword)
     await findByTestId('bvs-tokens')

@@ -6,7 +6,7 @@
   $effect(() => whenSectionNear('frontier', () => (visible = true)))
 
   // Frontier framing: what tokenization buys you. A subword model processes the
-  // text as tokens; a byte- or char-level model processes it as raw bytes —
+  // text as tokens; a byte- or char-level model processes it as raw bytes,
   // many more steps through a quadratic-cost transformer.
   let text = $state('नमस्ते दुनिया, tokenization tax 🌍')
 
@@ -31,9 +31,8 @@
 
 <div class="bvs">
   <p>
-    A subword model reads this text as <strong>tokens</strong>. A
-    tokenizer-free model reads raw <strong>bytes</strong>, many more units for
-    the same text:
+    Type any text to compare what each kind of model has to read: o200k tokens
+    for a subword model, UTF-8 bytes for a byte-level one.
   </p>
 
   <label class="field">
@@ -59,19 +58,17 @@
   <p class="mult">
     This text has
     <strong data-testid="bvs-multiplier">{multiplier.toFixed(1)}×</strong>
-    as many UTF-8 bytes as o200k tokens. The compute cost depends on the
-    architecture. A plain byte-level transformer would pay for every extra
-    position, while BLT and H-Net group bytes into patches before their
-    expensive layers.
+    as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
+    pay for every one of those extra positions. BLT and H-Net (2024 and 2025
+    in the timeline) group bytes into patches before their expensive layers
+    run.
   </p>
 
   <p data-testid="bvs-note">
-    So why does every frontier model still tokenize? Byte-level models
-    handle several times more positions for the same text, and the
-    architectures that close the gap are recent. Pricing, context limits and
-    prompt caches are all built around tokens too. Each milestone above
-    narrows the gap, but so far every model priced in §8 still bills by the
-    token.
+    That multiplier is one reason frontier models still tokenize, since the
+    architectures that avoid paying for every byte date only from 2024 and
+    2025. The other reason is everything built around the models: prices,
+    context limits and prompt caches are all counted in tokens.
   </p>
 </div>
 

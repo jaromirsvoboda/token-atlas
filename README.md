@@ -1,28 +1,32 @@
-# token-atlas
+# Token Atlas
 
-An interactive, Distill-style web explainer about how large language models tokenize text.
+**Read it: https://jaromirsvoboda.github.io/token-atlas/**
 
-## Overview
+An interactive essay on how language models cut text into tokens, and what that costs. Type any text and see how GPT-2, GPT-4, GPT-4o and Llama 3 split it. Compare the same passage in English and 39 other languages. Meet the glitch tokens, such as ` SolidGoldMagikarp`, that made earlier GPT models misbehave. Then use the cost calculator to price a request across current OpenAI, Anthropic and Google models, with output, tool definitions and caching included.
 
-`token-atlas` explains what tokens are, where they come from (BPE training), how different models see the same text, why non-English languages cost more, and what causes famous "anomalous tokens" (such as ` SolidGoldMagikarp`). The goal is to help developers understand API costs and context-window consumption through an interactive essay.
+![Token Atlas title card: "How many R's are in the word strawberry?" cut into tokens](public/og-card.png)
 
-*Related: [minbpe issue #11](https://github.com/karpathy/minbpe/issues/11), “Steal token visualisation code” (open since February 2024), suggests showing BPE’s intermediate steps visually; the merge animation in §3 is one answer to that suggestion.*
+Everything runs in your browser. The tokenizers are open lookup tables shipped as JavaScript (`gpt-tokenizer`, `llama3-tokenizer-js`), so there is no backend, no API key and no signup. The one request to another site fetches public price data (the LiteLLM cost map) when you reach §8; if it fails, the page uses the prices built into it.
 
-## Running Locally
+## How the facts are checked
 
-There is no backend. All tokenizers and visualizers run 100% locally in your browser.
+Every factual claim on the page is tracked with its source, a verbatim quote and a verdict in [`research/editorial/claims-ledger.md`](research/editorial/claims-ledger.md). The reviews behind each editing pass are in [`research/editorial/`](research/editorial/). The Claude, Gemini and GPT-6 rows in the cost table are estimates counted with o200k, because no tokenizer for those models can be run locally. Found an error? Open an issue.
+
+*Related: [minbpe issue #11](https://github.com/karpathy/minbpe/issues/11), "Steal token visualisation code" (open since February 2024), suggests showing BPE's intermediate steps visually; the merge animation in §3 is one answer to that suggestion.*
+
+## Running locally
 
 ```bash
 npm install
-npm run dev      # start local dev server
-npm run build    # build for production
+npm run dev      # local dev server
+npm run build    # production build; set VITE_BASE=/token-atlas/ for GitHub Pages
 npm run check    # type checking
-npm run test     # run test suite
+npm run test     # test suite
 ```
 
-## Academic References
+## References
 
-The multilingual tokenization tax section relies on findings from:
+The multilingual tax (§7) draws on:
 
 - "Language Model Tokenizers Introduce Unfairness Between Languages", Petrov et al., arXiv:2305.15425 (2023).
 - "Do All Languages Cost the Same?", Ahia et al., arXiv:2305.13707 (2023).
