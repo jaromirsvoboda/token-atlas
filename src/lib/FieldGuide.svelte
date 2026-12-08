@@ -3,12 +3,11 @@
   // rule restates a result demonstrated in an earlier section (the §-refs
   // are guarded by the editorial-invariants cross-reference test). The last
   // rule is also the last line of the essay.
-  import { MODEL_PRICES } from './data/pricing'
+  import { PRICE_SPREAD } from './data/pricing'
 
-  // Rule 3's spread is read from the §8 table, so a price refresh cannot
-  // leave the rule quoting an old ratio.
-  const inputRates = MODEL_PRICES.map((m) => m.inputPerM)
-  const priceSpread = Math.round(Math.max(...inputRates) / Math.min(...inputRates))
+  // Rule 3's spread is the same figure the §8 lede computes from the price
+  // table, so a price refresh cannot leave the two sections disagreeing.
+  const priceSpread = PRICE_SPREAD
 
   const RULES: { rule: string; why: string; ref: string }[] = [
     {
