@@ -13,7 +13,7 @@ import {
   MAX_PRICE_BYTES,
   refreshedModelIds,
 } from './livePricing'
-import { MODEL_PRICES, PRICE_SNAPSHOT, PRICING_VERIFIED, pricesOn, todayIso } from './pricing'
+import { MODEL_PRICES, PRICE_SNAPSHOT, PRICING_VERIFIED, priceSpread, pricesOn, todayIso } from './pricing'
 import { liveOverlay, priced } from './livePrices.svelte'
 
 // Verbatim entries for every table model, copied from the real LiteLLM map
@@ -109,6 +109,20 @@ describe('the overlay against the real LiteLLM map', () => {
 
 // One freshness line, never two dates that contradict each other (pass 11,
 // editor-in-chief P1-2).
+// Pass 11 Codex review P3-5: a malformed tiny rate rounded to $0 and made
+// the §8 spread "Infinity times".
+describe('implausible live rates', () => {
+  it('rejects a rate that rounds to nothing', () => {
+    const map = { 'gpt-5.5': { input_cost_per_token: 1e-12, output_cost_per_token: 3e-5 } }
+    expect(parseLiteLlm(map, ['gpt-5.5'])).toEqual({})
+  })
+
+  it('keeps the price spread finite when a row has a zero rate', () => {
+    const rows = pricesOn('2026-12-08').map((m, i) => (i === 0 ? { ...m, inputPerM: 0 } : m))
+    expect(Number.isFinite(priceSpread(rows))).toBe(true)
+  })
+})
+
 describe('freshnessNote', () => {
   it('without a live refresh, dates the snapshot', () => {
     const note = freshnessNote(null, 17, '2026-12-08')
@@ -123,6 +137,13 @@ describe('freshnessNote', () => {
     expect(note).toContain('2026-12-08')
     expect(note).toMatch(/ledger and the caching estimate/)
     expect(note).not.toMatch(/as of/i)
+    expect(note).not.toMatch(/set date/)
+  })
+
+  // Pass 11 Codex review P3-4: a row the refresh leaves alone is named.
+  it('names the models kept at their published dated rates', () => {
+    const note = freshnessNote(17, 17, '2026-12-08', ['Gemini 3.8 Flash'])
+    expect(note).toMatch(/Gemini 3\.8 Flash keeps its published rates, which change on a set date\.$/)
   })
 })
 

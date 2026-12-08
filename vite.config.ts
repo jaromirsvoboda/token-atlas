@@ -21,8 +21,8 @@ export default defineConfig({
   build: {
     // The per-tokenizer data tables are intentionally large but lazy-loaded
     // (their own chunks, fetched on first use). The entry bundle is about
-    // 206 kB (75 kB gzipped; measured 2026-12-08); the four-algorithms side
-    // expedition is its own 62 kB chunk, fetched when its disclosure opens.
+    // 208 kB (76 kB gzipped; measured 2026-12-08); the four-algorithms side
+    // expedition is its own 64 kB chunk, fetched when its disclosure opens.
     // The biggest lazy chunk is LLaMA-3's baked vocab (~3.2 MB raw). Raise
     // the warning ceiling so these expected big data chunks don't trip the
     // alarm.

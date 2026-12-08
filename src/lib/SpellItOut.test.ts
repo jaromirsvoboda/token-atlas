@@ -81,4 +81,21 @@ describe('SpellItOut (§1 companion)', () => {
     expect(container.querySelectorAll('.token').length).toBe(MAX_DRAWN)
     expect(getByTestId('spell-lines').classList.contains('lines--capped')).toBe(true)
   })
+
+  // Pass 11 Codex review P2-1: deleting the line that holds the pin must not
+  // leave the inspector describing a token that is no longer on the page.
+  it('drops the pin when its line is deleted', async () => {
+    const { getByTestId, findAllByTestId, queryByTestId, container } = render(SpellItOut)
+    await waitFor(async () => expect(await findAllByTestId('spell-line')).toHaveLength(4))
+    const lines = await findAllByTestId('spell-line')
+    const chip = lines[3].querySelector<HTMLElement>('[role="option"]')!
+    await fireEvent.click(chip)
+    expect(queryByTestId('token-tooltip')).not.toBeNull()
+    await fireEvent.input(getByTestId('spell-word'), {
+      target: { value: ' strawberry\n"strawberry"\n,strawberry' },
+    })
+    await waitFor(async () => expect(await findAllByTestId('spell-line')).toHaveLength(3))
+    expect(queryByTestId('token-tooltip')).toBeNull()
+    expect(container.querySelector('[aria-selected="true"]')).toBeNull()
+  })
 })

@@ -58,4 +58,16 @@ describe('Announce (polite live summary)', () => {
     await vi.advanceTimersByTimeAsync(2000)
     expect(getByRole('status').textContent).toBe('$2.40')
   })
+
+  // Pass 11 Codex review P3-6: a refresh landing while the reader's own
+  // change is still queued must not swallow it; the latest value is spoken.
+  it('still speaks a queued change when the baseline key changes', async () => {
+    vi.useFakeTimers()
+    const { getByRole, rerender } = render(Announce, { text: '$1.00', baseline: null })
+    await rerender({ text: '$2.00', baseline: null })
+    await vi.advanceTimersByTimeAsync(300)
+    await rerender({ text: '$2.40', baseline: 'live' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(getByRole('status').textContent).toBe('$2.40')
+  })
 })

@@ -144,7 +144,8 @@ export const MODEL_PRICES: readonly ModelPrice[] = pricesOn(todayIso())
  *  §8 lede and the Field Guide both state this spread; read it from here so
  *  the two cannot disagree. */
 export function priceSpread(rows: readonly ModelPrice[] = MODEL_PRICES): number {
-  const rates = rows.map((m) => m.inputPerM)
+  // Only positive rates: one bad $0 row must not make the spread Infinity.
+  const rates = rows.map((m) => m.inputPerM).filter((r) => r > 0)
   return Math.round(Math.max(...rates) / Math.min(...rates))
 }
 

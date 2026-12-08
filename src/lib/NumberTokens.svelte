@@ -33,25 +33,24 @@
   // Empty until the four tokenizers answer: the counts say "…" meanwhile,
   // and "?" if a tokenizer never arrives (never a made-up 0).
   let groups = $state<Record<string, Token[]>>({})
-  let failed = $state(false)
+  let failed = $state<Record<string, boolean>>({})
   $effect(() => {
     if (!visible) return
     const t = shown
     let cancelled = false
-    Promise.all(ENCODINGS.map((e) => tokenize(t, e.id))).then(
-      (results) => {
-        if (cancelled) return
-        const next: Record<string, Token[]> = {}
-        ENCODINGS.forEach((e, i) => (next[e.id] = results[i]))
-        groups = next
-        failed = false
-      },
-      () => {
-        if (cancelled) return
-        groups = {}
-        failed = true
-      },
-    )
+    // Settled per tokenizer: one blocked chunk leaves the other rows intact.
+    Promise.allSettled(ENCODINGS.map((e) => tokenize(t, e.id))).then((results) => {
+      if (cancelled) return
+      const next: Record<string, Token[]> = {}
+      const lost: Record<string, boolean> = {}
+      ENCODINGS.forEach((e, i) => {
+        const r = results[i]
+        if (r.status === 'fulfilled') next[e.id] = r.value
+        else lost[e.id] = true
+      })
+      groups = next
+      failed = lost
+    })
     return () => {
       cancelled = true
     }
@@ -92,7 +91,7 @@
           <th scope="row">{e.label}</th>
           <td data-testid={`groups-${e.id}`}>
             <TokenChips tokens={row ?? []} label={e.label} {pin} onhover={(t) => (active = t)} />
-            <span class="cnt muted" data-testid={`groups-count-${e.id}`}>{row ? row.length : failed ? '?' : '…'} token{row?.length === 1 ? '' : 's'}</span>
+            <span class="cnt muted" data-testid={`groups-count-${e.id}`}>{row ? row.length : failed[e.id] ? '?' : '…'} token{row?.length === 1 ? '' : 's'}</span>
           </td>
         </tr>
       {/each}

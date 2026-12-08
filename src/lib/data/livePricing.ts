@@ -36,9 +36,12 @@ export const LITELLM_ALIASES: Record<string, string> = {
 function perM(perToken: unknown): number | null {
   if (typeof perToken !== 'number' || !Number.isFinite(perToken)) return null
   // 0 means "unknown" in LiteLLM; negative or absurd (> $10,000 per 1M)
-  // means a data error or schema change. Reject all of them.
+  // means a data error or schema change. Reject all of them, and anything
+  // under $0.001 per 1M (a hundred times below the cheapest table rate),
+  // which would round to $0 and divide the §8 spread by zero.
   if (perToken <= 0 || perToken > 0.01) return null
-  return Math.round(perToken * 1e6 * 1e4) / 1e4
+  const rate = Math.round(perToken * 1e6 * 1e4) / 1e4
+  return rate >= 0.001 ? rate : null
 }
 
 /** Pure parser, separated from fetch so tests can feed it fixtures. */
@@ -78,10 +81,20 @@ export function completeOverlay(
 }
 
 /** The one freshness line under the §8 table: either the live refresh or the
- *  snapshot date, never two dates that seem to contradict each other. */
-export function freshnessNote(matched: number | null, total: number, verified: string): string {
+ *  snapshot date, never two dates that seem to contradict each other.
+ *  `kept` names the models the refresh leaves alone because their published
+ *  rate changes on a set date (see livePrices.svelte.ts). */
+export function freshnessNote(
+  matched: number | null,
+  total: number,
+  verified: string,
+  kept: readonly string[] = [],
+): string {
   if (matched === null) return `Rates verified against each provider’s pricing page on ${verified}.`
-  return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too, with cache rates scaled in proportion. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
+  const exception = kept.length
+    ? ` ${kept.join(' and ')} ${kept.length === 1 ? 'keeps its' : 'keep their'} published rates, which change on a set date.`
+    : ''
+  return `Rates refreshed just now from the community-maintained LiteLLM cost map (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too, with cache rates scaled in proportion. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.${exception}`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {

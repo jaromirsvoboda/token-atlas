@@ -11,7 +11,7 @@
     type Provider,
   } from './data/pricing'
   import { completeOverlay, fetchLivePrices, freshnessNote } from './data/livePricing'
-  import { liveOverlay, priced } from './data/livePrices.svelte'
+  import { keptAtPublishedRate, liveOverlay, priced } from './data/livePrices.svelte'
   import { whenSectionNear } from './inView'
 
   // `fetchFn` is the live-price fetch; tests pass one that serves the
@@ -257,7 +257,12 @@
 
   <p class="disclaimer muted" data-testid="price-disclaimer">
     <span data-testid={liveOverlay.prices ? 'live-prices-note' : undefined}
-      >{freshnessNote(liveOverlay.prices ? Object.keys(liveOverlay.prices).length : null, rows.length, PRICING_VERIFIED)}</span>
+      >{freshnessNote(
+        liveOverlay.prices ? Object.keys(liveOverlay.prices).length : null,
+        rows.length,
+        PRICING_VERIFIED,
+        keptAtPublishedRate(liveOverlay.prices).map((id) => rows.find((m) => m.id === id)?.name ?? id),
+      )}</span>
     {PRICING_DISCLAIMER}
     <br />Sources: {PRICING_SOURCES}
   </p>
