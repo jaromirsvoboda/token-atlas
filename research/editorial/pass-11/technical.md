@@ -356,3 +356,20 @@ recomputes 57 merges over 351 tokens, which is negligible).
    disagree whenever LiteLLM and the snapshot differ.
 5. After that the remaining work is resilience (failed chunk loads, big pastes, long share URLs) and cleanup;
    none of it changes a number a reader sees.
+
+## Addendum (after the parent's follow-up)
+
+- **`dist/` rebuild at 13:19:** not from this review. My only build ran in the scratch copy with
+  `--outDir ../dist-check` (scratch), and my first command in the session ran after 13:20. Before copying
+  `node_modules` I briefly symlinked the repo's `node_modules` into the scratch copy and ran `npm run check` and one
+  `vitest` run through it (all 38 files failed to resolve, nothing was built or written to `dist/`).
+- **Unicode normalization, other data:** checked every string for NFC (`unicodedata.normalize`).
+  - `udhr.json`: only `vi` and `bn` are non-NFC (same two the parent found); all 40 language names are NFC.
+  - `mini-tokenizers.json` (5,153 strings, all ASCII), `bpe-merges.json` (676 strings), `cloud.meta.json`,
+    `index.html`, and every line of `src/**/*.svelte` and `src/**/*.ts` (presets, default inputs, glitch-token
+    data, samples): 0 non-NFC.
+  - User-input path: `tokenize.ts` does not normalize, and that is correct. tiktoken does not normalize, and the
+    HF Llama 3 `tokenizer.json` has `"normalizer": null`. The adversarial string with combining marks, a ligature,
+    full-width letters and Å/Å (`áé ﬁ ＡＢＣ ÅÅ`) produced identical IDs on the page and in
+    tiktoken / HF for every widget. No normalization should be added to the input path; fix only the generator
+    (`scripts/genUdhr.ts`, `.normalize('NFC')`), as `facts.md` proposes.
