@@ -29,6 +29,14 @@ describe('VocabTradeoff', () => {
     await waitFor(() => expect(getByTestId('params-o200k').textContent).not.toBe(before))
   })
 
+  it('states the trade-off for the current sample in one computed line', async () => {
+    const { findByTestId } = render(VocabTradeoff)
+    const line = await findByTestId('vocab-payoff')
+    expect(line).toHaveTextContent(
+      'On the Russian sample, GPT-4o (o200k) needs 1.64 tokens per word and GPT-2 (r50k) needs 6.73. The bigger vocabulary costs about 4 times as many vocabulary parameters.',
+    )
+  })
+
   it('cites the vocabulary scaling law and the glitch-token link', () => {
     const { getByTestId } = render(VocabTradeoff)
     const note = getByTestId('vocab-note').textContent ?? ''

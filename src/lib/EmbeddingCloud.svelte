@@ -209,10 +209,46 @@
   })
 
   const pct = (p: number) => (p * 100).toFixed(1)
+  // Rank by distance to the centroid, 1 = closest. centroid_percentile is the
+  // share of tokens strictly closer (C-100), so rank = that count + 1.
+  const rank = (g: GlitchOverlay, n: number) => Math.round(g.centroid_percentile * n) + 1
+  // A plain-words reading of the percentile, so the number has a scale.
+  const band = (p: number) =>
+    p === 0
+      ? 'is the closest of all tokens to the centroid'
+      : p < 0.01
+        ? 'sits almost at the centroid'
+        : p < 0.25
+          ? 'is closer to the centroid than most tokens'
+          : p < 0.75
+            ? 'sits mid-cloud'
+            : p < 0.99
+              ? 'is farther from the centroid than most tokens'
+              : 'is farther from the centroid than almost every token'
   const visibleWhitespace = (s: string) => s.replaceAll(' ', '␣').replaceAll('\n', '⏎').replaceAll('\t', '⇥').replaceAll('\r', '␍').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, (c) => `\\x${c.charCodeAt(0).toString(16).padStart(2, '0')}`)
 </script>
 
 <div class="cloud">
+  <p>
+    GPT-2 small stores each token’s embedding (§5) as a list of 768 numbers.
+    <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a>
+    found glitch tokens crowding the <em>centroid</em>, the average of all those
+    embeddings, in GPT-2 small and GPT-J (in GPT-2 XL the pattern was reversed).
+  </p>
+  <p data-testid="cloud-result">
+    We measured it on GPT-2 small. ␣externalToEVA is the closest of all 50,257
+    tokens to the centroid, and ␣RandomRedditor ranks 51st. The other five of
+    our specimens sit mid-cloud or beyond: between 29% and 50% of all tokens are closer than
+    ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan or ␣davidjl, and
+    rawdownloadcloneembedreportprint is farther out than 99.9% of them. That
+    last one is probably not undertrained at all: it is common in
+    Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
+    files
+    (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog</a>).
+    So on GPT-2 small, a search near the centroid would find two of these
+    glitch tokens and miss four whose failures are documented on the cards
+    above.
+  </p>
   {#if failed}
     <p class="muted" data-testid="cloud-missing">
       The embedding-cloud plate could not be loaded. (The precomputed
@@ -221,24 +257,29 @@
     </p>
   {:else}
     <p>
-      <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a> found glitch tokens crowding the centroid of the whole embedding cloud in GPT-J and GPT-2 small (with the opposite pattern in GPT-2 XL).
-      We measured the centroid claim ourselves below. Every dot is one of GPT-2 small’s 50,257 token embeddings.
-      The layout uses PCA from 768 to 50 dimensions, then UMAP (cosine) to two dimensions.
-      Nearest-neighbor links and centroid percentiles use the original 768-dimensional vectors,
-      so distances on the drawing do not represent distances in that space. Select a card above or a circled
-      specimen to draw lines to its ten nearest neighbors.
+      Select a card above or a circled specimen to list its ten nearest
+      neighbors and draw lines to them. ␣SolidGoldMagikarp’s include two other
+      r/counting usernames, ␣RandomRedditorWithNo and ␣davidjl.
     </p>
 
     <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbors">
       <!-- svelte-ignore a11y_click_events_have_key_events -->
       <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} data-testid="cloud-canvas"></canvas>
     </div>
+    <p class="layout-note muted">
+      Each dot is one of GPT-2 small’s 50,257 token embeddings, laid out with
+      PCA from 768 to 50 dimensions, then UMAP (cosine) to two. Neighbors and
+      centroid ranks use the original 768-dimensional vectors, so distances on
+      the drawing do not represent distances in that space.
+    </p>
 
-    {#if selected}
+    {#if selected && meta}
       <p class="reading" data-testid="cloud-reading">
-        <strong>{selected.token.trim()}</strong> (token #{selected.id}):
-        In the original 768-dimensional space, <strong>{pct(selected.centroid_percentile)}%</strong>
-        of tokens are closer to the centroid than this specimen is.
+        <strong>{selected.token.trim()}</strong> (token #{selected.id})
+        {band(selected.centroid_percentile)}.
+        In the original 768-dimensional space, {pct(selected.centroid_percentile)}%
+        of tokens are closer to the centroid than it is:
+        rank {rank(selected, meta.vocab_size).toLocaleString()} of {meta.vocab_size.toLocaleString()}, where 1 is closest.
       </p>
       <div class="neighbors" role="group" data-testid="cloud-neighbors" aria-label="Ten nearest neighbors in the original 768-dimensional space">
         <strong>Nearest neighbors:</strong>
@@ -246,17 +287,16 @@
           <span class="neighbor" title={`GPT-2 token ${neighbor.id}`}><small>#{neighbor.id}</small> {neighbor.label}</span>
         {/each}
       </div>
-      <p class="caveat">
-        In our GPT-2 small measurement, ␣externalToEVA and ␣RandomRedditor
-        sit near the centroid, but rawdownloadcloneembedreportprint is among
-        the farthest tokens in 768 dimensions. It is probably not undertrained
-        at all. It is common in Pastebin-scraped text, and Lao Mein found it in
-        4,398 of 20,610 OpenWebText files.
-        Distance from the centroid is a weak proxy for undertraining.
-        <a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog, Lao Mein</a>
-      </p>
     {/if}
   {/if}
+  <p data-testid="glitch-bridge">
+    A tokenizer’s vocabulary is fixed before the model trains (§2), and it
+    keeps whatever the tokenizer’s training text repeated: Reddit usernames, a
+    Pastebin button bar, the field names of a space game. The same rule decides
+    how many tokens your own text costs. Text the tokenizer saw often gets
+    whole tokens; text it saw rarely is cut into smaller pieces, and §7
+    measures what that does to languages other than English.
+  </p>
 </div>
 
 <style>
@@ -284,6 +324,10 @@
     overflow-wrap: anywhere;
   }
   .neighbor small { color: var(--ink-soft); }
+  .layout-note {
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
   .reading {
     font-size: 0.92rem;
     line-height: 1.55;

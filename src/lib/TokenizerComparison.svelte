@@ -13,10 +13,10 @@
   }, 'text'))
 
   const PRESETS = [
-    { name: 'Mixed default', text: '¿Cómo cancelo mi suscripción? 購読を解約したい。Отменить подписку 🙏' },
+    { name: 'Three languages', text: '¿Cómo cancelo mi suscripción? 購読を解約したい。Отменить подписку 🙏' },
     { name: 'Python code', text: 'def normalize(name):\n    if name == "":\n        return None\n    return name.strip().lower()' },
-    { name: 'UUID and Base64', text: 'request_id=550e8400-e29b-41d4-a716-446655440000 payload=SGVsbG8sIHdvcmxkIQ==' },
-    { name: 'Emoji with ZWJ', text: 'Family: 👨‍👩‍👧‍👦; coder: 👩🏽‍💻' },
+    { name: 'IDs and Base64', text: 'request_id=550e8400-e29b-41d4-a716-446655440000 payload=SGVsbG8sIHdvcmxkIQ==' },
+    { name: 'Emoji sequences', text: 'Family: 👨‍👩‍👧‍👦; coder: 👩🏽‍💻' },
     { name: 'Strawberry', text: "How many R's are in the word strawberry?" },
     { name: 'JSON', text: '{"user_id":42,"active":true,"tags":["atlas","tokens"],"note":"hello world"}' },
   ] as const
@@ -49,6 +49,26 @@
     return () => {
       cancelled = true
     }
+  })
+
+  // The payoff line under the columns: which tokenizer needs the most tokens
+  // for this text, which the fewest, and the ratio. Computed only once all four
+  // counts are in, so it never compares a stale column with a fresh one.
+  const listNames = (names: string[]) =>
+    names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+  const summary = $derived.by(() => {
+    const ns = COLUMNS.map((c) => counts[c.id])
+    if (ns.some((n) => n === undefined)) return null
+    const nums = ns as number[]
+    const max = Math.max(...nums)
+    const min = Math.min(...nums)
+    const most = COLUMNS.filter((_, i) => nums[i] === max).map((c) => c.label)
+    const fewest = COLUMNS.filter((_, i) => nums[i] === min).map((c) => c.label)
+    const tok = (n: number) => `${n} token${n === 1 ? '' : 's'}`
+    if (max === min) return `All four tokenizers need ${tok(max)} for this text.`
+    if (min === 0) return `${listNames(most)} ${most.length === 1 ? 'needs' : 'need'} ${tok(max)} for this text.`
+    const ratio = (max / min).toFixed(1)
+    return `${listNames(most)} ${most.length === 1 ? 'needs' : 'need'} ${tok(max)} for this text, ${ratio} times as many as ${listNames(fewest)} (${min}).`
   })
 </script>
 
@@ -83,6 +103,12 @@
     {/each}
   </div>
   <TokenInspector token={active} />
+  {#if summary}<p class="summary" data-testid="compare-summary">{summary}</p>{/if}
+  <p class="legend muted">
+    Where a column seems to drop letters, the missing character was cut into
+    byte fragments, the hatched <span class="chip-demo">◌</span> chips from §2,
+    which have no letter to show.
+  </p>
 </div>
 
 <style>
@@ -152,5 +178,19 @@
     font-size: 0.78rem;
     color: var(--ink-soft);
     white-space: nowrap;
+  }
+  .summary {
+    margin: 0.75rem 0 0.25rem;
+  }
+  .legend {
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .chip-demo {
+    border: 1px dashed var(--rust);
+    border-radius: 3px;
+    padding: 0 0.25em;
+    color: var(--rust);
+    font-family: var(--mono, monospace);
   }
 </style>

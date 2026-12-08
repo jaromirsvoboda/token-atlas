@@ -46,17 +46,30 @@
   const params = (vocab: number) => 2 * vocab * dModel
   const fmtParams = (p: number) =>
     p >= 1e9 ? `${(p / 1e9).toFixed(2)} B` : `${(p / 1e6).toFixed(0)} M`
+
+  // The payoff line: the smallest and the largest vocabulary on the current
+  // sample, so the prose states the trade-off the table measures.
+  const tradeoff = $derived.by(() => {
+    const small = MODELS[0]
+    const large = MODELS[MODELS.length - 1]
+    const fs = fertility[small.id]
+    const fl = fertility[large.id]
+    if (!fs || !fl) return null
+    const ratio = Math.round(large.vocab / small.vocab)
+    return `On the ${sampleKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. The bigger vocabulary costs about ${ratio} times as many vocabulary parameters.`
+  })
 </script>
 
 <div class="vocab">
   <p>
-    Why not make the vocabulary enormous? A bigger vocabulary
-    <strong>compresses</strong> text into fewer tokens, making it cheaper to send
-    and leaving more room in the context window. But every token needs its own row in
-    the model’s input embedding matrix (<code>vocab × d_model</code>) and its own
-    score in the output layer, so a bigger vocabulary also
-    <strong>inflates the model</strong>. The table measures compression as
-    <em>fertility</em>, or tokens per word. Lower is better.
+    Why not make the vocabulary enormous? A bigger vocabulary compresses text
+    into fewer tokens, so the text is cheaper to send and takes less of the
+    context window. But the model stores every token as an
+    <em>embedding</em>, a row of numbers as long as the model is wide
+    (<code>d_model</code>), and needs one more score per token in its output
+    layer, so a bigger vocabulary also <strong>makes the model bigger</strong>.
+    The table measures compression as <em>fertility</em>, or tokens per word;
+    lower is cheaper.
   </p>
 
   <div class="controls">
@@ -67,7 +80,7 @@
       {/each}
     </div>
     <label class="dm">
-      d_model: <strong>{dModel.toLocaleString()}</strong>
+      Model width (d_model): <strong>{dModel.toLocaleString()}</strong>
       <input
         data-testid="dmodel-slider"
         type="range"
@@ -81,7 +94,7 @@
 
   <table class="grid">
     <thead>
-      <tr><th scope="col">Tokenizer</th><th scope="col">Vocabulary</th><th scope="col">Fertility</th><th scope="col">Vocabulary matrices</th></tr>
+      <tr><th scope="col">Tokenizer</th><th scope="col">Vocabulary</th><th scope="col">Fertility</th><th scope="col">Vocabulary parameters</th></tr>
     </thead>
     <tbody>
       {#each MODELS as m (m.id)}
@@ -100,17 +113,18 @@
     (2 × vocab × d_model) at the d_model you choose. Models that tie the two,
     such as GPT-2, store one matrix with half as many parameters.
   </p>
+  {#if tradeoff}
+    <p class="payoff" data-testid="vocab-payoff">{tradeoff}</p>
+  {/if}
   <p data-testid="vocab-note">
-    For these two samples, the four tokenizers produce different counts.
-    Vocabulary size is one reason, but their training data and pre-tokenizers
-    differ too, so the table cannot isolate the effect of size alone. Tao et
-    al. (NeurIPS 2024, arXiv:2407.13623) fit a scaling law for vocabulary size
-    and predict that Llama 2 70B should have had a vocabulary of at least 216K,
-    seven times the 32K it shipped with (one paper’s prediction, not yet
-    consensus). The catch at the top end is training signal: the rarer a token,
-    the fewer examples the model sees, and some embeddings end up
-    undertrained. That is the leading explanation for the glitch tokens in
-    the next section (§6).
+    The four tokenizers also differ in training data and pre-tokenizer, so the
+    table shows the trade-off without isolating vocabulary size. One scaling
+    law for vocabulary size (Tao et al., NeurIPS 2024, arXiv:2407.13623)
+    predicts that Llama 2 70B should have had at least 216K tokens, seven times
+    the 32K it shipped with. The limit at the top end is training signal: in a
+    very large vocabulary many tokens are rare, the model sees few examples of
+    each, and some embeddings end up undertrained. §6 shows what such a token
+    can do.
   </p>
 </div>
 
@@ -163,6 +177,9 @@
   .grid thead th {
     font-size: 0.85rem;
     color: var(--ink-soft);
+  }
+  .payoff {
+    margin: 0.6rem 0 0.4rem;
   }
   .note {
     font-size: 0.85rem;

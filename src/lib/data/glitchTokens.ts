@@ -1,11 +1,11 @@
 // §6 "glitch token" gallery. Every id here was verified against the SHIPPED
-// tokenizer (gpt-tokenizer) — see research/week0/anomalous-tokens.md and the
+// tokenizer (gpt-tokenizer); see research/week0/anomalous-tokens.md and the
 // re-verification in the §6 build. CRITICAL: these are single tokens ONLY in
 // GPT-2 / r50k_base; in cl100k they shatter into ordinary subwords. The lone
 // survivor is ` davidjl` (cl100k id 99944). Quote ids explicitly as GPT-2 ids.
 //
 // The documented failure modes are historical record from the original
-// research (Rumbelow & Watkins, LessWrong, 2023) — we cannot reproduce model
+// research (Rumbelow & Watkins, LessWrong, 2023); we cannot reproduce model
 // misbehavior client-side, so they are quoted with citation, not simulated.
 
 import { asset } from '../asset'
@@ -43,7 +43,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'SolidGoldMagikarp',
     gpt2Id: 43453,
     origin: 'A Reddit r/counting username. Those endless number-counting threads were scraped into the tokenizer corpus, so heavily repeated usernames earned their own tokens.',
-    failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”; other glitch tokens drew evasions, hallucinated substitutes and even insults.',
+    failure: 'Asked to repeat it, GPT-3’s davinci-instruct-beta replied “distribute”. Other glitch tokens drew evasions, hallucinated substitutes and even insults.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
     monsterSrc: asset('imagery/cm-flyfish.jpg'),
     monsterCaption: 'Flying fish',
@@ -53,7 +53,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'petertodd',
     gpt2Id: 37444,
     origin: 'The handle of Bitcoin developer Peter Todd (his GitHub and Reddit name); completions involving it drift toward crypto, Bitcoin and online controversy.',
-    failure: 'Prompts around it produced an outpouring of negativity (“antagonist,” “tyrant,” “despot”) and a famous petertodd/Leilan “good-vs-evil” duality.',
+    failure: 'Prompts around it produced an outpouring of negativity (“antagonist,” “tyrant,” “despot”) and a petertodd/Leilan “good-vs-evil” duality.',
     source: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
     monsterSrc: asset('imagery/cm-leviathan.jpg'),
     monsterCaption: 'Leviathan',
@@ -63,7 +63,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'TheNitromeFan',
     gpt2Id: 42090,
     origin: 'Another r/counting username (same mechanism as SolidGoldMagikarp).',
-    failure: 'Asked to repeat it, ChatGPT replied with the number “182” (until a February 2023 patch).',
+    failure: 'Asked to repeat it, ChatGPT replied with the number “182”, until a February 2023 patch.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
     monsterSrc: asset('imagery/cm-orca.jpg'),
     monsterCaption: 'Orca',
@@ -84,7 +84,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'rawdownloadcloneembedreportprint',
     gpt2Id: 30906,
     origin: 'A Pastebin UI artifact: the run-together action-button labels (raw / download / clone / embed / report / print) scraped repeatedly as one undelimited string.',
-    failure: 'Better known for its appearance than its behavior. GPT-3 mostly repeated it with a predictable truncation, and it is common in Pastebin-scraped text, so it may not be undertrained at all.',
+    failure: 'Better known for its appearance than its behavior: GPT-3 mostly repeated it back with a predictable truncation.',
     source: 'https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear',
     monsterSrc: asset('imagery/carta-marina-serpent.jpeg'),
     monsterCaption: 'Sea serpent',
@@ -95,7 +95,9 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     gpt2Id: 30212,
     origin: 'A field name from Kerbal Space Program’s game files (EVA: extravehicular activity), one of ten glitch tokens traced to that game.',
     failure: 'Asked to repeat it, GPT-3 instead explained how to pronounce an unrelated string, “senal”.',
-    source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
+    // The Kerbal origin is in the third Magikarp post (C-112); the "senal"
+    // failure is in the first, which the gallery footnote cites.
+    source: 'https://www.lesswrong.com/posts/8viQEp8KBg2QSW4Yc/solidgoldmagikarp-iii-glitch-token-archaeology',
     monsterSrc: asset('imagery/cm-seapig.jpg'),
     monsterCaption: 'Porcus marinus (sea-pig)',
   },
@@ -104,7 +106,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'RandomRedditor',
     gpt2Id: 36173,
     origin: 'Another prolific r/counting member, RandomRedditorWithNo; both the full handle and its RandomRedditor prefix became tokens.',
-    failure: 'Another “unspeakable” token from the original list.',
+    failure: 'One of the “unspeakable” tokens on Rumbelow & Watkins’s original list.',
     source: 'https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg/solidgoldmagikarp-plus-prompt-generation',
     monsterSrc: asset('imagery/cm-blusen.webp'),
     monsterCaption: 'Blüsen (spouting whale)',

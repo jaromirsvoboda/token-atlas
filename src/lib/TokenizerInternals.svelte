@@ -47,9 +47,8 @@
 
 <div class="internals">
   <p>
-    <code>cl100k_base</code> (GPT-3.5 and GPT-4) and <code>o200k_base</code>
-    (GPT-4o and the GPT-5 family) come from the same lab. Edit the box and
-    watch where they disagree.
+    GPT-3.5 and GPT-4 use <code>cl100k_base</code>; GPT-4o and the GPT-5
+    family use <code>o200k_base</code>. Edit the text to compare their splits.
   </p>
 
   <label class="field">
@@ -86,47 +85,46 @@
     character the tokenizer has no token for (see §2).
   </p>
 
-  <h3>Both use byte-level BPE in two stages</h3>
+  <h3>How both work: a regex, then merges</h3>
   <p>
-    Each tokenizer runs in two steps. First, a handwritten
-    <strong>pre-tokenization regex</strong> chops the text into chunks (words,
-    digit groups, punctuation runs), and merges never cross those chunk
-    boundaries. Then, inside each chunk, a <strong>byte-pair merge loop</strong>
-    repeatedly fuses the adjacent pair with the highest priority in the learned
-    <em>merge ranks</em>. Those ranks, together with the 256 base bytes and a
-    few special tokens, make up the vocabulary.
+    First, a handwritten <strong>pre-tokenization regex</strong> cuts the text
+    into chunks (words, digit groups, punctuation runs), and no merge ever
+    crosses from one chunk into the next. Then, inside each chunk, the
+    tokenizer applies the merges it learned in training (the process §3
+    animates), earliest-learned first, until no learned pair is left to fuse. That merge table, the 256
+    single bytes it starts from and a few special tokens make up the
+    vocabulary.
   </p>
 
   <h3>Difference 1: where the vocabulary budget went</h3>
   <p data-testid="vocab-sizes">
-    <code>cl100k_base</code> has <strong>{VOCAB.cl100k.toLocaleString()}</strong> tokens;
-    <code>o200k_base</code> has <strong>{VOCAB.o200k.toLocaleString()}</strong>, roughly double. What matters is
-    <em>where the extra ~100,000 slots went</em>: o200k learned whole tokens for
-    Cyrillic words, more CJK characters and common emoji that cl100k never
-    formed. The presumed cause is a more multilingual
-    training corpus (OpenAI hasn’t published comparative corpus statistics; this is
-    inferred from the resulting vocabulary).
+    <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString()} tokens and
+    <code>o200k_base</code> has {VOCAB.o200k.toLocaleString()}, roughly double.
+    With the extra ~100,000 slots, o200k learned whole tokens for Cyrillic
+    words, more CJK characters and common emoji that cl100k never formed.
+    OpenAI has not published comparative statistics on the two training
+    corpora, but the new vocabulary points to a more multilingual one.
   </p>
   <p>
-    Falling back to bytes shows up in the counts. <code>Спасибо</code> is one
-    o200k token and six cl100k tokens, and 約 is one o200k token but two byte
-    fragments in cl100k. A whole-character token helps only when the text
-    matches it exactly: 🙏 alone is a single o200k token, but the default’s
-    ␣🙏, with its leading space, splits into two byte fragments, and 🍓 splits
-    into two even alone. Plain
-    English barely differs, because both vocabularies cover Latin text
-    densely.
+    Where a vocabulary has no token for a character, the tokenizer falls back
+    to its UTF-8 bytes (§2), and the count climbs. <code>Спасибо</code> is
+    <strong>one o200k token and six cl100k tokens</strong>, and 約 is one o200k
+    token but two byte fragments in cl100k. A whole-character token helps only
+    when the text matches it exactly: 🙏 alone is a single o200k token, but the
+    default’s ␣🙏, with its leading space, splits into two byte fragments, and
+    🍓 splits into two even alone. Plain English barely differs between the
+    two, because both vocabularies cover Latin text densely.
   </p>
 
   <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
-    The regexes differ too, but less. Both cap digit runs at three
-    (<code>1234567 → 123|456|7</code>); o200k also splits letter runs by
-    <em>case</em> and Unicode letter category, which handles CamelCase and
-    combining marks more cleanly. These changes mostly move chunk boundaries.
-    The comparison above changes the vocabulary, the merge ranks and the regex
-    all at once, so it cannot weigh their effects exactly, but for non-Latin scripts it
-    is the missing vocabulary that produces the byte fragments.
+    The regexes differ less. Both cap digit runs at three, which is where §4’s
+    <code>123|456|7</code> comes from, and o200k also splits letter runs at a
+    change of <em>case</em> or Unicode letter category, which handles CamelCase
+    and combining marks more cleanly. The box above changes vocabulary, merges
+    and regex at once, so it cannot weigh each one exactly. For non-Latin
+    scripts, though, the byte fragments are the vocabulary’s doing, since the
+    regex only decides where each chunk ends.
   </p>
   <details>
     <summary>The patterns, simplified (faithful to the shipped tables, lightly abridged)</summary>

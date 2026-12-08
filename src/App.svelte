@@ -99,9 +99,11 @@
     <section id="comparison" data-testid="section-comparison">
       <h2>4 · The Same Text, Four Mapmakers</h2>
       <p class="lede">
-        GPT-2, GPT-4, GPT-4o and Llama 3 carve the same string into different
-        pieces. Try the presets and watch the counts diverge, most of all on
-        code, numbers and non-English text.
+        GPT-2, GPT-4, GPT-4o and Llama 3 come with four different vocabularies,
+        and each cuts the same text its own way. The presets show where they
+        part ways most: text outside English, emoji sequences, and code, where
+        GPT-2, the oldest of the four, needs almost twice as many tokens as the
+        others for the Python preset.
       </p>
       <TokenizerComparison />
       <NumberTokens />
@@ -110,9 +112,10 @@
     <section id="internals" data-testid="section-internals">
       <h2>5 · Under the Hood: Why the Counts Differ</h2>
       <p class="lede">
-        Two tokenizers from the same lab can split the same text very
-        differently. Most of the gap comes from their vocabularies and from what
-        happens to characters they never learned.
+        The counts in §4 differ even between two tokenizers from the same lab,
+        GPT-4’s and GPT-4o’s. The two share an algorithm and differ mostly in
+        vocabulary: a character one of them never learned falls back to bytes
+        and costs two or more tokens instead of one.
       </p>
       <TokenizerInternals />
       <details class="expedition" data-testid="regex-expedition">
@@ -125,9 +128,12 @@
     <section id="anomalous" data-testid="section-anomalous">
       <h2>6 · Terra Incognita: Glitch Tokens</h2>
       <p class="lede">
-        Every map has a ragged edge. A few tokens were learned by the tokenizer
-        but barely seen by the model, and the model stumbles over those entries
-        in its own vocabulary.
+        Until a February 2023 patch, ChatGPT asked to repeat “TheNitromeFan”
+        answered “182”. Strings like this one are glitch tokens: entries in a
+        model’s own vocabulary that the model mishandles. We tested a published
+        observation, that glitch tokens sit near the center of the model’s
+        embedding space, and on GPT-2 small it holds for two of the seven
+        specimens below.
       </p>
       <Plate
         mode="hero"
