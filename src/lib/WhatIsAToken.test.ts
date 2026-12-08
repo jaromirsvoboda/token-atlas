@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import WhatIsAToken from './WhatIsAToken.svelte'
+import { MODEL_PRICES } from './data/pricing'
 
 const n = (el: HTMLElement) => Number(el.textContent)
 
@@ -26,6 +27,31 @@ describe('WhatIsAToken (§2)', () => {
   it('explains the 256-byte floor', () => {
     const { getByTestId } = render(WhatIsAToken)
     expect(getByTestId('byte-floor').textContent).toMatch(/256/)
+  })
+
+  // Editor-in-chief P2-3 (pass 11): §2 prices the text, so the reader meets a
+  // dollar figure long before §8. The rate must come from the pricing data
+  // (never a number baked into the component), and the token count is exact
+  // only while GPT-5.5's published tokenizer is the o200k the widget counts.
+  it('prices the text as GPT-5.5 input, from the pricing data', async () => {
+    const gpt55 = MODEL_PRICES.find((m) => m.id === 'gpt-5.5')
+    expect(gpt55?.encoding).toBe('o200k')
+    const rate = gpt55!.inputPerM
+    const usd = (el: HTMLElement) => Number((el.textContent ?? '').replace(/[$,]/g, ''))
+    const { getByTestId, findByTestId } = render(WhatIsAToken)
+    await findByTestId('price-usd')
+    // A million sends of N tokens at $rate per 1M tokens costs N × rate dollars.
+    await waitFor(() => {
+      const tokens = n(getByTestId('tokens-count'))
+      expect(tokens).toBeGreaterThan(1)
+      expect(usd(getByTestId('price-usd'))).toBeCloseTo(tokens * rate, 6)
+    })
+    expect(getByTestId('price-readout').textContent).toContain('GPT-5.5')
+    await fireEvent.input(getByTestId('what-input'), { target: { value: 'the' } })
+    await waitFor(() => {
+      expect(n(getByTestId('tokens-count'))).toBe(1)
+      expect(usd(getByTestId('price-usd'))).toBeCloseTo(rate, 6)
+    })
   })
 
   it('re-counts when the text changes', async () => {

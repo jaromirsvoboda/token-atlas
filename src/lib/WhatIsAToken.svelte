@@ -1,6 +1,8 @@
 <script lang="ts">
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens } from './tokenize'
+  import { MODEL_PRICES } from './data/pricing'
+  import { formatUsd } from './cost'
 
   // §2: build the core intuition — a token is neither a letter nor a word; it
   // is a chunk a tokenizer learned, and underneath everything is bytes.
@@ -23,22 +25,29 @@
     }
   })
 
+  // Money early (pass 11, editor-in-chief P2-3): price the o200k count as
+  // GPT-5.5 input. o200k is GPT-5.5's published tokenizer, so the count is
+  // exact, and the rate is read from the pricing table so it cannot drift
+  // from §8. N tokens sent a million times at $R per 1M tokens cost N × R
+  // dollars.
+  const PRICED = MODEL_PRICES.find((m) => m.id === 'gpt-5.5')!
+  const usd = (v: number) =>
+    v < 1 ? formatUsd(v) : `$${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+  const perMillionSends = $derived(usd(tokens * PRICED.inputPerM))
 </script>
 
 <div class="what">
   <p>
-    A token is a chunk of text the tokenizer learned when it was built, before
-    the model ever trained. It is not necessarily a letter or a word, but whatever
-    the tokenizer’s training text repeated often enough to earn a slot. The same text can be
-    counted three ways: as <strong>characters</strong>, as UTF-8
-    <strong>bytes</strong>, and as <strong>tokens</strong>. For common text, the
-    token count is the lowest of the three. For rare characters, tokens can
-    outnumber characters, as they do in the default example below. Type something
-    and watch all three.
+    For common English the token count is the smallest of the three: the word
+    “the” is 3 characters, 3 bytes and a single token. Which strings get a
+    token of their own is settled when the tokenizer is built, before the
+    model ever trains, and a string earns its slot by turning up often
+    enough in the tokenizer’s training text. The default text below runs the
+    other way: 8 characters, 9 tokens.
   </p>
 
   <label class="field">
-    <span class="sr-only">Text</span>
+    <span class="field-label">Type any text, or pick an example:</span>
     <input data-testid="what-input" bind:value={text} />
   </label>
   <div class="examples">
@@ -51,6 +60,7 @@
     <div class="stat"><strong data-testid="chars-count">{chars}</strong> characters</div>
     <div class="stat"><strong data-testid="bytes-count">{bytes}</strong> UTF-8 bytes</div>
     <div class="stat"><strong data-testid="tokens-count">{tokens}</strong> tokens <span class="muted">(GPT-4o’s tokenizer, o200k)</span></div>
+    <div class="stat" data-testid="price-readout"><strong data-testid="price-usd">{perMillionSends}</strong> to send it a million times to {PRICED.name} <span class="muted">(input at {usd(PRICED.inputPerM)} per 1M tokens)</span></div>
   </div>
 
   <div data-testid="token-split"><TokenizedText {text} encoding="o200k" /></div>
@@ -61,9 +71,9 @@
     be encoded, and none of them needs an “unknown” token. A character that
     never earned a token of its own is stored as UTF-8 byte fragments, drawn
     as hatched <span class="chip">◌</span> chips. In the default text, 🍓
-    (4 bytes) becomes two such fragments, and the rare CJK character 𠜎
-    (4 bytes) becomes four, while a common emoji such as 🙏 is a single token.
-    This page draws a leading space as ␣ and a newline as ⏎.
+    (4 bytes) becomes two such fragments, and the rare CJK (Chinese, Japanese
+    and Korean) character 𠜎 (4 bytes) becomes four, while a common emoji such
+    as 🙏 is a single token.
   </p>
 
 </div>
@@ -124,11 +134,10 @@
   .muted {
     color: var(--ink-soft);
   }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  .field-label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.35rem;
   }
 </style>

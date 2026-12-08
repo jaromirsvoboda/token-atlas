@@ -39,6 +39,14 @@
     />
     <h1>Token Atlas</h1>
     <p class="subtitle">How language models cut your text into tokens and what each cut costs you.</p>
+    <!-- Inline style until wave 2 moves it into app.css (shared file, out of lane A). -->
+    <p
+      class="byline"
+      data-testid="byline"
+      style="margin: 0.75rem 0 0; font-size: 0.9rem; letter-spacing: 0.04em; color: var(--ink-soft);"
+    >
+      By Jaromír Svoboda and Claude · <time datetime="2026-12">December 2026</time>
+    </p>
   </header>
 
   <article>
@@ -46,28 +54,29 @@
       <h2>1 · The Strawberry</h2>
       <p class="lede">
         Every API bill and every context limit is counted in tokens, a unit
-        most developers never see. Here is one. Models famously miscounted the
-        R’s in “strawberry,” partly because the word reaches them as a single
-        token with no letters visible inside it. Today’s models usually get it
-        right, and how they work around this difficulty is part of the same story.
+        most developers never see. Before a model reads your text, a tokenizer
+        cuts it into tokens (whole words, pieces of words, single characters)
+        and hands the model a number for each. The question in the box below
+        reaches GPT-4 as ten such numbers, and one of them helps explain why
+        models used to miscount the R’s in strawberry.
       </p>
       <StrawberryHook />
       <SpellItOut />
       <p data-testid="bridge">
-        That opaque unit is also what you pay for. API prices are quoted per
-        million tokens, context windows are measured in tokens, and the same
-        sentence can cost several times as many tokens in one language as in
-        another. The sections below show where tokens come from and why counts
-        differ between tokenizers, then put prices on tokens (§8) and end with a
-        field guide for the token bill (§10).
+        How many tokens a text becomes depends on the tokenizer and on the
+        language. The same sentence can take several times as many tokens in
+        one language as in another, and every extra one takes room in the
+        context window and is billed at a price quoted per million. The next
+        sections show where tokens come from and why tokenizers disagree. If
+        you came for the bill, §8 has the prices and §10 the rules.
       </p>
     </section>
 
     <section id="what-is-a-token" data-testid="section-what">
       <h2>2 · What Is a Token?</h2>
       <p class="lede">
-        The unit you are billed for is a chunk of text the tokenizer chose, and
-        every chunk is built from bytes.
+        Any text can be measured three ways: in characters, in the UTF-8 bytes
+        a computer stores it as, and in tokens, the count you are billed for.
       </p>
       <WhatIsAToken />
     </section>
@@ -75,10 +84,11 @@
     <section id="bpe" data-testid="section-bpe">
       <h2>3 · Where Tokens Come From</h2>
       <p class="lede">
-        Nobody writes a vocabulary by hand. Byte-pair encoding starts from
-        single characters (raw bytes, in real GPT tokenizers) and keeps fusing
-        the most frequent adjacent pair. Scrub through the merges as they build a
-        vocabulary from scratch.
+        Nobody writes a vocabulary by hand. Byte-pair encoding (BPE), the
+        method behind the GPT and Llama 3 tokenizers on this page, learns one
+        from text. It starts from single characters and keeps fusing the most
+        frequent adjacent pair into a new token. Below, it does that to
+        Shakespeare’s Sonnet 18, one merge at a time.
       </p>
       <Plate
         mode="hero"

@@ -43,6 +43,30 @@ describe('BpeAnimation (§3)', () => {
     )
   })
 
+  // Pass 11 (editor-in-chief P2-7, fresh-reader P1-5): the widget states its
+  // payoff in prose. Every number in that sentence must be the one the widget
+  // itself shows at step 0 and at the last step, not a figure typed by hand.
+  it('payoff paragraph states the start and end figures the widget shows', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    const payoff = () => getByTestId('bpe-payoff').textContent ?? ''
+    const numbers = () => (payoff().match(/\d+/g) ?? []).map(Number)
+    const startTokens = Number(getByTestId('bpe-tokencount').textContent)
+    expect(numbers()).toContain(startTokens)
+    expect(numbers()).toContain(Number(getByTestId('bpe-vocabsize').textContent))
+    await fireEvent.input(getByTestId('bpe-scrubber'), {
+      target: { value: String(bpe.steps.length) },
+    })
+    await waitFor(() =>
+      expect(Number(getByTestId('bpe-tokencount').textContent)).toBe(
+        bpe.steps[bpe.steps.length - 1].tokensRemaining,
+      ),
+    )
+    const endTokens = Number(getByTestId('bpe-tokencount').textContent)
+    expect(numbers()).toContain(endTokens)
+    expect(numbers()).toContain(Number(getByTestId('bpe-vocabsize').textContent))
+    expect(numbers()).toContain(Math.round((100 * endTokens) / startTokens))
+  })
+
   it('play/pause button toggles its label', async () => {
     const { getByTestId } = render(BpeAnimation)
     const btn = getByTestId('bpe-playpause')
