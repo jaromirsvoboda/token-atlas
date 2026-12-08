@@ -293,10 +293,90 @@ the ACL Anthology page and the OpenAI responses reference (status only).
   C-068, C-069, C-073 to C-075, C-080, C-081, C-086, C-090 to C-097, C-099, C-100.
 - `src/lib/editorial-invariants.test.ts` passes after the ledger edit (6 of 6).
 
+## Addendum: four items from the voice re-grade (2026-12-08)
+
+### A1 · ByteVsSubword.svelte:68-70, "date only from 2024 and 2025": the timeline is right, this sentence is wrong (P2)
+Same finding as P2-2 above (ledger C-125). MEGABYTE, submitted 12 May 2023: "Megabyte segments
+sequences into patches and uses a local submodel within patches and a global model between
+patches." It avoids paying full price per byte in the same way BLT and H-Net do, a year earlier.
+- **Fix (lines 68-70):** "That multiplier is one reason frontier models still tokenize: the
+  architectures that avoid paying for every byte are recent, MEGABYTE in 2023, BLT in 2024 and
+  H-Net in 2025."
+- Line 62 ("BLT and H-Net (2024 and 2025 in the timeline) group bytes into patches") names two
+  examples without excluding others and can stay.
+
+### A2 · Cached reads "10% or less": true on every current row, Gemini included; FieldGuide is the narrower one (P3)
+Cached-read rate divided by input rate, from `PRICE_SNAPSHOT` at d8b7a89 (each rate confirmed on
+the provider page today, C-105 to C-107):
+
+| Row | Ratio | Row | Ratio |
+|---|---|---|---|
+| GPT-6.2 Astra | 0.05 | Claude Haiku 5.5 | 0.10 |
+| GPT-6.2 Sol | 0.05 | Gemini 4 Carbon | 0.05 |
+| GPT-6 Luna | 0.10 | Gemini 4 Neon | 0.05 |
+| GPT-5.5 | 0.10 | Gemini 4 Hydrogen | 0.05 |
+| GPT-5.4 mini | 0.10 | Gemini 3.8 Flash | 0.10 (also 0.10 after 2027-01-01: $0.15 / $1.50) |
+| Claude Fable 5.2 | 0.025 | Gemini 3.5 Flash-Lite | 0.10 |
+| Claude Opus 5.5 | 0.05 | *legacy* Claude Sonnet 4.6 | 0.10 |
+| Claude Sonnet 5.5 | 0.05 | *legacy* GPT-4o 0.50 · GPT-3.5 Turbo none | |
+
+- **Verdict:** `CachingSimulator.svelte:22` is TRUE as written, given that "current" excludes the
+  three legacy rows. `FieldGuide.svelte:35` ("on current OpenAI and Anthropic models") is also
+  TRUE but leaves Google out for no reason the data supports.
+- **Fix (FieldGuide.svelte:35), to match the simulator:** "Past each model's minimum cacheable
+  length, cache reads cost 10% or less of fresh input on every current model in §8, and 2.5% on
+  Anthropic's top tier."
+- **Optional (CachingSimulator.svelte:22), closes P3-5:** "Reading from the cache costs 10% of the
+  input price or less on every current model in the table; the legacy GPT-4o row reads at half
+  price."
+- Ledger: C-117.
+
+### A3 · §6 lede: the source said "many", about a set it found by looking near centroids, and its list was GPT-J (P2)
+What Rumbelow & Watkins wrote, first post: "a revised hypothesis, that many of these tokens we
+were seeing were among those closest to the centroid of the entire set of 50,257 tokens, turned
+out to be correct." "These tokens" are the ones that "kept" turning up as "the nearest legal token
+embedding to the centroid of each cluster". The list that follows is "the 50 closest-to-centroid
+tokens for the GPT-J model". Second post: the hypothesis "turned out to be correct for GPT2-small
+and GPT-J. However, the opposite was true for GPT2-xl".
+- **Is the framing fair?** Partly. The direction is the source's own (weird tokens → near the
+  centroid), so the essay does not test a converse the authors never stated. Two things are lost.
+  The source says "many", the lede says "glitch tokens sit near the center", which reads as all.
+  And the authors' set was selected by nearness to cluster centroids in the first place, with
+  GPT-J as the headline list, while five of our seven specimens are famous for their behaviour
+  and are measured on GPT-2 small. "Holds for two of seven" is therefore a correct measurement
+  that does not contradict the authors' claim, and the lede should not read as if it did.
+- **Fix (App.svelte:144-147):** "We tested a published observation, that many glitch tokens sit
+  near the center of a model's embedding space. On GPT-2 small it holds for two of the seven
+  specimens below."
+- `EmbeddingCloud.svelte:233-236` ("found glitch tokens crowding the centroid ... in GPT-2 small
+  and GPT-J (in GPT-2 XL the pattern was reversed)") matches the second post and can stay; adding
+  "many" there too ("found many glitch tokens crowding") would make the two passages agree.
+- Ledger: C-065 (history line). Verdict on the lede as written: MOSTLY_TRUE, confidence HIGH on
+  the quotes, MEDIUM on the fairness judgement.
+
+### A4 · Hunt-Lenox caption: it is a globe; the ostrich-egg globe's authenticity is contested (P2)
+`src/App.svelte:153`: "The Hunt-Lenox Globe (c. 1510), the only historical map generally accepted
+to bear the literal inscription HC SVNT DRACONES at the edge of the known world."
+- Wikipedia, Hunt–Lenox Globe: "It is notable as the only known example of an historical map
+  actually using the phrase HC SVNT DRACONES". "The Lenox Globe is a hollow red copper globe".
+  "The phrase HIC SVNT DRACONES appears just below the equator on the eastern coast of Asia."
+- Wikipedia, Ostrich Egg Globe: its map is "an extremely close, if not identical, match to the
+  Hunt–Lenox Globe, a copper globe reliably dated to about 1510"; an "international research team
+  dealing with the question of the globe's authenticity concluded that the globe is a synthetic
+  replica, presumably made during a facsimile campaign of the Hunt-Lenox Globe in 1984-1985."
+- **Verdict:** "generally accepted" is a fair hedge for the ostrich-egg dispute, and a globe is a
+  map in the cartographic sense the source itself uses. The sentence still calls a globe "the
+  only historical map" one clause after naming it a globe, and "at the edge of the known world"
+  is looser than the source ("eastern coast of Asia", which the image alt text already says).
+  MOSTLY_TRUE; both sources are Wikipedia, so MEDIUM confidence.
+- **Fix:** "The Hunt-Lenox Globe (c. 1510). It is the only early globe or map generally accepted
+  as authentic that bears the inscription HC SVNT DRACONES, here on the eastern coast of Asia."
+- Ledger: C-071.
+
 ## Verdict in five lines
 
 1. No P1: prices, caching rules, batch discount, token-count endpoint, §6 ranks and §7 figures are right.
-2. Fix three sentences before publishing (P2-1, P2-2, P2-3); each has a one-line replacement above.
+2. Fix five sentences before publishing (P2-1, P2-2, P2-3, and addendum A3, A4); each has a replacement above.
 3. Six P3s are optional; P3-2 and P3-6 are the ones most likely to be noticed later.
 4. Google and OpenAI figures are MEDIUM confidence (summarized fetch); Anthropic and all computed claims are HIGH.
 5. The ledger now covers every fact-bearing line the rewrite touched; pricing rows expire with the next provider change.

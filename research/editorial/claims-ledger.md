@@ -780,6 +780,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-18 · fix: §6 rework (GlitchTokens/EmbeddingCloud)
   - 2026-10-20 pass-10b · TRUE · now in the EmbeddingCloud intro: GPT-J and GPT-2 small, opposite in XL
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched: "turned out to be correct for GPT2-small and GPT-J" ; "the opposite was true for GPT2-xl". mwatkins and Jessica Rumbelow, 2023-02-06. Prose at EmbeddingCloud.svelte:232-236
+  - 2026-12-08 pass-11 wave 1 addendum · §6 lede (App.svelte:144-147) drops the source's "many" · first post: "a revised hypothesis, that many of these tokens we were seeing were among those closest to the centroid of the entire set of 50,257 tokens , turned out to be correct." ; "Here are the 50 closest-to-centroid tokens for the GPT-J model". Lede verdict MOSTLY_TRUE; fix in facts-delta A3
 
 ## C-066 · Google's SDK counts Gemini tokens locally with open Gemma tokenizers
 - claim: The official google-genai SDK maps gemini-2.5-pro, -flash and -flash-lite to the Gemma 3 tokenizer, and gemini-3.5-flash, -3.1-flash-lite and -3.1-pro-preview to the Gemma 4 tokenizer, for offline text token counting.
@@ -881,6 +882,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · MOSTLY_TRUE
   - 2026-10-18 · fix: a139ffe ("generally accepted")
+  - 2026-12-08 pass-11 wave 1 addendum · MOSTLY_TRUE · caption now at App.svelte:153, still "the only historical map" for an object the same sentence calls a globe. Re-fetched: "It is notable as the only known example of an historical map actually using the phrase HC SVNT DRACONES" ; "The phrase HIC SVNT DRACONES appears just below the equator on the eastern coast of Asia." Ostrich Egg Globe article: map "an extremely close, if not identical, match to the Hunt–Lenox Globe" ; a research team "concluded that the globe is a synthetic replica, presumably made during a facsimile campaign of the Hunt-Lenox Globe in 1984-1985." Replacement caption in facts-delta A4
 
 ## C-072 · Llama 2 also splits numbers into individual digits
 - claim: Llama 1 and Llama 2 both split all numbers into individual digits.
@@ -1645,6 +1647,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     cache gpt-6.2-astra:0.050 gpt-6.2-sol:0.050 gpt-6-luna:0.100 gpt-5.5:0.100 gpt-5.4-mini:0.100 gpt-4o:0.500(legacy) gpt-3.5-turbo:none(legacy) claude-fable-5-2:0.025 claude-opus-5-5:0.050 claude-sonnet-5-5:0.050 claude-haiku-5-5:0.100 claude-sonnet-4-6:0.100(legacy) gemini-4-carbon:0.050 gemini-4-neon:0.050 gemini-4-hydrogen:0.050 gemini-3.8-flash:0.100 gemini-3.5-flash-lite:0.100
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · "3 to 8 times" is Math.round of 3.00 and 8.33, so Flash-Lite sits slightly above the stated top. "every current model in the table" holds only with the legacy rows excluded; the same paragraph block says GPT-4o reads at half price. The output spread is also 80x ($40 / $0.50).
+  - 2026-12-08 pass-11 wave 1 addendum · checked row by row for the re-grade: all five Google rows are 0.05 or 0.10 (3.8 Flash stays 0.10 after 2027-01-01), so "every current model" (CachingSimulator.svelte:22) is TRUE and FieldGuide.svelte:35 ("current OpenAI and Anthropic models") is narrower than the data; consistent wording in facts-delta A2
 
 ## C-118 · Anthropic caching and tool-use overhead, December 2026 (supersedes C-085, C-088 and the Anthropic half of C-076)
 - claim: Default cache 5 minutes, refreshed on use; 5-minute write 1.25x input, 1-hour write 2x; reads 0.1x, except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable 5.2 (and 5.1); minimum prefix 512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, 1,024 on Sonnet 4.6. Tool-use system prompt: 286 tokens (auto/none) on Opus 5.5, Sonnet 5.5 and Haiku 5.5; Haiku 5.5 406 (any/tool); Sonnet 4.6 497/589; no figure for Fable 5.2. count_tokens is free, rate-limited, an estimate, and accepts system prompts, tools, images and PDFs. Claude 4.7 and later produce approximately 30% more tokens than earlier models.
@@ -1785,6 +1788,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     FrontierTimeline.svelte:51: "A multiscale transformer that reads bytes in patches handles sequences of over a million bytes and performs competitively with subword models."
 - history:
   - 2026-12-08 pass-11 wave 1 · MOSTLY_FALSE · facts-delta P2-2
+  - 2026-12-08 pass-11 wave 1 addendum · raised independently by the voice re-grade; resolution and wording in facts-delta A1
 
 ## C-126 · Regex playground: the contraction rule on a straight apostrophe
 - claim: With a straight apostrophe (isn't), "the contraction rule splits off 't".
