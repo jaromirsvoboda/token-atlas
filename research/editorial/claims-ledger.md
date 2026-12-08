@@ -6,7 +6,9 @@ Append claims as `## C-NNN · short title` blocks. Verbatim quotes are
 mandatory in the `quote:` field. Append-only history. Archived entries move
 to the `## Archived` section at the bottom; never delete.
 
-**Status:** pass #11 wave 1 on 2026-12-08: fact pass on 083ee73..d8b7a89 (the pass-11 rewrite). New entries C-102 to C-130;
+**Status:** pass #11 wave 3 on 2026-12-08: fact pass on 5e2d45b..669025b (prose round 2 and the §8 reference panel). C-124, C-125, C-126, C-129
+and C-071 are fixed; new entries C-131 and C-132; two P3s open (`pass-11/facts-delta.md`, "Round 2").
+Prior: pass #11 wave 1 on 2026-12-08: fact pass on 083ee73..d8b7a89 (the pass-11 rewrite). New entries C-102 to C-130;
 C-102 to C-115 were proposed by the pass-11 facts review (`pass-11/facts.md`) and are entered here as re-verified after the rewrite.
 Three entries carry open findings (C-124, C-125, C-126; `pass-11/facts-delta.md`). Eight price rows for models no longer in the
 table are archived (C-012, C-016 to C-022). Locations in entries older than C-102 are as of their own pass unless a
@@ -426,6 +428,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-10-17 pass-10 · MOSTLY_TRUE → fixed 2026-10-18 (a139ffe): prose now says "Llama 2 70B should have had a vocabulary of at least 216K, seven times the 32K it shipped with".
   - 2026-12-08 pass-11 wave 1 · unchanged claim, reworded sentence at VocabTradeoff.svelte:122-124 ("at least 216K tokens, seven times the 32K it shipped with"); matches the stored quote, not re-fetched
+  - 2026-12-08 pass-11 wave 3 · reworded at VocabTradeoff.svelte:127-128: "almost seven times the 32K it shipped with". 216/32 = 6.75; the paper says "7 times larger". TRUE
 
 ## C-041 · arXiv:2505.14172 — "Strawberry Problem" paper supports late-emergence character understanding
 - claim: arXiv:2505.14172 is "The Strawberry Problem: Emergence of Character-level Understanding in Tokenized Language Models" and supports the claim that character/spelling understanding emerges late in training.
@@ -781,6 +784,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 pass-10b · TRUE · now in the EmbeddingCloud intro: GPT-J and GPT-2 small, opposite in XL
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched: "turned out to be correct for GPT2-small and GPT-J" ; "the opposite was true for GPT2-xl". mwatkins and Jessica Rumbelow, 2023-02-06. Prose at EmbeddingCloud.svelte:232-236
   - 2026-12-08 pass-11 wave 1 addendum · §6 lede (App.svelte:144-147) drops the source's "many" · first post: "a revised hypothesis, that many of these tokens we were seeing were among those closest to the centroid of the entire set of 50,257 tokens , turned out to be correct." ; "Here are the 50 closest-to-centroid tokens for the GPT-J model". Lede verdict MOSTLY_TRUE; fix in facts-delta A3
+  - 2026-12-08 pass-11 wave 3 · fixed · App.svelte:162-164 and EmbeddingCloud.svelte:258 both say "many glitch tokens"; lede names "a model’s embedding space"
 
 ## C-066 · Google's SDK counts Gemini tokens locally with open Gemma tokenizers
 - claim: The official google-genai SDK maps gemini-2.5-pro, -flash and -flash-lite to the Gemma 3 tokenizer, and gemini-3.5-flash, -3.1-flash-lite and -3.1-pro-preview to the Gemma 4 tokenizer, for offline text token counting.
@@ -883,6 +887,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · MOSTLY_TRUE
   - 2026-10-18 · fix: a139ffe ("generally accepted")
   - 2026-12-08 pass-11 wave 1 addendum · MOSTLY_TRUE · caption now at App.svelte:153, still "the only historical map" for an object the same sentence calls a globe. Re-fetched: "It is notable as the only known example of an historical map actually using the phrase HC SVNT DRACONES" ; "The phrase HIC SVNT DRACONES appears just below the equator on the eastern coast of Asia." Ostrich Egg Globe article: map "an extremely close, if not identical, match to the Hunt–Lenox Globe" ; a research team "concluded that the globe is a synthetic replica, presumably made during a facsimile campaign of the Hunt-Lenox Globe in 1984-1985." Replacement caption in facts-delta A4
+  - 2026-12-08 pass-11 wave 3 · fixed · App.svelte:170 "Of the early maps and globes generally accepted as authentic, it is the only one inscribed HC SVNT DRACONES, here on the eastern coast of Asia." TRUE against the quotes above (Wikipedia, MEDIUM)
 
 ## C-072 · Llama 2 also splits numbers into individual digits
 - claim: Llama 1 and Llama 2 both split all numbers into individual digits.
@@ -1328,6 +1333,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 pass-10b · finding F4; complements C-074
   - 2026-10-20 · fix: conclusion rewritten 2026-10-20
   - 2026-12-08 pass-11 wave 1 · unchanged claim at GlitchTokens.svelte:82-83; not re-fetched
+  - 2026-12-08 pass-11 wave 3 · reworded at GlitchTokens.svelte:82-83: "in a diverse set of newer models". Abstract re-fetched: "Our findings demonstrate the prevalence of such tokens across a diverse set of models." The abstract names no models; "newer" is the page's word (facts-delta round 2, P3)
 
 ## C-100 · Embedding cloud pipeline and specimen percentiles
 - claim: Layout is PCA 768→50 then UMAP (cosine, n_neighbors 15); neighbours are cosine 10-NN in 768D; centroid percentile is the share of tokens with strictly smaller Euclidean distance to the 768D centroid; externalToEVA 0.0%, RandomRedditor 0.1%, rawdownloadcloneembedreportprint 99.9%.
@@ -1394,6 +1400,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     langs 40 allNFC true
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89. FieldGuide "about 3.5 times for Khmer and 6 times for Amharic" and App.svelte "Khmer costs 3.5 times as many, and Amharic 6.2" both match. Ethiopic wordspace word-split in taxStats.ts is informational and not stated as a number in prose.
+  - 2026-12-08 pass-11 wave 3 · recomputed on 669025b, unchanged. Now also cited at App.svelte:203-204 ("6.2 times as many GPT-4o tokens as English"), FrontierTimeline.svelte:59 ("Hindi drops from 5.5 times the English to 1.6") and FieldGuide.svelte:40 ("3.5 times for Khmer and 6.2 for Amharic"); all agree. See C-132 for "most expensive language in §7"
 
 ## C-104 · Thai passage carries the source's bracketed correction
 - claim: The source marks a correction inline as `เกียรติศักด[เกียรติศักดิ์]`; the shipped passage keeps the corrected word, 63 o200k tokens instead of 72.
@@ -1411,6 +1418,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · facts.md F2 (brackets shipped)
   - 2026-12-08 pass-11 wave 1 · TRUE · fixed; provenance string now says so. Note: with a correction applied and NFC, "Reproduced unaltered" in the same provenance string is no longer literal (see facts-delta P3).
+  - 2026-12-08 pass-11 wave 3 · provenance string reworded (genUdhr.ts:167, udhr.json): "Reproduced with credit to the UN, as the UDHR terms require; the wording is unaltered." Consistent with the two listed changes
 
 ## C-105 · Claude lineup, December 2026 (supersedes the lineup part of C-067)
 - claim: Anthropic's current models are Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5; Anthropic recommends starting with Opus 5.5 and using Fable 5.2 for the hardest work. Prices per 1M: Fable 5.2 $8/$40 (read $0.20, 5m write $10), Opus 5.5 $4/$20 ($0.20, $5), Sonnet 5.5 $2/$10 ($0.10, $2.50), Haiku 5.5 $0.10/$0.50 up to 100K-token prompts ($0.01, $0.125) and $0.50/$2.50 above, Sonnet 4.6 $3/$15 ($0.30, $3.75), Opus 4.8 $5/$25.
@@ -1451,6 +1459,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · proposed in facts.md (Argon deprecated)
   - 2026-12-08 pass-11 wave 1 · TRUE · five Google rows, the dated 3.8 Flash change and the caching paragraph match
+  - 2026-12-08 pass-11 wave 3 · Google caching facts moved into CostReference.svelte:73-78 and CachingSimulator.svelte:38 ("Google lists no caching minimum for this model"); PRICING_SOURCES now names aistudio.google.com/docs/pricing (pricing.ts:73)
 
 ## C-107 · OpenAI lineup, December 2026
 - claim: Per 1M tokens, short context (≤272K): GPT-6.2 Astra $8/$40 (cached $0.40, 30-min write $10; long $16/$60), GPT-6.2 Sol $2/$10 ($0.10, $2.50; long $4/$15), GPT-6 Luna $0.10/$0.50 ($0.01, $0.125; long $0.20/$0.75), GPT-5.5 $5/$30 ($0.50; long $10/$45), GPT-5.4 mini $0.75/$4.50 ($0.075), GPT-4o $2.50/$10 ($1.25). GPT-6.2 Astra is OpenAI's flagship.
@@ -1483,6 +1492,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · proposed in facts.md
   - 2026-12-08 pass-11 wave 1 · TRUE · now in prose; the page's own examples use gpt-6.2-astra, which supports "For GPT-6 ... returns the exact input count"
+  - 2026-12-08 pass-11 wave 3 · now at CostReference.svelte:22
 
 ## C-109 · GPT-3.5 Turbo is shut down; remaining GPT-4o snapshots go on 2027-01-14 (supersedes C-006)
 - claim: OpenAI shut down gpt-3.5-turbo on 2026-10-23; gpt-4o-2024-08-06 and gpt-4o-2024-11-20 are scheduled to shut down on 2027-01-14.
@@ -1500,6 +1510,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · proposed in facts.md
   - 2026-12-08 pass-11 wave 1 · TRUE · both notes match
+  - 2026-12-08 pass-11 wave 3 · GPT-4o note reworded (pricing.ts:86): "OpenAI shuts down its remaining snapshots on 2027-01-14." TRUE; reads correctly until that date
 
 ## C-110 · OpenAI prompt caching, December 2026 (supersedes C-087 and the OpenAI half of C-076)
 - claim: GPT-5.6 and later: 1,024-token minimum, writes at 1.25x input for the default 30-minute lifetime, or a 12-hour minimum lifetime in the Responses API at 2.5x. Earlier models: no write charge. GPT-5.5: "24h" retention only, typically around 30 minutes, up to 24 hours. Older models: in-memory entries last around 5 to 10 minutes of inactivity (up to one hour), or up to 24 hours with extended retention; their minimum varies by request settings.
@@ -1520,6 +1531,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · proposed in facts.md
   - 2026-12-08 pass-11 wave 1 · TRUE · every clause of the OpenAI paragraph has a matching sentence; pricing.ts cacheWritePerM values are 1.25x input on all three GPT-6 rows (10/8, 2.5/2, 0.125/0.1)
+  - 2026-12-08 pass-11 wave 3 · the OpenAI caching paragraph moved from CachingSimulator into the reference panel (CostReference.svelte:51-64); every cell matches the quotes above
 
 ## C-111 · No published GPT-6 tokenizer as of 2026-12-08 (supersedes the GPT-6 part of C-080)
 - claim: tiktoken maps the gpt-5 prefix, gpt-4o, o1, o3 and o4-mini to o200k_base and gpt-3.5-turbo to cl100k_base; no key contains gpt-6.
@@ -1577,6 +1589,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · proposed in facts.md
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89; the og-card image (public/og-card.png) shows the same ten chips that index.html:19 describes
+  - 2026-12-08 pass-11 wave 3 · recomputed on 669025b: Three languages 52/29/23/27 (GPT-2 / GPT-4o = 52/23 = 2.26, prose "2.3 times", App.svelte:132); Python 36/20/20/20 ("almost twice")
 
 ## C-114 · Timeline, further reading and credits not previously in the ledger
 - claim: (a) BPE was first described by Philip Gage in 1994, as a compression method; (b) Karpathy's "Let's build the GPT Tokenizer" was published 2024-02-20; (c) Willison's "Understanding GPT tokenizers" is dated 2023-06-08; (d) the page ships gpt-tokenizer 3.4.0 and llama3-tokenizer-js 1.2.0, both MIT; (e) the compass rose is Lordoftheloch's 2010 drawing in the style of Norden's 1607 maps, CC0; (f) Der Buchdrucker is from Amman's Ständebuch, 1568.
@@ -1648,6 +1661,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · "3 to 8 times" is Math.round of 3.00 and 8.33, so Flash-Lite sits slightly above the stated top. "every current model in the table" holds only with the legacy rows excluded; the same paragraph block says GPT-4o reads at half price. The output spread is also 80x ($40 / $0.50).
   - 2026-12-08 pass-11 wave 1 addendum · checked row by row for the re-grade: all five Google rows are 0.05 or 0.10 (3.8 Flash stays 0.10 after 2027-01-01), so "every current model" (CachingSimulator.svelte:22) is TRUE and FieldGuide.svelte:35 ("current OpenAI and Anthropic models") is narrower than the data; consistent wording in facts-delta A2
+  - 2026-12-08 pass-11 wave 3 · recomputed on 669025b: rows 17, spread 80. CostCalculator.svelte:218-225 now prints one decimal ("3 to 8.3 times"; "3,000 to 8,300 tokens of prompt" = round(ratio × 10) × 100 for 3.00 and 8.33), which contains every row. FieldGuide.svelte:35 now says "every current model in §8", matching CachingSimulator.svelte:28 ("the legacy GPT-4o row pays half")
 
 ## C-118 · Anthropic caching and tool-use overhead, December 2026 (supersedes C-085, C-088 and the Anthropic half of C-076)
 - claim: Default cache 5 minutes, refreshed on use; 5-minute write 1.25x input, 1-hour write 2x; reads 0.1x, except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable 5.2 (and 5.1); minimum prefix 512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, 1,024 on Sonnet 4.6. Tool-use system prompt: 286 tokens (auto/none) on Opus 5.5, Sonnet 5.5 and Haiku 5.5; Haiku 5.5 406 (any/tool); Sonnet 4.6 497/589; no figure for Fable 5.2. count_tokens is free, rate-limited, an estimate, and accepts system prompts, tools, images and PDFs. Claude 4.7 and later produce approximately 30% more tokens than earlier models.
@@ -1670,6 +1684,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer ... This tokenizer produces approximately 30% more tokens for the same text."
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · Fable 5.1 replaced by Fable 5.2 in prose and data; every figure re-read from the live pages
+  - 2026-12-08 pass-11 wave 3 · Anthropic caching and counting facts moved into CostReference.svelte:26-30, 66-71; tool-use overhead stays at RequestLedger.svelte:98. Unchanged figures
 
 ## C-119 · OpenAI usage path and Google token counting (re-check of C-066, C-090, C-091)
 - claim: OpenAI reports cached reads at usage.input_tokens_details.cached_tokens. The Gemini API has a count_tokens call. google-genai's local tokenizer table has no key for Gemini 4, 3.8 Flash or 3.5 Flash-Lite.
@@ -1687,6 +1702,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     keys: "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite", "gemini-3-pro-preview", "gemini-3-flash-preview", "gemini-3.5-flash", "gemini-3.1-flash-lite", "gemini-3.1-pro-preview" ; none contains "gemini-4" or "gemini-3.8" ; "gemini-3.5-flash-lite" absent
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · the three Google links moved from ai.google.dev to aistudio.google.com/docs/{caching,pricing,tokens}; all return 200 and carry the cited content
+  - 2026-12-08 pass-11 wave 3 · now at CostReference.svelte:23, 33-34
 
 ## C-120 · §6 prose against the shipped cloud metadata: centroid ranks and SolidGoldMagikarp's neighbours
 - claim: In public/cloud/cloud.meta.json (GPT-2 small, 50,257 tokens, 768 dimensions): ␣externalToEVA is the closest token to the centroid; ␣RandomRedditor ranks 51st; 28.6%, 35.5%, 41.7% and 49.9% of tokens are closer than ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan and ␣davidjl; rawdownloadcloneembedreportprint is at the 99.91st percentile. ␣SolidGoldMagikarp's ten nearest neighbours in 768-d include ␣RandomRedditorWithNo (36174) and ␣davidjl (23282). Layout: PCA to 50 dimensions, then UMAP (cosine).
@@ -1773,6 +1789,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     Choe, Al-Rfou, Guo, Lee, Constant, "Bridging the Gap for Tokenizer-Free Language Models", submitted 27 August 2019: tokenizer-free models "with sufficient capacity can achieve competitive performance on a large scale dataset."
 - history:
   - 2026-12-08 pass-11 wave 1 · FALSE · new sentence in the §9 lede; facts-delta P2-1 gives the replacement
+  - 2026-12-08 pass-11 wave 3 · fixed · App.svelte:221-223 now "since 2015 (Gillick et al., arXiv:1512.00103)"; FrontierTimeline.svelte:97-98 now "the tokenizer-free entries begin in 2021". Both TRUE against the quotes above
 
 ## C-125 · "The architectures that avoid paying for every byte date only from 2024 and 2025"
 - claim: Architectures that group bytes before their expensive layers first appear in 2024 (BLT) and 2025 (H-Net).
@@ -1789,6 +1806,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · MOSTLY_FALSE · facts-delta P2-2
   - 2026-12-08 pass-11 wave 1 addendum · raised independently by the voice re-grade; resolution and wording in facts-delta A1
+  - 2026-12-08 pass-11 wave 3 · fixed · ByteVsSubword.svelte:88-90 names "MEGABYTE, BLT and H-Net (2023 to 2025 in the timeline)" and :94-95 says the architectures "are only a few years old". TRUE; agrees with the 2023 card
 
 ## C-126 · Regex playground: the contraction rule on a straight apostrophe
 - claim: With a straight apostrophe (isn't), "the contraction rule splits off 't".
@@ -1806,6 +1824,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     O200K pattern: [\p{Lu}\p{Lt}\p{Lm}\p{Lo}\p{M}]*[\p{Ll}\p{Lm}\p{Lo}\p{M}]+(?:'(?:[sS]|[dD]|[mM]|[tT]|[lL][lL]|[vV][eE]|[rR][eE]))?
 - history:
   - 2026-12-08 pass-11 wave 1 · PARTLY_TRUE · the sentence predates the rewrite (083ee73 had "try a straight apostrophe ... to see the contraction rule split off 't") but was reworded into a flat statement; facts-delta P2-3. The other playground claims hold: GPT-2 keeps " 1234567" whole, cl100k and o200k cut 123|456|7, o200k cuts " Lot|Of|Money".
+  - 2026-12-08 pass-11 wave 3 · fixed · RegexPlayground.svelte:53-55 "GPT-2 and cl100k split off 't, while o200k keeps the contraction in one chunk". TRUE against the three patterns (output above)
 
 ## C-127 · §2 price readout: $45 to send the default a million times to GPT-5.5
 - claim: The default "café 🍓 𠜎" is 9 o200k tokens; at GPT-5.5's $5 per 1M input tokens, a million sends cost 9 × $5 = $45. o200k is GPT-5.5's published tokenizer, so the count is exact.
@@ -1853,6 +1872,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     no supporting sentence found for the spelling-out behaviour; it is common in published reasoning traces but the page cites none
 - history:
   - 2026-12-08 pass-11 wave 1 · PARTLY_TRUE · facts-delta P3-1. "Larger models have likely absorbed more spelling" is hedged opinion and not scored.
+  - 2026-12-08 pass-11 wave 3 · fixed · SpellItOut.svelte:99-102 now "they can do what the last line of the box does"; the unsourced "often" is gone
 
 ## C-130 · README and page metadata
 - claim: (a) The essay compares English with 39 other languages; (b) the only request to another site is the LiteLLM cost map fetched at §8; (c) the OG card shows the strawberry question as ten chips; (d) minbpe issue #11, "Steal token visualisation code", has been open since February 2024.
@@ -1870,6 +1890,39 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     {"created_at":"2024-02-18T01:46:18Z","state":"open","title":"Steal token visualisation code"}
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · re-check of C-068 for (d). The published URL in README.md:3 and index.html:9 was not requested (it carries the owner's name; BRIEF rule).
+
+## C-131 · §8 reference panel: every cell of both tables
+- claim: The "How to count exactly" table (three providers × on your machine / through the API / note) and the "Prompt caching rules" table (four rows × minimum prefix / writing / reading / lifetime) in CostReference.svelte restate C-105 to C-108, C-110, C-111, C-118 and C-119 without change, and the read percentages equal cachedInputPerM / inputPerM in pricing.ts.
+- locations:
+  - src/lib/CostReference.svelte:19-36, 50-79
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (Anthropic cells, computed percentages) / MEDIUM (OpenAI and Google cells: WebFetch summarizer, fetched earlier the same day)
+- volatility: volatile
+- source: the provider pages quoted in C-106, C-108, C-110, C-118, C-119 (all fetched 2026-12-08) ; src/lib/data/pricing.ts at 669025b
+- quote: |
+    cache gpt-6.2-astra:0.050 gpt-6.2-sol:0.050 gpt-6-luna:0.100 gpt-5.5:0.100 gpt-5.4-mini:0.100 gpt-4o:0.500(legacy) claude-fable-5-2:0.025 claude-opus-5-5:0.050 claude-sonnet-5-5:0.050 claude-haiku-5-5:0.100 claude-sonnet-4-6:0.100(legacy) gemini-4-carbon:0.050 gemini-4-neon:0.050 gemini-4-hydrogen:0.050 gemini-3.8-flash:0.100 gemini-3.5-flash-lite:0.100
+    OpenAI: "The minimum cacheable prompt length is 1,024 tokens for GPT-5.6 and later and varies by request settings for earlier models." ; "In the Responses API, you can choose a 12-hour minimum lifetime at a write rate of 2.5× ordinary input." ; "No additional cache-write charge." ; "Typically around 30 minutes, up to 24 hours."
+    Anthropic: "By default, the cache has a 5-minute lifetime. The cache is refreshed for no additional cost each time the cached content is used." ; "512 tokens for Claude Fable 5.2, ... Claude Opus 5.5, ... Claude Sonnet 5.5, ... and Claude Haiku 5.5"
+    Google: "The Interactions API and all Gemini 4 models support implicit caching only." ; "Requests need at least 4,096 input tokens on Gemini 4 and Gemini 3 models"
+- history:
+  - 2026-12-08 pass-11 wave 3 · TRUE · new panel in 5e2d45b..669025b; 24 cells (8 counting, 16 caching) read one by one against the rows named above. The nine source links are the ones checked in wave 1 (all 200). Not re-fetched in this round: the provider pages themselves (read between 14:30 and 15:00 the same day).
+
+## C-132 · §8 lede: Amharic is "the most expensive language in §7"
+- claim: Amharic needs 6.2 times as many GPT-4o tokens as English and is the most expensive of the 39 translations.
+- locations:
+  - src/App.svelte:203-204
+- type: computed
+- verdict: MOSTLY_TRUE (true on o200k, the tokenizer the sentence names; on the two other tokenizers §7 offers, Tamil is the most expensive)
+- confidence: HIGH
+- volatility: stable
+- source: computed locally (gpt-tokenizer; udhr.json at 669025b)
+- quote: |
+    o200k: Khmer:116:3.515 Amharic:206:6.242 (highest)
+    cl100k: Amharic:305:9.242 Khmer:309:9.364 Georgian:324:9.818 Tamil:330:10 (highest)
+    gpt2: Amharic:309:9.364 ... Georgian:452:13.697 Khmer:549:16.636 Tamil:664:20.121 (highest)
+- history:
+  - 2026-12-08 pass-11 wave 3 · MOSTLY_TRUE · facts-delta round 2, P3 (scope the superlative to GPT-4o)
 
 ## Archived
 

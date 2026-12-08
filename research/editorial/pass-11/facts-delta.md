@@ -380,3 +380,123 @@ to bear the literal inscription HC SVNT DRACONES at the edge of the known world.
 3. Six P3s are optional; P3-2 and P3-6 are the ones most likely to be noticed later.
 4. Google and OpenAI figures are MEDIUM confidence (summarized fetch); Anthropic and all computed claims are HIGH.
 5. The ledger now covers every fact-bearing line the rewrite touched; pricing rows expire with the next provider change.
+
+## Round 2 (wave 3)
+
+Scope: `git diff 5e2d45b 669025b -- src README.md index.html scripts` (33 files). Same method:
+recomputed on 669025b with the shipped tokenizers and `pricing.ts`; provider facts compared with
+the pages fetched earlier today (quotes in ledger rows C-105 to C-119), plus one fresh fetch
+(Land & Bartolo abstract).
+
+**Verdict.** No P1, no P2. All five sentences flagged in round 1 are fixed and now check out. The
+new reference panel is correct in every cell. Two P3s remain, both a single word.
+
+**Coverage.** 54 claims (11 round-1 re-checks, 24 panel cells, 19 other changed lines) · 54 verifiable · 52 supported (0.96); 2 mostly true (P3). The provider
+pages were not fetched again in this round; they were read 30 to 60 minutes before the diff
+landed. OpenAI and Google cells stay at MEDIUM confidence for the reason given above.
+
+### Findings
+
+**R2-P3-1 · "the most expensive language in §7" holds on GPT-4o's tokenizer only**
+- `src/App.svelte:203-204`: "Amharic, the most expensive language in §7, needs 6.2 times as many
+  GPT-4o tokens as English."
+- §7 lets the reader switch tokenizer, and on the other two Tamil leads: `cl100k Amharic 9.24,
+  Khmer 9.36, Georgian 9.82, Tamil 10.0`; `gpt2 Tamil 20.1, Khmer 16.6, Georgian 13.7, Amharic
+  9.36`. The 6.2 itself is right (`o200k Amharic:206:6.242`).
+- Fix: "Amharic, the most expensive language in §7 for GPT-4o, needs 6.2 times as many tokens as
+  English." Ledger C-132.
+
+**R2-P3-2 · "a diverse set of newer models" adds a word the source does not have**
+- `src/lib/GlitchTokens.svelte:82-83`. Abstract: "Our findings demonstrate the prevalence of such
+  tokens across a diverse set of models." The abstract names no models.
+- Fix: delete "newer" ("find undertrained tokens in a diverse set of models"). The preceding
+  sentence, "The problem outlived these seven", already carries the point. Ledger C-099.
+
+### Round-1 findings, re-checked
+
+| Finding | Now | Verdict |
+|---|---|---|
+| P2-1 "since 2021" | App.svelte:221-223 "since 2015 (Gillick et al., arXiv:1512.00103)"; FrontierTimeline.svelte:97-98 "the tokenizer-free entries begin in 2021" | TRUE: submitted 1 December 2015, "reads text as bytes and outputs span annotations." |
+| P2-2 / A1 "only from 2024 and 2025" | ByteVsSubword.svelte:88-90 "MEGABYTE, BLT and H-Net (2023 to 2025 in the timeline) group bytes into patches or learned chunks"; :94-95 "only a few years old" | TRUE; agrees with the timeline cards |
+| P2-3 contraction | RegexPlayground.svelte:53-55 "GPT-2 and cl100k split off 't, while o200k keeps the contraction in one chunk" | TRUE: `R50K ["isn","'t"]`, `CL100K ["isn","'t"]`, `O200K ["isn't"]` |
+| A3 §6 lede | App.svelte:162-164 "many glitch tokens sit near the center of a model's embedding space"; EmbeddingCloud.svelte:258 "found many glitch tokens crowding" | TRUE to the source's "many of these tokens" |
+| A4 Hunt-Lenox | App.svelte:170 "Of the early maps and globes generally accepted as authentic, it is the only one inscribed HC SVNT DRACONES, here on the eastern coast of Asia." | TRUE (Wikipedia, MEDIUM) |
+| P3-1 "often" | SpellItOut.svelte:99-102 "they can do what the last line of the box does" | fixed |
+| P3-2 "3 to 8" | CostCalculator.svelte:218-225 "3 to 8.3 times"; "3,000 to 8,300 tokens of prompt" | TRUE: ratios 3.00 to 8.33; 1,000 × 3.0 and 1,000 × 8.3 |
+| P3-3 ai.google.dev | pricing.ts:73 names aistudio.google.com/docs/pricing | fixed |
+| P3-4 "unaltered" | genUdhr.ts:167 "the wording is unaltered", then the two changes | fixed |
+| P3-5 / A2 cache reads | CachingSimulator.svelte:28 "(the legacy GPT-4o row pays half)"; FieldGuide.svelte:35 "every current model in §8" | TRUE; the two now agree |
+| P3-6 GPT-4o note | pricing.ts:86 "OpenAI shuts down its remaining snapshots on 2027-01-14." | TRUE until that date; update the row afterwards |
+
+### The §8 reference panel (`src/lib/CostReference.svelte`), cell by cell
+
+"How to count exactly":
+
+| Cell | Verdict | Evidence (ledger) |
+|---|---|---|
+| OpenAI, on your machine: GPT-5 family and GPT-4o with o200k_base | T | tiktoken `"gpt-5": "o200k_base"`, `"gpt-4o": "o200k_base"` (C-111) |
+| OpenAI, API: `POST /v1/responses/input_tokens`, exact, tools and images; GPT-6 unpublished | T | "the API returns the exact count the model will receive." (C-108) |
+| OpenAI, note: `usage.input_tokens_details.cached_tokens` | T | quoted path on the prompt-caching guide (C-119) |
+| Anthropic, on your machine: not possible | T | no published tokenizer (C-118, C-067) |
+| Anthropic, API: `POST /v1/messages/count_tokens`, free, rate-limited, system prompts, tools, images, PDFs; an estimate | T | "**free to use** but subject to requests per minute rate limits" ; "The token count is an **estimate**." (C-118) |
+| Anthropic, note: about 30% more tokens since Claude 4.7; Claude against Claude | T | "approximately 30% more tokens for the same text" (C-118) |
+| Google, on your machine: Gemma tokenizers, earlier models only, none priced here | T | loader keys stop at gemini-3.5-flash and 3.1; no gemini-4, 3.8 or 3.5-flash-lite key (C-119) |
+| Google, API: count_tokens | T | "Call `count_tokens` with the input of the request." (C-119) |
+
+"Prompt caching rules":
+
+| Row | Minimum | Writing | Reading | Lifetime | Verdict |
+|---|---|---|---|---|---|
+| OpenAI GPT-5.6 and later | 1,024 | 1.25×; 2.5× for 12 hours | 5% Astra and Sol (0.40/8, 0.10/2), 10% Luna (0.01/0.10) | at least 30 minutes; 12 hours in the Responses API | T (C-110, C-117) |
+| OpenAI, earlier | "varies by request settings"; 1,024 is the page's stated assumption | "No additional cache-write charge." | 10% on GPT-5.5 and 5.4 mini, 50% on GPT-4o | GPT-5.5 "Typically around 30 minutes, up to 24 hours."; older "5 to 10 minutes of inactivity" or 24h retention | T (C-110) |
+| Anthropic | 512 on Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5; 1,024 on Sonnet 4.6 | 1.25×; 2× one-hour | 10%; 5% Opus and Sonnet 5.5; 2.5% Fable 5.2 | 5 minutes, refreshed on use; one hour optional | T (C-118) |
+| Google | 4,096 on Gemini 4 and 3.8 Flash; none listed for 3.5 Flash-Lite | hourly storage on explicit caches, listed for 3.8 Flash and 3.5 Flash-Lite | 5% on Gemini 4 (0.20/4, 0.15/3, 0.075/1.5), 10% on 3.8 Flash and 3.5 Flash-Lite | Gemini 4: implicit caching only | T (C-106) |
+
+All nine source links under the two tables are the ones checked in round 1 (HTTP 200, content
+read). Ledger C-131.
+
+### Other changed lines
+
+| Claim | Location | Verdict | Evidence |
+|---|---|---|---|
+| GPT-2 needs 2.3 times as many tokens as GPT-4o for the default three-language text | App.svelte:132 | T | `Three languages 52/29/23/27`; 52/23 = 2.26; the default is `PRESETS[0]` |
+| ...and almost twice as many as the others for the Python preset | App.svelte:133 | T | `Python code 36/20/20/20` (1.8) |
+| Amharic needs 6.2 times as many GPT-4o tokens as English | App.svelte:203 | T | `Amharic:206:6.242` |
+| Amharic is the most expensive language in §7 | App.svelte:203 | MT | R2-P3-1 |
+| Most expensive model charges 80 times the cheapest per input token | App.svelte:207-208, FieldGuide.svelte:25 | T | `rows 17 spread 80` |
+| 2024 card: Hindi drops from 5.5 times the English to 1.6 | FrontierTimeline.svelte:59 | T | `cl100k Hindi:182:5.515` ; `o200k Hindi:54:1.636` |
+| Llama 2 70B: at least 216K, almost seven times 32K | VocabTradeoff.svelte:127 | T | 216/32 = 6.75; paper: "at least 216K, 7 times larger than its vocabulary of 32K" |
+| Field guide 1: o200k runs in CI; GPT-6, Claude, Gemini have endpoints; 4 characters per token is a rule of thumb | FieldGuide.svelte:15 | T | C-108, C-111, C-118, C-119 |
+| Field guide 2: output costs several times input on every model; thinking billed as output | FieldGuide.svelte:20 | T | ratios 3.00 to 8.33; C-092 |
+| Field guide 3: 80 times; "The essay does not measure quality" | FieldGuide.svelte:25 | T | C-117 |
+| Field guide 4: compact JSON 41% fewer tokens | FieldGuide.svelte:30 | T | `struct 34 20`, 0.4118 |
+| Field guide 5: reads 10% or less on every current model in §8; 2.5% on Anthropic's top tier | FieldGuide.svelte:35 | T | per-row ratios in C-131 |
+| Field guide 6: 1.2 to 2 for most; 3.5 Khmer; 6.2 Amharic | FieldGuide.svelte:40 | T | 29 of 39; 3.515; 6.242 |
+| Field guide 7: groups of up to three digits | FieldGuide.svelte:45 | T | unchanged, C-028 |
+| Field guide 8: about 30% more tokens since Claude 4.7 | FieldGuide.svelte:50 | T | C-118 |
+| Land & Bartolo: undertrained tokens in a diverse set of newer models | GlitchTokens.svelte:82 | MT | R2-P3-2 |
+| "Google lists no caching minimum for this model" (3.5 Flash-Lite) | CachingSimulator.svelte:38 | T | the caching page's table lists Gemini 4, 3.8 Flash and 3.6 Flash only (MEDIUM) |
+| Tool-use prompt 286 / up to 589; zero where unpublished | RequestLedger.svelte:98 | T | unchanged, C-118 |
+| README: 39 other languages; one external request; estimates for Claude, Gemini, GPT-6 | README.md:5, 9, 13 | T | unchanged, C-130 |
+| Title and subtitle "what each token costs (you)" | index.html:8, 15, 23; App.svelte:56 | n/a | not a factual claim; the three titles are identical |
+
+### Numbers stated in more than one place
+
+All agree on 669025b: Amharic 6.2 (App.svelte:186, :203; FieldGuide:40); Khmer 3.5 (App:185;
+FieldGuide:40); Hindi 1.6 and 5.5 (MultilingualTax:124-125; FrontierTimeline:59); 29 of 39
+(App:184) against "most languages" (FieldGuide:40); 80 times (App:208 and FieldGuide:25, both from
+`PRICE_SPREAD`); 41% (StructuredTax:101; FieldGuide:30); about 30% (CostReference:29;
+FieldGuide:50); 2.5% (CostReference:69; FieldGuide:35); "10% or less" (CachingSimulator:28;
+FieldGuide:35; CostReference reading column); 1,024 (CachingSimulator:22, CostReference:53, :60,
+:67; `cost.ts`); 2015 for the first byte model (App:221) against "entries begin in 2021" for the
+timeline (FrontierTimeline:97), which no longer conflict. The provider paragraphs that round 1
+checked in CachingSimulator and RequestLedger are gone from those files, so each caching and
+counting rule is now stated once, in the panel.
+
+### Ledger delta, round 2
+
+Added C-131 (reference panel) and C-132 (Amharic superlative). History lines dated
+"2026-12-08 pass-11 wave 3" on C-040, C-065, C-071, C-099, C-103, C-104, C-106, C-108, C-109,
+C-110, C-113, C-117, C-118, C-119, C-124, C-125, C-126, C-129. C-124, C-125, C-126, C-129 and
+C-071 are marked fixed. Open: C-132 and C-099 (one word each).
+

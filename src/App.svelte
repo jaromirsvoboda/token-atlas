@@ -200,8 +200,8 @@
     <section id="cost" data-testid="section-cost">
       <h2>8 · What it costs you</h2>
       <p class="lede">
-        Amharic, the most expensive language in §7, needs 6.2 times as many
-        GPT-4o tokens as English. Between models, the price of a token varies
+        Amharic, the most expensive language in §7 for GPT-4o, needs 6.2
+        times as many tokens as English. Between models, the price of a token varies
         far more. The table below prices one message, with a
         reply, on current models from OpenAI, Anthropic and Google and on a few
         older ones kept for comparison. The most expensive of them charges

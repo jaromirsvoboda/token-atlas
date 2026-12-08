@@ -80,7 +80,7 @@
     cl100k splits all of them except <code>␣davidjl</code> (still one cl100k
     token, ID 99944), and o200k splits all seven. The problem outlived these
     seven. Land &amp; Bartolo find undertrained tokens in a diverse set of
-    newer models. o200k has an oddity of a different kind. Some of its tokens
+    models. o200k has an oddity of a different kind. Some of its tokens
     fail a decode-then-encode round trip yet can still be produced in context:
     <code>\n//</code> encodes as [198, 393] on its own, but as token 3914
     after <code>~</code>.
