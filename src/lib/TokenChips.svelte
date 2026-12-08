@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte'
   import type { Token } from './tokenize'
+  import type { SharedPin } from './sharedPin.svelte'
 
   // The site-wide token chip row: flush chips (no inter-chip gap),
   // alternating parchment fills marking the boundaries. The parent supplies
@@ -8,21 +9,47 @@
   // `label` names the row for screen readers (tokenizer or sample); the
   // token count is appended. Chips inherit `lang` from their container, so
   // a passage tagged lang="ko" is drawn and voiced as Korean.
+  // `total` is the full token count when the parent draws only the first
+  // part of a long text, so the row's name states the real count.
+  // `pin` comes from a parent whose rows share one inspector: the rows then
+  // share one pin (sharedPin.svelte.ts) instead of keeping one each.
   let {
     tokens,
     label,
+    total,
+    pin,
     onhover,
-  }: { tokens: Token[]; label?: string; onhover?: (token: Token | null) => void } = $props()
+  }: {
+    tokens: Token[]
+    label?: string
+    total?: number
+    pin?: SharedPin
+    onhover?: (token: Token | null) => void
+  } = $props()
 
+  const me = Symbol('chip row')
   let hovered = $state<number | null>(null)
-  let pinned = $state<number | null>(null)
+  let localPin = $state<number | null>(null)
   let focusIndex = $state(0)
+  const pinned = $derived(pin ? (pin.owner === me ? pin.index : null) : localPin)
   const inspected = $derived(hovered ?? pinned)
+  // What the inspector returns to when a hover ends: this row's pin, or with
+  // a shared pin, the token pinned in whichever row holds it.
+  function pinnedToken(): Token | null {
+    if (pin) return pin.token
+    return localPin === null ? null : (tokens[localPin] ?? null)
+  }
+  function setPin(i: number | null) {
+    if (!pin) localPin = i
+    else if (i !== null) Object.assign(pin, { owner: me, index: i, token: tokens[i] ?? null })
+    else if (pin.owner === me) Object.assign(pin, { owner: null, index: null, token: null })
+  }
   // The one chip in the tab order. Clamped: after the text gets shorter,
   // focusIndex can point past the end, and then no chip would be tabbable.
   const tabStop = $derived(Math.min(focusIndex, Math.max(tokens.length - 1, 0)))
+  const count = $derived(total ?? tokens.length)
   const rowName = $derived(
-    `${label ? `${label}: ` : ''}${tokens.length} token${tokens.length === 1 ? '' : 's'}`,
+    `${label ? `${label}: ` : ''}${count.toLocaleString('en-US')} token${count === 1 ? '' : 's'}`,
   )
 
   // A new text means a new token list, and a pin on chip i would then
@@ -33,9 +60,9 @@
     const ids = tokens.map((t) => t.id).join(',')
     untrack(() => {
       if (lastIds !== null && ids !== lastIds && (pinned !== null || hovered !== null)) {
-        pinned = null
+        setPin(null)
         hovered = null
-        onhover?.(null)
+        onhover?.(pinnedToken())
       }
       lastIds = ids
     })
@@ -43,12 +70,12 @@
 
   function setHovered(i: number | null) {
     hovered = i
-    onhover?.(inspected === null ? null : (tokens[inspected] ?? null))
+    onhover?.(i === null ? pinnedToken() : (tokens[i] ?? null))
   }
   function togglePin(i: number) {
-    pinned = pinned === i ? null : i
+    setPin(pinned === i ? null : i)
     hovered = null
-    onhover?.(pinned === null ? null : (tokens[pinned] ?? null))
+    onhover?.(pinnedToken())
   }
   function moveFocus(event: KeyboardEvent, i: number) {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -73,7 +100,9 @@
   }
 
   // Show whitespace as glyphs so each token reads as one chip (a bordered box
-  // around a bare space looks empty, and pre-wrap would break lines mid-token).
+  // around a bare space looks empty, and a real space would let a chip wrap
+  // at it). A chip still wraps inside itself when it is wider than its row:
+  // see `.token` below.
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
 
   // Screen readers trim the spaces a name starts or ends with, so " the" and
@@ -139,7 +168,13 @@
   }
   .token {
     display: inline-block;
-    white-space: pre;
+    /* A token longer than its column (" telecommunications" in a 150 px §4
+       column, a row of 32 "=", 20 spaces of indent) breaks inside the chip
+       instead of widening the page on phones (pass 11 final QA P2-1). */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    box-sizing: border-box;
     border-radius: 3px;
     padding: 0.05em 0.2em;
     /* No inter-chip gap: with margins here, the chip row read as spaced

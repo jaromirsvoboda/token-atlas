@@ -120,4 +120,46 @@ describe('TokenizerComparison (§4)', () => {
       { timeout: 4000 },
     )
   })
+
+  // Pass 11 code review P2-3: four rows share one inspector, so they share
+  // one pin. A hover elsewhere falls back to the pin, a new pin replaces the
+  // old one, and unpinning leaves nothing drawn as selected.
+  it('keeps one pin across the four columns', async () => {
+    const { getByTestId, queryByTestId, container } = render(TokenizerComparison)
+    const chips = (id: string) =>
+      getByTestId(`col-${id}`).querySelectorAll<HTMLElement>('[role="option"]')
+    await waitFor(() => {
+      expect(chips('gpt2').length).toBeGreaterThan(1)
+      expect(chips('cl100k').length).toBeGreaterThan(1)
+    })
+    const selected = () => [...container.querySelectorAll('[role="option"][aria-selected="true"]')]
+    const shown = () => queryByTestId('token-tooltip')?.textContent ?? null
+
+    // 1. Pin chip A in the GPT-2 column.
+    const a = chips('gpt2')[0]
+    await fireEvent.click(a)
+    expect(selected()).toEqual([a])
+    const pinnedReadout = shown()
+    expect(pinnedReadout).toContain(a.dataset.tokenId!)
+
+    // 2. Hover a chip in the GPT-4 column, then move off: the readout
+    //    returns to A, which is still the one pin.
+    const other = chips('cl100k')[1]
+    await fireEvent.mouseEnter(other)
+    expect(shown()).toContain(other.dataset.tokenId!)
+    await fireEvent.mouseLeave(other)
+    expect(shown()).toBe(pinnedReadout)
+    expect(selected()).toEqual([a])
+
+    // 3. Pin chip B in the GPT-4 column: B replaces A.
+    const b = chips('cl100k')[0]
+    await fireEvent.click(b)
+    expect(selected()).toEqual([b])
+    expect(shown()).toContain(b.dataset.tokenId!)
+
+    // 4. Unpin B: nothing is pinned or shown.
+    await fireEvent.click(b)
+    expect(selected()).toEqual([])
+    expect(shown()).toBeNull()
+  })
 })

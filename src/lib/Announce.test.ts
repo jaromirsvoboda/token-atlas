@@ -45,4 +45,17 @@ describe('Announce (polite live summary)', () => {
     await vi.advanceTimersByTimeAsync(800)
     expect(getByRole('status').textContent).toBe('2 tokens')
   })
+
+  // Pass 11 code review P3-5: a change the reader did not make (the live
+  // price overlay landing) re-baselines silently; their next edit speaks.
+  it('stays silent when the value changes with its baseline key', async () => {
+    vi.useFakeTimers()
+    const { getByRole, rerender } = render(Announce, { text: '$1.00', baseline: null })
+    await rerender({ text: '$1.20', baseline: 'live' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(getByRole('status').textContent).toBe('')
+    await rerender({ text: '$2.40', baseline: 'live' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(getByRole('status').textContent).toBe('$2.40')
+  })
 })

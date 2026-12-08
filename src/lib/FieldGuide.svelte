@@ -3,13 +3,15 @@
   // rule restates a result demonstrated in an earlier section (the §-refs
   // are guarded by the editorial-invariants cross-reference test). The last
   // rule is also the last line of the essay.
-  import { PRICE_SPREAD } from './data/pricing'
+  import { priceSpread as spreadOf } from './data/pricing'
+  import { livePriceRows } from './data/livePrices.svelte'
 
-  // Rule 3's spread is the same figure the §8 lede computes from the price
-  // table, so a price refresh cannot leave the two sections disagreeing.
-  const priceSpread = PRICE_SPREAD
+  // Rule 3's spread is the same figure the §8 lede computes from the rates
+  // the §8 table shows, so a live price refresh cannot leave the sections
+  // disagreeing. The rules are rebuilt when it changes.
+  const RULES = $derived.by(() => rulesAt(spreadOf(livePriceRows())))
 
-  const RULES: { rule: string; why: string; ref: string }[] = [
+  const rulesAt = (priceSpread: number): { rule: string; why: string; ref: string }[] => [
     {
       rule: 'Count tokens before you send.',
       why: 'GPT-4o and the GPT-5 family use o200k, an open lookup table that gpt-tokenizer or tiktoken can run in CI. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint. The rule of thumb of roughly 4 characters per token breaks badly on non-English text and code.',

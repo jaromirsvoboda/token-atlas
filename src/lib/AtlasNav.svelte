@@ -48,6 +48,26 @@
     return () => observer.disconnect()
   })
 
+  // Scrolling. Back near the top, §1 is current: the observer band sits a
+  // third of the way down, so it never meets §1 at scroll 0 and Home would
+  // leave the last section lit (final QA P3-1). And on a phone the fixed
+  // Contents button covers the end of a line, so it tucks away while the
+  // reader scrolls down and comes back on the way up or near the top
+  // (P3-10); CSS applies `tucked` only in the compact layout.
+  let tucked = $state(false)
+  $effect(() => {
+    let lastY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y < 200) active = SECTIONS[0].id
+      if (Math.abs(y - lastY) < 8) return
+      tucked = y > lastY && y > 120 && !open
+      lastY = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  })
+
   // While the compact menu is open, a click anywhere else closes it.
   $effect(() => {
     if (!open) return
@@ -69,7 +89,7 @@
 <svelte:window onkeydown={onKeydown} />
 
 <a class="skip" href="#strawberry">Skip to content</a>
-<nav class="atlas-nav" aria-label="Sections" data-testid="atlas-nav" bind:this={nav}>
+<nav class="atlas-nav" class:tucked={tucked && !open} aria-label="Sections" data-testid="atlas-nav" bind:this={nav}>
   <button
     type="button"
     class="toggle"
@@ -125,6 +145,16 @@
     z-index: 10;
     font-size: 0.85rem;
     line-height: 1.35;
+  }
+  /* Out of the way while the reader scrolls down; keyboard focus brings it
+     back. Slides only when the reader has not asked for reduced motion. */
+  .atlas-nav.tucked:not(:focus-within) {
+    transform: translateY(calc(-100% - 0.8rem));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .atlas-nav {
+      transition: transform 0.2s ease;
+    }
   }
   .toggle {
     display: block;
@@ -198,6 +228,14 @@
     font-family: var(--display, serif);
     letter-spacing: 0.02em;
   }
+  /* Finger-sized targets on touch screens (final QA P3-13). */
+  @media (pointer: coarse) {
+    a {
+      min-height: 44px;
+      align-items: center;
+      box-sizing: border-box;
+    }
+  }
 
   /* ── Rail layout: 720px column + 11.5rem rail + 2rem gap fits from 1240px up. ── */
   @media (min-width: 1240px) {
@@ -210,6 +248,9 @@
     }
     .toggle {
       display: none;
+    }
+    .atlas-nav.tucked:not(:focus-within) {
+      transform: none;
     }
     ol,
     ol:not(.open),

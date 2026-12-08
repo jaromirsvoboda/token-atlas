@@ -97,10 +97,17 @@
   table {
     border-collapse: collapse;
     width: 100%;
-    /* Below this the cells wrap to a word a line; the region scrolls instead. */
-    min-width: 34rem;
     font-size: 0.86rem;
     line-height: 1.45;
+  }
+  /* On a phone the cells would wrap to a word a line, so the table keeps a
+     minimum width and its region scrolls. Not on wider screens: there the
+     minimum was 17 px wider than the column and cut the last column off
+     (pass 11 final QA P2-2). */
+  @media (max-width: 640px) {
+    table {
+      min-width: 34rem;
+    }
   }
   caption {
     text-align: left;

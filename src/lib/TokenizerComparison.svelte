@@ -5,6 +5,7 @@
   import { countTokens, type EncodingName, type Token } from './tokenize'
   import { readTextParam, syncTextParam } from './urlState'
   import { whenSectionNear } from './inView'
+  import { sharedPin } from './sharedPin.svelte'
 
   let visible = $state(false)
   let TokenizedText = $state<typeof TokenizedTextComponent | null>(null)
@@ -26,8 +27,10 @@
   let text = $state(readTextParam('text') ?? DEFAULT)
   $effect(() => syncTextParam('text', text, DEFAULT))
 
-  // One shared inspector strip under all four columns (see TokenizedText).
+  // One shared inspector strip under all four columns (see TokenizedText),
+  // and so one pin across them.
   let active = $state<Token | null>(null)
+  const pin = sharedPin()
 
   const COLUMNS: { id: EncodingName; label: string }[] = [
     { id: 'gpt2', label: 'GPT-2' },
@@ -36,16 +39,28 @@
     { id: 'llama3', label: 'Llama 3' },
   ]
 
-  // Token count per column (each encoding lazy-loads independently).
+  // Token count per column (each encoding lazy-loads independently). A
+  // column whose tokenizer never arrives counts "?" instead of "…" forever.
   let counts = $state<Partial<Record<EncodingName, number>>>({})
+  let failed = $state<Partial<Record<EncodingName, boolean>>>({})
   $effect(() => {
     if (!visible) return
     const current = text
     let cancelled = false
     for (const col of COLUMNS) {
-      countTokens(current, col.id).then((n) => {
-        if (!cancelled) counts = { ...counts, [col.id]: n }
-      })
+      countTokens(current, col.id).then(
+        (n) => {
+          if (cancelled) return
+          counts = { ...counts, [col.id]: n }
+          failed = { ...failed, [col.id]: false }
+        },
+        () => {
+          if (cancelled) return
+          const { [col.id]: _stale, ...rest } = counts
+          counts = rest
+          failed = { ...failed, [col.id]: true }
+        },
+      )
     }
     return () => {
       cancelled = true
@@ -97,7 +112,7 @@
         <header class="col-head">
           <span class="model">{col.label}</span>
           <span class="count">
-            <strong data-testid={`count-${col.id}`}>{counts[col.id] ?? '…'}</strong>
+            <strong data-testid={`count-${col.id}`}>{counts[col.id] ?? (failed[col.id] ? '?' : '…')}</strong>
             token{counts[col.id] === 1 ? '' : 's'}
           </span>
         </header>
@@ -106,6 +121,7 @@
           encoding={col.id}
           inspector={false}
           label={col.label}
+          {pin}
           onhover={(t) => (active = t)}
         />
       </div>

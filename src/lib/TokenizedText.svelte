@@ -8,6 +8,7 @@
   import { isEncodingLoaded, tokenize, type EncodingName, type Token } from './tokenize'
   import TokenChips from './TokenChips.svelte'
   import TokenInspector from './TokenInspector.svelte'
+  import type { SharedPin } from './sharedPin.svelte'
 
   // Text in, inspectable chip row out: tokenizes the text and composes the
   // site-wide TokenChips row with its TokenInspector strip. Components that
@@ -21,6 +22,7 @@
     encoding = 'cl100k',
     inspector = true,
     label,
+    pin,
     onhover,
   }: {
     text: string
@@ -28,6 +30,8 @@
     inspector?: boolean
     /** Names the chip row for screen readers (forwarded to TokenChips). */
     label?: string
+    /** The pin shared by rows that report to one inspector (forwarded). */
+    pin?: SharedPin
     onhover?: (token: Token | null) => void
   } = $props()
 
@@ -65,6 +69,7 @@
   })
 
   const drawn = $derived(tokens.length > MAX_DRAWN ? tokens.slice(0, MAX_DRAWN) : tokens)
+  const capped = $derived(tokens.length > drawn.length)
 
   let active = $state<Token | null>(null)
 </script>
@@ -77,15 +82,21 @@
         : 'The tokenizer could not be loaded. Reload the page to try again.'}
     </p>
   {/if}
-  <TokenChips
-    tokens={drawn}
-    {label}
-    onhover={(t) => {
-      active = t
-      onhover?.(t)
-    }}
-  />
-  {#if tokens.length > drawn.length}
+  <!-- A truncated row scrolls inside its own box rather than making the
+       section tens of thousands of pixels tall (pass 11 final QA P3-7). -->
+  <div class="chips" class:chips--capped={capped} data-testid="chips-box">
+    <TokenChips
+      tokens={drawn}
+      total={tokens.length}
+      {label}
+      {pin}
+      onhover={(t) => {
+        active = t
+        onhover?.(t)
+      }}
+    />
+  </div>
+  {#if capped}
     <p class="note" data-testid="chips-capped">
       {`Showing the first ${drawn.length.toLocaleString('en-US')} of ${tokens.length.toLocaleString('en-US')} tokens.`}
     </p>
@@ -98,6 +109,10 @@
 <style>
   .wrap {
     display: block;
+  }
+  .chips--capped {
+    max-height: 60vh;
+    overflow-y: auto;
   }
   .note {
     margin: 0.35rem 0;

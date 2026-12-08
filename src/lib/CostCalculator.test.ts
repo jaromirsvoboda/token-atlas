@@ -3,6 +3,10 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CostCalculator from './CostCalculator.svelte'
 import { MODEL_PRICES, PRICING_VERIFIED } from './data/pricing'
 import { liveOverlay } from './data/livePrices.svelte'
+import { LITELLM_URL } from './data/livePricing'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const totalUsd = (el: HTMLElement) => Number(el.getAttribute('data-total-usd'))
 
@@ -235,5 +239,40 @@ describe('CostCalculator (§8)', () => {
     const cost = await findByTestId('cost-claude-opus-5-5')
     await waitFor(() => expect(cost.textContent).toMatch(/≈\u202f\$/))
     expect((await findByTestId('tokens-claude-opus-5-5')).textContent).toMatch(/≈\u202f\d/)
+  })
+
+  // Pass 11 final QA P3-6: counts carry the same separator as the chip rows.
+  it('writes large token counts with a thousands separator', async () => {
+    const { getByTestId } = render(CostCalculator)
+    await fireEvent.input(getByTestId('cost-input'), { target: { value: 'a b '.repeat(800) } })
+    await waitFor(() => expect(getByTestId('tokens-gpt-4o').textContent).toMatch(/^\s*1,\d{3}\s*$/))
+  })
+
+  // Pass 11 code review P3-7: the component's own refresh path (visibility
+  // gate, complete-only assignment) runs with the 2026-12-08 LiteLLM map.
+  it('loads the live overlay through the injected fetch', async () => {
+    const fixture = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), 'data/litellm-2026-12-08.fixture.json'),
+      'utf8',
+    )
+    const urls: string[] = []
+    const fetchFn = (async (url: RequestInfo | URL) => {
+      urls.push(String(url))
+      return new Response(fixture, { status: 200 })
+    }) as typeof fetch
+    const { findByTestId } = render(CostCalculator, { props: { fetchFn } })
+    const note = await findByTestId('live-prices-note')
+    expect(note.textContent).toMatch(/17 of 17 models matched/)
+    expect(urls).toEqual([LITELLM_URL])
+    expect(liveOverlay.prices?.['gpt-5.5']).toEqual({ inputPerM: 5, outputPerM: 30 })
+  })
+
+  it('keeps the snapshot when the injected fetch fails', async () => {
+    const fetchFn = (async () => new Response('nope', { status: 503 })) as typeof fetch
+    const { findByTestId, queryByTestId } = render(CostCalculator, { props: { fetchFn } })
+    await findByTestId('cost-gpt-4o')
+    await new Promise((r) => setTimeout(r, 50))
+    expect(liveOverlay.prices).toBeNull()
+    expect(queryByTestId('live-prices-note')).toBeNull()
   })
 })

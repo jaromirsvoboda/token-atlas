@@ -1,7 +1,7 @@
 <script lang="ts">
   import Announce from './Announce.svelte'
   import TokenizedText from './TokenizedText.svelte'
-  import { tokenize, type Token } from './tokenize'
+  import { isEncodingLoaded, tokenize, type Token } from './tokenize'
 
   // The famous prompt. "strawberry" appears mid-sentence (preceded by a
   // space) so it is the single cl100k token #73700 — see DESIGN.md §1.
@@ -9,24 +9,29 @@
 
   let prompt = $state(DEFAULT_PROMPT)
 
-  // Tokenizing is async (cl100k lazy-loads); recompute on prompt change. If
-  // the tokenizer fails to load, the chip row below says so; the callout
-  // goes away rather than describing the previous prompt or claiming a split.
+  // Tokenizing is async (cl100k lazy-loads); recompute on prompt change.
+  // Until the tokens are known (`ready`), and if the tokenizer fails to
+  // load, no callout shows: it would describe the previous prompt or claim
+  // a split nobody has computed. The chip row below says which it is.
   let tokens = $state<Token[]>([])
-  let failed = $state(false)
+  let ready = $state(false)
   $effect(() => {
     const current = prompt
     let cancelled = false
+    if (!isEncodingLoaded('cl100k')) {
+      tokens = []
+      ready = false
+    }
     tokenize(current, 'cl100k').then(
       (t) => {
         if (cancelled) return
         tokens = t
-        failed = false
+        ready = true
       },
       () => {
         if (cancelled) return
         tokens = []
-        failed = true
+        ready = false
       },
     )
     return () => {
@@ -41,7 +46,7 @@
 
   // The split callout only makes sense when the prompt still mentions the
   // word and its tokens are known.
-  const mentionsStrawberry = $derived(!failed && /strawberry/i.test(prompt))
+  const mentionsStrawberry = $derived(ready && /strawberry/i.test(prompt))
 
   // How many R's live inside that one indivisible token (the model can't see them).
   const hiddenRs = $derived(

@@ -103,6 +103,11 @@ describe('EmbeddingCloud (§6)', () => {
     expect(cloud.getByTestId('cloud-reading')).toHaveTextContent('SolidGoldMagikarp')
     await fireEvent.click(canvas, { clientX: 100, clientY: 100 })
     expect(gallery.getByTestId('specimen-43453')).toHaveAttribute('aria-pressed', 'true')
+     // Final QA P3-11: the cursor says a ring can be clicked, and only there.
+    await fireEvent.mouseMove(canvas, { clientX: 372.6, clientY: 311.2 })
+    expect(canvas).toHaveClass('over-ring')
+    await fireEvent.mouseMove(canvas, { clientX: 100, clientY: 100 })
+    expect(canvas).not.toHaveClass('over-ring')
   })
 
   it('decodes and labels ten GPT-2 neighbours with visible leading spaces', async () => {
