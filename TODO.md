@@ -8,6 +8,21 @@ once the remaining fixes pass their checks.
 
 ---
 
+## Pass 12 (2026-12-08): fewer technicalities, more figures (deployed)
+
+Owner: keep technical asides only where they make a point, show them as figures,
+put controls next to their visuals (`research/editorial/pass-12/worklist.md`).
+Deployed as 5b4d3d2 + 5185ce8. Every section was reviewed and editor-graded
+(final A to B+, no factual errors); ledger has pass-12 history and C-157..C-162.
+Open:
+- [ ] Ledger entries C-160/C-161 are UNVERIFIED (tool-prompt wording, dollar-bar
+      caption numbers); C-144 freshnessNote wording not re-read.
+- [ ] ByteVsSubword note: with an empty input box, "that cost" points at a
+      multiplier line that isn't shown.
+- [ ] §5, §7, §9 graded B+: another editor pass could lift them to A.
+
+---
+
 ## Pass 11 (2026-12-08): pre-publication review and launch
 
 Six independent Fable reviews (AI tells, editor-in-chief, facts/currency, pricing/lineup,
