@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { cacheEstimate, formatUsd, minimumCacheTokens } from './cost'
+  import { MAX_COUNT, cacheEstimate, formatUsd, minimumCacheTokens } from './cost'
+  import Announce from './Announce.svelte'
   import { pricesOn, todayIso } from './data/pricing'
   import { priced } from './data/livePrices.svelte'
 
@@ -13,6 +14,11 @@
   const model = $derived(priced(cacheRows.find((m) => m.id === modelId) ?? cacheRows[0]))
   const result = $derived(cacheEstimate(model, prefix, unique, requests, Number(hitRate) / 100))
   const savedPct = $derived(result.naiveUsd > 0 ? Math.round((result.naiveUsd - result.cachedUsd) / result.naiveUsd * 100) : 0)
+  // Writes cost more than plain input, so with few hits caching can lose.
+  const savedLabel = $derived(savedPct < 0 ? 'Costs more' : 'Saved')
+  const spoken = $derived(
+    `Without caching ${formatUsd(result.naiveUsd)}, with caching ${formatUsd(result.cachedUsd)}, ${savedPct < 0 ? `costs ${-savedPct}% more` : `saved ${savedPct}%`}`,
+  )
   // Before GPT-5.6 OpenAI's minimum varies by request settings; 1,024 is an assumption.
   const openAiAssumed = $derived(model.provider === 'OpenAI' && model.cacheWritePerM === undefined)
 </script>
@@ -23,9 +29,9 @@
 
   <div class="controls">
     <label>Model <select data-testid="cache-model" bind:value={modelId}>{#each cacheRows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
-    <label>Shared prefix tokens <input type="number" min="0" placeholder="0" data-testid="cache-prefix" bind:value={prefix} /></label>
-    <label>Unique tokens per call <input type="number" min="0" placeholder="0" data-testid="cache-unique" bind:value={unique} /></label>
-    <label>Requests <input type="number" min="1" placeholder="0" data-testid="cache-requests" bind:value={requests} /></label>
+    <label>Shared prefix tokens <input type="number" min="0" max={MAX_COUNT} placeholder="0" data-testid="cache-prefix" bind:value={prefix} /></label>
+    <label>Unique tokens per call <input type="number" min="0" max={MAX_COUNT} placeholder="0" data-testid="cache-unique" bind:value={unique} /></label>
+    <label>Requests <input type="number" min="1" max={MAX_COUNT} placeholder="0" data-testid="cache-requests" bind:value={requests} /></label>
     <label>Cache hit rate (%) <input type="number" min="0" max="100" placeholder="0" data-testid="cache-hit-rate" bind:value={hitRate} /></label>
   </div>
 
@@ -33,8 +39,9 @@
   <div class="results">
     <div class="res"><div class="lbl">No caching</div><div class="amt" data-testid="cache-naive" data-usd={result.naiveUsd}>{formatUsd(result.naiveUsd)}</div></div>
     <div class="res res--win"><div class="lbl">With caching</div><div class="amt" data-testid="cache-cached" data-usd={result.cachedUsd}>{formatUsd(result.cachedUsd)}</div></div>
-    <div class="res"><div class="lbl">Saved</div><div class="amt" data-testid="cache-saved">{savedPct}%</div></div>
+    <div class="res"><div class="lbl" data-testid="cache-saved-label">{savedLabel}</div><div class="amt" data-testid="cache-saved">{Math.abs(savedPct)}%</div></div>
   </div>
+  <Announce text={spoken} />
 
   <p class="note muted" data-testid="cache-note">This estimate covers eligible repeated prefixes. The first request writes the prefix, and each later miss, caused by an expired entry or a changed prefix, writes it again. Hits pay the selected model’s cached-read price, while unique input always pays the full input price.</p>
   <p>At OpenAI, GPT-5.6 and later (the GPT-6 rows here) cache a prefix of 1,024 tokens or more and charge 1.25 times the input price to write it. The entry lasts at least 30 minutes; a 12-hour lifetime in the Responses API costs 2.5 times input to write. Earlier models charge nothing extra for writes. GPT-5.5 typically keeps entries around 30 minutes, up to 24 hours, and older models 5 to 10 minutes of inactivity in memory, or up to 24 hours with extended retention. Their minimum prefix depends on request settings, so this estimate assumes 1,024 tokens. GPT-4o, a legacy row, reads cached input at half price.</p>
@@ -69,30 +76,31 @@
     border: 1px solid var(--line);
   }
   .controls select { font: inherit; padding: 0.2rem 0.4rem; color: inherit; background: var(--parchment-light); border: 1px solid var(--line); }
+  /* One ruled row of three figures (a ledger line, not three stat cards). */
   .results {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .res {
     text-align: center;
-    padding: 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    background: var(--parchment-light);
+    padding: 0.5rem 0.3rem;
   }
-  .res--win {
-    border-color: var(--rust);
+  .res + .res {
+    border-left: 1px solid var(--line);
   }
   .lbl {
     font-size: 0.8rem;
     color: var(--ink-soft);
+    white-space: nowrap;
   }
   .amt {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
   .note {
     font-size: 0.85rem;

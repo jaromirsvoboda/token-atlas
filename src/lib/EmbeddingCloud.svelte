@@ -25,6 +25,7 @@
   let meta = $state<CloudMeta | null>(null)
   let xy = $state<Float32Array | null>(null)
   let failed = $state(false)
+  let attempt = $state(0) // bumped by "Try again" to re-run the load
   let visible = $state(false)
   let pixelRatio = $state(1)
   let paletteVersion = $state(0)
@@ -76,6 +77,7 @@
   }
   $effect(() => {
     if (!visible) return
+    void attempt
     const controller = new AbortController()
     load(controller.signal)
     return () => controller.abort()
@@ -150,7 +152,7 @@
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0)
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink-soft') || '#6b6354'
     ctx.fillStyle = ink
-    ctx.globalAlpha = 0.18
+    ctx.globalAlpha = 0.3
     const n = Math.floor(xy.length / 2)
     for (let i = 0; i < n; i++) {
       const [x, y] = toPx(i)
@@ -195,16 +197,37 @@
     for (const g of meta.glitch_tokens) {
       const [x, y] = toPx(g.id)
       ctx.beginPath()
-      ctx.arc(x, y, g.id === sel?.id ? 5 : 3.5, 0, Math.PI * 2)
+      ctx.arc(x, y, g.id === sel?.id ? 7 : 6, 0, Math.PI * 2)
       ctx.strokeStyle = rust
-      ctx.lineWidth = g.id === sel?.id ? 2 : 1
+      ctx.lineWidth = g.id === sel?.id ? 2 : 1.5
       ctx.stroke()
       if (g.id === sel?.id) {
         ctx.beginPath()
-        ctx.arc(x, y, 2, 0, Math.PI * 2)
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2)
         ctx.fillStyle = rust
         ctx.fill()
       }
+    }
+
+    // Name the selected specimen on the drawing, with a parchment halo so it
+    // stays legible over the dots. Text drawing is optional: a context
+    // without it (jsdom, odd headless builds) must not throw inside this
+    // effect (see ctx2d).
+    if (sel && typeof ctx.measureText === 'function') {
+      const [x, y] = toPx(sel.id)
+      const css = getComputedStyle(document.documentElement)
+      const ink = css.getPropertyValue('--ink') || '#2d2a24'
+      const halo = css.getPropertyValue('--parchment-light') || '#f3ead9'
+      const label = visibleWhitespace(sel.token)
+      ctx.font = `600 13px ${css.getPropertyValue('--mono') || 'monospace'}`
+      const width = ctx.measureText(label).width
+      const lx = x + 10 + width > W - PAD ? x - 10 - width : x + 10
+      ctx.lineJoin = 'round'
+      ctx.lineWidth = 4
+      ctx.strokeStyle = halo
+      ctx.strokeText(label, lx, y - 9)
+      ctx.fillStyle = ink
+      ctx.fillText(label, lx, y - 9)
     }
   })
 
@@ -231,7 +254,7 @@
 <div class="cloud">
   <p>
     GPT-2 small stores each token’s embedding (§5) as a list of 768 numbers.
-    <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins</a>
+    <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
     found glitch tokens crowding the <em>centroid</em>, the average of all those
     embeddings, in GPT-2 small and GPT-J (in GPT-2 XL the pattern was reversed).
   </p>
@@ -244,7 +267,7 @@
     last one is probably not undertrained at all: it is common in
     Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
     files
-    (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog</a>).
+    (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog<span class="sr-only"> (opens in a new tab)</span></a>).
     So on GPT-2 small, a search near the centroid would find two of these
     glitch tokens and miss four whose failures are documented on the cards
     above.
@@ -254,6 +277,7 @@
       The embedding-cloud plate could not be loaded. (The precomputed
       artifacts live in <code>public/cloud/</code>; see
       <code>precompute/build_embedding_cloud.py</code>.)
+      <button type="button" class="retry" onclick={() => { failed = false; attempt += 1 }}>Try again</button>
     </p>
   {:else}
     <p>
@@ -262,9 +286,22 @@
       r/counting usernames, ␣RandomRedditorWithNo and ␣davidjl.
     </p>
 
-    <div role="img" aria-label="GPT-2 token embedding plot with glitch tokens and nearest neighbors">
-      <!-- svelte-ignore a11y_click_events_have_key_events -->
-      <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} data-testid="cloud-canvas"></canvas>
+    <div class="plot">
+      <div
+        role="img"
+        aria-label="Map of all 50,257 GPT-2 small token embeddings, with the glitch specimens circled. In the original 768 dimensions, externalToEVA and RandomRedditor are among the tokens closest to the centroid and rawdownloadcloneembedreportprint among the farthest; the map does not show those distances. Details follow below."
+      >
+        <!-- svelte-ignore a11y_click_events_have_key_events -->
+        <canvas bind:this={canvas} width={Math.round(W * pixelRatio)} height={Math.round(H * pixelRatio)} onclick={selectFromCanvas} data-testid="cloud-canvas"></canvas>
+      </div>
+      <!-- The map legend: what a dot, a ring and a line stand for. -->
+      <div class="legend cartouche" data-testid="cloud-legend" aria-hidden="true">
+        <ul>
+          <li><span class="key key--dot"></span>one GPT-2 token</li>
+          <li><span class="key key--ring"></span>a glitch specimen</li>
+          <li><span class="key key--line"></span>to its nearest neighbors in 768 dimensions</li>
+        </ul>
+      </div>
     </div>
     <p class="layout-note muted">
       Each dot is one of GPT-2 small’s 50,257 token embeddings, laid out with
@@ -274,7 +311,7 @@
     </p>
 
     {#if selected && meta}
-      <p class="reading" data-testid="cloud-reading">
+      <p class="reading cartouche" data-testid="cloud-reading" aria-live="polite">
         <strong>{selected.token.trim()}</strong> (token #{selected.id})
         {band(selected.centroid_percentile)}.
         In the original 768-dimensional space, {pct(selected.centroid_percentile)}%
@@ -331,8 +368,81 @@
   .reading {
     font-size: 0.92rem;
     line-height: 1.55;
-    border-left: 2px solid var(--rust);
-    padding-left: 0.8rem;
+  }
+  .plot {
+    position: relative;
+  }
+  /* The legend sits in the empty top-right corner of the drawing on wide
+     screens and under it on phones, where it would cover the dots. */
+  .legend {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.45rem 0.7rem 0.5rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+  .legend ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .key {
+    display: inline-block;
+    width: 0.9rem;
+    margin-right: 0.45rem;
+    vertical-align: middle;
+  }
+  .key--dot::before {
+    content: '';
+    display: block;
+    width: 3px;
+    height: 3px;
+    margin: 0 auto;
+    background: var(--ink-soft);
+  }
+  .key--ring::before {
+    content: '';
+    display: block;
+    width: 9px;
+    height: 9px;
+    margin: 0 auto;
+    border: 1.5px solid var(--rust);
+    border-radius: 50%;
+  }
+  .key--line::before {
+    content: '';
+    display: block;
+    height: 0;
+    border-top: 1px solid var(--rust);
+  }
+  @media (max-width: 640px) {
+    .legend {
+      position: static;
+      margin-top: 0.5rem;
+    }
+  }
+  .retry {
+    margin-left: 0.4rem;
+    font: inherit;
+    color: inherit;
+    background: var(--parchment-light);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    padding: 0.1rem 0.5rem;
+    cursor: pointer;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
   .muted {
     color: var(--ink-soft);

@@ -106,7 +106,7 @@ describe('MultilingualTax (§7)', () => {
   it('intro figures for Hindi match the widget on every tokenizer', async () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     expect(getByTestId('enc-o200k')).toHaveAttribute('aria-pressed', 'true')
-    expect(getByTestId('lang-hi')).toHaveAttribute('aria-pressed', 'true')
+    expect(getByTestId('lang-hi')).toHaveAttribute('aria-checked', 'true')
     await findByTestId('tax-ratio')
     const intro = getByTestId('tax-intro').textContent!.replace(/\s+/g, ' ')
     const quoted: [string, RegExp][] = [
@@ -122,5 +122,67 @@ describe('MultilingualTax (§7)', () => {
         expect(getByTestId('tax-ratio').textContent).toBe(`${m![1]}×`),
       )
     }
+  })
+
+  // a11y P1-2: the passage carries its language so a screen reader switches
+  // voice; the English inspector readout must sit outside it.
+  it('tags the passage with the language code and keeps the inspector outside it', async () => {
+    const { container, getByTestId } = render(MultilingualTax)
+    const passage = container.querySelector('.passage')!
+    expect(passage).toHaveAttribute('lang', 'hi')
+    for (const code of ['ar', 'zh-Hans', 'am']) {
+      await fireEvent.click(getByTestId(`lang-${code}`))
+      expect(passage).toHaveAttribute('lang', code)
+    }
+    expect(passage.querySelector('[data-testid="tokenized"]')).not.toBeNull()
+    expect(passage.querySelector('.inspector')).toBeNull()
+    expect(container.querySelector('.inspector')).not.toBeNull()
+  })
+
+  // a11y P3-2 / design P3-15: the 40 languages are one radio group with a
+  // single tab stop; arrows move the choice. The tokenizers are a named group.
+  it('offers the languages as one radio group with a single tab stop', async () => {
+    const { getByRole, getByTestId } = render(MultilingualTax)
+    const group = getByRole('radiogroup', { name: 'Language' })
+    const radios = [...group.querySelectorAll<HTMLElement>('[role="radio"]')]
+    expect(radios.length).toBe(UDHR_ARTICLE1.length)
+    expect(radios.filter((r) => r.tabIndex === 0)).toHaveLength(1)
+    expect(getByTestId('lang-hi')).toHaveAttribute('tabindex', '0')
+    expect(getByRole('group', { name: 'Tokenizer' })).toContainElement(getByTestId('enc-gpt2'))
+    getByTestId('lang-hi').focus()
+    await fireEvent.keyDown(getByTestId('lang-hi'), { key: 'Home' })
+    const first = group.querySelector<HTMLElement>('[role="radio"]')!
+    await waitFor(() => expect(first).toHaveAttribute('aria-checked', 'true'))
+    expect(document.activeElement).toBe(first)
+    await fireEvent.keyDown(first, { key: 'ArrowRight' })
+    const checked = group.querySelectorAll('[aria-checked="true"]')
+    expect(checked).toHaveLength(1)
+    expect(checked[0]).not.toBe(first)
+    expect(checked[0]).toHaveAttribute('tabindex', '0')
+  })
+
+  // a11y P2-4: the result is announced politely after a change.
+  it('announces the new ratio after the language changes', async () => {
+    const { getByRole, getByTestId, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-ratio')
+    await fireEvent.click(getByTestId('lang-cs'))
+    await waitFor(
+      () => expect(getByRole('status').textContent).toMatch(/^Czech, GPT-4o \(2024\): \d+ tokens, [\d.]+ times as many as English$/),
+      { timeout: 4000 },
+    )
+  })
+
+  // a11y P2-2: the chip row is named with language, tokenizer and count, in
+  // an English group outside the passage's own language.
+  it('names the passage group with language, tokenizer and token count', async () => {
+    const { getByRole, getByTestId, container } = render(MultilingualTax)
+    await fireEvent.click(getByTestId('lang-cs'))
+    await waitFor(() => {
+      const n = getByTestId('tax-tokens').textContent
+      expect(getByRole('group', { name: `Czech, GPT-4o (2024): ${n} tokens` })).toContainElement(
+        container.querySelector('.passage') as HTMLElement,
+      )
+    })
+    expect(getByRole('group', { name: /^Czech/ }).hasAttribute('lang')).toBe(false)
   })
 })

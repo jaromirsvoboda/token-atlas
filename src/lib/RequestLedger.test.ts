@@ -84,4 +84,32 @@ describe('§8 states each counting caveat once', () => {
     // Let the calculator's debounced URL sync (300 ms) fire before teardown.
     await new Promise((resolve) => setTimeout(resolve, 400))
   })
+
+  // a11y P2-10 / design P2-10: the bar is decoration; the table below is the
+  // chart's key, one swatch per part, and the thin bar is named and spoken.
+  it('keys the bar to the table and hides the bar itself from screen readers', () => {
+    const { container, getByRole, getAllByRole } = render(RequestLedger)
+    const stack = container.querySelector('.stack')!
+    expect(stack).toHaveAttribute('aria-hidden', 'true')
+    expect(stack).not.toHaveAttribute('role')
+    const slices = stack.querySelectorAll('.slice')
+    const table = getByRole('table')
+    expect(table.querySelector('caption')?.textContent).toMatch(/request/i)
+    const heads = getAllByRole('rowheader')
+    expect(heads).toHaveLength(slices.length)
+    heads.forEach((th, i) => {
+      const swatch = th.querySelector('.swatch')
+      expect(swatch, `row ${i} has no swatch`).not.toBeNull()
+      expect(swatch).toHaveClass(`slice-${i}`)
+      expect(swatch).toHaveAttribute('aria-hidden', 'true')
+      expect(slices[i]).toHaveClass(`slice-${i}`)
+    })
+  })
+
+  it('names the context-window bar and speaks its value in tokens', async () => {
+    const { getByRole, getByTestId } = render(RequestLedger)
+    const bar = getByRole('progressbar', { name: 'Share of the context window' })
+    await fireEvent.change(getByTestId('ledger-window'), { target: { value: '200000' } })
+    await waitFor(() => expect(bar.getAttribute('aria-valuetext')).toMatch(/^[\d,]+ of 200,000 tokens$/))
+  })
 })

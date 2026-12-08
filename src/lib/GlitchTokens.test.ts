@@ -53,4 +53,22 @@ describe('GlitchTokens (§6)', () => {
     expect(mech).toMatch(/best-supported explanation/)
     expect(mech).toMatch(/Land & Bartolo/)
   })
+
+  // a11y P3-1: an aria-label on a plain div is ignored; the gallery is a group.
+  it('exposes the gallery as a named group of specimen buttons', () => {
+    const { getByRole } = render(GlitchTokens)
+    const group = getByRole('group', { name: 'Specimens' })
+    expect(group.querySelectorAll('button')).toHaveLength(GLITCH_TOKENS.length)
+  })
+
+  // a11y P3-6: every link that opens a new tab says so to screen readers.
+  it('marks every new-tab link for screen readers', async () => {
+    const { container, getByTestId } = render(GlitchTokens)
+    for (const g of GLITCH_TOKENS) {
+      await fireEvent.click(getByTestId(`specimen-${g.gpt2Id}`))
+      const links = container.querySelectorAll('a[target="_blank"]')
+      expect(links.length).toBeGreaterThan(0)
+      for (const a of links) expect(a.textContent).toContain('(opens in a new tab)')
+    }
+  })
 })

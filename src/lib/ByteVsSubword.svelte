@@ -1,6 +1,7 @@
 <script lang="ts">
   import { countTokens } from './tokenize'
   import { whenSectionNear } from './inView'
+  import Announce from './Announce.svelte'
 
   let visible = $state(false)
   $effect(() => whenSectionNear('frontier', () => (visible = true)))
@@ -27,6 +28,14 @@
   })
 
   const multiplier = $derived(tokens > 0 ? bytes / tokens : 0)
+  const spoken = $derived(
+    tokens > 0
+      ? `${plural(chars, 'character')}, ${plural(tokens, 'token')}, ${plural(bytes, 'byte')}: ${multiplier.toFixed(1)} bytes per token`
+      : '',
+  )
+  function plural(n: number, word: string) {
+    return `${n} ${word}${n === 1 ? '' : 's'}`
+  }
 </script>
 
 <div class="bvs">
@@ -54,6 +63,8 @@
       <div class="lbl">UTF-8 bytes</div>
     </div>
   </div>
+
+  <Announce text={spoken} />
 
   <p class="mult">
     This text has
@@ -86,37 +97,30 @@
     padding: 0.5rem;
     box-sizing: border-box;
   }
+  /* One ruled row of three figures (a ledger line, not three stat cards). */
   .lanes {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.6rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 1rem 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
   }
   .lane {
     text-align: center;
-    padding: 0.8rem 0.4rem;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    background: var(--parchment-light);
+    padding: 0.5rem 0.3rem;
   }
-  .lane--tokens {
-    border-color: var(--rust);
-  }
-  .lane--bytes {
-    background: var(--parchment-dark);
-  }
-  /* --ink-soft fails AA on the darker lane; use full ink there. */
-  .lane--bytes .lbl {
-    color: var(--ink);
+  .lane + .lane {
+    border-left: 1px solid var(--line);
   }
   .num {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
   }
   .lbl {
     font-size: 0.8rem;
     color: var(--ink-soft);
+    white-space: nowrap;
   }
   .mult {
     text-align: left;

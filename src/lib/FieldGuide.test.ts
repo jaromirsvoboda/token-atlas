@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/svelte'
 import FieldGuide from './FieldGuide.svelte'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { MODEL_PRICES } from './data/pricing'
 
 describe('FieldGuide (§10)', () => {
@@ -57,6 +60,26 @@ describe('FieldGuide (§10)', () => {
     const rules = [...getByTestId('field-guide-list').querySelectorAll('[data-testid^="rule-"]')]
     for (const rule of rules) {
       expect(rule.textContent).toMatch(/§\d+/)
+    }
+  })
+
+  // a11y P3-5: a bare "§8" is meaningless in a links list. Each link is named
+  // "Section N: Title", and number and title match the heading in App.svelte.
+  it('names each section link after the heading it points to', () => {
+    const app = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'App.svelte'), 'utf8')
+    const headings = new Map(
+      [...app.matchAll(/<section id="([^"]+)"[\s\S]*?<h2>([^<]+)<\/h2>/g)].map((m) => [m[1], m[2].trim()]),
+    )
+    const { container } = render(FieldGuide)
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('.ref a')]
+    expect(links.length).toBeGreaterThan(5)
+    for (const a of links) {
+      const id = a.getAttribute('href')!.slice(1)
+      const heading = headings.get(id)
+      expect(heading, `no section #${id} in App.svelte`).toBeDefined()
+      const [num, title] = heading!.split(' · ')
+      expect(a.textContent).toBe(`§${num}`)
+      expect(a.getAttribute('aria-label')).toBe(`Section ${num}: ${title}`)
     }
   })
 })

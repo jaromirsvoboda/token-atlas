@@ -142,11 +142,7 @@ o200k:  ...[\p&lbrace;Lu&rbrace;\p&lbrace;Lt&rbrace;\p&lbrace;Lm&rbrace;\p&lbrac
   .internals p {
     line-height: 1.6;
   }
-  h3 {
-    font-family: var(--display, serif);
-    font-size: 1.1rem;
-    margin: 1.8rem 0 0.4rem;
-  }
+  /* No local h3 rule: the page's subheads share one style (design P2-7). */
   .field {
     display: block;
     margin: 1rem 0;

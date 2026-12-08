@@ -39,4 +39,17 @@ describe('FourAlgorithms', () => {
     const ring = getByTestId('decoder-ring').textContent ?? ''
     for (const mark of ['␣', 'Ġ', '▁', '##']) expect(ring).toContain(mark)
   })
+
+  // a11y P2-7 / P3-10: the decoder ring has a caption, the marker heads each
+  // row, and the table scrolls in its own focusable region at 320 px.
+  it('gives the decoder ring a caption, row headers and a scroll region', () => {
+    const { getByTestId, getByRole } = render(FourAlgorithms)
+    const ring = getByTestId('decoder-ring')
+    expect(ring.querySelector('caption')?.textContent).toMatch(/word boundary/)
+    const heads = [...ring.querySelectorAll('tbody th[scope="row"]')].map((th) => th.textContent)
+    expect(heads).toEqual(expect.arrayContaining(['␣', 'Ġ', '▁', '##']))
+    const region = getByRole('region', { name: 'Word-boundary markers' })
+    expect(region).toContainElement(ring)
+    expect(region).toHaveAttribute('tabindex', '0')
+  })
 })

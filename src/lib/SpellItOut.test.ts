@@ -59,4 +59,12 @@ describe('SpellItOut (§1 companion)', () => {
       expect(rows.length).toBe(2)
     })
   })
+
+  // a11y P3-6: links that open a new tab say so to screen readers.
+  it('marks its new-tab links for screen readers', () => {
+    const { container } = render(SpellItOut)
+    const links = container.querySelectorAll('a[target="_blank"]')
+    expect(links.length).toBe(2)
+    for (const a of links) expect(a.textContent).toContain('(opens in a new tab)')
+  })
 })

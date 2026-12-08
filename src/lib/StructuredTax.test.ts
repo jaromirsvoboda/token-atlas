@@ -59,5 +59,16 @@ describe('StructuredTax', () => {
     const intro = container.querySelector('h3 + p')?.textContent ?? ''
     expect(intro).not.toMatch(/41%|\b34\b/)
   })
-})
 
+  // a11y P3-4: the status region is mounted before it has anything to say,
+  // so screen readers announce the message when it appears.
+  it('keeps an empty status region mounted until there is a message', async () => {
+    const { getByRole, getByTestId } = render(StructuredTax)
+    const status = getByRole('status')
+    expect(status.textContent).toBe('')
+    await fireEvent.input(getByTestId('struct-input'), { target: { value: 'not json' } })
+    await fireEvent.click(getByRole('button', { name: 'Compact JSON' }))
+    expect(getByRole('status')).toBe(status)
+    expect(status.textContent).toBe('Not valid JSON; nothing to compact.')
+  })
+})

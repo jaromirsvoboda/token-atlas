@@ -49,6 +49,11 @@
 
   const anyEstimated = rows.some((m) => m.estimated)
 
+  // Pricing caveats print as numbered notes under the table, in table order
+  // (a `title` is unreachable by keyboard, touch and most screen readers).
+  const notedRows = groups.flatMap((g) => g.models).filter((m) => m.note)
+  const noteNumber = new Map(notedRows.map((m, i) => [m.id, i + 1]))
+
   // Output costs this many times input, cheapest to dearest ratio, at the
   // rates on screen (live when the refresh loaded).
   const outputRatio = $derived.by(() => {
@@ -63,7 +68,11 @@
     return 'o200k proxy count.'
   }
 
-  // Pricing row notes can contain an em dash; tooltips follow the page's house style.
+  // Pricing row notes can contain an em dash; the page's house style has none.
+  // "≈" plus a narrow space that does not break, so the sign never wraps
+  // onto a line of its own above the number (design P2-12).
+  const APPROX = '≈\u202f'
+
   function cleanNote(note?: string) { return note?.replaceAll(String.fromCharCode(8212), ',') }
 
   // Live price overlay: the baked snapshot is the fallback, but at view time
@@ -75,6 +84,8 @@
   $effect(() => {
     if (!visible) return
     if (import.meta.env.MODE === 'test') return
+    // Data saver on: keep the baked prices rather than fetch 281 KiB of JSON.
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return
     let cancelled = false
     fetchLivePrices(ids).then((p) => {
       const complete = completeOverlay(p, ids)
@@ -133,6 +144,7 @@
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
   <div class="table-scroll" tabindex="0" role="region" aria-label="Model token and request cost comparison"><table class="models">
+    <caption class="sr-only">Token count and cost of your text on each model, grouped by provider</caption>
     <thead>
       <tr>
         <th scope="col">Model</th><th scope="col">Tokenizer</th><th scope="col"
@@ -140,35 +152,36 @@
         ><th scope="col" class="split">Input cost</th><th scope="col" class="split">Output cost</th><th scope="col">Total</th>
       </tr>
     </thead>
-    <tbody>
-      {#each groups as g (g.provider)}
+    {#each groups as g (g.provider)}
+      <tbody>
         <tr class="group">
-          <th class="group-desktop" scope="colgroup" colspan="6">{g.provider}</th>
-          <th class="group-mobile" scope="colgroup" colspan="3">{g.provider}</th>
+          <th class="group-desktop" scope="rowgroup" colspan="6">{g.provider}</th>
+          <th class="group-mobile" scope="rowgroup" colspan="3">{g.provider}</th>
         </tr>
         {#each g.models as m (m.id)}
           {@const est = estimates[m.id]}
+          {@const n = noteNumber.get(m.id)}
           <tr data-testid={`row-${m.id}`}>
-            <td title={cleanNote(m.note)}>
-              {m.name}{#if m.host}<span class="muted"> · {m.host}</span>{/if}
-              {#if m.priceChange}<small class="price-change">rises to {formatUsd(m.priceChange.inputPerM)} / {formatUsd(m.priceChange.outputPerM)} per 1M tokens on {m.priceChange.from}</small>{/if}
-              {#if m.legacy}<span class="badge" title={cleanNote(m.note)}>legacy</span>{/if}
-              {#if m.estimated}<span
-                  class="badge badge--est"
-                  data-testid={`estimated-${m.id}`}
-                  title={estimateTooltip(m)}
-                  >estimated</span
+            <th scope="row">
+              <span class="name">{m.name}</span>{#if m.host}<span class="muted"> · {m.host}</span>{/if}{#if n}<sup
+                  class="fn"
+                  aria-hidden="true">{n}</sup
+                ><span class="sr-only">, note {n}</span>{/if}{#if m.estimated}<span
+                  class="sr-only"
+                  data-testid={`estimated-${m.id}`}>, estimated</span
                 >{/if}
+              {#if m.priceChange}<small class="price-change">rises to {formatUsd(m.priceChange.inputPerM)} / {formatUsd(m.priceChange.outputPerM)} per 1M tokens on {m.priceChange.from}</small>{/if}
+              {#if m.legacy}<span class="badge">legacy</span>{/if}
               <span class="tokenizer-mobile" class:est={m.estimated}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</span>
-            </td>
+            </th>
             <td
               class="tokenizer"
               class:est={m.estimated}
               data-testid={`tokenizer-${m.id}`}
-              title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : cleanNote(m.note)}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</td
+              title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : undefined}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</td
             >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
-              {#if est}{m.estimated ? '≈ ' : ''}{est.tokens}{:else}…{/if}
+              {#if est}{m.estimated ? APPROX : ''}{est.tokens}{:else}…{/if}
             </td>
             <td class="cost split">{#if est}{formatUsd(est.inputUsd * requests)}{:else}…{/if}</td>
             <td class="cost split">{#if est}{formatUsd(est.outputUsd * requests)}{:else}…{/if}</td>
@@ -178,13 +191,21 @@
               data-testid={`cost-${m.id}`}
               data-total-usd={(est?.totalUsd ?? 0) * requests}
             >
-              {#if est}{m.estimated ? '≈ ' : ''}{formatUsd(est.totalUsd * requests)}{:else}…{/if}
+              {#if est}{m.estimated ? APPROX : ''}{formatUsd(est.totalUsd * requests)}{:else}…{/if}
             </td>
           </tr>
         {/each}
-      {/each}
-    </tbody>
+      </tbody>
+    {/each}
   </table></div>
+
+  {#if notedRows.length}
+    <ol class="notes" data-testid="cost-notes">
+      {#each notedRows as m (m.id)}
+        <li>{m.name}: {cleanNote(m.note)}</li>
+      {/each}
+    </ol>
+  {/if}
 
   <p class="takeaway" data-testid="cost-takeaway">
     Every model here charges {outputRatio.low} to {outputRatio.high} times as
@@ -195,7 +216,7 @@
   </p>
 
   {#if anyEstimated}
-    <p class="estimate-note muted" data-testid="estimate-note">
+    <p class="estimate-note cartouche" data-testid="estimate-note">
       <strong>≈ estimated.</strong> How to count exactly, under the request
       ledger, gives each provider’s route to the real number. Here, counts for
       the GPT-5 family, GPT-4o and GPT-3.5 Turbo come from their published
@@ -256,6 +277,18 @@
     padding: 0.35rem 0.5rem;
     border-bottom: 1px solid var(--line, rgba(0, 0, 0, 0.12));
   }
+  /* The model name is the row header; it reads like the other cells. */
+  .models th[scope='row'] {
+    font-weight: normal;
+  }
+  .name {
+    white-space: nowrap;
+  }
+  .fn {
+    font-size: 0.7em;
+    margin-left: 0.1em;
+    color: var(--ink-soft);
+  }
   .models th:nth-child(3),
   .models td:nth-child(3),
   .models td.cost {
@@ -314,7 +347,8 @@
     .split {
       display: none;
     }
-    .models tbody tr:not(.group) td:first-child { overflow-wrap: anywhere; }
+    .models th[scope='row'] { overflow-wrap: anywhere; }
+    .name { white-space: normal; }
     .tokenizer-mobile {
       display: block;
       font-family: var(--mono, monospace);
@@ -322,9 +356,9 @@
       color: var(--ink-soft);
       white-space: nowrap;
     }
-    .cost {
-      white-space: nowrap;
-    }
+  }
+  .cost {
+    white-space: nowrap;
   }
   .takeaway {
     font-size: 0.92rem;
@@ -336,27 +370,39 @@
     font-weight: 500;
   }
   .badge {
-    font-size: 0.7rem;
+    display: inline-block;
+    font-size: 0.75rem;
     border: 1px solid currentColor;
     border-radius: 3px;
     padding: 0 0.25rem;
-    opacity: 0.7;
-    cursor: help;
-  }
-  .badge--est {
-    color: var(--rust, #9e391a);
-    opacity: 0.9;
+    color: var(--ink-soft, #6b6354);
   }
   .price-change { display: block; font-size: 0.75rem; color: var(--ink-soft); }
   .muted {
     color: var(--ink-soft, #6b6354);
   }
+  .notes {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-soft, #6b6354);
+    margin: 0.6rem 0 0;
+    padding-left: 1.5rem;
+  }
   .estimate-note {
     font-size: 0.82rem;
     line-height: 1.5;
     margin-top: 1rem;
-    padding: 0.6rem 0.8rem;
-    border-left: 2px solid var(--rust, #9e391a);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
   .disclaimer {
     font-size: 0.8rem;

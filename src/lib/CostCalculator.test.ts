@@ -119,10 +119,10 @@ describe('CostCalculator (§8)', () => {
   it('announces an upcoming price change and explains each estimate', () => {
     const { getByTestId, container } = renderOn(2026, 11, 8)
     expect(getByTestId('row-gemini-3.8-flash')).toHaveTextContent('rises to $1.50 / $7.50 per 1M tokens on 2027-01-01')
-    expect(getByTestId('estimated-gpt-6.2-astra').getAttribute('title')).toContain('unpublished')
-    expect(getByTestId('estimated-gemini-4-carbon').getAttribute('title')).toContain('Gemma')
-    expect(getByTestId('estimated-claude-opus-5-5').getAttribute('title')).toContain('Anthropic')
-    expect(getByTestId('row-gpt-6.2-astra').querySelector('td')?.getAttribute('title')).toContain('longer prompts')
+    expect(getByTestId('tokenizer-gpt-6.2-astra').getAttribute('title')).toContain('unpublished')
+    expect(getByTestId('tokenizer-gemini-4-carbon').getAttribute('title')).toContain('Gemma')
+    expect(getByTestId('tokenizer-claude-opus-5-5').getAttribute('title')).toContain('Anthropic')
+    expect(getByTestId('cost-notes')).toHaveTextContent('longer prompts')
     expect(container.textContent).not.toContain('Meta')
   })
 
@@ -177,5 +177,51 @@ describe('CostCalculator (§8)', () => {
     expect(getByTestId('live-prices-note').textContent).toMatch(/refreshed just now/)
     // Pass 11 P1-2: no second, older-looking "Prices as of" date beside it.
     expect(note).not.toMatch(/as of/i)
+  })
+
+  // a11y P2-6: real table semantics. The model name heads its row, each
+  // provider heads a row group, and the table has a caption.
+  it('gives the cost table a caption, row headers and provider row groups', () => {
+    const { container, getAllByRole, getByRole } = render(CostCalculator)
+    const table = getByRole('table')
+    expect(table.querySelector('caption')?.textContent).toMatch(/cost/i)
+    const rowHeaders = getAllByRole('rowheader')
+    const models = container.querySelectorAll('tr[data-testid^="row-"]')
+    expect(models.length).toBeGreaterThan(0)
+    for (const row of models) {
+      const th = row.querySelector('th')
+      expect(th).not.toBeNull()
+      expect(th).toHaveAttribute('scope', 'row')
+      expect(rowHeaders).toContain(th)
+    }
+    const groupHeads = container.querySelectorAll('tr.group th')
+    for (const th of groupHeads) expect(th).toHaveAttribute('scope', 'rowgroup')
+    // One tbody per provider, so "rowgroup" names a real group.
+    expect(table.querySelectorAll('tbody').length).toBe(container.querySelectorAll('tr.group').length)
+  })
+
+  // a11y P2-6: pricing caveats are text, not hover-only titles.
+  it('prints every pricing note as visible text under the table', () => {
+    const { getByTestId, container } = render(CostCalculator)
+    const notes = getByTestId('cost-notes')
+    const noted = MODEL_PRICES.filter((m) => m.note && container.querySelector(`[data-testid="row-${m.id}"]`))
+    expect(noted.length).toBeGreaterThan(5)
+    for (const m of noted) {
+      const words = m.note!.split(/\s+/).slice(0, 4).join(' ')
+      expect(notes.textContent).toContain(words)
+      expect(notes.textContent).toContain(m.name)
+    }
+    for (const el of container.querySelectorAll('[title]')) {
+      for (const m of noted) expect(el.getAttribute('title')).not.toContain(m.note!.slice(0, 30))
+    }
+  })
+
+  // design P2-12: "≈" must not wrap away from the number it qualifies.
+  it('keeps the ≈ on the same line as the estimated number', async () => {
+    // U+202F: a narrow space that does not break (it replaced a thin space).
+    const { findByTestId } = render(CostCalculator)
+    const cost = await findByTestId('cost-claude-opus-5-5')
+    await waitFor(() => expect(cost.textContent).toMatch(/≈\u202f\$/))
+    expect((await findByTestId('tokens-claude-opus-5-5')).textContent).toMatch(/≈\u202f\d/)
   })
 })

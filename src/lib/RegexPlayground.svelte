@@ -92,11 +92,17 @@
        alternating backgrounds mark the boundaries. */
     column-gap: 0;
     row-gap: 2px;
+    min-width: 0;
     font-family: var(--mono, monospace);
   }
+  /* A long unbroken chunk (a URL, base64) wraps inside its chip instead of
+     widening the page (design P2-2). */
   .pchunk {
     display: inline-block;
-    white-space: pre;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 100%;
     padding: 0.1em 0.35em;
     border: 1px solid var(--line);
     border-radius: 3px;

@@ -77,4 +77,27 @@ describe('TokenizerComparison (§4)', () => {
       expect(getByTestId('count-cl100k').textContent).not.toBe(before),
     )
   })
+
+  // a11y P2-2: each chip row sits in a group named after its tokenizer and
+  // count, so the four rows are no longer four anonymous "Tokens" lists.
+  it('names each column group with its tokenizer and token count', async () => {
+    const { getByTestId, getByRole } = render(TokenizerComparison)
+    await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi' } })
+    await waitFor(() => {
+      for (const label of ['GPT-2', 'GPT-4', 'GPT-4o', 'Llama 3']) {
+        expect(getByRole('group', { name: `${label}: 1 token` })).toBeInTheDocument()
+      }
+    })
+  })
+
+  // a11y P2-4: the four counts are announced after typing stops.
+  it('announces the four counts after an edit', async () => {
+    const { getByTestId, getByRole } = render(TokenizerComparison)
+    await waitFor(() => expect(Number(getByTestId('count-llama3').textContent)).toBeGreaterThan(0))
+    await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi there' } })
+    await waitFor(
+      () => expect(getByRole('status').textContent).toBe('GPT-2 2, GPT-4 2, GPT-4o 2, Llama 3 2 tokens'),
+      { timeout: 4000 },
+    )
+  })
 })

@@ -43,4 +43,26 @@ describe('VocabTradeoff', () => {
     expect(note).toMatch(/arXiv|scaling/i)
     expect(note).toMatch(/glitch|undertrained|rare/i)
   })
+
+  // a11y P3-12: a stable slider name; the value is spoken once, as its value.
+  it('names the d_model slider without its value and speaks the value', async () => {
+    const { getByRole } = render(VocabTradeoff)
+    const slider = getByRole('slider', { name: 'Model width (d_model)' })
+    expect(slider).toHaveAttribute('aria-valuetext', '4,096')
+    await fireEvent.input(slider, { target: { value: '8192' } })
+    await waitFor(() => expect(slider).toHaveAttribute('aria-valuetext', '8,192'))
+    expect(getByRole('slider', { name: 'Model width (d_model)' })).toBe(slider)
+  })
+
+  // a11y P2-7 / P3-2 / P3-10: the table scrolls in its own focusable region
+  // instead of widening the page at 320 px, has a caption, and the sample
+  // buttons are a named group.
+  it('wraps the table in a named, focusable scroll region with a caption', () => {
+    const { getByRole } = render(VocabTradeoff)
+    const region = getByRole('region', { name: 'Vocabulary size trade-off' })
+    expect(region).toHaveAttribute('tabindex', '0')
+    const table = region.querySelector('table')!
+    expect(table.querySelector('caption')?.textContent).toMatch(/vocabulary/i)
+    expect(getByRole('group', { name: 'Sample text' }).querySelectorAll('button')).toHaveLength(2)
+  })
 })

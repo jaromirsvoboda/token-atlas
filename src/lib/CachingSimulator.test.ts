@@ -89,4 +89,28 @@ describe('CachingSimulator (§8 companion)', () => {
       liveOverlay.prices = null
     }
   })
+
+  // technical P3-4: when caching costs more, the result says so instead of
+  // "Saved -25%" (Sonnet 4.6: writes cost 1.25x input and nothing is reused).
+  it('says "Costs more" rather than a negative saving', async () => {
+    const { getByTestId } = render(CachingSimulator)
+    await fireEvent.change(getByTestId('cache-model'), { target: { value: 'claude-sonnet-4-6' } })
+    await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '10000' } })
+    await fireEvent.input(getByTestId('cache-unique'), { target: { value: '100' } })
+    await fireEvent.input(getByTestId('cache-requests'), { target: { value: '2' } })
+    await fireEvent.input(getByTestId('cache-hit-rate'), { target: { value: '0' } })
+    await waitFor(() => expect(usd(getByTestId('cache-cached'))).toBeGreaterThan(usd(getByTestId('cache-naive'))))
+    expect(getByTestId('cache-saved-label')).toHaveTextContent('Costs more')
+    expect(getByTestId('cache-saved').textContent).toMatch(/^\d+%$/)
+  })
+
+  // a11y P2-4: the result is announced after an edit.
+  it('announces both costs and the saving after an edit', async () => {
+    const { getByTestId, getByRole } = render(CachingSimulator)
+    await fireEvent.input(getByTestId('cache-requests'), { target: { value: '50' } })
+    await waitFor(
+      () => expect(getByRole('status').textContent).toMatch(/^Without caching \$[\d.,]+, with caching \$[\d.,]+, saved \d+%$/),
+      { timeout: 4000 },
+    )
+  })
 })

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Announce from './Announce.svelte'
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens } from './tokenize'
   import { MODEL_PRICES } from './data/pricing'
@@ -50,11 +51,23 @@
     <span class="field-label">Type any text, or pick an example:</span>
     <input data-testid="what-input" bind:value={text} />
   </label>
-  <div class="examples">
+  <!-- Named group (a11y P3-2); the Japanese example carries its language and
+       the tab example says its whitespace aloud (a11y P3-9, P3-11). -->
+  <div class="examples" role="group" aria-label="Examples">
     {#each EXAMPLES as ex (ex)}
-      <button type="button" onclick={() => (text = ex)}>{ex || '␣'}</button>
+      <button
+        type="button"
+        lang={ex === '価格' ? 'ja' : undefined}
+        aria-label={ex === '\t  if x:' ? 'Tab, two spaces, if x:' : undefined}
+        onclick={() => (text = ex)}>{ex || '␣'}</button
+      >
     {/each}
   </div>
+  <Announce
+    text={tokens
+      ? `${chars} character${chars === 1 ? '' : 's'}, ${bytes} byte${bytes === 1 ? '' : 's'}, ${tokens} token${tokens === 1 ? '' : 's'}`
+      : ''}
+  />
 
   <div class="counts">
     <div class="stat"><strong data-testid="chars-count">{chars}</strong> characters</div>

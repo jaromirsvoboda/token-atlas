@@ -64,7 +64,7 @@ describe('EmbeddingCloud (§6)', () => {
   it('loads the artifacts and keeps the canvas accessible', async () => {
     const { findByTestId, queryByTestId, getByRole } = render(EmbeddingCloud)
     await findByTestId('cloud-reading')
-    expect(getByRole('img', { name: /GPT-2 token embedding plot/ })).toBeInTheDocument()
+    expect(getByRole('img', { name: /^Map of all 50,257 GPT-2 small token embeddings/ })).toBeInTheDocument()
     expect(queryByTestId('cloud-specimen-43453')).toBeNull()
     expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.meta.json`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
     expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.f32.bin`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
@@ -135,7 +135,7 @@ describe('EmbeddingCloud (§6)', () => {
     vi.stubGlobal('devicePixelRatio', 2)
     const { getByTestId, getByRole } = render(EmbeddingCloud)
     const canvas = getByTestId('cloud-canvas') as HTMLCanvasElement
-    expect(getByRole('img', { name: /GPT-2 token embedding plot/ })).toBeInTheDocument()
+    expect(getByRole('img', { name: /^Map of all 50,257 GPT-2 small token embeddings/ })).toBeInTheDocument()
     return waitFor(() => {
       expect(canvas.width).toBe(1360)
       expect(canvas.height).toBe(1040)
@@ -177,5 +177,55 @@ describe('EmbeddingCloud (§6)', () => {
     } finally {
       context.mockRestore()
     }
+  })
+
+  // a11y P3-7: the text alternative states the finding, not just the chart
+  // type, and says plainly that the drawing does not show 768-d distances.
+  it('states the finding in the image description', () => {
+    const { getByRole } = render(EmbeddingCloud)
+    const name = getByRole('img').getAttribute('aria-label')!
+    expect(name).toContain('externalToEVA and RandomRedditor')
+    expect(name).toContain('rawdownloadcloneembedreportprint')
+    expect(name).toContain('the map does not show those distances')
+  })
+
+  // design P2-13: a map legend says what a dot, a ring and a line mean.
+  it('keys the drawing with a three-line legend', () => {
+    const { getByTestId } = render(EmbeddingCloud)
+    const legend = getByTestId('cloud-legend')
+    expect(legend).toHaveClass('cartouche')
+    const items = [...legend.querySelectorAll('li')].map((li) => li.textContent!.trim())
+    expect(items).toEqual([
+      'one GPT-2 token',
+      'a glitch specimen',
+      'to its nearest neighbors in 768 dimensions',
+    ])
+  })
+
+  // a11y P3-7: picking a card changes the reading far below; it is announced.
+  it('announces the reading when the selection changes', async () => {
+    const { findByTestId } = render(EmbeddingCloud)
+    expect(await findByTestId('cloud-reading')).toHaveAttribute('aria-live', 'polite')
+  })
+
+  // technical P3-15: a failed load can be retried without a reload.
+  it('offers a retry after a failed load', async () => {
+    const good = fetch
+    let calls = 0
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
+      calls += 1
+      return calls <= 2 ? new Response('nope', { status: 503 }) : (good as typeof fetch)(url, init)
+    }))
+    const { findByTestId, findByRole } = render(EmbeddingCloud)
+    await findByTestId('cloud-missing')
+    await fireEvent.click(await findByRole('button', { name: 'Try again' }))
+    expect(await findByTestId('cloud-reading')).toBeInTheDocument()
+  })
+
+  it('marks its new-tab links for screen readers', () => {
+    const { container } = render(EmbeddingCloud)
+    const links = container.querySelectorAll('a[target="_blank"]')
+    expect(links.length).toBe(2)
+    for (const a of links) expect(a.textContent).toContain('(opens in a new tab)')
   })
 })

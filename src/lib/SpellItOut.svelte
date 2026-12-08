@@ -75,9 +75,9 @@
     The last line puts the letters in plain view, one token each.
     Tokenization is one obstacle among several. Knowledge of how words are
     spelled emerges late in training
-    (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">arXiv:2505.14172</a>),
+    (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">arXiv:2505.14172<span class="sr-only"> (opens in a new tab)</span></a>),
     and counting is hard for these models in its own right
-    (<a href="https://arxiv.org/abs/2412.18626" target="_blank" rel="noreferrer">arXiv:2412.18626</a>).
+    (<a href="https://arxiv.org/abs/2412.18626" target="_blank" rel="noreferrer">arXiv:2412.18626<span class="sr-only"> (opens in a new tab)</span></a>).
     Today’s models usually get the count right anyway. Larger models have
     likely absorbed more spelling from training text such as dictionaries and
     code that manipulates strings. Reasoning models, which write out
@@ -117,5 +117,16 @@
      spaces itself). */
   .line {
     min-height: 1.6em; /* an empty input line still occupies a row */
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>

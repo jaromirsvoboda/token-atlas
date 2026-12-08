@@ -53,4 +53,21 @@ describe('NumberTokens (§ arithmetic)', () => {
     expect(getByTestId('number-ignored').textContent).toContain('-, .')
     expect(input.value).toBe('-1.5')
   })
+
+  // a11y P3-10: the table says what it compares.
+  it('gives the token table a caption and a row header per tokenizer', () => {
+    const { getByRole, getAllByRole } = render(NumberTokens)
+    expect(getByRole('table').querySelector('caption')?.textContent).toMatch(/tokenizer/)
+    expect(getAllByRole('rowheader').length).toBeGreaterThanOrEqual(3)
+  })
+
+  // a11y P2-2: each chip row is named after its tokenizer and count.
+  it('names each chip row with its tokenizer', async () => {
+    const { getAllByRole } = render(NumberTokens)
+    await waitFor(() => {
+      const names = getAllByRole('listbox').map((l) => l.getAttribute('aria-label'))
+      expect(names.length).toBeGreaterThanOrEqual(3)
+      for (const n of names) expect(n).toMatch(/^.+: \d+ tokens?$/)
+    })
+  })
 })

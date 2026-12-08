@@ -14,7 +14,7 @@
 </script>
 
 <div class="museum">
-  <p class="plate-head" aria-hidden="true">Plate VI · Specimen catalog</p>
+  <p class="plate-head" aria-hidden="true">Specimen catalog</p>
   <p data-testid="glitch-mechanism" class="mechanism">
     Each specimen below is a single token in GPT-2’s vocabulary. A string can
     turn up often enough in the <em>tokenizer’s</em> training text to earn a
@@ -22,10 +22,10 @@
     embedding stays poorly trained. That mismatch between two training sets is the
     best-supported explanation for the refusals, substitutions and
     hallucinations these tokens are known for
-    (<a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo, EMNLP 2024</a>).
+    (<a href="https://aclanthology.org/2024.emnlp-main.649/" target="_blank" rel="noreferrer">Land &amp; Bartolo, EMNLP 2024<span class="sr-only"> (opens in a new tab)</span></a>).
   </p>
 
-  <div class="grid" aria-label="Specimens">
+  <div class="grid" role="group" aria-label="Specimens">
     {#each GLITCH_TOKENS as g, i (g.gpt2Id)}
       <button
         type="button"
@@ -71,11 +71,11 @@
     </div>
 
     <p class="src muted">
-      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : selected.gpt2Id === 30212 ? 'Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023' : 'Rumbelow & Watkins, LessWrong 2023'}</a>.
+      Documented in <a href={selected.source} target="_blank" rel="noreferrer">{selected.gpt2Id === 23282 ? 'Hacker News discussion' : selected.gpt2Id === 30906 ? 'Lao Mein, Glitch Token Catalog' : selected.gpt2Id === 37444 ? 'The petertodd phenomenon, LessWrong' : selected.gpt2Id === 30212 ? 'Watkins & Rumbelow, Glitch token archaeology, LessWrong 2023' : 'Rumbelow & Watkins, LessWrong 2023'}<span class="sr-only"> (opens in a new tab)</span></a>.
     </p>
   </div>
 
-  <p class="footnote muted">
+  <p class="footnote">
     These IDs come from GPT-2’s r50k vocabulary, which GPT-3 shared. GPT-4’s
     cl100k splits all of them except <code>␣davidjl</code> (still one cl100k
     token, ID 99944), and o200k, the tokenizer of GPT-4o and the GPT-5 family,
@@ -84,7 +84,7 @@
     other oddities too. Some o200k tokens fail a decode-then-encode round trip
     yet can still be produced in context: <code>\n//</code> encodes as [198,
     393] on its own, but as token 3914 after <code>~</code>. Gallery after
-    <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}</a>.
+    <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}<span class="sr-only"> (opens in a new tab)</span></a>.
   </p>
 </div>
 
@@ -120,6 +120,7 @@
     border: 1px dashed var(--line);
     border-radius: 2px;
     background: var(--parchment-light);
+    font: inherit;
     color: inherit;
     cursor: pointer;
     transition:
@@ -128,8 +129,9 @@
   }
   /* The paired Carta Marina sea-creature, framed inside the specimen drawer
    * like a museum-catalog plate. Mix-blend-mode multiply tones the scan's
-   * white paper into the parchment field; the dark-mode rule in app.css
-   * invert+sepias for the lantern-light theme. */
+   * white paper into the parchment field. In dark mode the colour vignettes
+   * keep their colours, only dimmed: inverting them made photographic
+   * negatives (design P1-2). */
   .specimen-monster {
     display: block;
     width: 100%;
@@ -142,8 +144,8 @@
   }
   @media (prefers-color-scheme: dark) {
     .specimen-monster {
-      filter: invert(0.92) sepia(0.3) hue-rotate(-10deg);
-      mix-blend-mode: screen;
+      filter: var(--photo-filter, brightness(0.82) sepia(0.15));
+      mix-blend-mode: normal;
     }
   }
   .specimen-monster-caption {
@@ -188,8 +190,8 @@
     font-variant-numeric: tabular-nums lining-nums;
   }
   .detail {
+    min-width: 0;
     border: 1px solid var(--line);
-    border-left: 3px solid var(--rust);
     border-radius: 2px;
     padding: 0.9rem 1.1rem 1rem;
     background: var(--parchment-light);
@@ -198,7 +200,10 @@
       inset 0 0 0 1px var(--parchment-light),
       inset 0 0 0 2px var(--line);
   }
+  /* rawdownloadcloneembedreportprint is one 32-letter word: let it break
+     instead of pushing a phone page sideways (design P1-3). */
   .detail h3 {
+    overflow-wrap: anywhere;
     font-family: var(--display, serif);
     font-size: 1.1rem;
     letter-spacing: 0.03em;
@@ -221,17 +226,26 @@
     color: var(--rust);
     font-weight: 600;
   }
+  /* Content the reader needs, so body size and ink (design P3-6). */
   .footnote {
-    font-size: 0.82rem;
-    line-height: 1.5;
+    line-height: 1.6;
     margin-top: 1.2rem;
-    font-style: italic;
-    color: var(--ink-soft);
   }
   .muted {
     color: var(--ink-soft);
   }
   a {
     color: var(--rust);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>
