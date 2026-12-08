@@ -99,7 +99,7 @@ export function freshnessNote(
   const exception = kept.length
     ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'is listed there but keeps its verified rate: its row already shows a dated price change' : 'are listed there but keep their verified rates: their rows already show dated price changes'}, which a live rate could undo or bring in early.`
     : ''
-  return `Rates refreshed just now from the community-maintained LiteLLM cost map, which lists ${listed}.${unlisted}${exception} The request ledger and the caching estimate below use the refreshed rates too; a refreshed row’s cache rates are its new input rate multiplied by the ratio we verified. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
+  return `Rates refreshed just now from the community-maintained LiteLLM cost map, which lists ${listed}.${unlisted}${exception} The request ledger and the caching estimate below use the refreshed rates too. Each refreshed row’s cache rates keep the cache-to-input ratios we verified, applied to its new input rate. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {

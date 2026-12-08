@@ -101,9 +101,11 @@
     Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer.
     Stripping the indentation alone brings it to 28 and accounts for 6 of
     the 14 tokens saved; removing the line breaks and the spaces after colons
-    and commas saves the other 8. A run of four spaces is a single o200k token, and the last space
-    of each indent merges with what follows it, a quote or a closing brace,
-    as the chips show. Indenting with tabs instead raises the count to 36, so tabs save nothing.
+    and commas saves the other 8. Indentation is cheap because each indent's
+    run of spaces is a single o200k token, three spaces at the first level
+    and seven at the second; the last space of each indent merges with what
+    follows it, a quote or a closing brace, as the chips show. Indenting with
+    tabs instead raises the count to 36.
   </p>
 </div>
 

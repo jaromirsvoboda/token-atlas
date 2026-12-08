@@ -152,7 +152,7 @@ describe('freshnessNote', () => {
     )
     expect(note).not.toMatch(/models matched/)
     expect(freshnessNote(17, 17, '2026-12-08', ['A', 'B'])).toContain('A and B are listed there but keep their verified rates: their rows')
-    expect(note).toContain('a refreshed row’s cache rates are its new input rate multiplied by the ratio we verified.')
+    expect(note).toContain('Each refreshed row’s cache rates keep the cache-to-input ratios we verified, applied to its new input rate.')
   })
 
   it('says which rows the map did not list', () => {

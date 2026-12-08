@@ -100,9 +100,9 @@
   </p>
 
   <p data-testid="bvs-note">
-    Reading bytes instead of tokens multiplies the positions a model has to
-    process. That cost is one reason frontier models still tokenize; the
-    byte-level architectures that avoid it are only a few years old. The
+    Sequence length is one reason frontier models still tokenize: bytes give
+    a model many more positions to process, and the byte-level architectures
+    that avoid that cost are only a few years old. The
     other reason is everything built around the models. Prices, context limits and
     prompt caches are all counted in tokens.
   </p>
