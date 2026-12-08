@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRef from './SectionRef.svelte'
   import bpe from './data/bpe-merges.json'
   import { applyMerges, type BpeTraining } from './bpeTrain'
   import Announce from './Announce.svelte'
@@ -98,7 +99,7 @@
     tokens drawn from {data.initialVocab.length} single characters. After all
     {data.steps.length} merges the vocabulary holds {endVocab} pieces and the
     text is down to {endTokens} tokens: {data.steps.length} more pieces to
-    store bought a text {endSaving}% shorter. §5 returns to that trade at full
+    store bought a text {endSaving}% shorter. <SectionRef n={5} /> returns to that trade at full
     size.
   </p>
   <p class="note muted" data-testid="bpe-toy-note">
@@ -106,8 +107,8 @@
     That is why its first merges glue a space to the <em>end</em> of a word
     (<code>e␣</code>) and some later ones cross word boundaries. It stops when
     no pair repeats and breaks ties by first occurrence. The four tokenizers
-    compared in §4 start from bytes (§2) and split the text into chunks before
-    merging (§5), which keeps a space on the <em>front</em> of the next word
+    compared in <SectionRef n={4} /> start from bytes (<SectionRef n={2} />) and split the text into chunks before
+    merging (<SectionRef n={5} />), which keeps a space on the <em>front</em> of the next word
     (<code>␣the</code>).
   </p>
 </div>

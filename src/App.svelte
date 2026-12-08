@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRef from './lib/SectionRef.svelte'
   import StrawberryHook from './lib/StrawberryHook.svelte'
   import SpellItOut from './lib/SpellItOut.svelte'
   import WhatIsAToken from './lib/WhatIsAToken.svelte'
@@ -94,11 +95,11 @@
         The strawberry is a curiosity; the count is what you pay for. How many
         tokens a text becomes depends on the tokenizer and on the language. The same sentence can need several times as many tokens in
         one language as in another, and each extra token uses up context
-        window and adds to the bill. <a href="#what-is-a-token">§2</a> to
-        <a href="#multilingual">§7</a> explain where those
+        window and adds to the bill. <SectionRef n={2} /> to
+        <SectionRef n={7} /> explain where those
         differences come from. If you came only for the bill,
-        <a href="#cost">§8</a> has the prices and
-        <a href="#field-guide">§10</a> the rules.
+        <SectionRef n={8} /> has the prices and
+        <SectionRef n={10} /> the rules.
       </p>
     </section>
 
@@ -165,7 +166,7 @@
     <section id="internals" data-testid="section-internals">
       <h2>5 · Why the counts differ</h2>
       <p class="lede">
-        The counts in §4 differ even between two tokenizers from the same lab,
+        The counts in <SectionRef n={4} /> differ even between two tokenizers from the same lab,
         GPT-4’s and GPT-4o’s. The two share an algorithm and differ mostly in
         vocabulary: a character one of them never learned falls back to bytes
         and costs two or more tokens instead of one.
@@ -225,7 +226,7 @@
     <section id="cost" data-testid="section-cost">
       <h2>8 · What it costs you</h2>
       <p class="lede">
-        Amharic, the most expensive language in §7 for GPT-4o, needs 6.2
+        Amharic, the most expensive language in <SectionRef n={7} /> for GPT-4o, needs 6.2
         times as many tokens as English. Between models, the price of a token
         varies far more. The table below opens on a short message and a
         200-token reply, sent 1,000 times, and prices them on current models
@@ -244,7 +245,7 @@
     <section id="frontier" data-testid="section-frontier">
       <h2>9 · Is tokenization on its way out?</h2>
       <p class="lede">
-        Not for the models you pay for. Every model priced in §8 still reads
+        Not for the models you pay for. Every model priced in <SectionRef n={8} /> still reads
         its input as tokens and bills by them. Research models have read raw
         bytes, with no tokenizer at all, since at least 2015 (Gillick et al.,
         arXiv:1512.00103). The newest, such as H-Net, learn for themselves

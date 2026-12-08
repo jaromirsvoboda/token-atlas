@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRef from './SectionRef.svelte'
   import TokenizedTextComponent from './TokenizedText.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import Announce from './Announce.svelte'
@@ -134,7 +135,7 @@
   {#if summary}<p class="summary" data-testid="compare-summary">{summary}</p>{/if}
   <p class="legend muted">
     A column that seems to drop letters has cut a character into byte
-    fragments, the hatched <span class="chip-demo">◌</span> chips from §2,
+    fragments, the hatched <span class="chip-demo">◌</span> chips from <SectionRef n={2} />,
     which have no letter to show.
   </p>
 </div>

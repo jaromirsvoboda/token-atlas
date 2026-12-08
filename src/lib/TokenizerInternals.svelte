@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRef from './SectionRef.svelte'
   import TokenizedTextComponent from './TokenizedText.svelte'
   import { whenSectionNear } from './inView'
   import TokenInspector from './TokenInspector.svelte'
@@ -87,7 +88,7 @@
 
   <p class="legend muted">
     Hatched <span class="chip-demo">◌</span> chips are byte fragments of a
-    character the tokenizer has no token for (see §2).
+    character the tokenizer has no token for (see <SectionRef n={2} />).
   </p>
 
   <h3>How both work: a regex, then merges</h3>
@@ -95,7 +96,7 @@
     First, a handwritten <strong>pre-tokenization regex</strong> cuts the text
     into chunks (words, digit groups, punctuation runs), and no merge ever
     crosses from one chunk into the next. Then, inside each chunk, the
-    tokenizer applies the merges it learned in training (the process §3
+    tokenizer applies the merges it learned in training (the process <SectionRef n={3} />
     animates), earliest-learned first, until no learned pair is left to fuse. That merge table, the 256
     single bytes it starts from and a few special tokens make up the
     vocabulary.
@@ -123,7 +124,7 @@
 
   <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
-    The regexes differ less. Both cap digit runs at three, which is where §4’s
+    The regexes differ less. Both cap digit runs at three, which is where <SectionRef n={4} />’s
     <code>123|456|7</code> comes from. They part ways on letters. o200k splits
     a run of letters where the <em>case</em> or the Unicode letter category
     changes, so CamelCase becomes Camel and Case, and it keeps a combining

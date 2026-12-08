@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRef from './SectionRef.svelte'
   import { countTokens, type EncodingName } from './tokenize'
   import { whenSectionNear } from './inView'
 
@@ -139,7 +140,7 @@
     that Llama 2 70B should have had at least 216K tokens, almost seven times
     the 32K it shipped with. The limit, when it comes, is training signal. In
     a very large vocabulary many tokens are rare, the model sees few examples
-    of each, and some embeddings end up undertrained. §6 shows what such a token
+    of each, and some embeddings end up undertrained. <SectionRef n={6} /> shows what such a token
     can do.
   </p>
 </div>

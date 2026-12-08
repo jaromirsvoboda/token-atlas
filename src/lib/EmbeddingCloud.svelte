@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRef from './SectionRef.svelte'
   import { whenSectionNear } from './inView'
   import { loadEncoding } from './tokenize'
   import { glitchSelection } from './glitchSelection.svelte'
@@ -260,7 +261,7 @@
 
 <div class="cloud">
   <p>
-    GPT-2 small stores each token’s embedding (§5) as a list of 768 numbers.
+    GPT-2 small stores each token’s embedding (<SectionRef n={5} />) as a list of 768 numbers.
     <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
     found many glitch tokens crowding the <em>centroid</em>, the average of all those
     embeddings, in GPT-2 small and GPT-J. In GPT-2 XL the pattern was reversed.
@@ -339,11 +340,11 @@
     {/if}
   {/if}
   <p data-testid="glitch-bridge">
-    A tokenizer’s vocabulary is fixed before the model trains (§2), and it
+    A tokenizer’s vocabulary is fixed before the model trains (<SectionRef n={2} />), and it
     keeps whatever the tokenizer’s training text repeated: Reddit usernames, a
     Pastebin button bar, the field names of a space game. The same rule decides
     how many tokens your own text costs. Text the tokenizer saw often gets
-    whole tokens; text it saw rarely is cut into smaller pieces, and §7
+    whole tokens; text it saw rarely is cut into smaller pieces, and <SectionRef n={7} />
     measures what that does to languages other than English.
   </p>
 </div>

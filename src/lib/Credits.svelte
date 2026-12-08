@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SectionRefText from './SectionRefText.svelte'
+  import SectionRef from './SectionRef.svelte'
   // Footer credits block listing every shipped image with verbatim license
   // text. CC0 / PD-old images don't legally require attribution; the project's
   // editorial standard still surfaces them as good citizenship and as the
@@ -12,7 +14,7 @@
   <p data-testid="colophon">
     Every tokenizer on this page runs in your browser, and nothing you type
     leaves it. The only request to another site fetches public price data
-    (LiteLLM’s cost map) when you reach §8. The source code and the editorial
+    (LiteLLM’s cost map) when you reach <SectionRef n={8} />. The source code and the editorial
     record, including every review and the claims ledger behind the facts,
     are on
     <a href="https://github.com/jaromirsvoboda/token-atlas" target="_blank" rel="noreferrer">GitHub</a>.
@@ -32,8 +34,8 @@
     Type: EB Garamond, Cinzel and IM Fell English (SIL Open Font License 1.1,
     via Fontsource). Translations of Article 1 of the Universal Declaration of
     Human Rights: United Nations, via the Unicode UDHR project. Training texts
-    for §3: <em>Alice’s Adventures in Wonderland</em> and Shakespeare’s Sonnet
-    18 (public domain). Glitch-token specimens for §6:
+    for <SectionRef n={3} />: <em>Alice’s Adventures in Wonderland</em> and Shakespeare’s Sonnet
+    18 (public domain). Glitch-token specimens for <SectionRef n={6} />:
     <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}<span class="sr-only"> (opens in a new tab)</span></a>.
     Live prices: the LiteLLM cost map.
   </p>
@@ -50,7 +52,7 @@
       {#each IMAGE_CREDITS as c (c.srcs[0])}
         <li>
           <p class="work">
-            <strong>{c.work}</strong>
+            <strong><SectionRefText text={c.work} /></strong>
           </p>
           <p class="meta">
             <a href={c.sourceUrl} target="_blank" rel="noreferrer">{c.source}</a>

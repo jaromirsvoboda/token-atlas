@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRefText from './SectionRefText.svelte'
   // §10 closer: the essay's practical payoff, collected in one place. Every
   // rule restates a result demonstrated in an earlier section (the §-refs
   // are guarded by the editorial-invariants cross-reference test). The last
@@ -72,7 +73,7 @@
     {#each RULES as r, i (i)}
       <li data-testid={`rule-${i}`}>
         <p class="rule">{r.rule}</p>
-        <p class="why">{r.why} <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0}{', '}{/if}<a
+        <p class="why"><SectionRefText text={r.why} /> <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0}{', '}{/if}<a
             href={'#' + SECTIONS[ref].id}
             aria-label={`Section ${ref.slice(1)}: ${SECTIONS[ref].title}`}>{ref}</a
           >{/each}</span></p>

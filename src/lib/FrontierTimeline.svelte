@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRefText from './SectionRefText.svelte'
   // From BPE as compression to learned byte chunking. Every milestone is
   // sourced (see research/week0/expansion-research.md §3). arXiv IDs verified.
   interface Milestone {
@@ -120,7 +121,7 @@
 
   <div class="card" id="milestone-panel" role="tabpanel" aria-labelledby={`milestone-tab-${selected}`} tabindex="0" data-testid="milestone-detail">
     <h3>{TIMELINE[selected].year} · {TIMELINE[selected].title}</h3>
-    <p>{TIMELINE[selected].what}</p>
+    <p><SectionRefText text={TIMELINE[selected].what} /></p>
     <p class="cite muted">
       <a href={TIMELINE[selected].url} target="_blank" rel="noreferrer"
         >{TIMELINE[selected].cite}<span class="sr-only"> (opens in a new tab)</span></a
