@@ -1,8 +1,17 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import RequestLedger from './RequestLedger.svelte'
+import CostCalculator from './CostCalculator.svelte'
+import StructuredTax from './StructuredTax.svelte'
+import CachingSimulator from './CachingSimulator.svelte'
+import { liveOverlay } from './data/livePrices.svelte'
+import { MODEL_PRICES } from './data/pricing'
 
 describe('RequestLedger', () => {
+  afterEach(() => {
+    liveOverlay.prices = null
+  })
+
   it('prices the complete editable request and follows calculator text', async () => {
     const { getByTestId } = render(RequestLedger)
     await waitFor(() => expect(Number(getByTestId('ledger-user-tokens').textContent)).toBeGreaterThan(0))
@@ -21,5 +30,58 @@ describe('RequestLedger', () => {
     await waitFor(() => expect(container.querySelector('.slice-2')?.getAttribute('title')).toContain('589 tokens'))
     await fireEvent.input(getByTestId('ledger-tools'), { target: { value: '0' } })
     await waitFor(() => expect(container.querySelector('.slice-2')?.getAttribute('title')).toContain('0 tokens'))
+  })
+
+  // Technical review P2-2: the ledger agreed with the table for o200k models only.
+  it('counts the message with the selected model’s own tokenizer', async () => {
+    const { getByTestId, container } = render(RequestLedger)
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-3.5-turbo' } })
+    // Default text: 30 cl100k tokens against 20 o200k (facts.md #52; technical P2-2).
+    await waitFor(() => expect(getByTestId('ledger-user-tokens')).toHaveTextContent('30'))
+    expect(container.textContent).toContain('User message (cl100k_base)')
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-5' } })
+    await waitFor(() => expect(getByTestId('ledger-user-tokens')).toHaveTextContent('20'))
+    expect(container.textContent).toContain('User message (o200k estimate)')
+  })
+
+  // Technical review P1-3: the ledger priced from the snapshot while the
+  // table above used the live rates.
+  it('prices through the same live overlay as the table', async () => {
+    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+    liveOverlay.prices = { [opus.id]: { inputPerM: opus.inputPerM * 2, outputPerM: opus.outputPerM * 2 } }
+    const { getByTestId } = render(RequestLedger)
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: opus.id } })
+    await waitFor(() => expect(Number(getByTestId('ledger-user-tokens').textContent)).toBeGreaterThan(0))
+    const input = Number(getByTestId('ledger-total-usd').getAttribute('data-input-tokens'))
+    // Defaults: 1,500 reserved output tokens.
+    expect(Number(getByTestId('ledger-total-usd').getAttribute('data-usd'))).toBeCloseTo(
+      (input * opus.inputPerM * 2 + 1500 * opus.outputPerM * 2) / 1e6,
+    )
+  })
+
+  it('gives an exact count route for each provider, OpenAI included', () => {
+    const text = render(RequestLedger).container.textContent ?? ''
+    expect(text).toContain('POST /v1/responses/input_tokens')
+    expect(text).toContain('POST /v1/messages/count_tokens')
+    expect(text).toContain('count_tokens call')
+    // Editor-in-chief P2-2: say whether the ~30% is applied to the Claude rows.
+    expect(text).toMatch(/approximately 30%[^.]*\.[^.]*not apply it/)
+  })
+})
+
+// Pass 11 decision 1: §8 states each of these once, in "How to count exactly".
+// Rendered text only; tooltips may repeat a short form.
+describe('§8 states each counting caveat once', () => {
+  it('across the calculator, ledger, formatting and caching widgets', async () => {
+    const text = [CostCalculator, RequestLedger, StructuredTax, CachingSimulator]
+      .map((c) => render(c).container.textContent ?? '')
+      .join('\n')
+    const count = (re: RegExp) => text.match(re)?.length ?? 0
+    expect(count(/30%/g)).toBe(1)
+    expect(count(/Gemma/g)).toBe(1)
+    expect(count(/\/v1\/messages\/count_tokens/g)).toBe(1)
+    expect(count(/\/v1\/responses\/input_tokens/g)).toBe(1)
+    // Let the calculator's debounced URL sync (300 ms) fire before teardown.
+    await new Promise((resolve) => setTimeout(resolve, 400))
   })
 })

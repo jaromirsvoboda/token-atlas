@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CachingSimulator from './CachingSimulator.svelte'
 import { MODEL_PRICES } from './data/pricing'
+import { liveOverlay } from './data/livePrices.svelte'
 
 const usd = (el: HTMLElement) => Number(el.getAttribute('data-usd'))
 
@@ -38,7 +39,7 @@ describe('CachingSimulator (§8 companion)', () => {
     const allText = container.textContent ?? ''
     expect(allText).toContain('0.1 times input')
     expect(allText).toContain('0.05 times')
-    expect(getByTestId('cache-note')).toHaveTextContent('Each later miss, caused by an expired entry or a changed prefix, writes it again')
+    expect(getByTestId('cache-note')).toHaveTextContent('each later miss, caused by an expired entry or a changed prefix, writes it again')
     expect(allText).toMatch(/exact token sequence/i)
   })
 
@@ -56,5 +57,36 @@ describe('CachingSimulator (§8 companion)', () => {
     await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '100' } })
     await waitFor(() => expect(usd(getByTestId('cache-cached'))).toBe(usd(getByTestId('cache-naive'))))
     expect(getByTestId('cache-eligibility')).toHaveTextContent('no cache discount')
+  })
+
+  // Pass 11: rules follow the 2026-12-08 lineup (pricing.md P2-4, P3-1; facts F4).
+  it('names the current models and both OpenAI cache lifetimes', () => {
+    const text = render(CachingSimulator).container.textContent ?? ''
+    expect(text).toContain('0.025 times on Fable 5.2')
+    expect(text).toContain('512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5')
+    expect(text).toContain('The Gemini 4 models support implicit caching only; they and 3.8 Flash have a 4,096-token minimum.')
+    expect(text).toContain('at least 30 minutes')
+    expect(text).toContain('12-hour')
+    expect(text).not.toMatch(/Argon|Fable 5\.1/)
+  })
+
+  it('offers every row with a cache price, the new Gemini rows included', () => {
+    const { getByTestId } = render(CachingSimulator)
+    const options = [...getByTestId('cache-model').querySelectorAll('option')].map((o) => o.value)
+    expect(options).toEqual(MODEL_PRICES.filter((m) => m.cachedInputPerM != null).map((m) => m.id))
+    expect(options).toContain('gemini-4-hydrogen')
+  })
+
+  // Technical review P1-3: the simulator ignored the live rates.
+  it('prices through the same live overlay as the table', async () => {
+    const { getByTestId } = render(CachingSimulator)
+    await fireEvent.change(getByTestId('cache-model'), { target: { value: 'gpt-4o' } })
+    const snapshotNaive = usd(getByTestId('cache-naive'))
+    liveOverlay.prices = { 'gpt-4o': { inputPerM: 5, outputPerM: 20 } }
+    try {
+      await waitFor(() => expect(usd(getByTestId('cache-naive'))).toBeCloseTo(snapshotNaive * 2))
+    } finally {
+      liveOverlay.prices = null
+    }
   })
 })

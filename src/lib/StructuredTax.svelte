@@ -57,11 +57,9 @@
 <div class="struct">
   <h3>The formatting tax</h3>
   <p>
-    A run of four spaces alone is one o200k token. In this JSON, though, the
-    last space of each indent joins the following quote, as the chips show.
-    Replacing the four-space indents with tabs changes the count from 34 to
-    36, so tabs save nothing here. Compact JSON cuts the count from 34 to 20
-    tokens, 41% fewer. Edit the payload to inspect the splits.
+    Whitespace is billed like any other text. The payload below is JSON
+    indented four spaces per level; press Compact JSON to strip the whitespace
+    and compare the counts.
   </p>
 
   <label class="field">
@@ -86,8 +84,11 @@
   {#if invalidJson}<p role="status">Not valid JSON; nothing to compact.</p>{/if}
 
   <p class="note muted" data-testid="struct-note">
-    Whitespace can join nearby characters in a token. The live chips show what
-    compacting removes.
+    Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer. The
+    indentation costs less than it looks: a run of four spaces is a single
+    o200k token, and here the last space of each indent merges with the quote
+    after it, as the chips show. Indenting with tabs instead raises the count
+    to 36, so tabs save nothing.
   </p>
 </div>
 

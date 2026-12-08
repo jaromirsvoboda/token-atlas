@@ -1,13 +1,17 @@
 <script lang="ts">
-  import { estimateCost, formatUsd, type CostEstimate } from './cost'
+  import { clampCount, estimateCost, formatUsd, type CostEstimate } from './cost'
   import { readTextParam, syncTextParam } from './urlState'
   import {
-    MODEL_PRICES,
     PRICING_DISCLAIMER,
     PRICING_SOURCES,
+    PRICING_VERIFIED,
+    pricesOn,
+    todayIso,
+    type ModelPrice,
     type Provider,
   } from './data/pricing'
-  import { fetchLivePrices, refreshedModelIds, type LivePrice } from './data/livePricing'
+  import { completeOverlay, fetchLivePrices, freshnessNote } from './data/livePricing'
+  import { liveOverlay, priced } from './data/livePrices.svelte'
   import { whenSectionNear } from './inView'
 
   let visible = $state(false)
@@ -24,7 +28,7 @@
   $effect(() => syncTextParam('cost', text, DEFAULT))
   let outputChoice = $state(200)
   let customOutput = $state(200)
-  const outputTokens = $derived(outputChoice === -1 ? Math.max(0, Number(customOutput) || 0) : outputChoice)
+  const outputTokens = $derived(outputChoice === -1 ? clampCount(customOutput) : outputChoice)
   $effect(() => {
     window.dispatchEvent(new CustomEvent('atlas-cost-text', { detail: text }))
   })
@@ -32,16 +36,27 @@
   const REQUEST_OPTIONS = [1, 1_000, 1_000_000]
   let requests = $state(1_000)
 
+  // Today's lineup: dated price changes that have arrived are already the
+  // price, and only upcoming ones still show a "rises to" notice.
+  const rows = pricesOn(todayIso())
+
   // Group rows by provider, preserving the dataset's order within each group.
   const PROVIDER_ORDER: Provider[] = ['OpenAI', 'Anthropic', 'Google', 'Meta']
   const groups = PROVIDER_ORDER.map((provider) => ({
     provider,
-    models: MODEL_PRICES.filter((m) => m.provider === provider),
+    models: rows.filter((m) => m.provider === provider),
   })).filter((g) => g.models.length > 0)
 
-  const anyEstimated = MODEL_PRICES.some((m) => m.estimated)
+  const anyEstimated = rows.some((m) => m.estimated)
 
-  function estimateTooltip(m: (typeof MODEL_PRICES)[number]) {
+  // Output costs this many times input, cheapest to dearest ratio, at the
+  // rates on screen (live when the refresh loaded).
+  const outputRatio = $derived.by(() => {
+    const ratios = rows.map(priced).map((m) => m.outputPerM / m.inputPerM)
+    return { low: Math.round(Math.min(...ratios)), high: Math.round(Math.max(...ratios)) }
+  })
+
+  function estimateTooltip(m: ModelPrice) {
     if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. This count assumes o200k.'
     if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models. This count uses o200k as a proxy.'
     if (m.provider === 'Google') return 'Google’s offline Gemma tokenizers do not cover this model. This count uses o200k as a proxy.'
@@ -53,14 +68,17 @@
 
   // Live price overlay: the baked snapshot is the fallback, but at view time
   // we try to refresh the rates from the LiteLLM cost map (static JSON, no
-  // key, no model API). Skipped under vitest so tests never touch the network.
-  let live = $state<Record<string, LivePrice> | null>(null)
+  // key, no model API). It is stored in the shared overlay so the ledger and
+  // the caching simulator price at the same rates. Skipped under vitest so
+  // tests never touch the network.
+  const ids = rows.map((m) => m.id)
   $effect(() => {
     if (!visible) return
     if (import.meta.env.MODE === 'test') return
     let cancelled = false
-    fetchLivePrices(MODEL_PRICES.map((m) => m.id)).then((p) => {
-      if (!cancelled && refreshedModelIds(p).length === MODEL_PRICES.length) live = p
+    fetchLivePrices(ids).then((p) => {
+      const complete = completeOverlay(p, ids)
+      if (!cancelled && complete) liveOverlay.prices = complete
     })
     return () => {
       cancelled = true
@@ -71,12 +89,11 @@
   $effect(() => {
     if (!visible) return
     const current = text
-    const overlay = live
     const output = outputTokens
+    const atRates = rows.map(priced) // tracks liveOverlay
     let cancelled = false
-    for (const m of MODEL_PRICES) {
-      const priced = overlay?.[m.id] ? { ...m, ...overlay[m.id] } : m
-      estimateCost(current, priced, output).then((e) => {
+    for (const m of atRates) {
+      estimateCost(current, m, output).then((e) => {
         if (!cancelled) estimates = { ...estimates, [m.id]: e }
       })
     }
@@ -113,7 +130,6 @@
   {#if outputChoice === -1}
     <label class="field">Output tokens <input type="number" min="0" data-testid="output-custom" bind:value={customOutput} /></label>
   {/if}
-  <p>Reasoning (thinking) tokens are billed as output tokens.</p>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
   <div class="table-scroll" tabindex="0" role="region" aria-label="Model token and request cost comparison"><table class="models">
@@ -143,13 +159,13 @@
                   title={estimateTooltip(m)}
                   >estimated</span
                 >{/if}
-              <span class="tokenizer-mobile" class:est={m.estimated}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</span>
+              <span class="tokenizer-mobile" class:est={m.estimated}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</span>
             </td>
             <td
               class="tokenizer"
               class:est={m.estimated}
               data-testid={`tokenizer-${m.id}`}
-              title={cleanNote(m.note) ?? (m.estimated ? estimateTooltip(m) : undefined)}>{m.tokenizerLabel}{#if m.estimated}&nbsp;≈{/if}</td
+              title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : cleanNote(m.note)}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</td
             >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
               {#if est}{m.estimated ? '≈ ' : ''}{est.tokens}{:else}…{/if}
@@ -171,31 +187,27 @@
   </table></div>
 
   <p class="takeaway" data-testid="cost-takeaway">
-    Output can dominate the bill when a reply is long. The input count shown here
-    covers your text; the request ledger below shows the other pieces.
+    Every model here charges {outputRatio.low} to {outputRatio.high} times as
+    much for an output token as for an input token, and reasoning models bill
+    their thinking as output, so a long reply can cost more than a long prompt.
+    All three providers also sell a Batch API at half the standard rate, for
+    requests that can wait for an asynchronous answer.
   </p>
 
   {#if anyEstimated}
     <p class="estimate-note muted" data-testid="estimate-note">
-      <strong>≈ estimated.</strong> Anthropic publishes no tokenizer for current
-      Claude models. Google’s Python SDK has an experimental offline counter built
-      on open Gemma tokenizers, but it covers only earlier Gemini models, none of
-      the Gemini rows priced here. Both providers’ rows use o200k as a stand-in.
-      Anthropic says Claude 4.7 and later use a newer tokenizer that produces
-      approximately 30% more tokens for the same text than earlier models.
-      GPT-6’s tokenizer is unpublished, so its rows also assume o200k. Text counts for the GPT-5
-      family, GPT-4o and GPT-3.5 Turbo use their published tokenizers and are
-      exact.
+      <strong>≈ estimated.</strong> How to count exactly, under the request
+      ledger, gives each provider’s route to the real number. Here, counts for
+      the GPT-5 family, GPT-4o and GPT-3.5 Turbo come from their published
+      tokenizers and are exact. No published tokenizer covers the Claude, Gemini
+      or GPT-6 models, so their rows count with o200k as a stand-in, with no
+      correction applied.
     </p>
   {/if}
 
   <p class="disclaimer muted" data-testid="price-disclaimer">
-    {#if live}<span data-testid="live-prices-note"
-        >Rates in this table were refreshed when you reached this section, from the
-        community-maintained LiteLLM cost registry ({Object.keys(live).length}
-        of {MODEL_PRICES.length} models matched); the dated snapshot supplies
-        the rates shown offline.<br /></span
-      >{/if}
+    <span data-testid={liveOverlay.prices ? 'live-prices-note' : undefined}
+      >{freshnessNote(liveOverlay.prices ? Object.keys(liveOverlay.prices).length : null, rows.length, PRICING_VERIFIED)}</span>
     {PRICING_DISCLAIMER}
     <br />Sources: {PRICING_SOURCES}
   </p>

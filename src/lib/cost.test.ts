@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { estimateCost, formatUsd, cacheEstimate, minimumCacheTokens } from './cost'
+import { estimateCost, formatUsd, cacheEstimate, minimumCacheTokens, clampCount, MAX_COUNT } from './cost'
 import { countTokens } from './tokenize'
 import { MODEL_PRICES } from './data/pricing'
 
@@ -54,7 +54,30 @@ describe('formatUsd', () => {
     expect(s).not.toContain('e')
     expect(s).toContain('12')
   })
+  // Technical review P2-3: $120100.00 was reachable from the dropdowns alone.
+  it('groups thousands and never prints an exponent for large costs', () => {
+    expect(formatUsd(120100)).toBe('$120,100.00')
+    expect(formatUsd(6015)).toBe('$6,015.00')
+    expect(formatUsd(30_000_000_000.1)).toBe('$30,000,000,000.10')
+    expect(formatUsd(3e54)).not.toMatch(/e/i)
+  })
 })
+
+describe('clampCount', () => {
+  it('reads blank, negative and absurd inputs as a bounded count', () => {
+    expect(clampCount('')).toBe(0)
+    expect(clampCount(-5)).toBe(0)
+    expect(clampCount('1500')).toBe(1500)
+    expect(clampCount(1e30)).toBe(MAX_COUNT)
+  })
+
+  it('keeps the caching estimate finite for typed extremes', () => {
+    const e = cacheEstimate(gpt4o, 1e30, 1e30, 1e30, 1)
+    expect(Number.isFinite(e.naiveUsd)).toBe(true)
+    expect(formatUsd(e.naiveUsd)).not.toMatch(/e/i)
+  })
+})
+
 
 describe('full request and cache math', () => {
   it('adds output at the model output rate', async () => {
@@ -72,20 +95,27 @@ describe('full request and cache math', () => {
   })
 
   it('applies the 512 token minimum to the listed Claude models', () => {
-    const fable = MODEL_PRICES.find((m) => m.id === 'claude-fable-5-1')!
+    const fable = MODEL_PRICES.find((m) => m.id === 'claude-fable-5-2')!
     expect(minimumCacheTokens(fable)).toBe(512)
     expect(cacheEstimate(fable, 512, 0, 2, 1).eligible).toBe(true)
     expect(cacheEstimate(fable, 511, 0, 2, 1).eligible).toBe(false)
   })
 
-  // Gemini context caching page (2026-10-13): 4,096-token minimum for Argon
-  // and 3.8 Flash; Flash-Lite lists none.
-  it('gates Gemini 4 Argon at 4,096 tokens and leaves Flash-Lite ungated', () => {
-    const argon = MODEL_PRICES.find((m) => m.id === 'gemini-4-argon')!
-    const lite = MODEL_PRICES.find((m) => m.id === 'gemini-3.5-flash-lite')!
-    expect(minimumCacheTokens(argon)).toBe(4096)
-    expect(cacheEstimate(argon, 1500, 120, 200, 0.8).eligible).toBe(false)
-    expect(cacheEstimate(argon, 1500, 120, 200, 0.8).cachedUsd).toBe(cacheEstimate(argon, 1500, 120, 200, 0.8).naiveUsd)
-    expect(minimumCacheTokens(lite)).toBe(0)
+  // Gemini context caching page (2026-12-08): 4,096-token minimum for every
+  // Gemini 4 model and 3.8 Flash; Flash-Lite lists none.
+  it('gates the Gemini 4 models and 3.8 Flash at 4,096 tokens and leaves Flash-Lite ungated', () => {
+    const find = (id: string) => MODEL_PRICES.find((m) => m.id === id)!
+    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash']) {
+      expect(minimumCacheTokens(find(id)), id).toBe(4096)
+    }
+    const carbon = find('gemini-4-carbon')
+    expect(cacheEstimate(carbon, 1500, 120, 200, 0.8).eligible).toBe(false)
+    expect(cacheEstimate(carbon, 1500, 120, 200, 0.8).cachedUsd).toBe(cacheEstimate(carbon, 1500, 120, 200, 0.8).naiveUsd)
+    expect(minimumCacheTokens(find('gemini-3.5-flash-lite'))).toBe(0)
+  })
+
+  // Anthropic prompt-caching page: 1,024 tokens for Sonnet 4.6.
+  it('keeps the 1,024 token minimum for Claude Sonnet 4.6', () => {
+    expect(minimumCacheTokens(MODEL_PRICES.find((m) => m.id === 'claude-sonnet-4-6')!)).toBe(1024)
   })
 })

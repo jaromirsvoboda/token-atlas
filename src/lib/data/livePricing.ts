@@ -24,9 +24,13 @@ export const LIVE_PRICE_DEADLINE_MS = 8_000
 export const MAX_PRICE_BYTES = 8_000_000
 
 /** Our model id → LiteLLM key, where they differ. Every other id matches a
- *  LiteLLM key verbatim (verified 2026-10-18 for all 15 table models). */
+ *  LiteLLM key verbatim (verified 2026-12-08 for all 17 table models). A
+ *  missing alias does not fail loudly: the id goes unresolved and
+ *  `completeOverlay` then withholds the whole refresh. */
 export const LITELLM_ALIASES: Record<string, string> = {
-  'gemini-4-argon': 'gemini/gemini-4-argon',
+  'gemini-4-carbon': 'gemini/gemini-4-carbon',
+  'gemini-4-neon': 'gemini/gemini-4-neon',
+  'gemini-4-hydrogen': 'gemini/gemini-4-hydrogen',
 }
 
 function perM(perToken: unknown): number | null {
@@ -62,6 +66,22 @@ export function parseLiteLlm(
 /** IDs whose rates were actually replaced, not merely requested. */
 export function refreshedModelIds(prices: Record<string, LivePrice> | null): string[] {
   return prices ? Object.keys(prices) : []
+}
+
+/** The overlay, but only if it covers every table id. A partial refresh
+ *  would mix live and snapshot rates in one comparison, so it is dropped. */
+export function completeOverlay(
+  prices: Record<string, LivePrice> | null,
+  ids: readonly string[],
+): Record<string, LivePrice> | null {
+  return prices && ids.every((id) => prices[id]) ? prices : null
+}
+
+/** The one freshness line under the §8 table: either the live refresh or the
+ *  snapshot date, never two dates that seem to contradict each other. */
+export function freshnessNote(matched: number | null, total: number, verified: string): string {
+  if (matched === null) return `Rates verified against each provider’s pricing page on ${verified}.`
+  return `Rates refreshed just now from the community-maintained LiteLLM cost registry (${matched} of ${total} models matched). The request ledger and the caching estimate below use them too, with cache rates scaled in proportion. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {
