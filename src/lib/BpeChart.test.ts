@@ -59,7 +59,7 @@ describe('BpeChart (§3 figure)', () => {
     expect(text).toMatch(/follow the slider/)
   })
 
-  // The caption says the early merges buy the most; the bars only show that
+  // The caption says the early merges save the most; the bars only show that
   // if the data really falls.
   it('the data the bars draw never rises from one merge to the next', () => {
     for (let k = 1; k < n; k++) expect(counts[k]).toBeLessThanOrEqual(counts[k - 1])

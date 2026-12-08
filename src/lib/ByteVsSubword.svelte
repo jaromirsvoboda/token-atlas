@@ -85,7 +85,10 @@
         <span class="num" data-testid={`bvs-${l.key}`}>{l.value?.toLocaleString('en-US') ?? pending}</span>
       </div>
     {/each}
-    <figcaption>What each kind of model reads for this text, drawn to scale.</figcaption>
+    <figcaption>
+      Characters, o200k tokens and UTF-8 bytes for this text, to scale; a
+      byte-level model reads the longest bar.
+    </figcaption>
   </figure>
 
   <Announce text={spoken} />
@@ -106,12 +109,9 @@
   </p>
 
   <p data-testid="bvs-note">
-    Sequence length is one reason frontier models still tokenize: bytes give
-    a model many more positions to process, and the byte-level architectures
-    that avoid that cost, the last cards of the timeline above, are only a few
-    years old. The
-    other reason is everything built around the models. Prices, context limits and
-    prompt caches are all counted in tokens.
+    Byte-level architectures that avoid that cost, the timeline’s last cards,
+    are only a few years old. Switching would also mean recounting everything
+    priced and limited in tokens: bills, context windows, prompt caches.
   </p>
 </div>
 

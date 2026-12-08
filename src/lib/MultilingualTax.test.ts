@@ -147,25 +147,22 @@ describe('MultilingualTax (§7)', () => {
   // GPT-4o is the one selected (pass-11: the old text sent readers "forward"
   // to GPT-4 from a GPT-4o default). Each quoted figure must equal the
   // widget's own readout for that tokenizer.
-  it('intro figures for Hindi match the widget on every tokenizer', async () => {
-    const { getByTestId, findByTestId } = render(MultilingualTax)
+  // Final editor: the intro no longer repeats Hindi's ratios (the chart row
+  // and the stats line give them); it says Hindi is selected and points to
+  // the key for the marks, which must sit above the chart.
+  it('intro names Hindi as the first selection and points to the key above the chart', async () => {
+    const { getByTestId, findByTestId, getByRole } = render(MultilingualTax)
     expect(getByTestId('enc-o200k')).toHaveAttribute('aria-pressed', 'true')
     expect(getByTestId('lang-hi')).toHaveAttribute('aria-checked', 'true')
     await findByTestId('tax-ratio')
-    const intro = getByTestId('tax-intro').textContent!.replace(/\s+/g, ' ')
-    const quoted: [string, RegExp][] = [
-      ['o200k', /costs ([\d.]+) times the English on GPT-4o/],
-      ['cl100k', /([\d.]+) times on GPT-4 \(2023\)/],
-      ['gpt2', /([\d.]+) times on GPT-2 \(2019\)/],
-    ]
-    for (const [enc, re] of quoted) {
-      const m = intro.match(re)
-      expect(m, `intro does not quote Hindi on ${enc}`).not.toBeNull()
-      await fireEvent.click(getByTestId(`enc-${enc}`))
-      await waitFor(() =>
-        expect(getByTestId('tax-ratio').textContent).toBe(`${m![1]} times`),
-      )
-    }
+    const intro = getByTestId('tax-intro').textContent!.replace(/\s+/g, ' ').trim()
+    expect(intro).toMatch(/the marks show the other two tokenizers \(key above the chart\)\./)
+    expect(intro).toMatch(/Hindi is selected first\.$/)
+    expect(intro).not.toMatch(/\d\.\d times/)
+    const legend = getByTestId('tax-legend')
+    const group = getByRole('radiogroup', { name: 'Language' })
+    expect(legend.compareDocumentPosition(group) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(legend.querySelectorAll('.glyph')).toHaveLength(2)
   })
 
   // a11y P1-2: the passage carries its language so a screen reader switches
@@ -373,23 +370,25 @@ describe('MultilingualTax prose (§7)', () => {
     ])
   })
 
-  // Review P2-4: "none closes it" holds while every translation costs more
-  // than the English on both newer tokenizers.
+  // Review P2-4: "none of the three here closes it" holds while every
+  // translation costs more than the English; the figure caption makes the
+  // same claim for all three tokenizers, GPT-2 included.
   it('says no tokenizer closes the gap, and none does', async () => {
-    const { getByTestId } = render(MultilingualTax)
-    expect(getByTestId('tax-studies').textContent).toMatch(/Newer tokenizers narrow the gap; none closes it\.$/)
-    for (const enc of ['cl100k', 'o200k'] as const) {
+    const { getByTestId, getByRole } = render(MultilingualTax)
+    expect(getByTestId('tax-studies').textContent).toMatch(/Newer tokenizers narrow the gap; none of the three here closes it\.$/)
+    const caption = getByRole('radiogroup', { name: 'Language' }).closest('figure')!.querySelector('figcaption')!
+    expect(caption.textContent!.replace(/\s+/g, ' ')).toMatch(/No language is cheaper than English on any of the three\.$/)
+    for (const enc of ['gpt2', 'cl100k', 'o200k'] as const) {
       const others = (await allStats(enc)).filter((s) => s.code !== 'en')
       expect(others).toHaveLength(39)
       for (const s of others) expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeGreaterThan(1)
     }
   })
 
-  it('quotes the Hindi trio once', async () => {
+  it('leaves the older tokenizers’ Hindi ratios to the chart', async () => {
     const { container, findByTestId } = render(MultilingualTax)
     await findByTestId('tax-ratio')
     const prose = [...container.querySelectorAll('p')].map((p) => p.textContent).join(' ')
-    expect(prose.match(/9\.0 times/g)).toHaveLength(1)
-    expect(prose.match(/5\.5 times/g)).toHaveLength(1)
+    expect(prose).not.toMatch(/9\.0 times|5\.5 times/)
   })
 })

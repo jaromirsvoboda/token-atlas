@@ -129,7 +129,7 @@
   </figure>
   <Announce text={spoken} baseline={liveOverlay.prices} />
 
-  <p class="note muted" data-testid="cache-note">The first request pays to write the cache, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.</p>
+  <p class="note muted" data-testid="cache-note">Where a provider charges for writes, the first request pays that premium, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.</p>
 </div>
 
 <style>

@@ -102,9 +102,8 @@
   </p>
   <p class="note muted" data-testid="bpe-toy-note">
     This toy trains on characters and lets merges run across the whole text,
-    so its first merge glues a space to the end of a word (e␣). The four
-    tokenizers compared in <SectionRef n={4} /> start from bytes instead
-    (<SectionRef n={2} />). They also cut the text into chunks before merging,
+    so its first merge glues a space to the end of a word (e␣). The real
+    tokenizers (<SectionRef n={4} />) cut the text into chunks before merging,
     which keeps the space on the front of the next word (␣the);
     <SectionRef n={5} /> shows how.
   </p>

@@ -70,15 +70,43 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     expect(cap).toContain('2024 becomes 202|4')
     expect(cap).toContain('12345 becomes 123|45')
     for (const c of ['202', '4', '123', '45', ' don']) expect(drawn).toContain(c)
+    // Final editor: the legend and the whole-vs-pieces lead-in already say
+    // punctuation takes the line break after it.
+    expect(cap).not.toMatch(/line break/)
   })
 
-  it('names Спасибо’s cl100k split in pieces and says why both changes blur a comparison', () => {
+  // Final editor: the figure shows only cl100k, so it illustrates the shared
+  // regex step ("How both work"), not "Difference 2".
+  it('places the pattern figure under the shared regex step, before the differences', async () => {
+    const { findByTestId, container } = render(TokenizerInternals)
+    const fig = await findByTestId('pattern-figure')
+    const heads = [...container.querySelectorAll('h3')]
+    const how = heads.find((h) => h.textContent!.startsWith('How both work'))!
+    const diff1 = heads.find((h) => h.textContent!.startsWith('Difference 1'))!
+    expect(how.compareDocumentPosition(fig) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(fig.compareDocumentPosition(diff1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  // Final editor: the §5 lede says the two differ mostly in vocabulary, so the
+  // close no longer says a comparison cannot tell the causes apart; the
+  // samples' numbers live in the MissingTokens caption, not the prose.
+  it('names the fallback once in prose and blames byte fragments on the vocabulary', () => {
     const { container } = render(TokenizerInternals)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
-    expect(text).toContain('Without a token for the whole word or character')
-    expect(text).toContain('Спасибо takes six pieces')
-    expect(text).toContain('Because the two differ in vocabulary, merges and regex at once, comparing them cannot show which one caused a difference.')
+    expect(text).toContain(
+      'Without a token for the whole word or character, cl100k falls back on smaller pieces, and a whole-character token helps only when the text matches it exactly.',
+    )
+    expect(text).toContain('The byte fragments in non-Latin text are the vocabulary’s doing: the regex only decides where a chunk ends.')
+    expect(text).not.toMatch(/cannot show which one caused/)
     expect(text).not.toMatch(/combining mark/)
+  })
+
+  it('captions the missing-token samples with the counts the chips show', async () => {
+    const { findByTestId } = render(TokenizerInternals)
+    const fig = await findByTestId('missing-tokens')
+    expect((fig.querySelector('figcaption')!.textContent ?? '').replace(/\s+/g, ' ').trim()).toBe(
+      'Where o200k has one token, cl100k needs six pieces for Спасибо and two byte fragments for 約; a leading space breaks o200k’s 🙏 apart again. Hatched chips are byte fragments.',
+    )
   })
 
   it('shows the same text counted whole and in pieces with different totals', async () => {

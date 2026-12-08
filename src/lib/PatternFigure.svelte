@@ -40,7 +40,7 @@
   <figcaption>
     How cl100k cuts a sentence. Digits go in threes from the left: 2024
     becomes 202|4 and 12345 becomes 123|45. A word keeps the space in front
-    of it (␣don), and a full stop takes the line break after it. The small
+    of it (␣don). The small
     number on each chunk is the rule that cut it.
   </figcaption>
 </figure>

@@ -340,10 +340,8 @@
     <a href="https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo/solidgoldmagikarp-ii-technical-details-and-more-recent" target="_blank" rel="noreferrer">Rumbelow &amp; Watkins<span class="sr-only"> (opens in a new tab)</span></a>
     found many of them crowding the <em>centroid</em>, the average of all the
     embeddings, in GPT-2 small and GPT-J; in GPT-2 XL the pattern was
-    reversed. On GPT-2 small, two of our seven fit: ␣externalToEVA is the
-    closest of all 50,257 tokens to the centroid, and ␣RandomRedditor ranks
-    51st. The other five sit in the crowd or far out, so a search near the
-    centroid would miss them.
+    reversed. On GPT-2 small, only two of our seven sit there, so a search
+    near the centroid would miss the other five.
   </p>
   {#if figures}
     <CentroidChart hist={figures.centroid_hist} specimens={specimenFigures} selectedId={glitchSelection.id} vocabSize={figures.vocab_size} />

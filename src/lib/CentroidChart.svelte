@@ -37,10 +37,18 @@
     })),
   )
   const name = (t: FigureToken) => t.token.replaceAll(' ', '␣')
-  // Specimens among the 100 tokens nearest the centroid: the caption's finding.
-  const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven']
-  const near = $derived(specimens.filter((t) => t.centroid_rank <= 100).length)
-  const word = (n: number) => WORDS[n] ?? String(n)
+  // The caption names the two specimens nearest the centroid and their ranks;
+  // the count of specimens that fit is stated once, in the paragraph above.
+  const nearest = $derived([...specimens].sort((a, b) => a.centroid_rank - b.centroid_rank).slice(0, 2))
+  // "In the crowd or beyond it" only while no other specimen is in the nearest 100.
+  const othersFar = $derived(
+    specimens.length > 2 && specimens.every((s) => nearest.includes(s) || s.centroid_rank > 100),
+  )
+  const ordinal = (n: number) => {
+    const tens = n % 100
+    const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th')
+    return `${n.toLocaleString('en-US')}${suffix}`
+  }
   const selected = $derived(specimens.find((s) => s.id === selectedId) ?? null)
   // Ticks along the axis: whole distance units.
   const ticksAll = $derived(
@@ -86,12 +94,12 @@
     {/if}
   </svg>
   <figcaption>
-    {#if near === 0}None of the {word(specimens.length)} specimens (red lines)
-      sits among the 100 tokens nearest the centroid.{:else}Only {word(near)} of
-      the {word(specimens.length)} specimens (red lines) {near === 1 ? 'sits' : 'sit'}
-      at the left edge, among the 100 tokens nearest the centroid; the rest are
-      in the crowd or beyond it.{/if} The bars count all
-    {vocabSize.toLocaleString('en-US')} tokens by distance.
+    {#if nearest.length}{name(nearest[0])} is
+      {nearest[0].centroid_rank === 1 ? 'the nearest' : `the ${ordinal(nearest[0].centroid_rank)} nearest`}
+      of all {vocabSize.toLocaleString('en-US')} tokens{#if nearest[1]}{' '}and
+        {name(nearest[1])} {ordinal(nearest[1].centroid_rank)}{/if}{#if othersFar}; the
+        other specimens (red lines) sit in the crowd or beyond it{/if}.{' '}
+    {/if}Bars count all tokens by distance.
   </figcaption>
 </figure>
 

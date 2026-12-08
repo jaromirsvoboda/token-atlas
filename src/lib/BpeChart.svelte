@@ -7,7 +7,7 @@
   //
   // The staircase is the sonnet's token count after each merge; the bars
   // are the tokens each merge saved, which is the number of pairs it joined
-  // (the early ones buy the most, the late ones barely anything). The
+  // (the early ones save the most, the late ones barely anything). The
   // dashed line and the dark bar mark the slider's current merge.
 
   let {
@@ -117,7 +117,7 @@
   </svg>
   <figcaption>
     {#if n > 0}
-      The early merges buy most: the first saves {steps[0].count} tokens, the
+      The early merges save the most: the first saves {steps[0].count} tokens, the
       last {lastRun} save {steps[n - 1].count} each.
     {/if}
     The dashed line and the dark bar follow the slider.

@@ -196,6 +196,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified against Anthropic docs
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched; folded into C-118 with the 0.05x and 0.025x exceptions
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · see C-076
 
 ## C-026 · OpenAI prompt cache idle TTL is 5–10 minutes
 - claim: OpenAI's prompt-cache prefixes evict after 5–10 minutes of inactivity in the default policy.
@@ -265,6 +266,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "Спасибо" -> 1: 175687 ; cl100k -> 6. Prose at TokenizerInternals.svelte:110-111
   - 2026-12-08 pass-12 · REMOVED from the page as prose · now live chips (MissingTokens.svelte): Спасибо 1 o200k vs 6 cl100k, asserted in TokenizerInternals.test.ts "shows the missing-token samples as chips"; only the 🙏 vs ␣🙏 sentence stays in prose
   - 2026-12-08 pass-12 round 2 · reworded · TokenizerInternals.svelte:119 now "Спасибо takes six pieces" (cl100k); still 1 o200k token vs 6 cl100k, shown as chips
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · §5 prose no longer lists the counts; MissingTokens caption carries them: "cl100k needs six pieces for Спасибо and two byte fragments for 約; a leading space breaks o200k's 🙏 apart again" (recomputed)
 
 ## C-030 · CJK 3-byte char and 4-byte emoji are 1 o200k token / several cl100k fragments
 - claim: A typical CJK character (3 UTF-8 bytes) and a typical emoji (4 UTF-8 bytes) each encode to a single o200k token, but to multiple cl100k byte-fragment tokens.
@@ -635,6 +637,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · PARTLY_TRUE · Ahia DOES address accuracy: "speakers of a large number of the supported languages are overcharged while obtaining poorer results." Prose fixed in a139ffe: Ahia moved to the accuracy clause, Petrov keeps cost/latency/context (see C-073).
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · facts r3 #3: Lundin no longer shares Ahia's "pay more for poorer results". Now: "Lundin et al. (2025, arXiv:2509.05486) find that across 16 African languages, models score lower where text needs more tokens per word." Abstract (fetched 2026-12-08): "We evaluate 11 large language models (LLMs) on AfriMMLU (5 subjects; 16 African languages); for the 10 models whose fertility we could compute, higher token fertility is associated with lower accuracy". MultilingualTax.svelte tax-studies
   - 2026-12-08 pass-12 · TRUE · scope unchanged: studies paragraph still limits Petrov to cost/processing/context window ("takes longer" dropped)
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · see C-133 (studies paragraph wording)
 
 ## C-054 · README cite: Dixit & Dixit "The Script Tax" arXiv:2602.11174 (2026)
 - claim: The paper exists with those authors; but the essay never cites it, so README's original "relies on" framing overstated.
@@ -701,6 +704,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-06-11 pass-8 · TRUE · anti-embarrassment build-log check caught that the literature's tidy "cluster near the centroid" summary does NOT reproduce for most classic specimens in raw GPT-2-small space; both §7 prose blocks rewritten to report our measurement honestly and attribute the original claim to Rumbelow & Watkins.
   - 2026-12-08 pass-12 · TRUE · §6 now states the finding as "two of our seven fit" (externalToEVA closest of all, RandomRedditor 51st) and shows all seven on a histogram of distances (CentroidChart.svelte); per-specimen percentiles left the prose. Recomputed in precompute/build_cloud_figures.py: ranks 1, 51, 14357, 17841, 20964, 25073, 50214
   - 2026-12-08 pass-12 round 2 · reworded · EmbeddingCloud reading cartouche no longer shows percentile, rank or token IDs: a plain band plus "measured in the full 768 dimensions"; the numeric rank/percentile now appear only in the centroid chart and C-157
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · cloud-result paragraph now "only two of our seven sit there, so a search near the centroid would miss the other five"; names and ranks only in the chart caption
 
 ## C-059 · SolidGoldMagikarp "distribute" came from davinci-instruct-beta, not text-davinci-003
 - claim: In Rumbelow & Watkins (2023), the reply "distribute" to a request to repeat " SolidGoldMagikarp" came from GPT-3 davinci-instruct-beta at temperature 0.
@@ -1006,6 +1010,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-18 · fix: a139ffe (FieldGuide); simulator in the §8 rework
   - 2026-10-20 pass-10b · TRUE · extended by C-087/C-088
   - 2026-12-08 pass-11 wave 1 · superseded by C-110 (OpenAI) and C-118 (Anthropic); Fable 5.2 now carries the 0.025x read
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · CachingSimulator note: "Where a provider charges for writes, the first request pays that premium, and so does every later miss"
 
 ## C-077 · Carta Marina license quote is on a file page, not the cited category
 - claim: The quoted "The author died in 1557…" text appears on File:Carta_Marina_Blüsen.png; the cited category page has no license text; File:Carta_Marina_Orca.jpg uses a life+70 template.
@@ -1102,6 +1107,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-18 pass-10 · TRUE · passage-specific; the prose says so
   - 2026-12-08 pass-11 wave 1 · superseded by C-103 (ratios changed with NFC, the Thai correction and the Chinese commas)
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · §7 intro: the Hindi 1.6/5.5/9.0 sentence replaced by "Hindi is selected first." (ratios still in the chart row and stats line)
 
 ## C-083 · Gemma splits numbers into individual digits
 - claim: Gemma's tokenizer splits digits into individual tokens (alongside Llama 1 and 2).
@@ -1296,6 +1302,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 pass-10b · TRUE
   - 2026-10-23 proofread merge · TRUE · Mixed counts re-computed for the current preset (ledger had the pre-rewrite 52/32/22/28; test already asserted 52/29/23/27)
   - 2026-12-08 pass-11 wave 1 · presets changed ("Three languages", "IDs and Base64", "Emoji sequences" reworded); recomputed gpt2/cl100k/o200k/llama3: Three languages 52/29/23/27, Python code 36/20/20/20, IDs and Base64 43/36/36/36, Emoji sequences 30/31/23/27, Strawberry 10/10/10/10, JSON 25/22/22/22
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · §4 lede now "On the default three-language text, GPT-2, the oldest, needs more than twice as many tokens as GPT-4o." (52 vs 23 recomputed); Python-preset clause cut
 
 ## C-095 · GPT-5.5 default cost arithmetic
 - claim: At the §8 default text (20 o200k tokens), 200 output tokens and 1,000 requests, GPT-5.5 ($5/$30 per 1M) costs $0.10 input, $6.00 output, $6.10 total.
@@ -1875,6 +1882,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 3 · fixed · ByteVsSubword.svelte:88-90 names "MEGABYTE, BLT and H-Net (2023 to 2025 in the timeline)" and :94-95 says the architectures "are only a few years old". TRUE; agrees with the 2023 card
   - 2026-12-08 pass-12 · REMOVED from the page · the "MEGABYTE, BLT and H-Net (2023 to 2025 in the timeline) group bytes into patches" sentence is cut from ByteVsSubword.svelte (timeline cards state it); "only a few years old" unchanged; the three counts are now bars, computed live, no new numbers
   - 2026-12-08 pass-12 round 2 · reworded · ByteVsSubword.svelte:109-111 now "...the byte-level architectures that avoid that cost, the last cards of the timeline above, are only a few years old"
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · ByteVsSubword caption "Characters, o200k tokens and UTF-8 bytes for this text, to scale; a byte-level model reads the longest bar." Note: byte-level architectures "the timeline's last cards, are only a few years old"; switching means recounting bills, context windows, prompt caches
 
 ## C-126 · Regex playground: the contraction rule on a straight apostrophe
 - claim: With a straight apostrophe (isn't), "the contraction rule splits off 't".
@@ -1931,6 +1939,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 · TRUE · new fact checked 2026-12-08: bpe-merges.json steps[0] is "e" + " " -> "e " (count 11); " the" is a single token in cl100k (id 279) and o200k (id 290) via gpt-tokenizer run locally; "Shall I compare thee to the summer" splits "...| thee| to| the| summer" in both
   - 2026-12-08 pass-12 · new figure · BpeChart.svelte draws tokensRemaining (staircase) and count (bars, scale tick = max count 11) from bpe-merges.json; no numeric prose claim; bars never rise (BpeChart.test.ts), which "the early ones most" relies on
   - 2026-12-08 pass-12 round 2 · reworded · toy note split into two parts (the e␣ first-merge point and the ␣the point); content as in the pass-12 line above; the 11 / 2 / 35 saving figures now live in the BpeChart caption
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · toy note drops the repeated "start from bytes (§2)"; keeps ␣the and the chunking point
 
 ## C-129 · Reasoning models "write out intermediate steps before they answer" and often spell the word out
 - claim: Reasoning models produce working text before the answer, and often count letters by spelling the word out there.
@@ -2017,6 +2026,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: prose said 29 where a reader counts 31 buttons; the number now comes from one constant tested against the rendered labels
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P2-1/P3-14: §10 rule 6 said "1.2 to 2 times"; it now interpolates O200K_BAND ("most languages need 1.2 to 1.9 times as many o200k tokens as English, Khmer 3.5 times and Amharic 6.2"), guarded by FieldGuide.test.ts. The §7 lede is reworded ("needs more tokens", one sentence with Khmer and Amharic) with the same figures. FieldGuide.svelte:40, App.svelte:183-187
   - 2026-12-08 pass-12 round 2 · TRUE · MultilingualTax.svelte:350 "Newer tokenizers narrow the gap; none closes it." (replaces "...likely to last as long as the imbalance in their training text"); all 39 translations cost more than English on cl100k and o200k (min o200k ratio Chinese 1.06); pinned by MultilingualTax.test.ts "says no tokenizer closes the gap, and none does"
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · §7 studies paragraph: "more tokens" (not "tokens per word"); "none of the three here closes it"; caption adds "No language is cheaper than English on any of the three." (lowest ratios 1.48/1.33/1.06, pinned in a test)
 
 ## C-134 · §9: byte-level research models since at least 2015; pretrained tokenizer-free models from 2021; H-Net's widest gains
 - claim: Gillick et al. (2015) read text as bytes with no tokenization; CANINE (characters) and ByT5 (bytes) are pretrained tokenizer-free models (2021), six years later; H-Net's lead over tokenized pipelines grows where tokenization heuristics are weaker: Chinese, code and DNA.
@@ -2154,6 +2164,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     let outputChoice = $state(200) ; let requests = $state(1_000) ; RequestLedger total: "{formatUsd(totalUsd)} for one request"
 - history:
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P1-1: the lede said "The table below prices one message, with a reply" while the table showed 1,000 requests (about $8 for a 20-token message). Now "opens on a short message and a 200-token reply, sent 1,000 times ... Under the table, the ledger takes a single request apart." Ledger opener: "The table priced your message and its reply, nothing else. The ledger below takes one illustrative request"
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · §8 lede no longer announces the ledger (RequestLedger intro does)
 
 ## C-142 · §10 rule 1: characters per token on the §7 passages
 - claim: On o200k, §7's English passage is 170 characters in 33 tokens (about 5 per token), the Hindi passage 189 in 54 (3.5) and the Amharic passage 103 in 206 (0.5, "half a character"). The 4-characters-per-token rule of thumb therefore does not carry across languages.
@@ -2311,6 +2322,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P2-1/P2-2: the lede said BPE "starts from single characters" one paragraph after §2 said bytes; the payoff defined the token count as "how many of them" (the distinct pieces)
   - 2026-12-08 pass-12 · REMOVED from the page · the definition sentence ("the token count is the number of pieces the text is cut into") and vocabulary sizes 38 to 95 left the §3 payoff prose (the vocabulary size still shows in the widget stats line); BpeAnimation.svelte:102-108
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · toy note shortened (see C-128); BpeChart caption "save the most"
 
 ## C-152 · §4 Strawberry preset now matches §1's question
 - claim: "How many R’s are in the word strawberry?" (curly apostrophe, as in §1) is 12 GPT-2 tokens and 10 on GPT-4, GPT-4o and Llama 3; with a straight apostrophe all four are 10.
@@ -2403,6 +2415,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-12 · TRUE · new figures after owner feedback (worklist research/editorial/pass-12/worklist.md)
   - 2026-12-08 pass-12 round 2 · reworded · CentroidChart caption states how many specimens are among the 100 tokens nearest the centroid, computed from the data (two of seven on the real data: externalToEVA rank 1, RandomRedditor rank 51); the §6 lede no longer says "two of the seven"; EmbeddingCloud.svelte:343 cloud-result still says "two of our seven fit"
+  - 2026-12-08 pass-12 round 3 (final editor) · reworded · CentroidChart caption names the two nearest specimens and their ranks from figures.json ("␣externalToEVA is the nearest of all 50,257 tokens and ␣RandomRedditor 51st"); tested against the shipped file
 
 ## C-158 · §7 ranked chart: every ratio on every tokenizer lies between 1x and 24x
 - claim: In the §7 ranked bar chart (selected tokenizer as the bar, the other two as marks, doubling axis 1x to 24x) every language's ratio vs English on every tokenizer lies in [1, 24); the largest is GPT-2 Tamil 20.12 and the smallest English 1.00. Script families in the legend are Latin; Greek and Cyrillic; Arabic and Hebrew; Chinese, Japanese, Korean; Indic, Thai, Khmer; Armenian, Georgian, Ethiopic (SCRIPT_FAMILY_OF in taxStats.ts).
@@ -2432,6 +2445,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-12 · TRUE (a), (b) per tests; (c) UNVERIFIED here · new figures from lane B; no new numbers in prose
   - 2026-12-08 pass-12 round 2 · TRUE · PatternFigure caption now "Digits go in threes from the left: 2024 becomes 202|4 and 12345 becomes 123|45. A word keeps the space in front of it (␣don), and a full stop takes the line break after it." Re-run 2026-12-08 through pretokenize(cl100k): 2024 -> 202|4; 12345 -> 123|45; " don" one chunk; "end.\n\n" -> end | .\n\n | Next (the full stop takes the line breaks). Place-value sentence "the token 123 is worth 123 in 123 but 1,230,000 in 1234567" is arithmetic (123 x 10^4), not run through the figure code
+  - 2026-12-08 pass-12 round 3 (final editor) · moved · PatternFigure now under "How both work"; caption no longer repeats the line-break rule
 
 ## C-160 · §8 RequestLedger tool-prompt row: figures shown, gap worded "No published figure for this model"
 - claim: The "Provider tool-use system prompt" row shows "497 tokens with tool choice auto or none; 589 with any or tool" for Sonnet 4.6 (from the TOOL_PROMPT table, Anthropic's pricing page). Where the table has none it reads "No published figure for this model; the row is zero and the real total can be higher", and "no published figure for any or tool, entered as zero" for the any/tool column of Fable 5.2 and Opus/Sonnet 5.5.

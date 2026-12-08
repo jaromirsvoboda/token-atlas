@@ -44,7 +44,7 @@ describe('CachingSimulator (§8 companion)', () => {
     // Cache reads are percentages in the reference panel, never "0.1 times".
     expect(allText).not.toMatch(/0\.\d+ times/)
     // Pass 12: the note says only what the figure cannot show.
-    expect(getByTestId('cache-note').textContent?.trim()).toBe('The first request pays to write the cache, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.')
+    expect(getByTestId('cache-note').textContent?.trim()).toBe('Where a provider charges for writes, the first request pays that premium, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.')
     expect(allText).toMatch(/exact token sequence/i)
   })
 

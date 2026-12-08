@@ -94,7 +94,7 @@
 
 <div class="timeline">
   <p>
-    Nine milestones from 1994 to 2025; select a year to read one.
+    Nine milestones from 1994 to 2025; select one to read it.
   </p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">

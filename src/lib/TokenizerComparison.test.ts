@@ -8,10 +8,10 @@ const PRESETS = ['Three languages', 'Python code', 'IDs and Base64', 'Emoji sequ
 afterEach(() => window.history.replaceState({}, '', '/'))
 
 describe('TokenizerComparison (§4)', () => {
-  // The §4 lede (App.svelte) makes two claims from the presets: GPT-2 needs
-  // more than twice GPT-4o's count on the default text (the readout gives
-  // 2.3), and almost twice (1.8 times) each other tokenizer's on the Python
-  // preset.
+  // The §4 lede (App.svelte) says GPT-2 needs more than twice GPT-4o's count
+  // on the default text (52 against 23; the readout gives 2.3). The Python
+  // preset's gap (almost twice, 1.8 times each other tokenizer's) is left to
+  // the bars since the final editor's pass; it is still pinned here.
   it('backs the figures the §4 lede quotes', async () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() =>

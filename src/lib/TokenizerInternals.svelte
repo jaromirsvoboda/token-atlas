@@ -104,6 +104,7 @@
     single bytes it starts from and a few special tokens make up the
     vocabulary.
   </p>
+  {#if visible}<PatternFigure />{/if}
 
   <h3>Difference 1: where the vocabulary budget went</h3>
   <p data-testid="vocab-sizes">
@@ -116,10 +117,8 @@
   </p>
   <p>
     Without a token for the whole word or character, cl100k falls back on
-    smaller ones: Спасибо takes six pieces, and 約 two byte fragments. A
-    whole-character token helps only
-    when the text matches it exactly: 🙏 alone is one o200k token, but with a
-    leading space it splits into two byte fragments. Plain English barely
+    smaller pieces, and a whole-character token helps only when the text
+    matches it exactly. Plain English barely
     differs between the two, because both vocabularies cover Latin text
     densely.
   </p>
@@ -132,16 +131,14 @@
     a run of letters where the <em>case</em> or the Unicode letter category
     changes, so CamelCase becomes Camel and Case.
   </p>
-  {#if visible}<PatternFigure />{/if}
   <p>
     A punctuation run reaches into the line breaks after it, so counting a
     text in pieces can give a different total than counting it whole.
   </p>
   {#if visible}<WholeVsPieces />{/if}
   <p>
-    Because the two differ in vocabulary, merges and regex at once, comparing
-    them cannot show which one caused a difference. The byte fragments in non-Latin scripts are still the
-    vocabulary’s doing, because the regex only decides where each chunk ends.
+    The byte fragments in non-Latin text are the vocabulary’s doing: the
+    regex only decides where a chunk ends.
   </p>
 </div>
 

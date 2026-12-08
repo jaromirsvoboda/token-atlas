@@ -3,6 +3,9 @@ import { render, waitFor, fireEvent } from '@testing-library/svelte'
 import EmbeddingCloud from './EmbeddingCloud.svelte'
 import GlitchTokens from './GlitchTokens.svelte'
 import { glitchSelection } from './glitchSelection.svelte'
+import CentroidChart from './CentroidChart.svelte'
+import { GLITCH_TOKENS } from './data/glitchTokens'
+import { readFileSync } from 'node:fs'
 
 // Tiny synthetic stand-in for the precomputed artifacts: 50,257 interleaved
 // x,y float32 pairs (all zero except the ids we exercise), plus a meta file
@@ -157,7 +160,7 @@ describe('EmbeddingCloud (§6)', () => {
     const { findByTestId, getByTestId } = render(EmbeddingCloud)
     expect(await findByTestId('cloud-missing')).toBeInTheDocument()
     // The measured result and the bridge to §7 do not depend on the plate.
-    expect(getByTestId('cloud-result')).toHaveTextContent('closest of all 50,257 tokens to the centroid')
+    expect(getByTestId('cloud-result')).toHaveTextContent('only two of our seven sit there')
     expect(getByTestId('glitch-bridge')).toHaveTextContent('§7')
   })
 
@@ -282,9 +285,47 @@ describe('EmbeddingCloud (§6)', () => {
     // Only the glitch specimens are marked, not the reference token " the".
     expect(chart.querySelectorAll('line.mark')).toHaveLength(2)
     expect(chart.querySelector('desc')?.textContent).toMatch(/␣SolidGoldMagikarp rank 14,357/)
-    // The caption states the finding, computed from the ranks (none of these two is in the nearest 100).
-    expect(chart.querySelector('figcaption')).toHaveTextContent('None of the two specimens (red lines) sits among the 100 tokens nearest the centroid.')
+    // The caption names the two nearest specimens with their ranks, from the data.
+    expect(chart.querySelector('figcaption')).toHaveTextContent(
+      '␣SolidGoldMagikarp is the 14,357th nearest of all 50,257 tokens and ␣petertodd 17,841st. Bars count all tokens by distance.',
+    )
     await fireEvent.click(getByTestId('cloud-pick-37444'))
     await waitFor(() => expect(chart.querySelector('text.label')?.textContent).toBe('␣petertodd'))
+  })
+
+  // Final editor: "two of seven" is stated once, in the cloud-result paragraph;
+  // the chart caption names the two nearest specimens and their ranks from the
+  // shipped figures, which must agree with that paragraph.
+  it('captions the centroid chart with the two nearest specimens from the shipped data', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+    const figures = JSON.parse(readFileSync('public/cloud/figures.json', 'utf8'))
+    const specimens = figures.tokens.filter((t: { id: number }) => GLITCH_TOKENS.some((g) => g.gpt2Id === t.id))
+    expect(specimens).toHaveLength(7)
+    const { getByTestId } = render(CentroidChart, {
+      hist: figures.centroid_hist,
+      specimens,
+      selectedId: 43453,
+      vocabSize: figures.vocab_size,
+    })
+    const caption = getByTestId('centroid-chart').querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ').trim()
+    expect(caption).toBe(
+      '␣externalToEVA is the nearest of all 50,257 tokens and ␣RandomRedditor 51st; the other specimens (red lines) sit in the crowd or beyond it. Bars count all tokens by distance.',
+    )
+    expect(caption).not.toMatch(/\btwo of\b|\bseven\b/)
+    const result = render(EmbeddingCloud).getByTestId('cloud-result').textContent!.replace(/\s+/g, ' ')
+    // The paragraph gives the finding; the names and ranks live only in the caption.
+    expect(result).toContain('only two of our seven sit there, so a search near the centroid would miss the other five')
+    expect(result).not.toMatch(/externalToEVA|51st/)
+  })
+
+  it('drops the "crowd" clause when another specimen is among the nearest 100', () => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
+    const figures = JSON.parse(readFileSync('public/cloud/figures.json', 'utf8'))
+    const specimens = figures.tokens
+      .filter((t: { id: number }) => GLITCH_TOKENS.some((g) => g.gpt2Id === t.id))
+      .map((t: { token: string; centroid_rank: number }) => (t.token === ' petertodd' ? { ...t, centroid_rank: 60 } : t))
+    const { getByTestId } = render(CentroidChart, { hist: figures.centroid_hist, specimens, selectedId: 43453, vocabSize: figures.vocab_size })
+    const caption = getByTestId('centroid-chart').querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ').trim()
+    expect(caption).toBe('␣externalToEVA is the nearest of all 50,257 tokens and ␣RandomRedditor 51st. Bars count all tokens by distance.')
   })
 })

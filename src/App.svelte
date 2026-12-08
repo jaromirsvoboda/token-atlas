@@ -156,9 +156,8 @@
         own and cut the same text differently. The presets show where
         they part ways most: text outside English, emoji sequences and, for
         GPT-2, code.
-        GPT-2, the oldest of the four, needs more than twice as many tokens as
-        GPT-4o for the default text in three languages, and almost twice as
-        many as the others for the Python preset.
+        On the default three-language text, GPT-2, the oldest, needs more than
+        twice as many tokens as GPT-4o.
       </p>
       <TokenizerComparison />
       <NumberTokens />
@@ -233,8 +232,7 @@
         Anthropic and Google beside a few older ones: the most expensive model
         charges {PRICE_SPREAD} times as much per input token as the cheapest.
         The table under the chart opens on a short message and a 200-token
-        reply, sent 1,000 times, and prices them on each of those models. Under
-        the table, the ledger takes a single request apart.
+        reply, sent 1,000 times, and prices them on each of those models.
       </p>
       <PriceSpread />
       <CostCalculator />

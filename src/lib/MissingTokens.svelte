@@ -55,7 +55,11 @@
       {/each}
     </tbody>
   </table>
-  <figcaption>Hatched chips are byte fragments. The number under each split is its token count.</figcaption>
+  <figcaption>
+    Where o200k has one token, cl100k needs six pieces for Спасибо and two byte
+    fragments for 約; a leading space breaks o200k’s 🙏 apart again. Hatched
+    chips are byte fragments.
+  </figcaption>
 </figure>
 
 <style>

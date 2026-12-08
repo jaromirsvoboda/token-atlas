@@ -197,10 +197,8 @@
     Rights, one of the most widely translated texts, in English and
     {UDHR_ARTICLE1.length - 1} other languages. The chart ranks them by cost
     relative to English. Each bar shows the selected tokenizer; the marks show
-    where the other two put that language (a ring for GPT-2, a tick for GPT-4,
-    a diamond for GPT-4o). Select a row to see that passage cut into tokens. Hindi,
-    selected by default, costs 1.6 times the English on GPT-4o, 5.5 times on
-    GPT-4 (2023) and 9.0 times on GPT-2 (2019).
+    the other two tokenizers (key above the chart). Select a row to see that
+    passage cut into tokens. Hindi is selected first.
   </p>
 
   <div class="encodings" role="group" aria-label="Tokenizer">
@@ -288,7 +286,8 @@
 
     <figcaption>
       Tokens for the same passage relative to English, with {encLabel} as bars,
-      cheapest first. Each gridline doubles the count.
+      cheapest first. Each gridline doubles the count. No language is cheaper
+      than English on any of the three.
     </figcaption>
   </figure>
 
@@ -334,7 +333,7 @@
   {/if}
 
   <p data-testid="tax-studies">
-    Larger studies agree: languages that need more tokens per word cost more
+    Larger studies agree: languages that need more tokens cost more
     to process and fill a context window sooner (<a
       href="https://arxiv.org/abs/2305.15425"
       target="_blank"
@@ -347,7 +346,7 @@
       href="https://arxiv.org/abs/2509.05486"
       target="_blank"
       rel="noreferrer">Lundin et al. 2025<span class="sr-only"> (opens in a new tab)</span></a
-    >). Newer tokenizers narrow the gap; none closes it.
+    >). Newer tokenizers narrow the gap; none of the three here closes it.
   </p>
 
   <p data-testid="tax-nfc">
