@@ -17,6 +17,8 @@
 
   let spoken = $state('')
   let armed = false
+  // A reader's change is waiting out the delay (cleared once spoken).
+  let queued = false
   // The value at mount, not a change: read once, deliberately untracked.
   let lastBaseline: unknown = untrack(() => baseline)
 
@@ -24,14 +26,23 @@
     const t = text
     if (baseline !== lastBaseline) {
       lastBaseline = baseline
-      armed = false
+      // Re-baseline silently, unless the reader's own change is still
+      // queued: then the latest value is spoken rather than swallowed.
+      if (!queued) armed = false
     }
-    if (!t) return
+    if (!t) {
+      queued = false // an empty value cancels what was waiting
+      return
+    }
     if (!armed) {
       armed = true
       return
     }
-    const id = setTimeout(() => (spoken = t), delay)
+    queued = true
+    const id = setTimeout(() => {
+      spoken = t
+      queued = false
+    }, delay)
     return () => clearTimeout(id)
   })
 </script>

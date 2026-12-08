@@ -17,20 +17,28 @@ export function sharedLinkSection(hash = window.location.hash): string | null {
  *  above it change the layout as they arrive, so the jump is repeated when
  *  the fonts are ready and when the page has loaded, unless the reader has
  *  scrolled since. */
-export function scrollToSharedSection(): void {
+export function scrollToSharedSection(): () => void {
   const id = sharedLinkSection()
-  if (!id) return
+  if (!id) return () => {}
   let landed = -1
+  let stopped = false
   const jump = () => {
+    if (stopped) return
     document.getElementById(id)?.scrollIntoView?.({ block: 'start' })
     landed = window.scrollY
   }
-  requestAnimationFrame(() => {
+  const settle = () => {
+    if (window.scrollY === landed) jump()
+  }
+  const frame = requestAnimationFrame(() => {
     jump()
-    const settle = () => {
-      if (window.scrollY === landed) jump()
-    }
     if (document.readyState !== 'complete') window.addEventListener('load', settle, { once: true })
     document.fonts?.ready.then(settle, () => {})
   })
+  // For onMount: an unmount cancels the frame and the later re-jumps.
+  return () => {
+    stopped = true
+    cancelAnimationFrame(frame)
+    window.removeEventListener('load', settle)
+  }
 }

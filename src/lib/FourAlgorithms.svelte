@@ -1,3 +1,10 @@
+<!-- Styles ship inside this lazy chunk's JS (pass 11 Codex review P3-8).
+     As a separate CSS file, a failed preload is marked "seen" by Vite's
+     preload helper, so reopening the disclosure loaded the JS without its
+     stylesheet. With one file there is one way to fail and the retry is
+     whole. -->
+<svelte:options css="injected" />
+
 <script lang="ts">
   import { encode, DEMO_WORDS, type Algo } from './miniTokenizers'
 

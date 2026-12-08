@@ -31,28 +31,19 @@
   // null while counting: "…", then "?" if a tokenizer never arrives.
   let clCount = $state<number | null>(null)
   let oCount = $state<number | null>(null)
-  let failed = $state(false)
-  const shownCount = (n: number | null) => n ?? (failed ? '?' : '…')
+  // Per tokenizer: one blocked chunk must not blank the other's count.
+  let failed = $state<{ cl100k?: boolean; o200k?: boolean }>({})
+  const shownCount = (n: number | null, enc: 'cl100k' | 'o200k') => n ?? (failed[enc] ? '?' : '…')
   $effect(() => {
     if (!visible) return
     const t = text
     let cancelled = false
-    Promise.all([countTokens(t, 'cl100k'), countTokens(t, 'o200k')]).then(
-      ([cl, o]) => {
-        if (!cancelled) {
-          clCount = cl
-          oCount = o
-          failed = false
-        }
-      },
-      () => {
-        if (!cancelled) {
-          clCount = null
-          oCount = null
-          failed = true
-        }
-      },
-    )
+    Promise.allSettled([countTokens(t, 'cl100k'), countTokens(t, 'o200k')]).then(([cl, o]) => {
+      if (cancelled) return
+      clCount = cl.status === 'fulfilled' ? cl.value : null
+      oCount = o.status === 'fulfilled' ? o.value : null
+      failed = { cl100k: cl.status === 'rejected', o200k: o.status === 'rejected' }
+    })
     return () => {
       cancelled = true
     }
@@ -75,7 +66,7 @@
       <p class="enc-head">
         <span class="enc-name">cl100k_base</span>
         <span class="muted">GPT-3.5 / GPT-4</span>
-        <span class="token-count"><strong data-testid="count-cl100k">{shownCount(clCount)}</strong> token{clCount === 1 ? '' : 's'}</span>
+        <span class="token-count"><strong data-testid="count-cl100k">{shownCount(clCount, 'cl100k')}</strong> token{clCount === 1 ? '' : 's'}</span>
       </p>
       <div data-testid="split-cl100k">
         <TokenizedText {text} encoding="cl100k" inspector={false} label="cl100k_base, GPT-4" {pin} onhover={(t) => (active = t)} />
@@ -85,7 +76,7 @@
       <p class="enc-head">
         <span class="enc-name">o200k_base</span>
         <span class="muted">GPT-4o / GPT-5</span>
-        <span class="token-count"><strong data-testid="count-o200k">{shownCount(oCount)}</strong> token{oCount === 1 ? '' : 's'}</span>
+        <span class="token-count"><strong data-testid="count-o200k">{shownCount(oCount, 'o200k')}</strong> token{oCount === 1 ? '' : 's'}</span>
       </p>
       <div data-testid="split-o200k">
         <TokenizedText {text} encoding="o200k" inspector={false} label="o200k_base, GPT-4o" {pin} onhover={(t) => (active = t)} />

@@ -12,6 +12,11 @@ export const liveOverlay = $state<{ prices: Record<string, LivePrice> | null }>(
 // introductory rate would undo the change (pass 11 code review P3-2).
 const DATED_CHANGE = new Set(PRICE_SNAPSHOT.filter((m) => m.priceChange).map((m) => m.id))
 
+/** Models in `prices` that `priced` leaves at their published rates. */
+export function keptAtPublishedRate(prices: Record<string, LivePrice> | null): string[] {
+  return prices ? Object.keys(prices).filter((id) => DATED_CHANGE.has(id)) : []
+}
+
 /** The row at live rates when an overlay is loaded, else unchanged. LiteLLM
  *  carries input and output rates only, so cache rates are scaled with the
  *  input rate: providers publish them as fixed multiples of it. */

@@ -42,8 +42,9 @@
   let algorithmsRequested = false
   let algorithmsFailed = $state(false)
   // try/catch, not a rejection handler on import(): Vite wraps the import in
-  // its preload helper, and a failed CSS preload rejects around it. Reopening
-  // the disclosure after a failure tries again.
+  // its preload helper, whose own failures reject around such a handler.
+  // Reopening the disclosure after a failure tries again (the chunk carries
+  // its styles, so a retry cannot come up unstyled; see FourAlgorithms).
   async function loadAlgorithms() {
     if (algorithmsRequested) return
     algorithmsRequested = true

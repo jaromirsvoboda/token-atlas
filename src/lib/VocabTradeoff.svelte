@@ -28,26 +28,25 @@
   // Empty while counting ("…" in the table, not a made-up 0.00), and "?"
   // if a tokenizer never arrives.
   let fertility = $state<Record<string, number>>({})
-  let failed = $state(false)
+  let failed = $state<Record<string, boolean>>({})
   $effect(() => {
     if (!visible) return
     const s = sample
     const w = words
     let cancelled = false
-    Promise.all(MODELS.map((m) => countTokens(s, m.id))).then(
-      (counts) => {
-        if (cancelled) return
-        const next: Record<string, number> = {}
-        MODELS.forEach((m, i) => (next[m.id] = counts[i] / w))
-        fertility = next
-        failed = false
-      },
-      () => {
-        if (cancelled) return
-        fertility = {}
-        failed = true
-      },
-    )
+    // Settled per tokenizer: one blocked chunk leaves the other rows intact.
+    Promise.allSettled(MODELS.map((m) => countTokens(s, m.id))).then((counts) => {
+      if (cancelled) return
+      const next: Record<string, number> = {}
+      const lost: Record<string, boolean> = {}
+      MODELS.forEach((m, i) => {
+        const r = counts[i]
+        if (r.status === 'fulfilled') next[m.id] = r.value / w
+        else lost[m.id] = true
+      })
+      fertility = next
+      failed = lost
+    })
     return () => {
       cancelled = true
     }
@@ -117,7 +116,7 @@
         <tr data-testid={`vrow-${m.id}`} data-fertility={fertility[m.id] ?? 0}>
           <th scope="row">{m.label}</th>
           <td>{m.vocab.toLocaleString()}</td>
-          <td data-testid={`fertility-${m.id}`}>{fertility[m.id]?.toFixed(2) ?? (failed ? '?' : '…')} <span class="muted">tokens/word</span></td>
+          <td data-testid={`fertility-${m.id}`}>{fertility[m.id]?.toFixed(2) ?? (failed[m.id] ? '?' : '…')} <span class="muted">tokens/word</span></td>
           <td data-testid={`params-${m.id}`}>{fmtParams(params(m.vocab))}</td>
         </tr>
       {/each}

@@ -68,6 +68,16 @@
     })
   })
 
+  // A row that goes away (a deleted §1 line) takes its shared pin with it,
+  // or the inspector would keep describing a chip no longer on the page.
+  $effect(() => () => {
+    untrack(() => {
+      if (pin?.owner !== me) return
+      setPin(null)
+      onhover?.(null)
+    })
+  })
+
   function setHovered(i: number | null) {
     hovered = i
     onhover?.(i === null ? pinnedToken() : (tokens[i] ?? null))

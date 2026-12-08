@@ -66,7 +66,9 @@
   const totalTokens = $derived(inputTokens + parts[6].tokens)
   const totalUsd = $derived((inputTokens * model.inputPerM + parts[6].tokens * model.outputPerM) / 1e6)
   // Until the user message is counted, the totals would leave it out and
-  // read as a confident sum; they show its "…" or "?" instead (P3-4).
+  // read as a confident sum; they show its "…" or "?" instead (P3-4). The
+  // over-window warning still uses `totalTokens`: if the counted rows alone
+  // exceed the window, the message can only add to that.
   const totalPending = $derived(userTokens === null ? (userFailed ? '?' : '…') : null)
 </script>
 
@@ -97,7 +99,7 @@
     {/each}
   </tbody></table>
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalPending ?? totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd" data-usd={totalUsd} data-input-tokens={inputTokens}>{totalPending ?? formatUsd(totalUsd)}</strong> for one request</p>
-  {#if !totalPending && totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
+  {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
   <p>Some of the tokens come from the provider. Role markers and special tokens add a few per message (the framing row approximates them), and each tool call and result in the conversation adds more. When a request includes tools, Anthropic also inserts its own tool-use system prompt. With tool choice auto or none it is 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 and 497 on Sonnet 4.6; with any or tool, 406 on Haiku 5.5 and 589 on Sonnet 4.6. Anthropic publishes no figure for Fable 5.2, or for Opus and Sonnet 5.5 with any or tool. There we enter zero in that row, and the real total can be higher.</p>
   <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
   <aside class="cartouche"><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too; each provider sets the counts, often by resolution or page count. This page counts text only.</aside>

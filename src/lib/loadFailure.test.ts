@@ -1,18 +1,25 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render, waitFor } from '@testing-library/svelte'
+import { render, waitFor, fireEvent } from '@testing-library/svelte'
 
 // Pass 11 technical P2-1.3: when a tokenizer chunk never arrives, counters
 // say "?" (and "…" while waiting), never a made-up 0.
-const mode = vi.hoisted(() => ({ value: 'fail' as 'fail' | 'pending' }))
+// 'cl100k-blocked': only the cl100k chunk fails; the others really load.
+const mode = vi.hoisted(() => ({ value: 'fail' as 'fail' | 'pending' | 'cl100k-blocked' }))
 
 vi.mock('./tokenize', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./tokenize')>()
-  const settle = () =>
-    mode.value === 'fail' ? Promise.reject(new Error('chunk 404')) : new Promise<never>(() => {})
+  type Enc = Parameters<typeof actual.tokenize>[1]
+  const blocked = (encoding: Enc) => mode.value === 'fail' || encoding === 'cl100k'
+  const settle = <T,>(encoding: Enc, real: () => Promise<T>): Promise<T> =>
+    mode.value === 'pending'
+      ? new Promise<never>(() => {})
+      : blocked(encoding)
+        ? Promise.reject(new Error('chunk 404'))
+        : real()
   return {
     ...actual,
-    countTokens: () => settle(),
-    tokenize: () => settle(),
+    countTokens: (text: string, encoding: Enc) => settle(encoding, () => actual.countTokens(text, encoding)),
+    tokenize: (text: string, encoding: Enc) => settle(encoding, () => actual.tokenize(text, encoding)),
     isEncodingLoaded: () => false,
   }
 })
@@ -67,6 +74,16 @@ describe('tokenizer load failure', () => {
     await waitFor(() => expect(b.getByTestId('ledger-user-tokens').textContent).toBe('?'))
     expect(b.getByTestId('ledger-total-tokens').textContent).toBe('?')
     expect(b.getByTestId('ledger-total-usd').textContent).toBe('?')
+  })
+
+  // Pass 11 Codex review P2-3: rows already over the window are over it
+  // whatever the uncounted message adds, so the warning still shows.
+  it('RequestLedger warns while the message is uncounted if the rest already overflows', async () => {
+    mode.value = 'pending'
+    const { getByTestId, queryByRole, findByRole } = render(RequestLedger)
+    expect(queryByRole('alert')).toBeNull()
+    await fireEvent.input(getByTestId('ledger-history'), { target: { value: '130000' } })
+    expect((await findByRole('alert')).textContent).toMatch(/exceeds/)
   })
 
   it('SpellItOut says so instead of an empty box', async () => {
@@ -143,5 +160,25 @@ describe('tokenizer load failure', () => {
     const b = render(TokenizerInternals)
     await waitFor(() => expect(b.getByTestId('count-cl100k').textContent).toBe('?'))
     expect(b.getByTestId('count-o200k').textContent).toBe('?')
+  })
+
+  // Pass 11 Codex review P2-2: one blocked chunk must not blank the rows
+  // whose tokenizers did load.
+  it('a single blocked tokenizer marks only its own rows', async () => {
+    mode.value = 'cl100k-blocked'
+    const internals = render(TokenizerInternals)
+    await waitFor(() => expect(internals.getByTestId('count-cl100k').textContent).toBe('?'))
+    await waitFor(() => expect(Number(internals.getByTestId('count-o200k').textContent)).toBeGreaterThan(0))
+    internals.unmount()
+
+    const numbers = render(NumberTokens)
+    await waitFor(() => expect(numbers.getByTestId('groups-count-cl100k').textContent).toMatch(/^\?/))
+    await waitFor(() => expect(numbers.getByTestId('groups-count-o200k').textContent).toMatch(/^\d/))
+    numbers.unmount()
+
+    const vocab = render(VocabTradeoff)
+    await waitFor(() => expect(vocab.getByTestId('fertility-cl100k').textContent).toMatch(/^\?/))
+    await waitFor(() => expect(vocab.getByTestId('fertility-o200k').textContent).toMatch(/^\d/))
+    mode.value = 'fail'
   })
 })

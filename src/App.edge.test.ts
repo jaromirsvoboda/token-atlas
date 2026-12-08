@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, waitFor } from '@testing-library/svelte'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 // Rendering <App> mounts every section; see App.test.ts for the timeouts.
 const SLOW = { timeout: 15_000 }
@@ -40,5 +43,12 @@ describe('App edge cases', () => {
     render(App)
     await waitFor(() => expect(seen).toContain('comparison'), SLOW)
     expect(seen).not.toContain('cost')
+  })
+
+  // Codex review P3-8: the side expedition's styles travel in its JS chunk,
+  // so a retry after a failed load cannot bring the widget up unstyled.
+  it('keeps the side expedition styles inside its JS chunk', () => {
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'lib/FourAlgorithms.svelte'), 'utf8')
+    expect(src).toMatch(/<svelte:options css="injected" \/>/)
   })
 })
