@@ -1,7 +1,9 @@
 # §7 "Terra Incognita" embedding cloud — offline precompute.
 # Spec: research/week0/embedding-pipeline.md. Run once, commit the artifacts:
 #   public/cloud/cloud.f32.bin   (x,y interleaved, token-id-indexed, ~402 KB)
-#   public/cloud/norms.f32.bin   (l2norm,dist_to_centroid interleaved, ~402 KB)
+#   precompute/out/norms.f32.bin (l2norm,dist_to_centroid interleaved, ~402 KB;
+#                                 the page never fetches it, so it stays out of
+#                                 public/ and the deploy; it backs the §6 claims)
 #   public/cloud/cloud.meta.json (layout, bounds, glitch overlay, version pins)
 #
 # GPT-2 SMALL ONLY: the near-centroid glitch-token claim reproduces on gpt2
@@ -22,6 +24,8 @@ SEED = 42
 GLITCH_IDS = [43453, 37444, 42090, 36173, 30906, 30212, 23282]
 OUT = Path(__file__).resolve().parent.parent / "public" / "cloud"
 OUT.mkdir(parents=True, exist_ok=True)
+NORMS_OUT = Path(__file__).resolve().parent / "out"
+NORMS_OUT.mkdir(parents=True, exist_ok=True)
 
 # 1. Tied input embeddings (50257, 768)
 print("loading gpt2 …")
@@ -72,7 +76,7 @@ for r, gid in enumerate(GLITCH_IDS):
 
 # 6. Artifacts
 XY.ravel().tofile(OUT / "cloud.f32.bin")
-np.stack([l2norm, dist_to_centroid], 1).astype(np.float32).ravel().tofile(OUT / "norms.f32.bin")
+np.stack([l2norm, dist_to_centroid], 1).astype(np.float32).ravel().tofile(NORMS_OUT / "norms.f32.bin")
 meta = {
     "model": "gpt2",
     "vocab_size": 50257,
@@ -118,4 +122,4 @@ for g in glitch:
         f"  {g['id']:>6}  {g['token']!r:>36}  rank {rank_of[g['id']]:>6}"
         f"  percentile {g['centroid_percentile']:.4f}"
     )
-print(f"\nwrote {OUT}/cloud.f32.bin, norms.f32.bin, cloud.meta.json")
+print(f"\nwrote {OUT}/cloud.f32.bin, cloud.meta.json and {NORMS_OUT}/norms.f32.bin")

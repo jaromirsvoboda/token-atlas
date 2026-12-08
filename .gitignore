@@ -145,3 +145,7 @@ vite.config.ts.timestamp-*
 
 # agent worktrees
 .claude/worktrees/
+
+# Precompute output kept in the repo but out of the deploy (the "out" rule above
+# is for Next.js and would hide it)
+!precompute/out/

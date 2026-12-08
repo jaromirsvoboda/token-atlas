@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vitest/config'
+import { configDefaults, defineConfig } from 'vitest/config'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import { svelteTesting } from '@testing-library/svelte/vite'
 
@@ -13,17 +13,26 @@ export default defineConfig({
     svelteTesting(),
   ],
   preview: {
+    // Lets the tailnet preview reach `vite preview`. It does not affect the
+    // static deploy; drop it once that preview is no longer needed.
     allowedHosts: true,
   },
   build: {
     // The per-tokenizer data tables are intentionally large but lazy-loaded
-    // (their own chunks, fetched on first use) — the initial bundle is ~21 KB
-    // gzipped. The biggest is LLaMA-3's baked vocab (~3.2 MB raw). Raise the
-    // warning ceiling so these expected big data chunks don't trip the alarm.
+    // (their own chunks, fetched on first use). The entry bundle is about
+    // 250 kB (98 kB gzipped), of which 140 kB is the four-algorithms
+    // widget's mini-tokenizer data. The biggest lazy chunk is LLaMA-3's
+    // baked vocab (~3.2 MB raw). Raise the warning ceiling so these expected
+    // big data chunks don't trip the alarm.
     chunkSizeWarningLimit: 3300,
   },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test-setup.ts'],
+    // Agent worktrees under .claude/ carry their own copy of every test.
+    exclude: [...configDefaults.exclude, '.claude/**'],
+    // First use of a tokenizer parses a multi-megabyte table; on a loaded
+    // host or a small CI runner that alone can pass the 5 s default.
+    testTimeout: 20_000,
   },
 })

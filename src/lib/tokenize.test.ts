@@ -113,6 +113,30 @@ describe('tokenize', () => {
   })
 })
 
+// Special-token text is the first thing a tokenizer-literate reader types.
+// gpt-tokenizer throws on it by default; the page must encode it as plain
+// text, as tiktoken does with disallowed_special=() (pass 11, technical P1-1).
+describe('special-token text typed by a reader', () => {
+  const GPT: EncodingName[] = ['gpt2', 'cl100k', 'o200k']
+
+  it('encodes <|endoftext|> and friends as ordinary text in the GPT encodings', async () => {
+    for (const enc of GPT) {
+      for (const input of ['a<|endoftext|>b', '<|fim_prefix|>x<|endofprompt|>']) {
+        const tokens = await tokenize(input, enc)
+        const bytes = tokens.flatMap((t) => t.bytes)
+        expect(new TextDecoder().decode(Uint8Array.from(bytes)), enc).toBe(input)
+        expect(await countTokens(input, enc)).toBe(tokens.length)
+      }
+    }
+  })
+
+  it('matches tiktoken with disallowed_special=() (cl100k)', async () => {
+    // tiktoken 0.14.0: get_encoding('cl100k_base').encode(..., disallowed_special=())
+    const ids = (await tokenize('hi <|endoftext|> there', 'cl100k')).map((t) => t.id)
+    expect(ids).toEqual([6151, 83739, 8862, 728, 428, 91, 29, 1070])
+  })
+})
+
 // Characterization tests pinning the §1 "strawberry" hook to VERIFIED reality
 // (gpt-tokenizer 3.4.0, checked 2026-05-20). The hook only holds for the
 // in-sentence form " strawberry" (leading space), NOT the bare word.

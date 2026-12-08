@@ -2,6 +2,16 @@
   "name": "token-atlas",
   "private": true,
   "version": "0.0.0",
+  "description": "An interactive essay on how language models cut text into tokens, and what that costs.",
+  "license": "MIT",
+  "homepage": "https://jaromirsvoboda.github.io/token-atlas/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jaromirsvoboda/token-atlas.git"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -3,6 +3,7 @@
   import { countTokens } from './tokenize'
   import { MODEL_PRICES } from './data/pricing'
   import { formatUsd } from './cost'
+  import { whenSectionNear } from './inView'
 
   // §2: build the core intuition — a token is neither a letter nor a word; it
   // is a chunk a tokenizer learned, and underneath everything is bytes.
@@ -13,17 +14,36 @@
   const chars = $derived([...text].length)
   const bytes = $derived(new TextEncoder().encode(text).length)
 
-  let tokens = $state(0)
+  // o200k is the largest table on the page (about 1 MB gzipped) and §2 sits
+  // below the fold, so it loads when the section approaches, not at first
+  // paint (pass 11, design P2-5). Until then, or if it fails to load, the
+  // count reads … or ? rather than a wrong 0.
+  let near = $state(false)
+  $effect(() => whenSectionNear('what-is-a-token', () => (near = true)))
+
+  let tokens = $state<number | null>(null)
+  let failed = $state(false)
   $effect(() => {
+    if (!near) return
     const t = text
     let cancelled = false
-    countTokens(t, 'o200k').then((n) => {
-      if (!cancelled) tokens = n
-    })
+    countTokens(t, 'o200k').then(
+      (n) => {
+        if (cancelled) return
+        tokens = n
+        failed = false
+      },
+      () => {
+        if (cancelled) return
+        tokens = null
+        failed = true
+      },
+    )
     return () => {
       cancelled = true
     }
   })
+  const pending = $derived(failed ? '?' : '…')
 
   // Money early (pass 11, editor-in-chief P2-3): price the o200k count as
   // GPT-5.5 input. o200k is GPT-5.5's published tokenizer, so the count is
@@ -33,7 +53,7 @@
   const PRICED = MODEL_PRICES.find((m) => m.id === 'gpt-5.5')!
   const usd = (v: number) =>
     v < 1 ? formatUsd(v) : `$${v.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
-  const perMillionSends = $derived(usd(tokens * PRICED.inputPerM))
+  const perMillionSends = $derived(tokens === null ? pending : usd(tokens * PRICED.inputPerM))
 </script>
 
 <div class="what">
@@ -59,11 +79,13 @@
   <div class="counts">
     <div class="stat"><strong data-testid="chars-count">{chars}</strong> characters</div>
     <div class="stat"><strong data-testid="bytes-count">{bytes}</strong> UTF-8 bytes</div>
-    <div class="stat"><strong data-testid="tokens-count">{tokens}</strong> tokens <span class="muted">(GPT-4o’s tokenizer, o200k)</span></div>
+    <div class="stat"><strong data-testid="tokens-count">{tokens ?? pending}</strong> tokens <span class="muted">(GPT-4o’s tokenizer, o200k)</span></div>
     <div class="stat" data-testid="price-readout"><strong data-testid="price-usd">{perMillionSends}</strong> to send it a million times to {PRICED.name} <span class="muted">(input at {usd(PRICED.inputPerM)} per 1M tokens)</span></div>
   </div>
 
-  <div data-testid="token-split"><TokenizedText {text} encoding="o200k" /></div>
+  <div class="token-split" data-testid="token-split">
+    {#if near}<TokenizedText {text} encoding="o200k" />{/if}
+  </div>
 
   <p class="byte-floor muted" data-testid="byte-floor">
     The tokenizers on this page (GPT-2, GPT-4, GPT-4o and Llama 3) all start
@@ -118,6 +140,11 @@
   .stat strong {
     font-size: 1.4rem;
     font-variant-numeric: tabular-nums;
+  }
+  /* Holds the default chip row and its inspector strip open before §2 is
+     near, so revealing them does not push the page down. */
+  .token-split {
+    min-height: 3.9rem;
   }
   .byte-floor {
     font-size: 0.9rem;
