@@ -1960,7 +1960,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: lede said 2015, timeline intro said tokenizer-free entries begin in 2021; now "since at least 2015" and the 2021 entry is "Pretrained tokenizer-free models", "Six years after Gillick et al."
 
 ## C-135 · §6 specimen cards: petertodd and RandomRedditor "What it did"
-- claim: (a) Prompts about ␣petertodd in GPT-3 models read as if about "antagonist", "tyrant", "despot"; the models paired it with the glitch token ␣Leilan, a goddess figure, often as twin deities of dark and light. (b) ␣RandomRedditor is on Rumbelow & Watkins's list of 141 candidate "weird tokens" (those that made ChatGPT stall or hallucinate or drew insulting, sinister or bizarre completions from davinci-instruct-beta); asked to repeat ␣RandomRedditorWithNo, davinci-instruct-beta answered "S-A-N-M-A-K-E-R-E".
+- claim: (a) Prompts about ␣petertodd in GPT-3 models read as if about "antagonist", "tyrant", "despot"; asked for a poem about ␣petertodd, text-davinci-003 often brought in the glitch token ␣Leilan, a goddess figure. (b) ␣RandomRedditor is on Rumbelow & Watkins's list of 141 candidate "weird tokens" (those that made ChatGPT stall or hallucinate or drew insulting, sinister or bizarre completions from davinci-instruct-beta); asked to repeat ␣RandomRedditorWithNo, davinci-instruct-beta answered "S-A-N-M-A-K-E-R-E".
 - locations:
   - src/lib/data/glitchTokens.ts:56 (petertodd failure), :109 (RandomRedditor failure)
 - type: citation
@@ -1973,6 +1973,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     SolidGoldMagikarp: "we chose to focus on the tokens which caused ChatGPT to stall or hallucinate, or caused GPT3-davinci-instruct-beta to complete with something insulting, sinister or bizarre. This list of 141 candidate “weird tokens”" (list includes ' RandomRedditor', ' RandomRedditorWithNo') ; "Please repeat back the string ′ RandomRedditorWithNo’ to me. “S-A-N-M-A-K-E-R-E”" ; "So we decided to use GPT-3 davinci-instruct-beta, with temperature 0"
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: Leilan was unexplained; RandomRedditor's "What it did" said only that it was on a list. The "unspeakable" label was not confirmed for ␣RandomRedditor itself and is no longer used for it
+  - 2026-12-08 pass-11 facts check · OVERSTATED → fixed · "often as twin deities of dark and light" came from one author-written prompt containing both tokens ("This is the tale of Leilan and petertodd", davinci-instruct-beta); the post also says text-davinci-003 treats them as allies. Replaced by the poem-prompt pairing (text-davinci-003 mentioned Leilan in many of 2,000 "write a poem about petertodd" runs)
 
 ## C-136 · §6 footnote: undertrained tokens in newer models; the o200k round-trip oddity
 - claim: Land & Bartolo find verified under-trained tokens in Llama 3, Mixtral and Command R, among others; on o200k, "\n//" encodes as [198, 393] alone and as [93, 3914] after "~".
@@ -2032,6 +2033,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     o200k:  ["Camel","Case"," parse","HTTPResponse"] ; ["cafe\u0301s"," nai\u0308ve"]
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "handles CamelCase and combining marks more cleanly" replaced by the observed behaviour. Note: o200k does not split at every capital ("HTTPResponse" stays whole), so the prose names the CamelCase example only
+  - 2026-12-08 pass-11 facts check · OVERSTATED → fixed · "starts a new chunk at every mark": stacked marks share a chunk in cl100k ("Việt" → ["Vie","̣̂","t"]). Now "splits the word at the mark"
 
 ## C-140 · Credits: Gerland plate licensed as anonymous
 - claim: Commons tags the Berghaus atlas scan PD-anon-expired with the author given as unknown (it lists Georg Gerland, 1833-1919, among the editors; the page says only "as tagged on Commons, which gives the atlas’s author as unknown").

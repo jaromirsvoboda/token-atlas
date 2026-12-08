@@ -121,7 +121,7 @@
     <code>123|456|7</code> comes from. o200k also splits a run of letters
     where the <em>case</em> or the Unicode letter category changes. CamelCase
     becomes Camel and Case, and a combining mark stays in its word’s chunk,
-    where cl100k starts a new chunk at every mark. The box above changes
+    where cl100k splits the word at the mark. The box above changes
     vocabulary, merges and regex at once and cannot separate them. The byte
     fragments in non-Latin scripts are still the vocabulary’s doing, because
     the regex only decides where each chunk ends.

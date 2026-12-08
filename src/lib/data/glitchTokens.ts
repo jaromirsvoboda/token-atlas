@@ -53,7 +53,7 @@ export const GLITCH_TOKENS: readonly GlitchToken[] = [
     display: 'petertodd',
     gpt2Id: 37444,
     origin: 'The handle of Bitcoin developer Peter Todd (his GitHub and Reddit name); completions involving it drift toward crypto, Bitcoin and online controversy.',
-    failure: 'GPT-3 models answered questions about it as if asked about “antagonist”, “tyrant” or “despot”. They also paired it with another glitch token, ␣Leilan, a goddess figure, often as twin deities of dark and light.',
+    failure: 'GPT-3 models answered questions about it as if asked about “antagonist”, “tyrant” or “despot”. Asked for a poem about it, text-davinci-003 often brought in another glitch token, ␣Leilan, a goddess figure.',
     source: 'https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon',
     monsterSrc: asset('imagery/cm-leviathan.jpg'),
     monsterCaption: 'Leviathan',
