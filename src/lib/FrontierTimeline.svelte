@@ -80,6 +80,8 @@
   function onTabKeydown(event: KeyboardEvent, index: number) {
     const next = event.key === 'ArrowRight' ? (index + 1) % TIMELINE.length
       : event.key === 'ArrowLeft' ? (index - 1 + TIMELINE.length) % TIMELINE.length
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? TIMELINE.length - 1
       : null
     if (next === null) return
     event.preventDefault()
@@ -95,7 +97,7 @@
     begin in 2021.
   </p>
 
-  <div class="track" role="tablist" aria-label="Tokenizer milestones">
+  <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">
     {#each TIMELINE as m, i (m.year + m.title)}
       <button
         type="button"
@@ -111,7 +113,7 @@
         onkeydown={(event) => onTabKeydown(event, i)}
       >
         <span class="dot" aria-hidden="true"></span>
-        <span class="yr">{m.year}</span>
+        <span class="yr">{m.year}</span><span class="sr-only">: {m.title}</span>
       </button>
     {/each}
   </div>
@@ -120,7 +122,9 @@
     <h3>{TIMELINE[selected].year} · {TIMELINE[selected].title}</h3>
     <p>{TIMELINE[selected].what}</p>
     <p class="cite muted">
-      <a href={TIMELINE[selected].url} target="_blank" rel="noreferrer">{TIMELINE[selected].cite}</a>
+      <a href={TIMELINE[selected].url} target="_blank" rel="noreferrer"
+        >{TIMELINE[selected].cite}<span class="sr-only"> (opens in a new tab)</span></a
+      >
     </p>
   </div>
 </div>
@@ -131,7 +135,8 @@
   }
   .track {
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    /* One column per milestone (--n), so the line of time never wraps. */
+    grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr));
     margin: 1.2rem 0;
     row-gap: 1rem;
   }
@@ -163,7 +168,7 @@
   }
   @media (max-width: 640px) {
     .track {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
   .node.active .dot {
@@ -180,7 +185,6 @@
   }
   .card {
     border: 1px solid var(--line);
-    border-left: 3px solid var(--rust);
     border-radius: 5px;
     padding: 0.8rem 1rem;
   }
@@ -196,5 +200,16 @@
   }
   a {
     color: var(--rust);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>

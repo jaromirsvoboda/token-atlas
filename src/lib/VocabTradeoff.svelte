@@ -73,8 +73,8 @@
   </p>
 
   <div class="controls">
-    <div class="samples">
-      Sample:
+    <div class="samples" role="group" aria-label="Sample text">
+      <span aria-hidden="true">Sample:</span>
       {#each Object.keys(SAMPLES) as k (k)}
         <button type="button" class:active={sampleKey === k} aria-pressed={sampleKey === k} onclick={() => (sampleKey = k)}>{k}</button>
       {/each}
@@ -87,12 +87,16 @@
         min="768"
         max="8192"
         step="256"
+        aria-label="Model width (d_model)"
+        aria-valuetext={dModel.toLocaleString('en-US')}
         bind:value={dModel}
       />
     </label>
   </div>
 
-  <table class="grid">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Vocabulary size trade-off"><table class="grid">
+    <caption class="sr-only">Vocabulary size, fertility and vocabulary parameters of four tokenizers</caption>
     <thead>
       <tr><th scope="col">Tokenizer</th><th scope="col">Vocabulary</th><th scope="col">Fertility</th><th scope="col">Vocabulary parameters</th></tr>
     </thead>
@@ -106,7 +110,7 @@
         </tr>
       {/each}
     </tbody>
-  </table>
+  </table></div>
 
   <p class="note muted">
     The last column counts the input and output matrices separately
@@ -163,6 +167,11 @@
     align-items: center;
     gap: 0.4rem;
   }
+  /* On narrow phones the table scrolls in its own box, never the page. */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
   .grid {
     width: 100%;
     border-collapse: collapse;
@@ -188,5 +197,25 @@
   }
   .muted {
     color: var(--ink-soft);
+  }
+  @media (max-width: 640px) {
+    .grid {
+      font-size: 0.9em;
+    }
+    .grid th,
+    .grid td {
+      padding-inline: 0.35rem;
+    }
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>

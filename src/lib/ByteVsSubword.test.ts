@@ -46,4 +46,16 @@ describe('ByteVsSubword', () => {
     await fireEvent.input(getByTestId('bvs-input'), { target: { value: 'hi' } })
     await waitFor(() => expect(getByTestId('bvs-bytes').textContent).not.toBe(before))
   })
+
+  // a11y P2-4: the three counts are announced after typing stops.
+  it('announces the counts after an edit', async () => {
+    const { getByTestId, getByRole, findByTestId } = render(ByteVsSubword)
+    await findByTestId('bvs-tokens')
+    await waitFor(() => expect(n(getByTestId('bvs-tokens'))).toBeGreaterThan(0))
+    await fireEvent.input(getByTestId('bvs-input'), { target: { value: 'hello' } })
+    await waitFor(
+      () => expect(getByRole('status').textContent).toBe('5 characters, 1 token, 5 bytes: 5.0 bytes per token'),
+      { timeout: 4000 },
+    )
+  })
 })

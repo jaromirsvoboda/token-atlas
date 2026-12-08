@@ -63,4 +63,25 @@ describe('WhatIsAToken (§2)', () => {
       expect(getByTestId('bytes-count').textContent).not.toBe(before),
     )
   })
+
+  // a11y P3-2 / P3-9 / P3-11: a named group of examples; the Japanese example
+  // is tagged as Japanese; the tab example's name keeps its whitespace.
+  it('names the example group, tags the Japanese example and voices the tab example', () => {
+    const { getByRole } = render(WhatIsAToken)
+    const group = getByRole('group', { name: 'Examples' })
+    const ja = [...group.querySelectorAll('button')].find((b) => b.textContent === '価格')!
+    expect(ja).toHaveAttribute('lang', 'ja')
+    expect(getByRole('button', { name: 'Tab, two spaces, if x:' })).toBeInTheDocument()
+  })
+
+  // a11y P2-4: the three counts are announced after an edit.
+  it('announces characters, bytes and tokens after an edit', async () => {
+    const { getByTestId, getByRole } = render(WhatIsAToken)
+    await waitFor(() => expect(Number(getByTestId('tokens-count').textContent)).toBeGreaterThan(0))
+    await fireEvent.input(getByTestId('what-input'), { target: { value: 'the' } })
+    await waitFor(
+      () => expect(getByRole('status').textContent).toBe('3 characters, 3 bytes, 1 token'),
+      { timeout: 4000 },
+    )
+  })
 })

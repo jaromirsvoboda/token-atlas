@@ -50,4 +50,15 @@ describe('StrawberryHook (§1)', () => {
     expect(split).toHaveTextContent('splits')
     expect(queryByTestId('hook-callout')).toBeNull()
   })
+
+  // a11y P2-4: the count and the strawberry fact are announced after typing.
+  it('announces the token count and the strawberry token after an edit', async () => {
+    const { getByTestId, getByRole, findByTestId } = render(StrawberryHook)
+    await findByTestId('hook-callout')
+    await fireEvent.input(getByTestId('prompt-input'), { target: { value: 'I like strawberry' } })
+    await waitFor(
+      () => expect(getByRole('status').textContent).toBe('3 tokens. Strawberry, with its leading space, is one token, number 73700.'),
+      { timeout: 4000 },
+    )
+  })
 })

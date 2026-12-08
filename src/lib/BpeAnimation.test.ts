@@ -84,4 +84,32 @@ describe('BpeAnimation (§3)', () => {
     await fireEvent.click(getByTestId('bpe-playpause'))
     expect(getByTestId('bpe-step')).toHaveTextContent('0 /')
   })
+
+  // a11y P2-9: the slider speaks the merge, with spaces in words.
+  it('gives the slider a value text that names the merge and spells out spaces', async () => {
+    const { getByRole } = render(BpeAnimation)
+    const slider = getByRole('slider', { name: 'Merge step' })
+    expect(slider).toHaveAttribute('aria-valuetext', `Step 0 of ${bpe.steps.length}, no merges yet`)
+    await fireEvent.input(slider, { target: { value: '1' } })
+    // Merge 1 of the toy is "e" + " " (a space).
+    await waitFor(() =>
+      expect(slider).toHaveAttribute('aria-valuetext', `Merge 1 of ${bpe.steps.length}: e plus space becomes e space`),
+    )
+    await fireEvent.input(slider, { target: { value: '6' } })
+    await waitFor(() =>
+      expect(slider).toHaveAttribute('aria-valuetext', `Merge 6 of ${bpe.steps.length}: e space plus t becomes e space t`),
+    )
+  })
+
+  // a11y P2-4: the counts are announced while paused, not during playback.
+  it('announces vocabulary size and token count after scrubbing', async () => {
+    const { getByRole } = render(BpeAnimation)
+    await fireEvent.input(getByRole('slider'), { target: { value: '3' } })
+    await waitFor(
+      () => expect(getByRole('status').textContent).toBe(
+        `${bpe.initialVocab.length + 3} pieces in the vocabulary, ${bpe.steps[2].tokensRemaining} tokens in the sonnet`,
+      ),
+      { timeout: 4000 },
+    )
+  })
 })

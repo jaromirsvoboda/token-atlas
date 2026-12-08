@@ -1,6 +1,7 @@
 <script lang="ts">
   import TokenizedTextComponent from './TokenizedText.svelte'
   import TokenInspector from './TokenInspector.svelte'
+  import Announce from './Announce.svelte'
   import { countTokens, type EncodingName, type Token } from './tokenize'
   import { readTextParam, syncTextParam } from './urlState'
   import { whenSectionNear } from './inView'
@@ -70,6 +71,17 @@
     const ratio = (max / min).toFixed(1)
     return `${listNames(most)} ${most.length === 1 ? 'needs' : 'need'} ${tok(max)} for this text, ${ratio} times as many as ${listNames(fewest)} (${min}).`
   })
+
+  // Spoken after an edit: the four counts in column order, once all are in.
+  const spoken = $derived(
+    COLUMNS.every((c) => counts[c.id] !== undefined)
+      ? `${COLUMNS.map((c) => `${c.label} ${counts[c.id]}`).join(', ')} tokens`
+      : '',
+  )
+  const groupName = (col: { id: EncodingName; label: string }) => {
+    const n = counts[col.id]
+    return n === undefined ? col.label : `${col.label}: ${n} token${n === 1 ? '' : 's'}`
+  }
 </script>
 
 <div class="compare">
@@ -85,7 +97,7 @@
 
   <div class="columns">
     {#each COLUMNS as col (col.id)}
-      <div class="column" data-testid={`col-${col.id}`}>
+      <div class="column" data-testid={`col-${col.id}`} role="group" aria-label={groupName(col)}>
         <header class="col-head">
           <span class="model">{col.label}</span>
           <span class="count">
@@ -103,6 +115,7 @@
     {/each}
   </div>
   <TokenInspector token={active} />
+  <Announce text={spoken} />
   {#if summary}<p class="summary" data-testid="compare-summary">{summary}</p>{/if}
   <p class="legend muted">
     Where a column seems to drop letters, the missing character was cut into
@@ -128,10 +141,11 @@
     padding: 0.3rem 0.55rem;
     cursor: pointer;
   }
+  /* One selected state across the page: the ink fill of §5 and §7. */
   .presets button[aria-pressed='true'] {
-    color: var(--rust);
-    border-color: var(--rust);
-    font-weight: 700;
+    color: var(--parchment-light);
+    background: var(--ink);
+    border-color: var(--ink);
   }
   .field {
     display: block;
@@ -149,16 +163,17 @@
   }
   .columns {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
     margin-top: 1rem;
   }
   @media (min-width: 900px) {
     .columns {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
   .column {
+    min-width: 0;
     border: 1px solid rgba(0, 0, 0, 0.15);
     border-radius: 4px;
     padding: 0.55rem;

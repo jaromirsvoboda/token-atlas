@@ -1,6 +1,7 @@
 <script lang="ts">
   import bpe from './data/bpe-merges.json'
   import { applyMerges, type BpeTraining } from './bpeTrain'
+  import Announce from './Announce.svelte'
 
   const data = bpe as unknown as BpeTraining
 
@@ -20,6 +21,18 @@
 
   // Make whitespace visible in chips/labels.
   const vis = (t: string) => t.replaceAll(' ', '␣').replaceAll('\n', '⏎')
+  // ...and audible: a screen reader drops a bare space, so say it in words.
+  const say = (t: string) =>
+    t.replaceAll(' ', ' space ').replaceAll('\n', ' newline ').replace(/\s+/g, ' ').trim()
+
+  const valueText = $derived(
+    current
+      ? `Merge ${step} of ${data.steps.length}: ${say(current.a)} plus ${say(current.b)} becomes ${say(current.merged)}`
+      : `Step 0 of ${data.steps.length}, no merges yet`,
+  )
+  // The slider speaks the merge; this announces the counts, and stays quiet
+  // during playback (a merge every 600 ms would talk over itself).
+  const spoken = $derived(playing ? '' : `${vocabSize} pieces in the vocabulary, ${tokens.length} tokens in the sonnet`)
 
   function togglePlay() {
     if (step >= data.steps.length) step = 0 // replay from the start
@@ -47,10 +60,12 @@
       min="0"
       max={data.steps.length}
       bind:value={step}
-      aria-label="merge step"
+      aria-label="Merge step"
+      aria-valuetext={valueText}
     />
     <span class="step" data-testid="bpe-step">{step} / {data.steps.length}</span>
   </div>
+  <Announce text={spoken} />
 
   <div class="stats">
     <span>vocabulary <strong data-testid="bpe-vocabsize">{vocabSize}</strong> pieces</span>

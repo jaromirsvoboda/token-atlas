@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Announce from './Announce.svelte'
   import TokenizedText from './TokenizedText.svelte'
   import { tokenize, type Token } from './tokenize'
 
@@ -78,6 +79,12 @@
       and the R’s still sit inside them.
     </p>
   {/if}
+  <!-- Spoken ~700 ms after typing stops (a11y P2-4). -->
+  <Announce
+    text={tokens.length
+      ? `${tokens.length} token${tokens.length === 1 ? '' : 's'}.${strawberryToken ? ` Strawberry, with its leading space, is one token, number ${strawberryToken.id}.` : mentionsStrawberry ? ' Strawberry splits into several pieces.' : ''}`
+      : ''}
+  />
 </section>
 
 <style>

@@ -71,12 +71,13 @@
   </div>
 
   <table class="rows">
+    <caption class="sr-only">How each tokenizer cuts your number into tokens</caption>
     <tbody>
       {#each ENCODINGS as e (e.id)}
         <tr>
           <th scope="row">{e.label}</th>
           <td data-testid={`groups-${e.id}`}>
-            <TokenChips tokens={groups[e.id] ?? []} onhover={(t) => (active = t)} />
+            <TokenChips tokens={groups[e.id] ?? []} label={e.label} onhover={(t) => (active = t)} />
             <span class="cnt muted">{(groups[e.id] ?? []).length} token{(groups[e.id] ?? []).length === 1 ? '' : 's'}</span>
           </td>
         </tr>
@@ -142,5 +143,16 @@
   }
   .muted {
     color: var(--ink-soft);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>

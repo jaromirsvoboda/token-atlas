@@ -52,12 +52,15 @@
     },
   ]
 
-  const SECTION_IDS: Record<string, string> = {
-    '§2': 'what-is-a-token',
-    '§4': 'comparison',
-    '§6': 'anomalous',
-    '§7': 'multilingual',
-    '§8': 'cost',
+  // Target and heading of each §-reference. The title gives the bare "§8"
+  // link a name that makes sense out of context (a links list); the test
+  // checks both against App.svelte's sections and headings.
+  const SECTIONS: Record<string, { id: string; title: string }> = {
+    '§2': { id: 'what-is-a-token', title: 'What is a token?' },
+    '§4': { id: 'comparison', title: 'The same text, four mapmakers' },
+    '§6': { id: 'anomalous', title: 'Terra incognita: glitch tokens' },
+    '§7': { id: 'multilingual', title: 'The multilingual tax' },
+    '§8': { id: 'cost', title: 'What it costs you' },
   }
 </script>
 
@@ -66,7 +69,10 @@
     {#each RULES as r, i (i)}
       <li data-testid={`rule-${i}`}>
         <p class="rule">{r.rule}</p>
-        <p class="why">{r.why} <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0}, {/if}<a href={'#' + SECTION_IDS[ref]}>{ref}</a>{/each}</span></p>
+        <p class="why">{r.why} <span class="ref">{#each r.ref.split(', ') as ref, j (ref)}{#if j > 0},&thinsp;{/if}<a
+            href={'#' + SECTIONS[ref].id}
+            aria-label={`Section ${ref.slice(1)}: ${SECTIONS[ref].title}`}>{ref}</a
+          >{/each}</span></p>
       </li>
     {/each}
   </ol>
@@ -88,9 +94,10 @@
     margin: 0 0 0.2rem;
     font-weight: 700;
   }
+  /* The explanation is the content: full ink, not faded (design P3-6). */
   .why {
     margin: 0;
-    color: var(--ink-soft);
+    color: var(--ink);
     font-size: 0.92rem;
     line-height: 1.55;
   }
@@ -100,7 +107,11 @@
     color: var(--rust);
     white-space: nowrap;
   }
+  /* A finger-sized target around the short "§8" (design P3-13). */
   .ref a {
     color: inherit;
+    display: inline-block;
+    padding: 0.3rem 0.35rem;
+    margin: -0.3rem -0.1rem;
   }
 </style>

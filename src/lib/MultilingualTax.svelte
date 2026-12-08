@@ -1,9 +1,11 @@
 <script lang="ts">
   import TokenizedTextComponent from './TokenizedText.svelte'
+  import TokenInspector from './TokenInspector.svelte'
+  import Announce from './Announce.svelte'
   import { whenSectionNear } from './inView'
   import { tokenStats, allStats, type LangStats } from './taxStats'
   import { UDHR_ARTICLE1, UDHR_SOURCE } from './data/udhr'
-  import type { EncodingName } from './tokenize'
+  import type { EncodingName, Token } from './tokenize'
 
   let visible = $state(false)
   let TokenizedText = $state<typeof TokenizedTextComponent | null>(null)
@@ -53,13 +55,17 @@
 
   // Stats for the currently-selected language (drives the read-out below).
   let stats = $state<LangStats | null>(null)
+  let statsEncoding = $state<EncodingName | null>(null)
   $effect(() => {
     if (!visible) return
     const code = selected
     const enc = encoding
     let cancelled = false
     tokenStats(code, enc).then((s) => {
-      if (!cancelled) stats = s
+      if (!cancelled) {
+        stats = s
+        statsEncoding = enc
+      }
     })
     return () => {
       cancelled = true
@@ -71,6 +77,42 @@
   // How much of a 128K-token context window the same *meaning* fills, relative
   // to English: a high-fertility language fills it faster (Petrov et al. 2023).
   const windowPct = $derived(stats ? Math.round((1 / stats.ratioVsEnglish) * 100) : 100)
+
+  // The inspector sits outside the passage so its English readout does not
+  // inherit the passage's `lang` (a screen reader would voice it in Hindi).
+  let active = $state<Token | null>(null)
+
+  // The 40 languages are one radio group with a single tab stop (selection
+  // follows the arrow keys, as in the ARIA radio pattern).
+  function onLangKeydown(event: KeyboardEvent) {
+    const i = ordered.findIndex((l) => l.code === selected)
+    let next: number
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown': next = (i + 1) % ordered.length; break
+      case 'ArrowLeft':
+      case 'ArrowUp': next = (i - 1 + ordered.length) % ordered.length; break
+      case 'Home': next = 0; break
+      case 'End': next = ordered.length - 1; break
+      default: return
+    }
+    event.preventDefault()
+    selected = ordered[next].code
+    const group = (event.currentTarget as HTMLElement).parentElement
+    group?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus()
+  }
+
+  const encLabel = $derived(ENCODINGS.find((e) => e.id === encoding)!.label)
+  const rowName = $derived(
+    stats && stats.code === selected && statsEncoding === encoding
+      ? `${lang.name}, ${encLabel}: ${stats.tokens} tokens`
+      : `${lang.name}, ${encLabel}`,
+  )
+  const summary = $derived(
+    stats && stats.code === selected && statsEncoding === encoding
+      ? `${stats.name}, ${encLabel}: ${stats.tokens} tokens, ${stats.ratioVsEnglish.toFixed(1)} times as many as English`
+      : '',
+  )
 </script>
 
 <div class="tax">
@@ -83,7 +125,7 @@
     5.5 times on GPT-4 (2023) and 9.0 times on GPT-2 (2019).
   </p>
   <div class="controls">
-    <div class="encodings">
+    <div class="encodings" role="group" aria-label="Tokenizer">
       {#each ENCODINGS as e (e.id)}
         <button
           data-testid={`enc-${e.id}`}
@@ -93,13 +135,16 @@
         >
       {/each}
     </div>
-    <div class="langs">
+    <div class="langs" role="radiogroup" aria-label="Language">
       {#each ordered as l (l.code)}
         <button
           data-testid={`lang-${l.code}`}
           data-ratio={l.ratio ?? undefined}
           class:active={selected === l.code}
-          aria-pressed={selected === l.code}
+          role="radio"
+          aria-checked={selected === l.code}
+          tabindex={selected === l.code ? 0 : -1}
+          onkeydown={onLangKeydown}
           onclick={() => (selected = l.code)}
           >{l.name}{#if l.ratio !== null}<span class="badge">{fmtRatio(l.ratio)}</span
             >{/if}</button
@@ -108,9 +153,17 @@
     </div>
   </div>
 
-  <div class="passage" dir={lang.scriptCode === 'Arab' || lang.scriptCode === 'Hebr' ? 'rtl' : 'ltr'}>
-    <TokenizedText text={lang.text} {encoding} />
+  <div role="group" aria-label={rowName}>
+  <div
+    class="passage"
+    lang={lang.code}
+    dir={lang.scriptCode === 'Arab' || lang.scriptCode === 'Hebr' ? 'rtl' : 'ltr'}
+  >
+    <TokenizedText text={lang.text} {encoding} inspector={false} onhover={(t) => (active = t)} />
   </div>
+  </div>
+  <TokenInspector token={active} />
+  <Announce text={summary} />
 
   {#if stats}
     <p class="stats">
@@ -213,10 +266,6 @@
   }
   .passage :global(.token) {
     unicode-bidi: isolate;
-  }
-  .passage :global(.inspector) {
-    direction: ltr;
-    text-align: left;
   }
   .ratio {
     line-height: 1.5;

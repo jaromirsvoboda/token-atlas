@@ -72,19 +72,26 @@
     Each family also marks word boundaries its own way, so the same token is
     written differently in each family’s vocabulary files:
   </p>
-  <table class="ring" data-testid="decoder-ring">
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Word-boundary markers"><table class="ring" data-testid="decoder-ring">
+    <caption class="sr-only">How each tokenizer family marks a word boundary</caption>
     <thead>
       <tr><th scope="col">Marker</th><th scope="col">Used by</th><th scope="col">Means</th></tr>
     </thead>
     <tbody>
       {#each MARKERS as m (m.mark)}
-        <tr><td class="mark">{m.mark}</td><td>{m.who}</td><td>{m.means}</td></tr>
+        <tr><th scope="row" class="mark">{m.mark}</th><td>{m.who}</td><td>{m.means}</td></tr>
       {/each}
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <style>
+  /* At 320 px the ring scrolls in its own box, never the page. */
+  .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
   .ring {
     border-collapse: collapse;
     width: 100%;
@@ -182,5 +189,16 @@
   }
   .muted {
     color: var(--ink-soft);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>
