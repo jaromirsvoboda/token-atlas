@@ -77,6 +77,33 @@ describe('urlState', () => {
     expect(window.location.search).toBe('')
   })
 
+  // 5,000 CJK characters percent-encode to 45 kB, far past the 8 KB URL limit
+  // of the CDN in front of GitHub Pages (pass 11, technical P2-5). The cap is
+  // on the encoded size, so short non-Latin text is fine and long is dropped.
+  it('caps by percent-encoded size, not by characters', () => {
+    const cjk = '購'.repeat(300) // 300 characters, 2,700 encoded
+    expect(cjk.length).toBeLessThan(MAX_TEXT_PARAM_LENGTH)
+    history.replaceState(null, '', `/?text=${encodeURIComponent(cjk)}`)
+    expect(readTextParam('text')).toBeNull()
+    history.replaceState(null, '', '/?text=old')
+    syncTextParam('text', cjk, DEFAULT)
+    vi.runAllTimers()
+    expect(window.location.search).toBe('')
+
+    const short = '購'.repeat(100) // 900 encoded
+    syncTextParam('text', short, DEFAULT)
+    vi.runAllTimers()
+    expect(readTextParam('text')).toBe(short)
+    expect(window.location.search.length).toBeLessThanOrEqual(MAX_TEXT_PARAM_LENGTH + '?text='.length)
+  })
+
+  it('accepts text exactly at the encoded limit', () => {
+    const atLimit = 'x'.repeat(MAX_TEXT_PARAM_LENGTH)
+    syncTextParam('text', atLimit, DEFAULT)
+    vi.runAllTimers()
+    expect(readTextParam('text')).toBe(atLimit)
+  })
+
   it('survives browsers that reject history writes', () => {
     const replace = vi.spyOn(history, 'replaceState').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError')

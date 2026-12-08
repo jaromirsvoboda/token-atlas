@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import TokenizedText from './TokenizedText.svelte'
 import { tokenize } from './tokenize'
+import { MAX_DRAWN } from './TokenizedText.svelte'
 
 // Tokens load asynchronously (lazy encodings), so wait for them to appear.
 const firstToken = (container: HTMLElement) =>
@@ -97,5 +98,36 @@ describe('TokenizedText', () => {
     await findByTestId('token-tooltip')
     await fireEvent.mouseLeave(span)
     expect(queryByTestId('token-tooltip')).toBeNull()
+  })
+
+  // A 300,000-character paste used to become 516,175 DOM chips and freeze the
+  // tab (pass 11, technical P2-4). The row draws a capped prefix and says so.
+  it('draws at most MAX_DRAWN chips and says how many tokens there are', async () => {
+    const input = 'a '.repeat(2_600)
+    const total = (await tokenize(input, 'cl100k')).length
+    expect(total).toBeGreaterThan(MAX_DRAWN)
+    const { container, getByTestId } = render(TokenizedText, { text: input, encoding: 'cl100k' })
+    await waitFor(() => expect(getByTestId('chips-capped')).toBeInTheDocument())
+    expect(container.querySelectorAll('.token').length).toBe(MAX_DRAWN)
+    expect(getByTestId('chips-capped').textContent).toContain(
+      `first ${MAX_DRAWN.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} tokens`,
+    )
+  })
+
+  it('draws every chip and no cap note for ordinary text', async () => {
+    const { container, queryByTestId } = render(TokenizedText, { text: 'a b c', encoding: 'cl100k' })
+    await waitFor(() => expect(container.querySelectorAll('.token').length).toBe(3))
+    expect(queryByTestId('chips-capped')).toBeNull()
+  })
+
+  it('says the tokenizer is loading until the first result arrives', async () => {
+    const { getByTestId, queryByTestId, container } = render(TokenizedText, {
+      text: 'hello',
+      encoding: 'cl100k',
+    })
+    // Tokenizing always resolves asynchronously, so the first frame is the hint.
+    expect(getByTestId('tokenizer-status').textContent).toMatch(/loading/i)
+    await waitFor(() => expect(container.querySelectorAll('.token').length).toBe(1))
+    expect(queryByTestId('tokenizer-status')).toBeNull()
   })
 })

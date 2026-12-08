@@ -24,8 +24,15 @@ const utf8 = new TextEncoder()
 // entries are either the token's text or a raw byte array. ---
 type RankTable = readonly (string | number[])[]
 
+// Text a reader types is never a control sequence: "<|endoftext|>" is encoded
+// as the characters it is made of, as tiktoken does with disallowed_special=().
+// gpt-tokenizer's default throws on it instead.
+const AS_PLAIN_TEXT = { disallowedSpecial: new Set<string>() }
+
 async function tiktokenLoaded(
-  importEncoder: () => Promise<{ default: { encode(t: string): number[] } }>,
+  importEncoder: () => Promise<{
+    default: { encode(t: string, o?: { disallowedSpecial?: Set<string> }): number[] }
+  }>,
   importRanks: () => Promise<{ default: RankTable }>,
 ): Promise<Loaded> {
   const [{ default: encoder }, { default: ranks }] = await Promise.all([
@@ -33,7 +40,7 @@ async function tiktokenLoaded(
     importRanks(),
   ])
   return {
-    encode: (text) => encoder.encode(text),
+    encode: (text) => encoder.encode(text, AS_PLAIN_TEXT),
     bytesOf: (id) => {
       const entry = ranks[id]
       if (entry === undefined) return [] // special tokens are outside the table

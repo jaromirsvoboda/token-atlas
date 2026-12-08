@@ -9,6 +9,10 @@ import '@fontsource/im-fell-english/400.css'
 import '@fontsource/im-fell-english/400-italic.css'
 import './app.css'
 import App from './App.svelte'
+import { installChunkReload } from './lib/chunkReload'
+
+// A redeploy renames the lazy tokenizer chunks; reload once to pick up the new ones.
+installChunkReload()
 
 const app = mount(App, {
   target: document.getElementById('app')!,

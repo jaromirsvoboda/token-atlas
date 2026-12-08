@@ -8,14 +8,26 @@
 
   let prompt = $state(DEFAULT_PROMPT)
 
-  // Tokenizing is async (cl100k lazy-loads); recompute on prompt change.
+  // Tokenizing is async (cl100k lazy-loads); recompute on prompt change. If
+  // the tokenizer fails to load, the chip row below says so; the callout
+  // goes away rather than describing the previous prompt or claiming a split.
   let tokens = $state<Token[]>([])
+  let failed = $state(false)
   $effect(() => {
     const current = prompt
     let cancelled = false
-    tokenize(current, 'cl100k').then((t) => {
-      if (!cancelled) tokens = t
-    })
+    tokenize(current, 'cl100k').then(
+      (t) => {
+        if (cancelled) return
+        tokens = t
+        failed = false
+      },
+      () => {
+        if (cancelled) return
+        tokens = []
+        failed = true
+      },
+    )
     return () => {
       cancelled = true
     }
@@ -26,8 +38,9 @@
     tokens.find((t) => t.text.trim().toLowerCase() === 'strawberry') ?? null,
   )
 
-  // The split callout only makes sense when the prompt still mentions the word.
-  const mentionsStrawberry = $derived(/strawberry/i.test(prompt))
+  // The split callout only makes sense when the prompt still mentions the
+  // word and its tokens are known.
+  const mentionsStrawberry = $derived(!failed && /strawberry/i.test(prompt))
 
   // How many R's live inside that one indivisible token (the model can't see them).
   const hiddenRs = $derived(
