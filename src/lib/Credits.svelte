@@ -70,8 +70,12 @@
     color: var(--rust);
     padding: 0.5rem 0;
   }
+  /* Sits outside <main> (page footer landmark) but keeps the column width. */
   .credits {
-    margin-top: 5rem;
+    box-sizing: border-box;
+    width: calc(100% - 2.5rem);
+    max-width: calc(720px - 2.5rem);
+    margin: 0 auto 7rem;
     padding-top: 2.5rem;
     border-top: 1px double var(--line);
     position: relative;

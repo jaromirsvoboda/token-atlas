@@ -67,7 +67,7 @@
           <span class="shattered">No longer one token: it splits into ordinary subwords.</span>
         {/if}
       </p>
-      <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" /></div>
+      <div data-testid="modern-split"><TokenizedText text={selected.string} encoding="cl100k" label={`${selected.string.trim()}, GPT-4`} /></div>
     </div>
 
     <p class="src muted">
@@ -236,16 +236,5 @@
   }
   a {
     color: var(--rust);
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 </style>

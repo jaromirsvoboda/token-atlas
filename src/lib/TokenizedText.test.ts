@@ -4,6 +4,13 @@ import TokenizedText from './TokenizedText.svelte'
 import { tokenize } from './tokenize'
 import { MAX_DRAWN } from './TokenizedText.svelte'
 
+describe('TokenizedText label', () => {
+  it('names the chip row with the label and token count', async () => {
+    const { findByRole } = render(TokenizedText, { text: 'hi', encoding: 'cl100k', label: 'GPT-4' })
+    expect(await findByRole('listbox', { name: 'GPT-4: 1 token' })).toBeInTheDocument()
+  })
+})
+
 // Tokens load asynchronously (lazy encodings), so wait for them to appear.
 const firstToken = (container: HTMLElement) =>
   waitFor(() => {

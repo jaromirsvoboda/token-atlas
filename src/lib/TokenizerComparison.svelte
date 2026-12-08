@@ -78,10 +78,6 @@
       ? `${COLUMNS.map((c) => `${c.label} ${counts[c.id]}`).join(', ')} tokens`
       : '',
   )
-  const groupName = (col: { id: EncodingName; label: string }) => {
-    const n = counts[col.id]
-    return n === undefined ? col.label : `${col.label}: ${n} token${n === 1 ? '' : 's'}`
-  }
 </script>
 
 <div class="compare">
@@ -97,7 +93,7 @@
 
   <div class="columns">
     {#each COLUMNS as col (col.id)}
-      <div class="column" data-testid={`col-${col.id}`} role="group" aria-label={groupName(col)}>
+      <div class="column" data-testid={`col-${col.id}`}>
         <header class="col-head">
           <span class="model">{col.label}</span>
           <span class="count">
@@ -109,6 +105,7 @@
           {text}
           encoding={col.id}
           inspector={false}
+          label={col.label}
           onhover={(t) => (active = t)}
         />
       </div>

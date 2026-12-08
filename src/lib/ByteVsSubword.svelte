@@ -14,22 +14,37 @@
   const chars = $derived([...text].length)
   const bytes = $derived(new TextEncoder().encode(text).length)
 
-  let tokens = $state(0)
+  // null while the count is on its way, `failed` if the tokenizer never
+  // arrived: the readouts show … or ?, never a made-up 0.
+  let tokens = $state<number | null>(null)
+  let failed = $state(false)
   $effect(() => {
     if (!visible) return
     const t = text
     let cancelled = false
-    countTokens(t, 'o200k').then((n) => {
-      if (!cancelled) tokens = n
-    })
+    countTokens(t, 'o200k').then(
+      (n) => {
+        if (!cancelled) {
+          tokens = n
+          failed = false
+        }
+      },
+      () => {
+        if (!cancelled) {
+          tokens = null
+          failed = true
+        }
+      },
+    )
     return () => {
       cancelled = true
     }
   })
 
-  const multiplier = $derived(tokens > 0 ? bytes / tokens : 0)
+  const multiplier = $derived(tokens !== null && tokens > 0 ? bytes / tokens : null)
+  const pending = $derived(failed ? '?' : '…')
   const spoken = $derived(
-    tokens > 0
+    tokens !== null && multiplier !== null
       ? `${plural(chars, 'character')}, ${plural(tokens, 'token')}, ${plural(bytes, 'byte')}: ${multiplier.toFixed(1)} bytes per token`
       : '',
   )
@@ -55,7 +70,7 @@
       <div class="lbl">characters</div>
     </div>
     <div class="lane lane--tokens">
-      <div class="num" data-testid="bvs-tokens">{tokens}</div>
+      <div class="num" data-testid="bvs-tokens">{tokens ?? pending}</div>
       <div class="lbl">tokens (o200k)</div>
     </div>
     <div class="lane lane--bytes">
@@ -68,7 +83,7 @@
 
   <p class="mult">
     This text has
-    <strong data-testid="bvs-multiplier">{multiplier.toFixed(1)}×</strong>
+    <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)}×`}</strong>
     as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
     pay for every one of those extra positions. BLT and H-Net (2024 and 2025
     in the timeline) group bytes into patches before their expensive layers
@@ -124,12 +139,5 @@
   }
   .mult {
     text-align: left;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
   }
 </style>

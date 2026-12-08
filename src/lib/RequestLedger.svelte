@@ -17,7 +17,10 @@
   let toolChoice = $state<'auto' | 'any'>('auto')
   const rows = pricesOn(todayIso())
   let modelId = $state(rows[0]?.id ?? '')
-  let userTokens = $state(0)
+  // null while the user message is being counted; `userFailed` if the
+  // tokenizer never arrived. The row then shows … or ?, never 0.
+  let userTokens = $state<number | null>(null)
+  let userFailed = $state(false)
   let near = $state(false)
   $effect(() => whenSectionNear('cost', () => (near = true), 'cost'))
   $effect(() => {
@@ -34,7 +37,10 @@
     const current = message
     const encoding = model.encoding
     let cancelled = false
-    countTokens(current, encoding).then(n => { if (!cancelled) userTokens = n })
+    countTokens(current, encoding).then(
+      n => { if (!cancelled) { userTokens = n; userFailed = false } },
+      () => { if (!cancelled) { userTokens = null; userFailed = true } },
+    )
     return () => { cancelled = true }
   })
   const TOOL_PROMPT: Record<string, [number, number | null]> = {
@@ -53,7 +59,7 @@
     { label: 'Provider tool-use system prompt', tokens: toolPrompt, editable: '' },
     { label: 'Message framing (approximate)', tokens: clampCount(framing), editable: 'framing' },
     { label: 'Conversation history', tokens: clampCount(history), editable: 'history' },
-    { label: `User message (${model.estimated ? 'o200k estimate' : model.tokenizerLabel})`, tokens: userTokens, editable: '' },
+    { label: `User message (${model.estimated ? 'o200k estimate' : model.tokenizerLabel})`, tokens: userTokens ?? 0, shown: userTokens === null ? (userFailed ? '?' : '…') : undefined, editable: '' },
     { label: 'Reserved output, including thinking', tokens: clampCount(output), editable: 'output' },
   ])
   const inputTokens = $derived(parts.slice(0, 6).reduce((sum, p) => sum + p.tokens, 0))
@@ -83,7 +89,7 @@
         {:else if part.editable === 'framing'}<input aria-label="Message framing tokens" data-testid="ledger-framing" type="number" min="0" bind:value={framing} />
         {:else if part.editable === 'history'}<input aria-label="History tokens" data-testid="ledger-history" type="number" min="0" bind:value={history} />
         {:else if part.editable === 'output'}<input aria-label="Reserved output tokens" data-testid="ledger-output" type="number" min="0" bind:value={output} />
-        {:else}<span data-testid={part.label.startsWith('User') ? 'ledger-user-tokens' : undefined}>{part.tokens.toLocaleString()}</span>{/if}
+        {:else}<span data-testid={part.label.startsWith('User') ? 'ledger-user-tokens' : undefined}>{part.shown ?? part.tokens.toLocaleString()}</span>{/if}
       </td></tr>
     {/each}
   </tbody></table>
@@ -131,5 +137,4 @@
   .totals { font-size: 1.1rem; }
   .sources { font-size: .8rem; color: var(--ink-soft); }
   aside { margin-top: 1rem; }
-  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 </style>

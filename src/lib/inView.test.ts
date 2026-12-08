@@ -34,7 +34,7 @@ describe('section visibility', () => {
     document.body.append(section)
     const { getByTestId, queryByRole } = render(TokenizerComparison, { target: section })
     expect(getByTestId('count-cl100k').textContent).toBe('…')
-    expect(queryByRole('listbox', { name: 'Tokens' })).toBeNull()
+    expect(queryByRole('listbox')).toBeNull()
     expect(FakeObserver.last.options?.rootMargin).toBe('600px 0px')
     FakeObserver.last.enter()
     await waitFor(() => expect(Number(getByTestId('count-cl100k').textContent)).toBeGreaterThan(0))

@@ -78,14 +78,14 @@ describe('TokenizerComparison (§4)', () => {
     )
   })
 
-  // a11y P2-2: each chip row sits in a group named after its tokenizer and
-  // count, so the four rows are no longer four anonymous "Tokens" lists.
-  it('names each column group with its tokenizer and token count', async () => {
+  // a11y P2-2: each chip row is named after its tokenizer and count, so the
+  // four rows are no longer four anonymous "Tokens" lists.
+  it('names each chip row with its tokenizer and token count', async () => {
     const { getByTestId, getByRole } = render(TokenizerComparison)
     await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi' } })
     await waitFor(() => {
       for (const label of ['GPT-2', 'GPT-4', 'GPT-4o', 'Llama 3']) {
-        expect(getByRole('group', { name: `${label}: 1 token` })).toBeInTheDocument()
+        expect(getByRole('listbox', { name: `${label}: 1 token` })).toBeInTheDocument()
       }
     })
   })

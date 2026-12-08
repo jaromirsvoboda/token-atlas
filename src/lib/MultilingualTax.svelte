@@ -153,6 +153,8 @@
     </div>
   </div>
 
+  <!-- Kept: this group is English and sits outside the passage's own lang, so
+       the row is voiced in English; the chips inherit the passage language. -->
   <div role="group" aria-label={rowName}>
   <div
     class="passage"

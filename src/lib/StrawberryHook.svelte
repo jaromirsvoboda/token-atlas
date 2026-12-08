@@ -56,7 +56,7 @@
   </label>
 
   <div class="display">
-    <TokenizedText text={prompt} encoding="cl100k" />
+    <TokenizedText text={prompt} encoding="cl100k" label="Your prompt, GPT-4" />
     <!-- First chips on the page, so the symbols are explained here (pass 11,
          fresh-reader P1); every later widget relies on this key. -->
     <p class="key" data-testid="chip-key">

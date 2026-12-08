@@ -23,6 +23,9 @@
   let word = $state(' strawberry\n"strawberry"\n,strawberry\ns t r a w b e r r y')
 
   let lineTokens = $state<Token[][]>([])
+  // The tokenizer chunk could not be fetched (a redeploy renamed it, the
+  // connection dropped): say so instead of leaving the box empty.
+  let failed = $state(false)
   $effect(() => {
     const lines = word.split('\n')
     let cancelled = false
@@ -30,9 +33,20 @@
       lines.map((l) =>
         l === '' ? Promise.resolve([] as Token[]) : tokenize(l, 'cl100k'),
       ),
-    ).then((results) => {
-      if (!cancelled) lineTokens = results
-    })
+    ).then(
+      (results) => {
+        if (!cancelled) {
+          lineTokens = results
+          failed = false
+        }
+      },
+      () => {
+        if (!cancelled) {
+          lineTokens = []
+          failed = true
+        }
+      },
+    )
     return () => {
       cancelled = true
     }
@@ -63,6 +77,9 @@
   </label>
 
   <div class="split" data-testid="spell-split">
+    {#if failed}
+      <p role="status" data-testid="spell-failed">The tokenizer could not be loaded. Reload the page to try again.</p>
+    {/if}
     {#each lineTokens as tokens, i (i)}
       <div class="line" data-testid="spell-line">
         <TokenChips {tokens} onhover={(t) => (active = t)} />
@@ -117,16 +134,5 @@
      spaces itself). */
   .line {
     min-height: 1.6em; /* an empty input line still occupies a row */
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
   }
 </style>

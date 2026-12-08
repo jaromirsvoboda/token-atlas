@@ -13,8 +13,9 @@ export default defineConfig({
     svelteTesting(),
   ],
   preview: {
-    // Lets the tailnet preview reach `vite preview`. It does not affect the
-    // static deploy; drop it once that preview is no longer needed.
+    // Lets `vite preview` answer on a hostname other than localhost (for
+    // example when previewing from another machine). It does not affect the
+    // static deploy; remove it if you only ever preview locally.
     allowedHosts: true,
   },
   build: {

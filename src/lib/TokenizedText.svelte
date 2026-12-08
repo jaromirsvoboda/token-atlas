@@ -20,11 +20,14 @@
     text,
     encoding = 'cl100k',
     inspector = true,
+    label,
     onhover,
   }: {
     text: string
     encoding?: EncodingName
     inspector?: boolean
+    /** Names the chip row for screen readers (forwarded to TokenChips). */
+    label?: string
     onhover?: (token: Token | null) => void
   } = $props()
 
@@ -76,6 +79,7 @@
   {/if}
   <TokenChips
     tokens={drawn}
+    {label}
     onhover={(t) => {
       active = t
       onhover?.(t)

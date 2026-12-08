@@ -18,6 +18,21 @@ describe('App', () => {
     expect(await findByTestId('hook-callout', {}, SLOW)).toBeInTheDocument()
   })
 
+  it('puts the credits in a page footer outside <main>', () => {
+    const { getByTestId, container } = render(App)
+    const credits = getByTestId('credits')
+    expect(credits.tagName).toBe('FOOTER')
+    expect(container.querySelector('main')?.contains(credits)).toBe(false)
+  })
+
+  it('loads the §3 side expedition only once its disclosure opens', TEST_OPTS, async () => {
+    const { getByTestId, findByTestId } = render(App)
+    const details = getByTestId('algorithms-expedition') as HTMLDetailsElement
+    expect(details.querySelector('[data-testid="algo-bpe"]')).toBeNull()
+    details.open = true
+    expect(await findByTestId('algo-bpe', {}, SLOW)).toBeInTheDocument()
+  })
+
   it('renders the §3 BPE animation section', () => {
     const { getByTestId } = render(App)
     expect(getByTestId('section-bpe')).toBeInTheDocument()

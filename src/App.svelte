@@ -3,7 +3,6 @@
   import SpellItOut from './lib/SpellItOut.svelte'
   import WhatIsAToken from './lib/WhatIsAToken.svelte'
   import BpeAnimation from './lib/BpeAnimation.svelte'
-  import FourAlgorithms from './lib/FourAlgorithms.svelte'
   import TokenizerComparison from './lib/TokenizerComparison.svelte'
   import NumberTokens from './lib/NumberTokens.svelte'
   import TokenizerInternals from './lib/TokenizerInternals.svelte'
@@ -24,6 +23,20 @@
   import FieldGuide from './lib/FieldGuide.svelte'
   import EmbeddingCloud from './lib/EmbeddingCloud.svelte'
   import { asset } from './lib/asset'
+
+  // The §3 side expedition ships ~140 kB of trained-tokenizer tables, so its
+  // chunk is fetched the first time the reader opens the disclosure, not with
+  // the entry script.
+  let FourAlgorithms = $state<typeof import('./lib/FourAlgorithms.svelte').default | null>(null)
+  let algorithmsRequested = false
+  function loadAlgorithms() {
+    if (algorithmsRequested) return
+    algorithmsRequested = true
+    import('./lib/FourAlgorithms.svelte').then(
+      (m) => (FourAlgorithms = m.default),
+      () => (algorithmsRequested = false),
+    )
+  }
 </script>
 
 <AtlasNav />
@@ -98,9 +111,13 @@
         lineArt
       />
       <BpeAnimation />
-      <details class="expedition" data-testid="algorithms-expedition">
+      <details class="expedition" data-testid="algorithms-expedition" ontoggle={(e) => e.currentTarget.open && loadAlgorithms()}>
         <summary>Side expedition: BPE, WordPiece and Unigram</summary>
-        <FourAlgorithms />
+        {#if FourAlgorithms}
+          <FourAlgorithms />
+        {:else}
+          <p class="muted" role="status">Loading the tokenizers…</p>
+        {/if}
       </details>
     </section>
 
@@ -215,9 +232,10 @@
       <FieldGuide />
     </section>
 
-    <Credits />
   </article>
 </main>
+
+<Credits />
 
 <style>
   /* §5 side-expedition disclosure: deep-dive content stays on the path but

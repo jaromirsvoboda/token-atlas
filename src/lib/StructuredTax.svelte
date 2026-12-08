@@ -18,26 +18,39 @@
   let baseline = $state(PRETTY) // the count we measure savings against
   let invalidJson = $state(false)
 
-  let tokens = $state(0)
-  let baseTokens = $state(0)
+  // null while counting; `failed` when the tokenizer never arrived (shown as ?).
+  let tokens = $state<number | null>(null)
+  let baseTokens = $state<number | null>(null)
+  let failed = $state(false)
   $effect(() => {
     if (!visible) return
     const t = text
     const b = baseline
     let cancelled = false
-    Promise.all([countTokens(t, 'o200k'), countTokens(b, 'o200k')]).then(([n, bn]) => {
-      if (!cancelled) {
-        tokens = n
-        baseTokens = bn
-      }
-    })
+    Promise.all([countTokens(t, 'o200k'), countTokens(b, 'o200k')]).then(
+      ([n, bn]) => {
+        if (!cancelled) {
+          tokens = n
+          baseTokens = bn
+          failed = false
+        }
+      },
+      () => {
+        if (!cancelled) {
+          tokens = null
+          baseTokens = null
+          failed = true
+        }
+      },
+    )
     return () => {
       cancelled = true
     }
   })
 
-  const saved = $derived(baseTokens > 0 ? baseTokens - tokens : 0)
-  const savedPct = $derived(baseTokens > 0 ? Math.round((saved / baseTokens) * 100) : 0)
+  const ready = $derived(tokens !== null && baseTokens !== null && baseTokens > 0)
+  const saved = $derived(ready ? baseTokens! - tokens! : 0)
+  const savedPct = $derived(ready ? Math.round((saved / baseTokens!) * 100) : 0)
 
   function minify() {
     try {
@@ -73,7 +86,7 @@
     <button type="button" data-testid="minify-btn" onclick={minify}>Compact JSON</button>
     <button type="button" onclick={reset}>Reset</button>
     <span class="count">
-      <strong data-testid="struct-tokens">{tokens}</strong> tokens (o200k)
+      <strong data-testid="struct-tokens">{tokens ?? (failed ? '?' : '…')}</strong> tokens (o200k)
     </span>
     {#if saved > 0}
       <span class="savings" data-testid="struct-savings">
@@ -141,12 +154,5 @@
   }
   .invalid:empty {
     margin: 0;
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
   }
 </style>
