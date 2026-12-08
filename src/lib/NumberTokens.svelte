@@ -4,6 +4,7 @@
   import TokenInspector from './TokenInspector.svelte'
   import { whenSectionNear } from './inView'
   import { sharedPin } from './sharedPin.svelte'
+  import PlaceValueFigure from './PlaceValueFigure.svelte'
 
   let visible = $state(false)
   $effect(() => whenSectionNear('comparison', () => (visible = true)))
@@ -67,10 +68,8 @@
   <p>
     GPT-4, GPT-4o and Llama 3 do not read a number digit by digit. They cut a
     run of digits into groups of <strong>up to three</strong>, counting from the
-    left, so the token <code>123</code> can stand for 123, 123 thousand or 123
-    million, depending on how many digits follow. The default 1234567 comes out
-    as <code>123|456|7</code>, while place value groups it as
-    <code>1|234|567</code>.
+    left, so what a token is worth depends on how many digits follow it: the
+    token <code>123</code> is worth 123 in 123 but 1,230,000 in 1234567.
   </p>
 
   <div class="controls">
@@ -98,22 +97,18 @@
     </tbody>
   </table>
   <TokenInspector token={active} />
+  {#if visible}<PlaceValueFigure {digits} />{/if}
 
   <p data-testid="number-note">
     With thousands separators, GPT-4, GPT-4o and Llama 3 cut
     <code>1|,|234|,|567</code>, in step with place value, at the price of two
-    extra tokens for the commas. GPT-2 has no three-digit cap, and its
-    merges fall where they fall: <code>123|45|67</code> without separators.
-    Other designs go to the extremes. Llama 1 and 2 and Gemma give every
-    digit its own token. xVal, a research scheme, uses one token for every
-    number and scales that token’s embedding by the number’s value
-    (arXiv:2310.02989v1).
+    extra tokens for the commas.
   </p>
   <p>
     The grouping matters for arithmetic. Grouped from the left, the pieces of
     two numbers in a sum need not line up by place value. When commas forced
     right-to-left grouping, GPT-3.5 and GPT-4 did much better at arithmetic
-    (arXiv:2402.14903).
+    (<a href="https://arxiv.org/abs/2402.14903">arXiv:2402.14903</a>).
   </p>
 </div>
 

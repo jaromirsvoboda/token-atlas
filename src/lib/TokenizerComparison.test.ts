@@ -15,7 +15,7 @@ describe('TokenizerComparison (§4)', () => {
   it('backs the figures the §4 lede quotes', async () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() =>
-      expect(getByTestId('compare-summary').textContent).toMatch(/^GPT-2 needs \d+ tokens for this text, 2\.3 times as many as GPT-4o \(/),
+      expect(getByTestId('compare-summary').textContent).toMatch(/^GPT-2 needs 2\.3 times as many tokens as GPT-4o for this text\./),
     )
     await fireEvent.click(getByTestId('preset-Python code'))
     const count = (id: string) => Number(getByTestId(`count-${id}`).textContent)
@@ -54,6 +54,29 @@ describe('TokenizerComparison (§4)', () => {
     expect(getByTestId('preset-Three languages')).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('draws a bar per tokenizer, sized against the largest count', async () => {
+    const { getByTestId } = render(TokenizerComparison)
+    await waitFor(() => expect(getByTestId('compare-bars')).toBeInTheDocument())
+    expect(getByTestId('bar-gpt2').style.width).toBe('100%')
+    expect(parseFloat(getByTestId('bar-o200k').style.width)).toBeCloseTo((23 / 52) * 100, 3)
+    expect(getByTestId('compare-bars').querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(
+      /GPT-2 52 tokens, GPT-4 29 tokens, GPT-4o 23 tokens, Llama 3 27 tokens/,
+    )
+  })
+
+  // Pass 12 editor feedback: each count is printed once, in its column's
+  // header. The bars show proportions and the summary, as their caption,
+  // says what to notice (the ratio) without repeating the numbers.
+  it('prints each count once and captions the bars with the summary', async () => {
+    const { getByTestId } = render(TokenizerComparison)
+    await waitFor(() => expect(getByTestId('compare-summary')).toBeInTheDocument())
+    expect(getByTestId('compare-summary').tagName).toBe('FIGCAPTION')
+    expect(getByTestId('compare-bars').contains(getByTestId('compare-summary'))).toBe(true)
+    expect(getByTestId('compare-summary').textContent).not.toMatch(/52|23/)
+    const visible = getByTestId('compare-bars').querySelector('[role="img"]')!.textContent ?? ''
+    expect(visible.replace(/\s+/g, ' ').trim()).toBe('GPT-2 GPT-4 GPT-4o Llama 3')
+  })
+
   it('offers six presets and updates the input and pressed state', async () => {
     const { getByTestId } = render(TokenizerComparison)
     for (const name of PRESETS) expect(getByTestId(`preset-${name}`)).toBeInTheDocument()
@@ -67,13 +90,13 @@ describe('TokenizerComparison (§4)', () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() =>
       expect(getByTestId('compare-summary')).toHaveTextContent(
-        'GPT-2 needs 52 tokens for this text, 2.3 times as many as GPT-4o (23).',
+        'GPT-2 needs 2.3 times as many tokens as GPT-4o for this text.',
       ),
     )
     await fireEvent.click(getByTestId('preset-Python code'))
     await waitFor(() =>
       expect(getByTestId('compare-summary')).toHaveTextContent(
-        'GPT-2 needs 36 tokens for this text, 1.8 times as many as GPT-4, GPT-4o and Llama 3 (20).',
+        'GPT-2 needs 1.8 times as many tokens as GPT-4, GPT-4o and Llama 3 for this text.',
       ),
     )
     // Re-grade 5 P3-17: the preset now matches §1's question, curly
@@ -81,12 +104,12 @@ describe('TokenizerComparison (§4)', () => {
     await fireEvent.click(getByTestId('preset-Strawberry'))
     await waitFor(() =>
       expect(getByTestId('compare-summary')).toHaveTextContent(
-        'GPT-2 needs 12 tokens for this text, 1.2 times as many as GPT-4, GPT-4o and Llama 3 (10).',
+        'GPT-2 needs 1.2 times as many tokens as GPT-4, GPT-4o and Llama 3 for this text.',
       ),
     )
     await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hello world' } })
     await waitFor(() =>
-      expect(getByTestId('compare-summary')).toHaveTextContent('All four tokenizers need 2 tokens for this text.'),
+      expect(getByTestId('compare-summary')).toHaveTextContent('All four tokenizers need the same number of tokens for this text.'),
     )
   })
 

@@ -52,7 +52,7 @@
           <rect x={c.x} y={c.y} width={S50 - 2} height={S50 - 2} class:pos={c.positive} class:neg={!c.positive} opacity={c.opacity} />
         {/each}
       </svg>
-      <p class="what"><strong>50 numbers</strong><br />the 50 directions in which the tokens differ most</p>
+      <p class="what"><strong>50 numbers</strong><br />its position along the 50 directions in which the tokens differ most</p>
     </div>
     <div class="arrow" aria-hidden="true">
       <span>UMAP</span>→

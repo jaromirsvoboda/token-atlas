@@ -59,20 +59,6 @@
   const notedRows = groups.flatMap((g) => g.models).filter((m) => m.note)
   const noteNumber = new Map(notedRows.map((m, i) => [m.id, i + 1]))
 
-  // Output costs this many times input, lowest to highest ratio, at the rates
-  // on screen (live when the refresh loaded). One decimal where the ratio is
-  // not whole, so the range contains every row (facts-delta P3-2: 8.33 was
-  // rounded down to 8).
-  const outputRatio = $derived.by(() => {
-    const ratios = rows.map(priced).map((m) => m.outputPerM / m.inputPerM)
-    const lo = Math.min(...ratios)
-    const hi = Math.max(...ratios)
-    return { low: ratioText(lo), high: ratioText(hi), lowPrompt: Math.round(lo * 10) * 100, highPrompt: Math.round(hi * 10) * 100 }
-  })
-  function ratioText(r: number) {
-    const tenth = Math.round(r * 10) / 10
-    return Number.isInteger(tenth) ? String(tenth) : tenth.toFixed(1)
-  }
 
   function estimateTooltip(m: ModelPrice) {
     if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. We count with o200k as a stand-in.'
@@ -235,25 +221,10 @@
   {/if}
 
   <p class="takeaway" data-testid="cost-takeaway">
-    Every model here charges {outputRatio.low} to {outputRatio.high} times as
-    much for an output token as for an input token, so a 1,000-token reply
-    costs as much as {outputRatio.lowPrompt.toLocaleString('en-US')} to
-    {outputRatio.highPrompt.toLocaleString('en-US')} tokens of prompt. A
+    A
     reasoning model’s thinking is billed as part of the reply. All three providers
-    also sell a Batch API at half the standard rate, for requests that can
-    wait for an asynchronous answer.
+    halve the rate in a Batch API, for requests that can wait.
   </p>
-
-  {#if anyEstimated}
-    <p class="estimate-note cartouche" data-testid="estimate-note">
-      <strong>≈ estimated.</strong> Counts for the GPT-5 family, GPT-4o and
-      GPT-3.5 Turbo come from their published tokenizers and are exact. No
-      published tokenizer covers the Claude, Gemini or GPT-6 models. For those
-      rows we count with o200k as a stand-in and apply no correction. The
-      reference panel at the end of this section gives each provider’s route
-      to the real number.
-    </p>
-  {/if}
 
   <p class="disclaimer muted" data-testid="price-disclaimer">
     <span data-testid={liveOverlay.prices ? 'live-prices-note' : undefined}
@@ -263,6 +234,7 @@
         PRICING_VERIFIED,
         keptAtPublishedRate(liveOverlay.prices).map((id) => rows.find((m) => m.id === id)?.name ?? id),
       )}</span>
+    {#if anyEstimated}<strong>≈ estimated:</strong> counts for the Claude, Gemini and GPT-6 rows use o200k as a stand-in, because their tokenizers are not public; the reference panel at the end of this section gives each provider’s route to the exact number.{/if}
     {PRICING_DISCLAIMER}
     <br />Sources: {PRICING_SOURCES}
   </p>
@@ -421,11 +393,6 @@
     color: var(--ink-soft, #6b6354);
     margin: 0.6rem 0 0;
     padding-left: 1.5rem;
-  }
-  .estimate-note {
-    font-size: 0.82rem;
-    line-height: 1.5;
-    margin-top: 1rem;
   }
   .disclaimer {
     font-size: 0.8rem;

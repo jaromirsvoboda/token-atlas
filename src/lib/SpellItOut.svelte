@@ -120,17 +120,14 @@
   </div>
 
   <p data-testid="spell-note">
-    Tokenization is only one of the obstacles. Models learn spelling late in
-    training
+    Counting letters is hard for models in other ways too: they learn
+    spelling late in training
     (<a href="https://arxiv.org/abs/2505.14172" target="_blank" rel="noreferrer">arXiv:2505.14172<span class="sr-only"> (opens in a new tab)</span></a>),
-    and counting is hard for them in its own right
+    and counting itself is hard for them
     (<a href="https://arxiv.org/abs/2412.18626" target="_blank" rel="noreferrer">arXiv:2412.18626<span class="sr-only"> (opens in a new tab)</span></a>).
-    Today’s models usually get the count right anyway. Why they do is less settled.
-    Our guess is that larger models have absorbed more spelling from training
-    text such as dictionaries and code that manipulates strings. Reasoning models write out intermediate
-    steps before they answer, and they can do what the last line of the box
-    does: spell the word out in that working text and count the letters
-    there.
+    Reasoning models write out intermediate steps before they answer, and
+    there they can do what the last line of the box does: spell the word out
+    and count the letters.
   </p>
 </div>
 

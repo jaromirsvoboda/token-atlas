@@ -1,10 +1,14 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CachingSimulator from './CachingSimulator.svelte'
 import { MODEL_PRICES } from './data/pricing'
+import { cacheEstimate } from './cost'
 import { liveOverlay } from './data/livePrices.svelte'
 
 const usd = (el: HTMLElement) => Number(el.getAttribute('data-usd'))
+
+// jsdom has no ResizeObserver; the chart binds its width with one.
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
 
 describe('CachingSimulator (§8 companion)', () => {
   it('shows a naive and a cached cost, with caching cheaper by default', () => {
@@ -37,12 +41,24 @@ describe('CachingSimulator (§8 companion)', () => {
   it('explains the cache-read discount and the tokenization-defines-cache point', () => {
     const { container, getByTestId } = render(CachingSimulator)
     const allText = container.textContent ?? ''
-    // Cache reads are percentages, in the prose and in the reference panel
-    // (pass 11 wave 3: "%" for cache reads, never "0.1 times").
-    expect(allText).toContain('10% of the input price or less')
+    // Cache reads are percentages in the reference panel, never "0.1 times".
     expect(allText).not.toMatch(/0\.\d+ times/)
-    expect(getByTestId('cache-note')).toHaveTextContent('each later miss, caused by an expired entry or a changed prefix, writes it again')
+    // Pass 12: the note says only what the figure cannot show.
+    expect(getByTestId('cache-note').textContent?.trim()).toBe('The first request pays to write the cache, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.')
     expect(allText).toMatch(/exact token sequence/i)
+  })
+
+  // Pass 12: "a fraction of the input price" made concrete from the rates.
+  // Cached/input ratios do not change under the live overlay (priced()
+  // scales cache rates with the input rate), so the snapshot decides.
+  it('states the cache-read discount the price data gives', () => {
+    const lede = render(CachingSimulator).container.querySelector('h3 + p')?.textContent ?? ''
+    const ratio = (m: (typeof MODEL_PRICES)[number]) => m.cachedInputPerM! / m.inputPerM
+    const cached = MODEL_PRICES.filter((m) => m.cachedInputPerM != null)
+    expect(Math.max(...cached.filter((m) => !m.legacy).map(ratio))).toBeCloseTo(0.1, 9)
+    expect(ratio(cached.find((m) => m.id === 'gpt-4o')!)).toBeCloseTo(0.5, 9)
+    expect(lede).toContain('at a tenth of the input price or less on every current model, and at half of it on the older GPT-4o.')
+    expect(lede).not.toMatch(/fraction/)
   })
 
   it('uses explicit model rates and the default 80% hit rate', async () => {
@@ -58,7 +74,7 @@ describe('CachingSimulator (§8 companion)', () => {
     const { getByTestId } = render(CachingSimulator)
     await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '100' } })
     await waitFor(() => expect(usd(getByTestId('cache-cached'))).toBe(usd(getByTestId('cache-naive'))))
-    expect(getByTestId('cache-eligibility')).toHaveTextContent('no cache discount')
+    expect(getByTestId('cache-eligibility')).toHaveTextContent('nothing is cached')
   })
 
   // Pass 11: rules follow the 2026-12-08 lineup (pricing.md P2-4, P3-1; facts F4).
@@ -130,7 +146,7 @@ describe('CachingSimulator (§8 companion)', () => {
 
     const req = getByTestId('cache-requests') as HTMLInputElement
     await fireEvent.input(req, { target: { value: '0' } })
-    expect(getByTestId('cache-eligibility').textContent).toMatch(/meets/)
+    expect(getByTestId('cache-eligibility').textContent).toMatch(/long enough/)
     await fireEvent.change(req)
     expect(req.value).toBe('1')
   })
@@ -147,5 +163,47 @@ describe('CachingSimulator (§8 companion)', () => {
     } finally {
       liveOverlay.prices = null
     }
+  })
+
+  // The curve: break-even is the first request at which caching is costs no more,
+  // checked here against the estimator itself, request by request.
+  it('draws cumulative cost and marks the break-even request the estimator gives', () => {
+    const { getByTestId, container } = render(CachingSimulator)
+    const svg = getByTestId('cache-curve').querySelector('svg')!
+    expect(svg.getAttribute('role')).toBe('img')
+    expect(container.querySelectorAll('polyline')).toHaveLength(2)
+    const model = MODEL_PRICES.find((m) => m.cachedInputPerM != null)!
+    let k = 1
+    while (cacheEstimate(model, 1500, 120, k, 0.8).cachedUsd > cacheEstimate(model, 1500, 120, k, 0.8).naiveUsd) k++
+    expect(container.querySelector('.even')).not.toBeNull()
+    expect(svg.getAttribute('aria-label')).toContain(`Caching pays for itself from request ${k}.`)
+    expect(getByTestId('cache-curve').querySelector('figcaption')?.textContent).toContain(`Caching pays for itself from request ${k}.`)
+    expect(container.querySelector('.even-label')?.textContent).toContain(`break-even: ${k}`)
+  })
+
+  it('shows no break-even mark when nothing is cached', async () => {
+    const { getByTestId, container } = render(CachingSimulator)
+    await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '100' } })
+    await waitFor(() => expect(container.querySelector('.even')).toBeNull())
+    expect(getByTestId('cache-curve').querySelector('svg')!.getAttribute('aria-label')).toContain('lines coincide')
+    expect(getByTestId('cache-curve').querySelector('figcaption')?.textContent).toContain('Nothing is cached, so the lines coincide.')
+  })
+
+  it('says plainly when caching never pays for itself', async () => {
+    const { getByTestId, container } = render(CachingSimulator)
+    await fireEvent.input(getByTestId('cache-hit-rate'), { target: { value: '0' } })
+    await fireEvent.input(getByTestId('cache-requests'), { target: { value: '20' } })
+    await waitFor(() => expect(container.querySelector('.even')).toBeNull())
+    expect(getByTestId('cache-curve').querySelector('figcaption')?.textContent).toContain('Over these 20 requests, caching never pays for itself.')
+  })
+
+  // An exact tie (here at request 6) is a break-even request, not the next one.
+  it('puts break-even on the request where the costs tie', async () => {
+    const { getByTestId, container } = render(CachingSimulator)
+    await fireEvent.change(getByTestId('cache-model'), { target: { value: 'gpt-6.2-astra' } })
+    await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '1024' } })
+    await fireEvent.input(getByTestId('cache-unique'), { target: { value: '120' } })
+    await fireEvent.input(getByTestId('cache-hit-rate'), { target: { value: '25' } })
+    await waitFor(() => expect(container.querySelector('.even-label')?.textContent).toContain('break-even: 6'))
   })
 })

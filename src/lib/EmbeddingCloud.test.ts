@@ -88,19 +88,14 @@ describe('EmbeddingCloud (§6)', () => {
     expect(fetch).toHaveBeenCalledWith(`${import.meta.env.BASE_URL}cloud/cloud.f32.bin`, expect.objectContaining({ signal: expect.any(AbortSignal) }))
   })
 
-  it('selects the first specimen by default and shows its centroid percentile', async () => {
+  it('selects the first specimen by default and words its distance plainly', async () => {
     const { findByTestId } = render(EmbeddingCloud)
     const reading = await findByTestId('cloud-reading')
     expect(reading.textContent).toContain('SolidGoldMagikarp')
-    expect(reading.textContent).toContain('0.4%') // 0.0042 → "0.4"
-  })
-
-  it('gives the percentile a scale: a plain-words band and a rank out of the vocabulary', async () => {
-    const { findByTestId } = render(EmbeddingCloud)
-    const reading = await findByTestId('cloud-reading')
-    expect(reading).toHaveTextContent('sits almost at the centroid')
-    // 0.0042 × 50,257 = 211.08 → 211 tokens closer → rank 212.
-    expect(reading).toHaveTextContent('rank 212 of 50,257, where 1 is closest')
+    // 0.0042 of tokens closer → the "almost at the centroid" band.
+    expect(reading).toHaveTextContent('sits almost at the centroid, measured in the full 768 dimensions.')
+    // Pass 12 (owner): no percentiles, ranks or token IDs in the reading.
+    expect(reading.textContent).not.toMatch(/%|rank|ID/)
   })
 
   it('syncs card selection into the cloud and canvas selection back to the cards', async () => {
@@ -111,7 +106,6 @@ describe('EmbeddingCloud (§6)', () => {
     await waitFor(() => {
       const reading = cloud.getByTestId('cloud-reading')
       expect(reading.textContent).toContain('petertodd')
-      expect(reading.textContent).toContain('1.1%')
       expect(reading).toHaveTextContent('is closer to the centroid than most tokens')
     })
     const canvas = cloud.getByTestId('cloud-canvas')
@@ -138,7 +132,7 @@ describe('EmbeddingCloud (§6)', () => {
   it('explains the 768-dimensional percentile and GPT-2 XL qualification', async () => {
     const { findByTestId, getByText } = render(EmbeddingCloud)
     const reading = await findByTestId('cloud-reading')
-    expect(reading.textContent).toContain('original 768-dimensional space')
+    expect(reading).toHaveTextContent('full 768 dimensions')
     expect(getByText(/GPT-2 XL/)).toBeInTheDocument()
   })
 
@@ -151,7 +145,7 @@ describe('EmbeddingCloud (§6)', () => {
         ? new Response(JSON.stringify(meta), { status: 200 })
         : new Response(new Float32Array(VOCAB * 2).buffer, { status: 200 })))
     const reading = await render(EmbeddingCloud).findByTestId('cloud-reading')
-    expect(reading).toHaveTextContent('is the closest of all 50,257 tokens to the centroid in the original 768-dimensional space.')
+    expect(reading).toHaveTextContent('is the closest of all 50,257 tokens to the centroid, measured in the full 768 dimensions.')
     expect(reading.textContent).not.toMatch(/0\.0%|rank 1 /)
   })
 
@@ -288,6 +282,8 @@ describe('EmbeddingCloud (§6)', () => {
     // Only the glitch specimens are marked, not the reference token " the".
     expect(chart.querySelectorAll('line.mark')).toHaveLength(2)
     expect(chart.querySelector('desc')?.textContent).toMatch(/␣SolidGoldMagikarp rank 14,357/)
+    // The caption states the finding, computed from the ranks (none of these two is in the nearest 100).
+    expect(chart.querySelector('figcaption')).toHaveTextContent('None of the two specimens (red lines) sits among the 100 tokens nearest the centroid.')
     await fireEvent.click(getByTestId('cloud-pick-37444'))
     await waitFor(() => expect(chart.querySelector('text.label')?.textContent).toBe('␣petertodd'))
   })

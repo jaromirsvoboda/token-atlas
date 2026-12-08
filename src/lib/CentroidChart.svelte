@@ -37,6 +37,10 @@
     })),
   )
   const name = (t: FigureToken) => t.token.replaceAll(' ', '␣')
+  // Specimens among the 100 tokens nearest the centroid: the caption's finding.
+  const WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven']
+  const near = $derived(specimens.filter((t) => t.centroid_rank <= 100).length)
+  const word = (n: number) => WORDS[n] ?? String(n)
   const selected = $derived(specimens.find((s) => s.id === selectedId) ?? null)
   // Ticks along the axis: whole distance units.
   const ticksAll = $derived(
@@ -82,9 +86,12 @@
     {/if}
   </svg>
   <figcaption>
-    Bars: how many of the {vocabSize.toLocaleString('en-US')} tokens sit at each
-    distance from the centroid. Red lines: the seven specimens, the selected
-    one named.
+    {#if near === 0}None of the {word(specimens.length)} specimens (red lines)
+      sits among the 100 tokens nearest the centroid.{:else}Only {word(near)} of
+      the {word(specimens.length)} specimens (red lines) {near === 1 ? 'sits' : 'sit'}
+      at the left edge, among the 100 tokens nearest the centroid; the rest are
+      in the crowd or beyond it.{/if} The bars count all
+    {vocabSize.toLocaleString('en-US')} tokens by distance.
   </figcaption>
 </figure>
 

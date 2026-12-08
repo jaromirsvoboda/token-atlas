@@ -10,19 +10,28 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 
 // Pass 11 wave 3 (re-grade: §8 reaches A only with its reference blocks set
 // apart): the counting and caching rules live in one cartouche after the
-// essay text of §8, as two tables.
+// essay text of §8, as a counting list and a caching table.
 describe('CostReference (§8 reference panel)', () => {
-  it('is one cartouche with a counting table and a caching table, each captioned', () => {
+  it('is one cartouche with a counting list and a captioned caching table', () => {
     const { getByTestId } = render(CostReference)
     const panel = getByTestId('cost-reference')
     expect(panel.classList.contains('cartouche')).toBe(true)
-    expect(getByTestId('count-reference').querySelector('caption')?.textContent).toBe('How to count exactly')
+    // Counting: one item per provider, no table.
+    const items = [...getByTestId('count-reference').querySelectorAll('li')].map((li) => li.querySelector('strong')?.textContent)
+    expect(items).toEqual(['OpenAI:', 'Anthropic:', 'Google:'])
+    // Pass 12: one sentence per provider (a version number's dot is not an end).
+    for (const li of getByTestId('count-reference').querySelectorAll('li')) {
+      expect(li.textContent!.trim().split(/(?<!\d)\.(?!\d)\s*/).filter(Boolean), li.textContent!).toHaveLength(1)
+    }
     expect(getByTestId('cache-reference').querySelector('caption')?.textContent).toBe('Prompt caching rules')
+    // Only what changes a decision: models, reading, writing, minimum prefix.
+    expect([...getByTestId('cache-reference').querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Models', 'Reading', 'Writing', 'Minimum prefix'])
     // One row header per provider (OpenAI has two caching rows).
-    const rows = (id: string) =>
-      [...getByTestId(id).querySelectorAll('tbody th[scope="row"]')].map((th) => th.textContent)
-    expect(rows('count-reference')).toEqual(['OpenAI', 'Anthropic', 'Google'])
-    expect(rows('cache-reference')).toHaveLength(4)
+    expect(getByTestId('cache-reference').querySelectorAll('tbody th[scope="row"]')).toHaveLength(4)
+    // Lifetimes sit behind a disclosure, closed by default.
+    const details = getByTestId('cache-lifetimes') as HTMLDetailsElement
+    expect(details.tagName).toBe('DETAILS')
+    expect(details.open).toBe(false)
   })
 
   it('sits after the essay text of §8, last in the section', () => {
@@ -34,14 +43,33 @@ describe('CostReference (§8 reference panel)', () => {
 
   // Moved from CachingSimulator.test.ts with the provider paragraphs.
   it('names the current models and both OpenAI cache lifetimes', () => {
-    const text = render(CostReference).getByTestId('cache-reference').textContent ?? ''
+    const panel = render(CostReference)
+    const text = (panel.getByTestId('cache-reference').textContent ?? '') + (panel.getByTestId('cache-lifetimes').textContent ?? '')
     expect(text).toContain('512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 on Sonnet 4.6')
     expect(text).toContain('4,096 tokens on the Gemini 4 models and 3.8 Flash')
-    expect(text).toContain('The Gemini 4 models support implicit caching only')
-    expect(text).toContain('At least 30 minutes')
+    expect(text).toContain('Implicit caching only on the Gemini 4 models')
+    expect(text).toContain('at least 30 minutes')
     expect(text).toContain('12-hour')
     expect(text).toContain('we assume 1,024 tokens')
     expect(text).not.toMatch(/Argon|Fable 5\.1/)
+  })
+
+  // Pass 12: the Google row said "explicit caches" while the Gemini 4 models
+  // cache implicitly only. The writing cell now names which models have
+  // explicit caches (C-089) and the lifetimes list no longer restates it.
+  it('keeps the Google row consistent with which Gemini models cache how', () => {
+    const panel = render(CostReference)
+    const google = [...panel.getByTestId('cache-reference').querySelectorAll('tbody tr')].find((tr) => tr.querySelector('th')?.textContent === 'Google')!
+    const writing = google.querySelectorAll('td')[1].textContent!
+    expect(writing).toBe('Implicit caching only on the Gemini 4 models; explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate')
+    expect(panel.getByTestId('cache-lifetimes').textContent).not.toMatch(/Google|Gemini/)
+  })
+
+  // Pass 12: the cached-read field is a caching fact, not a counting one.
+  it('reports OpenAI cached reads with the caching rules, not the counting list', () => {
+    const panel = render(CostReference)
+    expect(panel.getByTestId('count-reference').textContent).not.toContain('cached_tokens')
+    expect(panel.getByTestId('cache-usage').textContent).toContain('usage.input_tokens_details.cached_tokens')
   })
 
   // The read percentages are typed into the table; the price data is the
@@ -70,11 +98,12 @@ describe('CostReference (§8 reference panel)', () => {
     const hrefs = [...render(CostReference).container.querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(hrefs).toEqual([
       'https://developers.openai.com/api/docs/guides/token-counting',
-      'https://developers.openai.com/api/reference/resources/responses',
       'https://platform.claude.com/docs/en/build-with-claude/token-counting',
       'https://aistudio.google.com/docs/tokens',
       'https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py',
       'https://developers.openai.com/api/docs/guides/prompt-caching',
+      // Pass 12: moved with the cached_tokens sentence it backs.
+      'https://developers.openai.com/api/reference/resources/responses',
       'https://platform.claude.com/docs/en/build-with-claude/prompt-caching',
       'https://aistudio.google.com/docs/caching',
       'https://aistudio.google.com/docs/pricing',

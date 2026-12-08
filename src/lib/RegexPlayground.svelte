@@ -46,15 +46,9 @@
   {/each}
 
   <p class="note muted" data-testid="regex-note">
-    Under cl100k and o200k the long number splits into groups of at most three
-    digits, while GPT-2 keeps the whole run. Under o200k, LotOfMoney breaks at
-    each capital. A leading space stays glued to the word after it, but not
-    to a number: cl100k and o200k leave that space as a chunk of its own. The
-    default spells <em>isn’t</em> with a curly apostrophe, which the patterns
-    treat as punctuation. With a straight apostrophe (<code>isn't</code>),
-    GPT-2 and cl100k split off <code>'t</code>, while o200k keeps the
-    contraction in one chunk. Each chunk becomes at least one token and merges
-    stop at its boundary, so each row’s chunk count is a floor on that
+    cl100k and o200k cap digits at three per chunk, while GPT-2 keeps the
+    whole run. o200k breaks LotOfMoney at each capital. Merges never cross a
+    chunk boundary, so each row’s chunk count is a floor on that
     tokenizer’s token count.
   </p>
 </div>

@@ -44,7 +44,7 @@ describe('ByteVsSubword', () => {
     const { getByTestId, queryByTestId, container } = render(ByteVsSubword)
     await fireEvent.input(getByTestId('bvs-input'), { target: { value: '' } })
     const mult = container.querySelector('.mult')!.textContent!.replace(/\s+/g, ' ').trim()
-    expect(mult).toMatch(/^Type some text to compare its bytes with its tokens\. MEGABYTE/)
+    expect(mult).toBe('Type some text to compare its bytes with its tokens.')
     expect(queryByTestId('bvs-multiplier')).toBeNull()
   })
 
@@ -54,6 +54,41 @@ describe('ByteVsSubword', () => {
     await waitFor(() => expect(getByTestId('bvs-tokens').textContent).toBe('1'))
     const labels = [...container.querySelectorAll('.lane .lbl')].map((l) => l.textContent)
     expect(labels).toEqual(['character', 'token (o200k)', 'UTF-8 byte'])
+  })
+
+  // Pass 12, item 8: the three counts are bars drawn to one scale, and the
+  // byte-architecture names live in the timeline only.
+  it('draws the three counts as bars on one scale', async () => {
+    const { getByTestId, container } = render(ByteVsSubword)
+    await waitFor(() => expect(n(getByTestId('bvs-tokens'))).toBeGreaterThan(0))
+    const figure = container.querySelector('figure')!
+    expect(figure.querySelector('figcaption')!.textContent).toMatch(/to scale/)
+    const counts = ['chars', 'tokens', 'bytes'].map((k) => n(getByTestId(`bvs-${k}`)))
+    const max = Math.max(...counts)
+    const widths = [...figure.querySelectorAll<HTMLElement>('.bar')].map((b) => parseFloat(b.style.width))
+    expect(widths).toHaveLength(3)
+    widths.forEach((w, i) => expect(w).toBeCloseTo((counts[i] / max) * 100, 5))
+    expect(widths[2]).toBe(100) // bytes are the longest for this text
+  })
+
+  // Review P3: five-digit counts are grouped and fit their column.
+  it('groups the digits of large counts', async () => {
+    const { getByTestId } = render(ByteVsSubword)
+    await fireEvent.input(getByTestId('bvs-input'), { target: { value: 'é'.repeat(12000) } })
+    expect(getByTestId('bvs-chars').textContent).toBe('12,000')
+    expect(getByTestId('bvs-bytes').textContent).toBe('24,000')
+  })
+
+  it('says which byte-level architectures are only a few years old', () => {
+    const { getByTestId } = render(ByteVsSubword)
+    expect(getByTestId('bvs-note').textContent!.replace(/\s+/g, ' ')).toContain(
+      'the last cards of the timeline above, are only a few years old',
+    )
+  })
+
+  it('leaves MEGABYTE, BLT and H-Net to the timeline', () => {
+    const { container } = render(ByteVsSubword)
+    expect(container.textContent).not.toMatch(/MEGABYTE|\bBLT\b|H-Net/)
   })
 
   it('writes the multiplier as "times" inside its sentence', async () => {

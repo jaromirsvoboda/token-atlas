@@ -41,6 +41,14 @@
     }
   })
 
+  const lanes = $derived([
+    { key: 'chars', value: chars, label: chars === 1 ? 'character' : 'characters' },
+    { key: 'tokens', value: tokens, label: `${tokens === 1 ? 'token' : 'tokens'} (o200k)` },
+    { key: 'bytes', value: bytes, label: `UTF-8 ${bytes === 1 ? 'byte' : 'bytes'}` },
+  ])
+  // Bytes are never fewer than characters; max() still guards odd input.
+  const longest = $derived(Math.max(1, chars, tokens ?? 0, bytes))
+
   const multiplier = $derived(tokens !== null && tokens > 0 ? bytes / tokens : null)
   const pending = $derived(failed ? '?' : '…')
   const spoken = $derived(
@@ -64,20 +72,21 @@
     <input data-testid="bvs-input" bind:value={text} />
   </label>
 
-  <div class="lanes">
-    <div class="lane">
-      <div class="num" data-testid="bvs-chars">{chars}</div>
-      <div class="lbl">{chars === 1 ? 'character' : 'characters'}</div>
-    </div>
-    <div class="lane lane--tokens">
-      <div class="num" data-testid="bvs-tokens">{tokens ?? pending}</div>
-      <div class="lbl">{tokens === 1 ? 'token' : 'tokens'} (o200k)</div>
-    </div>
-    <div class="lane lane--bytes">
-      <div class="num" data-testid="bvs-bytes">{bytes}</div>
-      <div class="lbl">UTF-8 {bytes === 1 ? 'byte' : 'bytes'}</div>
-    </div>
-  </div>
+  <!-- The three counts drawn to one scale (the longest count fills the
+       track), so the extra positions a byte model reads are visible. -->
+  <figure class="lanes">
+    {#each lanes as l (l.key)}
+      <div class="lane">
+        <span class="lbl">{l.label}</span>
+        <span class="track" aria-hidden="true"
+          ><span class={`bar bar--${l.key}`} style:width={`${l.value === null ? 0 : (l.value / longest) * 100}%`}
+          ></span></span
+        >
+        <span class="num" data-testid={`bvs-${l.key}`}>{l.value?.toLocaleString('en-US') ?? pending}</span>
+      </div>
+    {/each}
+    <figcaption>What each kind of model reads for this text, drawn to scale.</figcaption>
+  </figure>
 
   <Announce text={spoken} />
 
@@ -94,15 +103,13 @@
       as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
       pay for every one of those extra positions.
     {/if}
-    MEGABYTE, BLT and H-Net (2023
-    to 2025 in the timeline) group bytes into patches or learned chunks before
-    their expensive layers run.
   </p>
 
   <p data-testid="bvs-note">
     Sequence length is one reason frontier models still tokenize: bytes give
     a model many more positions to process, and the byte-level architectures
-    that avoid that cost are only a few years old. The
+    that avoid that cost, the last cards of the timeline above, are only a few
+    years old. The
     other reason is everything built around the models. Prices, context limits and
     prompt caches are all counted in tokens.
   </p>
@@ -122,30 +129,51 @@
     padding: 0.5rem;
     box-sizing: border-box;
   }
-  /* One ruled row of three figures (a ledger line, not three stat cards). */
+  /* Three ruled rows, one bar each, on a shared scale. */
   .lanes {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 1rem 0;
     border-top: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
+    padding: 0.4rem 0;
   }
   .lane {
-    text-align: center;
-    padding: 0.5rem 0.3rem;
-  }
-  .lane + .lane {
-    border-left: 1px solid var(--line);
-  }
-  .num {
-    font-size: 1.5rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    display: grid;
+    grid-template-columns: minmax(0, 7rem) minmax(0, 1fr) 3.6rem;
+    column-gap: 0.6rem;
+    align-items: center;
+    padding: 0.2rem 0;
   }
   .lbl {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+  .track {
+    position: relative;
+    height: 0.9rem;
+    border-left: 1px solid var(--ink-soft);
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: var(--ink-soft);
+  }
+  .bar--tokens {
+    background: var(--ink);
+  }
+  .bar--bytes {
+    background: var(--rust-soft);
+  }
+  .num {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  figcaption {
     font-size: 0.8rem;
     color: var(--ink-soft);
-    white-space: nowrap;
+    margin-top: 0.3rem;
   }
   .mult {
     text-align: left;

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CostCalculator from './CostCalculator.svelte'
 import { MODEL_PRICES, PRICING_VERIFIED } from './data/pricing'
-import { liveOverlay } from './data/livePrices.svelte'
+import { keptAtPublishedRate, liveOverlay } from './data/livePrices.svelte'
 import { LITELLM_URL } from './data/livePricing'
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
@@ -151,24 +151,11 @@ describe('CostCalculator (§8)', () => {
     expect(getByTestId('tokenizer-gpt-5.5').textContent).toContain('o200k_base')
   })
 
-  // facts-delta P3-2: "3 to 8 times" rounded Flash-Lite's 8.33 down, so the
-  // range left a row out. The stated range must contain every row's ratio and
-  // match the extremes to one decimal.
-  it('states the output-to-input price ratio from the data, containing every row', () => {
-    const { getByTestId } = render(CostCalculator)
-    const ratios = MODEL_PRICES.map((m) => m.outputPerM / m.inputPerM)
-    const text = (getByTestId('cost-takeaway').textContent ?? '').replace(/\s+/g, ' ')
-    const m = text.match(/charges ([\d.]+) to ([\d.]+) times/)
-    expect(m).not.toBeNull()
-    const [low, high] = [Number(m![1]), Number(m![2])]
-    expect(Math.abs(low - Math.min(...ratios))).toBeLessThanOrEqual(0.05)
-    expect(Math.abs(high - Math.max(...ratios))).toBeLessThanOrEqual(0.05)
-    expect(low).toBeLessThanOrEqual(Math.min(...ratios) + 0.05)
-    expect(high).toBeGreaterThanOrEqual(Math.max(...ratios) - 0.05)
-    // The prompt-equivalent of a 1,000-token reply follows the same extremes.
-    const lowPrompt = (Math.round(Math.min(...ratios) * 10) * 100).toLocaleString('en-US')
-    const highPrompt = (Math.round(Math.max(...ratios) * 10) * 100).toLocaleString('en-US')
-    expect(text).toContain(`so a 1,000-token reply costs as much as ${lowPrompt} to ${highPrompt} tokens of prompt`)
+  // The output-to-input multiple moved to the ledger's dollar bar; the
+  // takeaway keeps the thinking and Batch facts only.
+  it('keeps the takeaway to thinking and Batch, without a price-ratio range', () => {
+    const text = (render(CostCalculator).getByTestId('cost-takeaway').textContent ?? '').replace(/\s+/g, ' ').trim()
+    expect(text).toBe('A reasoning model’s thinking is billed as part of the reply. All three providers halve the rate in a Batch API, for requests that can wait.')
   })
 
   it('shows one freshness date and no live-refresh claim when nothing was refreshed', () => {
@@ -189,7 +176,9 @@ describe('CostCalculator (§8)', () => {
       expect(totalUsd(getByTestId('cost-gpt-4o'))).toBeCloseTo(((tokens * 5 + 200 * 20) / 1e6) * 1000),
     )
     const note = getByTestId('price-disclaimer').textContent ?? ''
-    expect(note).toContain(`lists all ${MODEL_PRICES.length} of our models`)
+    const held = keptAtPublishedRate(liveOverlay.prices).length
+    const n = MODEL_PRICES.length
+    expect(note).toContain(`Rates for ${held ? `${n - held} of our ${n} models` : `all ${n} of our models`} were refreshed`)
     expect(getByTestId('live-prices-note').textContent).toMatch(/refreshed just now/)
     // Pass 11 P1-2: no second, older-looking "Prices as of" date beside it.
     expect(note).not.toMatch(/as of/i)
@@ -262,9 +251,10 @@ describe('CostCalculator (§8)', () => {
     }) as typeof fetch
     const { findByTestId } = render(CostCalculator, { props: { fetchFn } })
     const note = await findByTestId('live-prices-note')
-    expect(note.textContent).toMatch(/lists all 17 of our models/)
+    // The fixture lists all 17; the dated-change row is held back, not refreshed.
+    expect(note.textContent).toMatch(/Rates for 16 of our 17 models were refreshed/)
     // Codex review P3-4: the dated-change row the overlay skips is named.
-    expect(note.textContent).toContain('Gemini 3.8 Flash is listed there but keeps its verified rate')
+    expect(note.textContent).toContain('Gemini 3.8 Flash keeps its verified rate')
     expect(urls).toEqual([LITELLM_URL])
     expect(liveOverlay.prices?.['gpt-5.5']).toEqual({ inputPerM: 5, outputPerM: 30 })
   })

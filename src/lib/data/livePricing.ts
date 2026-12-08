@@ -92,14 +92,16 @@ export function freshnessNote(
   kept: readonly string[] = [],
 ): string {
   if (matched === null) return `Rates verified against each provider’s pricing page on ${verified}.`
-  const listed = matched === total ? `all ${total} of our models` : `${matched} of our ${total} models`
+  // `kept` rows are listed in the map but not refreshed, so they do not count.
+  const refreshed = matched - kept.length
+  const which = refreshed === total ? `all ${total} of our models` : `${refreshed} of our ${total} models`
   const missing = total - matched
   const unlisted =
-    missing === 0 ? '' : missing === 1 ? ' The other one keeps its verified rate.' : ` The other ${missing} keep their verified rates.`
-  const exception = kept.length
-    ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'is listed there but keeps its verified rate: its row already shows a dated price change' : 'are listed there but keep their verified rates: their rows already show dated price changes'}, which a live rate could undo or bring in early.`
+    missing === 0 ? '' : missing === 1 ? '; the one model the map does not list keeps its verified rate' : `; the ${missing} models the map does not list keep their verified rates`
+  const held = kept.length
+    ? ` ${new Intl.ListFormat('en', { type: 'conjunction' }).format(kept)} ${kept.length === 1 ? 'keeps its verified rate, because a live rate could undo the dated price change its row shows' : 'keep their verified rates, because a live rate could undo the dated price changes their rows show'}.`
     : ''
-  return `Rates refreshed just now from the community-maintained LiteLLM cost map, which lists ${listed}.${unlisted}${exception} The request ledger and the caching estimate below use the refreshed rates too. Each refreshed row’s cache rates keep the cache-to-input ratios we verified, applied to its new input rate. Offline, the page falls back to rates verified against each provider’s pricing page on ${verified}.`
+  return `Rates for ${which} were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on ${verified}${unlisted}.${held}`
 }
 
 async function boundedJson(res: Response): Promise<unknown> {

@@ -251,7 +251,6 @@
     }
   })
 
-  const pct = (p: number) => (p * 100).toFixed(1)
   // Rank by distance to the centroid, 1 = closest. centroid_percentile is the
   // share of tokens strictly closer (C-100), so rank = that count + 1.
   const rank = (g: GlitchOverlay, n: number) => Math.round(g.centroid_percentile * n) + 1
@@ -279,9 +278,10 @@
     </p>
   {:else}
     <p>
-      The map below places all 50,257 GPT-2 tokens by meaning, as the model
-      learned it. Pick a specimen, here, on a card above or on the map, to see
-      its ten nearest neighbors. ␣SolidGoldMagikarp’s include two other
+      The map below places all 50,257 GPT-2 tokens by how the model uses them,
+      so tokens that play similar roles sit close together. Pick a specimen
+      with the buttons below, a card above or a ring on the map to see its ten
+      nearest neighbors. ␣SolidGoldMagikarp’s include two other
       r/counting usernames, ␣RandomRedditorWithNo and ␣davidjl.
     </p>
     <div class="picker" role="group" aria-label="Specimen on the map">
@@ -315,21 +315,19 @@
     </div>
     {#if selected && meta}
       <p class="reading cartouche" data-testid="cloud-reading" aria-live="polite">
-        <strong>{selected.token.trim()}</strong> (ID {selected.id})
+        <strong>{selected.token.trim()}</strong>
         {#if rank(selected, meta.vocab_size) === 1}
           is the closest of all {meta.vocab_size.toLocaleString()} tokens to the
-          centroid in the original 768-dimensional space.
+          centroid, measured in the full 768 dimensions.
         {:else}
-          {band(selected.centroid_percentile)}.
-          In the original 768-dimensional space, {pct(selected.centroid_percentile)}%
-          of tokens are closer to the centroid than it is:
-          rank {rank(selected, meta.vocab_size).toLocaleString()} of {meta.vocab_size.toLocaleString()}, where 1 is closest.
+          {band(selected.centroid_percentile)}, measured in the full 768
+          dimensions.
         {/if}
       </p>
       <div class="neighbors" role="group" data-testid="cloud-neighbors" aria-label="Ten nearest neighbors in the original 768-dimensional space">
         <strong>Nearest neighbors:</strong>
         {#each neighborLabels as neighbor (neighbor.id)}
-          <span class="neighbor" title={`GPT-2 token ID ${neighbor.id}`}><small>ID {neighbor.id}</small> {neighbor.label}</span>
+          <span class="neighbor">{neighbor.label}</span>
         {/each}
       </div>
     {/if}
@@ -387,7 +385,6 @@
     background: var(--parchment-light);
     overflow-wrap: anywhere;
   }
-  .neighbor small { color: var(--ink-soft); }
   .picker {
     display: flex;
     flex-wrap: wrap;

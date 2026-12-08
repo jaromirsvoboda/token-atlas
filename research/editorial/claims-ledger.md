@@ -226,6 +226,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: gpt2 "1234567" -> 3: 10163:"123" | 2231:"45" | 3134:"67". Prose at NumberTokens.svelte:89-93
+  - 2026-12-08 pass-12 round 2 · REMOVED from the page · NumberTokens.svelte no longer states that GPT-2 splits 1234567 into 123|45|67 (no 3-digit cap); the fact is still true (see C-028 for the cap)
 
 ## C-028 · cl100k, o200k, Llama 3 all cap digit runs at 3
 - claim: cl100k, o200k, and Llama 3 split 1234567 into 123|456|7, evidencing a ≤3-digit cap in their pre-tokenization regex.
@@ -245,6 +246,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: cl100k, o200k and llama3 all give "123" | "456" | "7"; with separators 1|,|234|,|567 (5 tokens, two more than without)
+  - 2026-12-08 pass-12 round 2 · TRUE · PatternFigure caption now "Digits go in threes from the left: 2024 becomes 202|4 and 12345 becomes 123|45." Re-run 2026-12-08 through pretokenize(cl100k): "2024" -> 202|4, "12345" -> 123|45. NumberTokens.svelte now says "the token 123 is worth 123 in 123 but 1,230,000 in 1234567" (place value; see C-159)
 
 ## C-029 · Спасибо is 1 o200k token / 6 cl100k tokens
 - claim: The Russian word "Спасибо" encodes to 1 o200k token and 6 cl100k tokens.
@@ -261,6 +263,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · re-computed
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "Спасибо" -> 1: 175687 ; cl100k -> 6. Prose at TokenizerInternals.svelte:110-111
+  - 2026-12-08 pass-12 · REMOVED from the page as prose · now live chips (MissingTokens.svelte): Спасибо 1 o200k vs 6 cl100k, asserted in TokenizerInternals.test.ts "shows the missing-token samples as chips"; only the 🙏 vs ␣🙏 sentence stays in prose
+  - 2026-12-08 pass-12 round 2 · reworded · TokenizerInternals.svelte:119 now "Спасибо takes six pieces" (cl100k); still 1 o200k token vs 6 cl100k, shown as chips
 
 ## C-030 · CJK 3-byte char and 4-byte emoji are 1 o200k token / several cl100k fragments
 - claim: A typical CJK character (3 UTF-8 bytes) and a typical emoji (4 UTF-8 bytes) each encode to a single o200k token, but to multiple cl100k byte-fragment tokens.
@@ -279,6 +283,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · re-computed
   - 2026-10-23 proofread merge · PARTLY FALSE in context · prose said the default's CJK characters are whole in o200k but fragments in cl100k; true only for 約 (読/を/解 whole in both; ␣🙏 and ␣購 split in o200k). Prose now names 約 and the leading-space split of ␣🙏
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "約" -> 1: 34212, cl100k -> 2 fragments; o200k "🙏" -> 1, cl100k -> 3
+  - 2026-12-08 pass-12 · REMOVED from the page as prose · 約 (1 o200k vs 2 cl100k byte fragments), 🙏 (1) and ␣🙏 (2 byte fragments, o200k) now live chips in MissingTokens.svelte, asserted in TokenizerInternals.test.ts; prose keeps the 🙏 vs ␣🙏 sentence
 
 ## C-031 · " davidjl" is a single cl100k token at id 99944 (lone survivor)
 - claim: The string " davidjl" remains a single cl100k_base token with id 99944, the only one of the listed GPT-2 glitch strings to survive as a single token in cl100k.
@@ -351,6 +356,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched abstract for the reworded sentence at MultilingualTax.svelte:148-150 ("cost more to process, take longer and fit less into a context window"): "the cost of accessing commercial language services" ; "the processing time and latency, as well as the amount of content that can be provided as context to the models."
+  - 2026-12-08 pass-12 · reworded · MultilingualTax.svelte studies paragraph rewritten as "Larger studies agree: ... (Petrov et al. 2023)"; arXiv link https://arxiv.org/abs/2305.15425 now a hyperlink, plain-text ID gone; "takes longer" dropped
 
 ## C-036 · Ahia 2023 (arXiv:2305.13707) "Do All Languages Cost the Same?"
 - claim: arXiv:2305.13707 is Ahia et al. on tokenizer-driven multilingual pricing inequity.
@@ -366,6 +372,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-12 · reworded · studies paragraph: "their speakers tend to pay more for poorer results (Ahia et al. 2023)"; link https://arxiv.org/abs/2305.13707; claim unchanged
 
 ## C-037 · Lundin 2025 (arXiv:2509.05486) — fertility predicts accuracy across languages
 - claim: arXiv:2509.05486 is "The Token Tax: Systematic Bias in Multilingual Tokenization" (Lundin et al.) and supports that fertility (tokens/word) predicts both cost and accuracy.
@@ -382,6 +389,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-10-17 pass-10 · TRUE · prior quote half was not verbatim; abstract reads "fertility (tokens/word) reliably predicts accuracy". Now published at AfricaNLP 2026.
+  - 2026-12-08 pass-12 · reworded · studies paragraph: "across African languages, models score lower on them (Lundin et al. 2025)"; link https://arxiv.org/abs/2509.05486; the number "16" in "16 African languages" dropped, scope kept as "across African languages"
 
 ## C-038 · arXiv:2402.14903 — right-to-left grouping (commas) improves arithmetic
 - claim: arXiv:2402.14903 supports the claim that right-to-left tokenization (e.g. by inserting commas) measurably improves arithmetic accuracy in GPT-3.5/4.
@@ -398,6 +406,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-7: now "When commas forced right-to-left grouping, GPT-3.5 and GPT-4 did much better at arithmetic". arXiv API abstract re-fetched: "We consider left-to-right and right-to-left tokenization for GPT-3.5 and -4, finding that right-to-left tokenization (enforced by comma separating numbers at inference time) leads to largely improved performance." NumberTokens.svelte, second paragraph after the table
+  - 2026-12-08 pass-12 round 2 · reworded · NumberTokens.svelte: arXiv:2402.14903 is now a hyperlink; claim unchanged
 
 ## C-039 · xVal (arXiv:2310.02989) encodes numbers as a single value-scaled token
 - claim: arXiv:2310.02989 is the xVal paper and proposes continuous numerical tokenization (value-scaled single-token encoding).
@@ -415,6 +424,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-7: now "xVal, a research scheme, uses one token for every number and scales that token’s embedding by the number’s value". v1 abstract (export.arxiv.org, id 2310.02989v1, fetched 2026-12-08): "We propose xVal, a numerical encoding scheme that represents any real number using just a single token. xVal represents a given real number by scaling a dedicated embedding vector by the number value."
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · facts r3: the page now cites arXiv:2310.02989v1, the version whose abstract has the single-token and scaling sentences (the current abstract dropped them). NumberTokens.svelte:110
+  - 2026-12-08 pass-12 · reworded · NumberTokens.svelte note now "...and xVal gives a whole number one (arXiv:2310.02989v1)"; citation kept, the "scales that token's embedding by the number's value" detail dropped (the entry title/claim still holds as the paper's content)
+  - 2026-12-08 pass-12 round 2 · REMOVED from the page · NumberTokens.svelte no longer carries the Llama/Gemma/xVal sentence, so the xVal citation (arXiv:2310.02989v1) has no page location now; entry kept
 
 ## C-040 · Tao et al. NeurIPS 2024 (arXiv:2407.13623) — Llama2-70B "deserves" ≥216K vocab
 - claim: arXiv:2407.13623 (Tao et al., "Scaling Laws with Vocabulary") predicts Llama2-70B should have a vocabulary of at least 216K (7× larger than its shipped 32K).
@@ -437,7 +448,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 ## C-041 · arXiv:2505.14172 — "Strawberry Problem" paper supports late-emergence character understanding
 - claim: arXiv:2505.14172 is "The Strawberry Problem: Emergence of Character-level Understanding in Tokenized Language Models" and supports the claim that character/spelling understanding emerges late in training.
 - locations:
-  - src/lib/SpellItOut.svelte:84
+  - src/lib/SpellItOut.svelte:123-125
 - type: attribution
 - verdict: TRUE
 - confidence: HIGH
@@ -450,11 +461,13 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched for the reworded sentence at SpellItOut.svelte:76-78 ("emerges late in training"): "we show that such capabilities emerge suddenly and only late in training." Authors Cosma, Ruseti, Radoi, Dascalu
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE (citation) · regrade-4 P2-8/P3-2: "Models learn spelling late in training" (same citation). The unsourced "Larger ones have likely absorbed more spelling…" is now labelled as the authors’ guess ("Why is less settled. Our guess is that…"). SpellItOut.svelte:122-130
+  - 2026-12-08 pass-12 · TRUE · kept: still linked from the SpellItOut.svelte note; wording unchanged
+  - 2026-12-08 pass-12 round 2 · reworded · SpellItOut.svelte:123-125 opener now "Counting letters is hard for models in other ways too: they learn spelling late in training (arXiv link), and counting itself is hard for them (arXiv link)"; same two attributions
 
 ## C-042 · arXiv:2412.18626 — counting letters in LLMs is its own difficulty
 - claim: arXiv:2412.18626 supports the claim that counting is a difficulty distinct from spelling/tokenization in LLMs.
 - locations:
-  - src/lib/SpellItOut.svelte:84
+  - src/lib/SpellItOut.svelte:123-125
 - type: attribution
 - verdict: TRUE
 - confidence: HIGH
@@ -466,6 +479,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched for SpellItOut.svelte:79-80 ("counting is hard for these models in its own right"): "the strongest correlation occurs with the number of letters with counts larger than one." ; models can "recognize the letters but not count them". Fu, Ferrando, Conde, Arriaga, Reviriego
+  - 2026-12-08 pass-12 · TRUE · kept: still linked from the SpellItOut.svelte note; wording unchanged
+  - 2026-12-08 pass-12 round 2 · reworded · same SpellItOut.svelte opener: "counting itself is hard for them" with the arXiv:2412.18626 link; claim unchanged
 
 ## C-043 · ByT5 (arXiv:2105.13626) — tokenizer-free byte-level encoder
 - claim: arXiv:2105.13626 is the ByT5 paper, supporting that tokenizer-free byte-level models exist.
@@ -532,6 +547,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-10-17 pass-10 · TRUE · "Overall, BLT matches training flop-controlled performance of Llama 3 while using up to 50% fewer flops at inference (§5)." §9 card reworded to match (a139ffe).
   - 2026-12-08 pass-11 wave 1 · TRUE · abstract re-fetched ("Patches are segmented based on the entropy of the next byte."); the Llama 3 and 50% figures are in the body, not the abstract. Card reworded, see C-123 (d)
+  - 2026-12-08 pass-12 · reworded · FrontierTimeline.svelte 2024 card now "It needs up to 50% less computation (FLOPs) at inference than a tokenized model of similar quality"; "matches Llama 3 at equal training compute" dropped; source quote unchanged ("matches training flop-controlled performance of Llama 3 while using up to 50% fewer flops at inference")
+  - 2026-12-08 pass-12 round 2 · reworded · FrontierTimeline.svelte:59 now "It needs up to 50% less computation at inference than a tokenized model of similar quality" ("(FLOPs)" dropped); quote source unchanged
 
 ## C-047 · H-Net (arXiv:2507.07955) — learned chunking beats BPE on Chinese, code, DNA
 - claim: arXiv:2507.07955 (Hwang, Wang, Gu) is H-Net, dynamic-chunking architecture that outperforms BPE tokenized pipelines particularly on Chinese, code, and DNA.
@@ -566,11 +583,13 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-21: the 2018 card glosses subword regularization ("training can sample a different split of the same word on each pass"), per the 1804.10959 quote above. FrontierTimeline.svelte:30
+  - 2026-12-08 pass-12 · REMOVED from the page · FrontierTimeline.svelte 2018 card now "Kudo's Unigram model gives every subword in its vocabulary a probability and splits a word into the most probable sequence of pieces; SentencePiece, from the same year, trains it straight from raw text"; the subword-regularization gloss is cut; both arXiv papers are 2018
+  - 2026-12-08 pass-12 round 2 · reworded · FrontierTimeline.svelte:31 now "...SentencePiece, from the same year, trains such a vocabulary directly on raw text"
 
 ## C-049 · Four-algorithms demo trained on Alice in Wonderland with 1,000-token vocab
 - claim: The §3 FourAlgorithms component uses BPE/WordPiece/Unigram tokenizers trained on Alice's Adventures in Wonderland with a 1,000-token vocabulary budget.
 - locations:
-  - src/lib/FourAlgorithms.svelte:24-26 (prose: "Trained on Alice in Wonderland with a 1,000-token budget")
+  - src/lib/FourAlgorithms.svelte:38-40 (prose: "Trained on Alice in Wonderland with a 1,000-token budget")
 - type: factual
 - verdict: TRUE
 - confidence: HIGH
@@ -582,6 +601,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     bpe.vocab length = 1000, wordpiece.vocab length = 1000
 - history:
   - 2026-05-23 pass-6 · TRUE · verified against data file
+  - 2026-12-08 pass-12 · TRUE · kept: "Train all three on the same text (Alice in Wonderland) to the same vocabulary of 1,000 pieces"; locations updated to :38-40; the three `how` strings (lines 17-19) were reworded ("applies its learned merges, in order"; "matches the longest piece it knows, left to right"; "picks the most probable split"; "(Viterbi)" and "(## = continuation)" removed), no entry tracks them
 
 ## C-050 · Vocab sizes: gpt2=50,257; cl100k=100,277; o200k=200,019; llama3=128,256
 - claim: Per the shipped tokenizers' n_vocab, vocabulary sizes are 50,257 / 100,277 / 200,019 / 128,256.
@@ -614,6 +634,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-06-02 pass-7 · TRUE · MAJOR finding. Prose previously grouped all three cites behind "predicts both cost and accuracy"; split so Petrov/Ahia → cost/latency/context, Lundin → accuracy. FIXED in commit-pending edit.
   - 2026-10-17 pass-10 · PARTLY_TRUE · Ahia DOES address accuracy: "speakers of a large number of the supported languages are overcharged while obtaining poorer results." Prose fixed in a139ffe: Ahia moved to the accuracy clause, Petrov keeps cost/latency/context (see C-073).
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · facts r3 #3: Lundin no longer shares Ahia's "pay more for poorer results". Now: "Lundin et al. (2025, arXiv:2509.05486) find that across 16 African languages, models score lower where text needs more tokens per word." Abstract (fetched 2026-12-08): "We evaluate 11 large language models (LLMs) on AfriMMLU (5 subjects; 16 African languages); for the 10 models whose fertility we could compute, higher token fertility is associated with lower accuracy". MultilingualTax.svelte tax-studies
+  - 2026-12-08 pass-12 · TRUE · scope unchanged: studies paragraph still limits Petrov to cost/processing/context window ("takes longer" dropped)
 
 ## C-054 · README cite: Dixit & Dixit "The Script Tax" arXiv:2602.11174 (2026)
 - claim: The paper exists with those authors; but the essay never cites it, so README's original "relies on" framing overstated.
@@ -678,6 +699,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     glitch dist-to-centroid ranks (0 = closest of 50257): 43453 ' SolidGoldMagikarp' rank 14356 percentile 0.2857 · 30212 ' externalToEVA' rank 0 percentile 0.0000 · 30906 'rawdownloadcloneembedreportprint' rank 50213 percentile 0.9991
 - history:
   - 2026-06-11 pass-8 · TRUE · anti-embarrassment build-log check caught that the literature's tidy "cluster near the centroid" summary does NOT reproduce for most classic specimens in raw GPT-2-small space; both §7 prose blocks rewritten to report our measurement honestly and attribute the original claim to Rumbelow & Watkins.
+  - 2026-12-08 pass-12 · TRUE · §6 now states the finding as "two of our seven fit" (externalToEVA closest of all, RandomRedditor 51st) and shows all seven on a histogram of distances (CentroidChart.svelte); per-specimen percentiles left the prose. Recomputed in precompute/build_cloud_figures.py: ranks 1, 51, 14357, 17841, 20964, 25073, 50214
+  - 2026-12-08 pass-12 round 2 · reworded · EmbeddingCloud reading cartouche no longer shows percentile, rank or token IDs: a plain band plus "measured in the full 768 dimensions"; the numeric rank/percentile now appear only in the centroid chart and C-157
 
 ## C-059 · SolidGoldMagikarp "distribute" came from davinci-instruct-beta, not text-davinci-003
 - claim: In Rumbelow & Watkins (2023), the reply "distribute" to a request to repeat " SolidGoldMagikarp" came from GPT-3 davinci-instruct-beta at temperature 0.
@@ -773,6 +796,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-18 · fix: 07a5fa5 (card); cloud prose in the §6 rework
   - 2026-10-20 pass-10b · TRUE · re-fetched; "I used OpenWebText, a recreation of GPT2's training data"; cloud prose in EmbeddingCloud.svelte
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched the catalog: "the right column is # of files the token was present in (out of 20610)" ; ['30906', 'rawdownloadcloneembedreportprint', '4398'] ; the catalog reproduces a Pastebin page ("Not a member of Pastebin yet? ... rawdownloadcloneembedreportprint text 4.82 KB"). Prose at EmbeddingCloud.svelte:243-247; the "Pastebin-scraped" clause moved from the card to the cloud paragraph
+  - 2026-12-08 pass-12 · REMOVED from the page · owner found the centroid paragraph too technical; the OpenWebText file count and Pastebin origin no longer appear (rawdownloadcloneembedreportprint still has its card)
 
 ## C-065 · Centroid hypothesis: true for GPT-2 small and GPT-J, opposite for GPT-2 XL
 - claim: Rumbelow & Watkins found anomalous tokens closest to the overall centroid in GPT-2 small and GPT-J, and farthest from it in GPT-2 XL; their headline top-50 list was GPT-J.
@@ -830,6 +854,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-18 · fix: 07a5fa5
   - 2026-10-20 pass-10b · TRUE · "approximately 30 percent" verbatim in the CostCalculator footnote and RequestLedger
   - 2026-12-08 pass-11 wave 1 · superseded by C-105 for the lineup (Fable 5.2 replaces Fable 5.1 as the top row); the tokenizer statements stand (C-118)
+  - 2026-12-08 pass-12 · moved · the Claude-tokenizer estimate note is now part of the merged CostCalculator disclaimer (see C-111); RequestLedger cartouche: "Images, PDFs and audio are billed as tokens too; this page counts text only" (was "...each provider sets the counts, often by resolution or page count")
 
 ## C-068 · minbpe issue #11 is a code-reuse suggestion, not a companion request
 - claim: karpathy/minbpe#11, "Steal token visualisation code", opened 2024-02-18 by hauntsaninja and still open, suggests reusing tiktoken's visualisation code.
@@ -929,6 +954,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · corrects C-052
   - 2026-10-18 · fix: a139ffe
   - 2026-12-08 pass-11 wave 1 · unchanged claim, reworded at MultilingualTax.svelte:150-151 ("their speakers tend to pay more for poorer results"); matches the stored quote, not re-fetched
+  - 2026-12-08 pass-12 · TRUE · scope unchanged: Ahia still "speakers tend to pay more for poorer results"
 
 ## C-074 · Land & Bartolo 2024: undertrained-token definition and detection
 - claim: arXiv:2405.05417 (EMNLP 2024) defines glitch tokens as tokens nearly or entirely absent from model training and detects them across models.
@@ -1185,6 +1211,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 pass-10b · findings F1, F6
   - 2026-10-20 · fix: code and prose corrected 2026-10-20 (4,096 gating, storage sentence)
   - 2026-12-08 pass-11 wave 1 · superseded by C-106 (Argon deprecated; all Gemini 4 models implicit-only with a 4,096-token minimum)
+  - 2026-12-08 pass-12 round 2 · TRUE · CostReference Google Writing cell again names 3.8 Flash and 3.5 Flash-Lite as the models with hourly storage on explicit caches and says Gemini 4 models are implicit only; consistent with C-106
 
 ## C-090 · Google local tokenizer covers no Gemini model priced in §8
 - claim: google-genai's experimental LocalTokenizer maps Gemini 2.x, 3 previews, 3.1 and 3.5 Flash to Gemma 3/4 tokenizers, and raises ValueError for gemini-4-argon, gemini-3.8-flash and gemini-3.5-flash-lite.
@@ -1250,6 +1277,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 pass-10b · TRUE · in context the indent is "   " + ' "' (F11)
   - 2026-10-20 · fix: four-space sentence reworded 2026-10-20
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: 34 / 20 / 36 (tabs), 41% fewer; see C-128
+  - 2026-12-08 pass-12 · reworded · struct-note now "Compacting cuts this payload from 34 tokens to 20, 41% fewer; indenting with tabs instead of spaces gives 36 tokens against 34" (StructuredTax.test.ts counts 34 / 20 / 36 with o200k; round(14/34*100) = 41)
+  - 2026-12-08 pass-12 round 2 · reworded · StructuredTax.svelte now "Indented with tabs instead of four spaces, the same payload takes 36 tokens rather than 34"; 41% fewer appears only in the badge
 
 ## C-094 · §4 preset token counts (gpt2 / cl100k / o200k / llama3)
 - claim: Mixed 52/29/23/27; Python 36/20/20/20; UUID+Base64 43/36/36/36; Emoji ZWJ 30/31/23/27; Strawberry 10/10/10/10; JSON 25/22/22/22.
@@ -1314,6 +1343,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 pass-10b · TRUE · C-033 "unreachable" was wrong; archive it
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed: o200k "\n//" -> 2: 198 | 393 ; o200k "~\n//" -> 2: 93:"~" | 3914:"\n//". Prose at GlitchTokens.svelte:84-86
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P2-2: "Either way the whole costs two tokens and the pieces, counted apart, three" now "In both tokenizers ~\n// costs two tokens, while ~ and \n// counted separately cost three." Re-run: cl100k "~\n//" 89241,322; "~" 93; "\n//" 198,322. o200k "~\n//" 93,3914; "~" 93; "\n//" 198,393. 2 vs 1+2 in both. TokenizerInternals.svelte Difference 2
+  - 2026-12-08 pass-12 · reworded · TokenizerInternals.svelte now "A punctuation run reaches into the line breaks after it, so counting a text in pieces can give a different total than counting it whole"; IDs 198/393/3914 and the cl100k remark cut; live figure WholeVsPieces.svelte (o200k whole ~\n// = 2, pieces ~ + \n// = 3), asserted in TokenizerInternals.test.ts
 
 ## C-098 · GPT-2 ties input and output embeddings; output layer trains unseen tokens
 - claim: GPT-2 computes logits with the input embedding matrix wte, so a token never seen as input still receives gradient through the output layer (a generic push shared by all unseen tokens).
@@ -1360,11 +1390,12 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · TRUE · consistent with C-058
   - 2026-12-08 pass-11 wave 1 · public/cloud unchanged since this entry; the reworded prose is checked against the metadata in C-120
+  - 2026-12-08 pass-12 round 2 · reworded · specimen percentiles are no longer displayed in the §6 reading cartouche (plain band instead, EmbeddingCloud.svelte:321-323); data in cloud metadata unchanged
 
 ## C-101 · Earlier-unsourced: ligatures, T5 Unigram, per-token billing
 - claim: (a) movable-type printers cast frequent letter combinations such as fi and fl as one sort; (b) T5's released SentencePiece model is Unigram; (c) every model priced in §8 bills per token.
 - locations:
-  - src/App.svelte:87 ; src/lib/FrontierTimeline.svelte:30 ; src/lib/ByteVsSubword.svelte:73
+  - src/App.svelte:87 ; src/lib/FourAlgorithms.svelte:27 (MARKERS row "SentencePiece (T5, Llama 1/2)"; FrontierTimeline.svelte:30 no longer states it) ; src/lib/ByteVsSubword.svelte:73
 - type: factual
 - verdict: (a) PARTLY_TRUE ("commonest" overclaims; F8) (b) TRUE (c) TRUE
 - confidence: MEDIUM (a) / HIGH (b, c)
@@ -1376,6 +1407,9 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-20 pass-10b · closes the three open items from the brief
   - 2026-10-20 · fix: (a) caption now says "some frequent letter pairs"; (b) T5 source added to the cite, 2026-10-20
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · (c) TRUE, widened · regrade-3 P2-5: the §9 lede now says every model priced in §8 "still reads its input as tokens and bills by them". Reads tokens: OpenAI rows use the published o200k/cl100k (CostCalculator estimate note); Anthropic: "Claude Sonnet 4.6 and earlier models use the previous tokenizer" (C-053/C-118); Google: "Gemini and other generative AI models process input and output at a granularity" called a token (ai.google.dev/gemini-api/docs/tokens, fetched 2026-12-08). App.svelte:222-226
+  - 2026-12-08 pass-12 · moved · (b) T5 is Unigram / Llama 1 and 2 BPE no longer appears in FrontierTimeline.svelte (2018 card rewritten); (b) has no location left there; (a) and (c) unchanged
+  - 2026-12-08 pass-12 · moved · (b) T5 left the FrontierTimeline.svelte 2018 card but T5 is still named in FourAlgorithms.svelte:27 ("SentencePiece (T5, Llama 1/2)"), so the T5/Llama 1-2 SentencePiece fact still has a page location there (the row names SentencePiece, not Unigram vs BPE mode)
+  - 2026-12-08 pass-12 round 2 · TRUE · (b) location already moved to FourAlgorithms.svelte:27 in the previous round; Lane C confirms T5 is still named there ("SentencePiece (T5, Llama 1/2)"), a location move not a removed claim
 ## C-102 · Vietnamese UDHR passage: 112 o200k tokens as the source stores it, 50 in NFC
 - claim: The Unicode UDHR project's Vietnamese Article 1 is not NFC (tone marks are combining characters; "cả" is c + a + U+0309 combining hook above); it costs 112 o200k tokens as stored and 50 after NFC. The shipped passage is now NFC.
 - locations:
@@ -1394,6 +1428,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · FALSE as shipped (facts.md F1: decomposed passage, 112 tokens, ratio 3.4)
   - 2026-12-08 pass-11 wave 1 · TRUE · fixed in 3947820..d8b7a89 (genUdhr.ts normalizes to NFC); re-fetched the source and recomputed. Fully decomposed NFD would be 151 tokens; the source is a mixed form (base vowels precomposed, tone marks combining), which is what "as the project stores it" describes.
+  - 2026-12-08 pass-12 · reworded · MultilingualTax.svelte NFC paragraph now "The Vietnamese passage costs 112 GPT-4o tokens as the Unicode UDHR project stores it, with each tone mark a separate character, and 50 once the marks are merged into their letters (Unicode NFC)..."; the cả example and "many keyboards produce" are gone (see C-121). Re-verified 2026-12-08 from git show 7f04dd8^:src/lib/data/udhr.json: stored o200k 112, isNFC false; NFC(upstream)==shipped; 50 shipped; rebuilt split form byte-identical (112); component test checks both live
+  - 2026-12-08 pass-12 round 2 · reworded · NFC paragraph now "The same Vietnamese passage can cost 112 GPT-4o tokens or 50 and look identical on screen: the Unicode UDHR project stores each tone mark as a separate character, and merging marks into their letters (Unicode NFC) more than halves the count. We normalized every passage to NFC; do the same before you count or send text."; 112 / 50 unchanged ("passage", Article 1 is two sentences)
 
 ## C-103 · UDHR Article 1 ratios vs English after NFC and the Thai fix (supersedes C-082)
 - claim: On o200k, 29 of the 39 translations cost 1.2 to 2.0 times the English (33 tokens); 5 are below 1.2; 5 are above 2 (Greek 2.15, Japanese 2.18, Tamil 2.30, Khmer 3.52, Amharic 6.24). Hindi is 1.6x on o200k, 5.5x on cl100k and 9.0x on GPT-2. Vietnamese is 1.5x (50 tokens).
@@ -1414,6 +1450,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89. FieldGuide "about 3.5 times for Khmer and 6 times for Amharic" and App.svelte "Khmer costs 3.5 times as many, and Amharic 6.2" both match. Ethiopic wordspace word-split in taxStats.ts is informational and not stated as a number in prose.
   - 2026-12-08 pass-11 wave 3 · recomputed on 669025b, unchanged. Now also cited at App.svelte:203-204 ("6.2 times as many GPT-4o tokens as English"), FrontierTimeline.svelte:59 ("Hindi drops from 5.5 times the English to 1.6") and FieldGuide.svelte:40 ("3.5 times for Khmer and 6.2 for Amharic"); all agree. See C-132 for "most expensive language in §7"
   - 2026-12-08 pass-11 prose round 3 · TRUE · the §7 lede no longer quotes the exact 29; it now says all 39 cost more than English and 31 cost 1.2 to 1.9 times as many, counted on the one-decimal button labels. See C-133
+  - 2026-12-08 pass-12 · reworded · MultilingualTax.svelte intro now "The chart ranks them by cost relative to English, and the marks on each row show the other two tokenizers..."; Hindi trio 1.6 / 5.5 / 9.0 unchanged and now stated only once (MultilingualTax.test.ts "quotes the Hindi trio once"); stats line (tokens, characters, script, tokens/word) removed. New chart: see C-158
+  - 2026-12-08 pass-12 round 2 · reworded · intro now "Each bar shows the selected tokenizer; the marks show where the other two put that language (a ring for GPT-2, a tick for GPT-4, a diamond for GPT-4o)"; Hindi trio 1.6 / 5.5 / 9.0 unchanged; row accessible names carry the script family
 
 ## C-104 · Thai passage carries the source's bracketed correction
 - claim: The source marks a correction inline as `เกียรติศักด[เกียรติศักดิ์]`; the shipped passage keeps the corrected word, 63 o200k tokens instead of 72.
@@ -1473,6 +1511,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 · proposed in facts.md (Argon deprecated)
   - 2026-12-08 pass-11 wave 1 · TRUE · five Google rows, the dated 3.8 Flash change and the caching paragraph match
   - 2026-12-08 pass-11 wave 3 · Google caching facts moved into CostReference.svelte:73-78 and CachingSimulator.svelte:38 ("Google lists no caching minimum for this model"); PRICING_SOURCES now names aistudio.google.com/docs/pricing (pricing.ts:73)
+  - 2026-12-08 pass-12 · reworded · the Google caching writing cell no longer names the models with a storage price ("listed for 3.8 Flash and 3.5 Flash-Lite" dropped; see C-131)
 
 ## C-107 · OpenAI lineup, December 2026
 - claim: Per 1M tokens, short context (≤272K): GPT-6.2 Astra $8/$40 (cached $0.40, 30-min write $10; long $16/$60), GPT-6.2 Sol $2/$10 ($0.10, $2.50; long $4/$15), GPT-6 Luna $0.10/$0.50 ($0.01, $0.125; long $0.20/$0.75), GPT-5.5 $5/$30 ($0.50; long $10/$45), GPT-5.4 mini $0.75/$4.50 ($0.075), GPT-4o $2.50/$10 ($1.25). GPT-6.2 Astra is OpenAI's flagship.
@@ -1564,6 +1603,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · proposed in facts.md
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched model.py
+  - 2026-12-08 pass-12 · reworded · CostCalculator.svelte estimate cartouche merged into the disclaimer: "counts for the Claude, Gemini and GPT-6 rows use o200k as a stand-in, because their tokenizers are not public; the reference panel at the end of this section gives each provider's route to the exact number"; the sentence that GPT-5, GPT-4o and GPT-3.5 Turbo counts are exact was dropped (those rows carry no ≈)
 
 ## C-112 · Kerbal Space Program origin is in Magikarp III, not the first post
 - claim: The origin of ` externalToEVA` is documented in "SolidGoldMagikarp III: Glitch token archaeology" (mwatkins and Jessica Rumbelow, 2023-02-14), which also identifies the r/counting handles.
@@ -1604,6 +1644,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 · proposed in facts.md
   - 2026-12-08 pass-11 wave 1 · TRUE · recomputed on d8b7a89; the og-card image (public/og-card.png) shows the same ten chips that index.html:19 describes
   - 2026-12-08 pass-11 wave 3 · recomputed on 669025b: Three languages 52/29/23/27 (GPT-2 / GPT-4o = 52/23 = 2.26, prose "2.3 times", App.svelte:132); Python 36/20/20/20 ("almost twice")
+  - 2026-12-08 pass-12 round 2 · reworded · TokenizerComparison.svelte shows token counts only in the column headers; the ratio summary is the caption; counts are computed live, no typed numbers
 
 ## C-114 · Timeline, further reading and credits not previously in the ledger
 - claim: (a) BPE was first described by Philip Gage in 1994, as a compression method; (b) Karpathy's "Let's build the GPT Tokenizer" was published 2024-02-20; (c) Willison's "Understanding GPT tokenizers" is dated 2023-06-08; (d) the page ships gpt-tokenizer 3.4.0 and llama3-tokenizer-js 1.2.0, both MIT; (e) the compass rose is Lordoftheloch's 2010 drawing in the style of Norden's 1607 maps, CC0; (f) Der Buchdrucker is from Amman's Ständebuch, 1568.
@@ -1655,6 +1696,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     Google: "Batch API (50% cost reduction)"
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · new claim in 3947820; fetched live, not from the lane's downloaded copies. OpenAI's pricing page itself carries a Batch table but no "50%" sentence; the sentence is in the Batch guide. (OpenAI also lists a separate 30%-off background tier, which the prose does not mention and need not.)
+  - 2026-12-08 pass-12 · reworded · CostCalculator.svelte takeaway now "All three providers halve the rate in a Batch API, for requests that can wait."; same claim
 
 ## C-117 · §8 table arithmetic: 17 rows, 80x input spread, output 3 to 8 times input, cache reads at most 10% on current rows
 - claim: PRICE_SNAPSHOT has 17 rows. The dearest input rate ($8, GPT-6.2 Astra and Fable 5.2) is 80 times the cheapest ($0.10, GPT-6 Luna and Haiku 5.5). Output/input ratios run from 3.0 (GPT-3.5 Turbo) to 8.33 (Gemini 3.5 Flash-Lite), 5 or 6 on most rows. Cached-read/input is 0.025 to 0.10 on every non-legacy row; the legacy GPT-4o row is 0.50 and GPT-3.5 Turbo has none.
@@ -1663,7 +1705,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - src/App.svelte:190
   - src/lib/FieldGuide.svelte:25, 35
   - src/lib/CostCalculator.svelte:54-57, 190
-  - src/lib/CachingSimulator.svelte:22
+  - src/lib/CachingSimulator.svelte lede (FRACTION map) ; src/lib/PriceSpread.svelte caption
 - type: computed
 - verdict: TRUE
 - confidence: HIGH
@@ -1676,6 +1718,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 1 · TRUE · "3 to 8 times" is Math.round of 3.00 and 8.33, so Flash-Lite sits slightly above the stated top. "every current model in the table" holds only with the legacy rows excluded; the same paragraph block says GPT-4o reads at half price. The output spread is also 80x ($40 / $0.50).
   - 2026-12-08 pass-11 wave 1 addendum · checked row by row for the re-grade: all five Google rows are 0.05 or 0.10 (3.8 Flash stays 0.10 after 2027-01-01), so "every current model" (CachingSimulator.svelte:22) is TRUE and FieldGuide.svelte:35 ("current OpenAI and Anthropic models") is narrower than the data; consistent wording in facts-delta A2
   - 2026-12-08 pass-11 wave 3 · recomputed on 669025b: rows 17, spread 80. CostCalculator.svelte:218-225 now prints one decimal ("3 to 8.3 times"; "3,000 to 8,300 tokens of prompt" = round(ratio × 10) × 100 for 3.00 and 8.33), which contains every row. FieldGuide.svelte:35 now says "every current model in §8", matching CachingSimulator.svelte:28 ("the legacy GPT-4o row pays half")
+  - 2026-12-08 pass-12 · REMOVED from the page · CostCalculator.svelte takeaway no longer states the output-to-input multiple ("3 to 8.3 times", 3,000 to 8,300 tokens) and CachingSimulator.svelte lede no longer says "10% of the input price or less on every current model (the legacy GPT-4o row pays half)"; per-model read percentages are in CostReference (tested against PRICE_SNAPSHOT). Rows 17 / spread 80 unchanged
+  - 2026-12-08 pass-12 round 2 · reworded · PriceSpread.svelte caption "output costs 3 to 8 times as much as input on every model" is computed (ratioLow to ratioHigh) and puts the output/input multiple back on the page (earlier retired from CostCalculator); numbers per this entry: GPT-3.5 Turbo 3.00, Gemini 3.5 Flash-Lite 8.33 (shown 8.3 if one decimal); the 80x spread stays in the lede. CachingSimulator lede now "a tenth of the input price or less on every current model, and at half of it on the older GPT-4o" (FRACTION map; matches the pass-11 check that every current row is 0.10 or lower and GPT-4o 0.5)
 
 ## C-118 · Anthropic caching and tool-use overhead, December 2026 (supersedes C-085, C-088 and the Anthropic half of C-076)
 - claim: Default cache 5 minutes, refreshed on use; 5-minute write 1.25x input, 1-hour write 2x; reads 0.1x, except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable 5.2 (and 5.1); minimum prefix 512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5, 1,024 on Sonnet 4.6. Tool-use system prompt: 286 tokens (auto/none) on Opus 5.5, Sonnet 5.5 and Haiku 5.5; Haiku 5.5 406 (any/tool); Sonnet 4.6 497/589; no figure for Fable 5.2. count_tokens is free, rate-limited, an estimate, and accepts system prompts, tools, images and PDFs. Claude 4.7 and later produce approximately 30% more tokens than earlier models.
@@ -1701,6 +1745,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 3 · Anthropic caching and counting facts moved into CostReference.svelte:26-30, 66-71; tool-use overhead stays at RequestLedger.svelte:98. Unchanged figures
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-18: RequestLedger.svelte:98 now names the gaps: no tool-use prompt figure is published for Fable 5.2, or for Opus and Sonnet 5.5 with any/tool (the table rows quoted above have no such entries); the row shows zero there
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P3-15: RequestLedger now gives every published figure: auto/none 286 (Opus 5.5, Sonnet 5.5, Haiku 5.5) and 497 (Sonnet 4.6); any/tool 406 (Haiku 5.5) and 589 (Sonnet 4.6); none for Fable 5.2, or for Opus and Sonnet 5.5 with any/tool. All from the table rows quoted above
+  - 2026-12-08 pass-12 · reworded · RequestLedger.svelte prose no longer lists 286/497/406/589: "Providers add a few tokens per message for role markers and, when tools are present, a few hundred for their own tool-use prompt (the row title has the exact figure)"; the figures stay in the TOOL_PROMPT table and the "Provider tool-use system prompt" row, shown as "497 tokens with tool choice auto or none; 589 with any or tool" (RequestLedger.test.ts checks Sonnet 4.6). Gap wording: see C-160. CostReference: "Our Claude rows do not add this 30%: it compares Claude with earlier Claude, not with o200k"; Gemini 4 implicit-caching note and cache lifetimes moved into a closed <details>
 
 ## C-119 · OpenAI usage path and Google token counting (re-check of C-066, C-090, C-091)
 - claim: OpenAI reports cached reads at usage.input_tokens_details.cached_tokens. The Gemini API has a count_tokens call. google-genai's local tokenizer table has no key for Gemini 4, 3.8 Flash or 3.5 Flash-Lite.
@@ -1741,6 +1786,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 1 · TRUE · "between 29% and 50%" rounds 28.57% and 49.89%; "two of the seven" (App.svelte) and "find two ... and miss four" (2 + 4 + rawdownload = 7) agree. Two more of the ten neighbours, ␣Smartstocks and ␣Adinida, are also r/counting handles (C-112), so "include two other r/counting usernames" understates rather than overstates.
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P3-6 / facts r3 #5: "between 29% and 50%" now "from 28.6% to 49.9%" (the readouts: ranks 14,357 and 25,073 of 50,257). "Of the five it misses, four have failures documented" now "It misses the other five, each with a failure recorded on the cards above": the rawdownloadcloneembedreportprint card also has a failure entry (glitchTokens.ts:87, "repeated it back with a predictable truncation")
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE, corrected · regrade-6 P2-3 / final fixes #1: the four percentages now given one by one (28.6, 35.5, 41.7, 49.9; cloud.meta.json centroid_percentile re-read) and rawdownloadcloneembedreportprint "farther out than 99.9% of all tokens" (was "of them"). "each with a failure recorded on the cards above" overstated the rawdownload card, which records only an echo ("GPT-3 mostly repeated it back with a predictable truncation", glitchTokens.ts:87); now "four with a failure recorded on the cards above, and rawdownloadcloneembedreportprint, whose card records only a truncated echo"
+  - 2026-12-08 pass-12 round 2 · moved · the centroid ranks are no longer stated per specimen in the prose or cartouche; the finding is carried by the CentroidChart caption and the cloud-result paragraph
 
 ## C-121 · NFC is "what many keyboards produce"; UDHR translation count
 - claim: NFC is the precomposed normalization form that many, but not all, keyboards produce. The UDHR is one of the most widely translated texts.
@@ -1756,6 +1802,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     UN (search summary, not a page fetch): the UDHR "is available in more than 500 languages" and "is the most translated document in the world"
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · the prose hedge "many keyboards" matches W3C's wording. W3C's own "(but not all)" is why the hedge should stay.
+  - 2026-12-08 pass-12 · REMOVED from the page · the "NFC is what many keyboards produce" phrase no longer appears (NFC paragraph rewritten, see C-102)
 
 ## C-122 · Chinese (Simplified) passage now has fullwidth commas, as the source does
 - claim: The Unicode UDHR project's cmn_hans Article 1 uses U+FF0C fullwidth commas; the shipped passage matches it and is 35 o200k tokens (1.06x English). The passage retrieved on 2026-05-21 had ASCII commas and was 37 tokens.
@@ -1791,6 +1838,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     (g) nine `year:` entries: 1994, 2016, 2018, 2019, 2021, 2023, 2024, 2025, 2025
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · re-check of C-045, C-046, C-047, C-075 after rewording. Bolmo authors as listed on arXiv: Minixhofer, Murray, Limisiewicz, Korhonen, Zettlemoyer, Smith, Ponti, Soldaini, Hofmann (v1 2025-12-17).
+  - 2026-12-08 pass-12 · reworded · (d) BLT sentence on the 2024 card now "It needs up to 50% less computation (FLOPs) at inference than a tokenized model of similar quality" (see C-046); (c)/(e) unchanged; the 2018 card changed (see C-048)
 
 ## C-124 · "Research models have read raw bytes with no tokenizer since 2021"
 - claim: Byte-reading research models with no tokenizer date from 2021.
@@ -1825,6 +1873,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 1 · MOSTLY_FALSE · facts-delta P2-2
   - 2026-12-08 pass-11 wave 1 addendum · raised independently by the voice re-grade; resolution and wording in facts-delta A1
   - 2026-12-08 pass-11 wave 3 · fixed · ByteVsSubword.svelte:88-90 names "MEGABYTE, BLT and H-Net (2023 to 2025 in the timeline)" and :94-95 says the architectures "are only a few years old". TRUE; agrees with the 2023 card
+  - 2026-12-08 pass-12 · REMOVED from the page · the "MEGABYTE, BLT and H-Net (2023 to 2025 in the timeline) group bytes into patches" sentence is cut from ByteVsSubword.svelte (timeline cards state it); "only a few years old" unchanged; the three counts are now bars, computed live, no new numbers
+  - 2026-12-08 pass-12 round 2 · reworded · ByteVsSubword.svelte:109-111 now "...the byte-level architectures that avoid that cost, the last cards of the timeline above, are only a few years old"
 
 ## C-126 · Regex playground: the contraction rule on a straight apostrophe
 - claim: With a straight apostrophe (isn't), "the contraction rule splits off 't".
@@ -1843,6 +1893,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · PARTLY_TRUE · the sentence predates the rewrite (083ee73 had "try a straight apostrophe ... to see the contraction rule split off 't") but was reworded into a flat statement; facts-delta P2-3. The other playground claims hold: GPT-2 keeps " 1234567" whole, cl100k and o200k cut 123|456|7, o200k cuts " Lot|Of|Money".
   - 2026-12-08 pass-11 wave 3 · fixed · RegexPlayground.svelte:53-55 "GPT-2 and cl100k split off 't, while o200k keeps the contraction in one chunk". TRUE against the three patterns (output above)
+  - 2026-12-08 pass-12 · REMOVED from the page · RegexPlayground.svelte note cut to three sentences (digit cap, LotOfMoney, chunk count is a floor); the curly vs straight apostrophe contraction detail and the leading-space-before-number trivia are gone (still true; chunks asserted in RegexPlayground.test.ts)
 
 ## C-127 · §2 price readout: $45 to send the default a million times to GPT-5.5
 - claim: The default "café 🍓 𠜎" is 9 o200k tokens; at GPT-5.5's $5 per 1M input tokens, a million sends cost 9 × $5 = $45. o200k is GPT-5.5's published tokenizer, so the count is exact.
@@ -1875,6 +1926,11 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "{\n"|"   "|" \""|"order"|"\":"|" {\n"|"       "|" \""|"id"|"\":"|" "|"123"|"456"|"7"|",\n"|...
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · the BPE figures are interpolated from the data at render time, so they cannot drift. Tabs: one tab per indent level in place of four spaces.
+  - 2026-12-08 pass-12 · reworded · struct-note now "from 34 tokens to 20, 41% fewer" (the word "o200k" dropped from the sentence); tabs 36 vs 34 kept; tests as in C-093
+  - 2026-12-08 pass-12 · reworded · BpeAnimation.svelte:109-115 toy note now "This toy trains on characters and lets merges run across the whole text, so its first merge glues a space to the end of a word (e␣). The four tokenizers compared in §4 start from bytes (§2) and split the text into chunks before merging (§5), which keeps the space on the front of the next word (␣the)." Stopping and tie-breaking rules cut (still true of trainBpe)
+  - 2026-12-08 pass-12 · TRUE · new fact checked 2026-12-08: bpe-merges.json steps[0] is "e" + " " -> "e " (count 11); " the" is a single token in cl100k (id 279) and o200k (id 290) via gpt-tokenizer run locally; "Shall I compare thee to the summer" splits "...| thee| to| the| summer" in both
+  - 2026-12-08 pass-12 · new figure · BpeChart.svelte draws tokensRemaining (staircase) and count (bars, scale tick = max count 11) from bpe-merges.json; no numeric prose claim; bars never rise (BpeChart.test.ts), which "the early ones most" relies on
+  - 2026-12-08 pass-12 round 2 · reworded · toy note split into two parts (the e␣ first-merge point and the ␣the point); content as in the pass-12 line above; the 11 / 2 / 35 saving figures now live in the BpeChart caption
 
 ## C-129 · Reasoning models "write out intermediate steps before they answer" and often spell the word out
 - claim: Reasoning models produce working text before the answer, and often count letters by spelling the word out there.
@@ -1891,6 +1947,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · PARTLY_TRUE · facts-delta P3-1. "Larger models have likely absorbed more spelling" is hedged opinion and not scored.
   - 2026-12-08 pass-11 wave 3 · fixed · SpellItOut.svelte:99-102 now "they can do what the last line of the box does"; the unsourced "often" is gone
+  - 2026-12-08 pass-12 · reworded · SpellItOut.svelte note now ends "Reasoning models write out intermediate steps before they answer, and there they can do what the last line of the box does: spell the word out and count the letters." (wave-3 wording trimmed); verdict stands (OpenAI reasoning guide; "can do" is a capability). REMOVED: "Today’s models usually get the count right anyway" (never shipped, unsupported), "Why they do is less settled" and the "Our guess is…" paragraph. Box last line "s t r a w b e r r y" guarded in SpellItOut.test.ts
 
 ## C-130 · README and page metadata
 - claim: (a) The essay compares English with 39 other languages; (b) the only request to another site is the LiteLLM cost map fetched at §8; (c) the OG card shows the strawberry question as ten chips; (d) minbpe issue #11, "Steal token visualisation code", has been open since February 2024.
@@ -1925,6 +1982,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     Google: "The Interactions API and all Gemini 4 models support implicit caching only." ; "Requests need at least 4,096 input tokens on Gemini 4 and Gemini 3 models"
 - history:
   - 2026-12-08 pass-11 wave 3 · TRUE · new panel in 5e2d45b..669025b; 24 cells (8 counting, 16 caching) read one by one against the rows named above. The nine source links are the ones checked in wave 1 (all 200). Not re-fetched in this round: the provider pages themselves (read between 14:30 and 15:00 the same day).
+  - 2026-12-08 pass-12 · reworded · CostReference.svelte counting table is now a three-item list (same facts); caching table lists reading / writing / minimum prefix, lifetimes and the Gemini 4 implicit-caching note moved into a closed <details>; Google writing cell shortened to "Hourly storage fee on explicit caches, left out of our estimate" (dropped "listed for 3.8 Flash and 3.5 Flash-Lite"); cached_tokens sentence moved to the OpenAI counting item; source links kept
+  - 2026-12-08 pass-12 round 2 · reworded · CostReference.svelte:48 Google Writing cell now "Implicit caching only on the Gemini 4 models; explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate" (restores the model names dropped in round 1); cached_tokens note moved to the caching part
 
 ## C-132 · §8 lede: Amharic is "the most expensive language in §7"
 - claim: Amharic needs 6.2 times as many GPT-4o tokens as English and is the most expensive of the 39 translations.
@@ -1957,6 +2016,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: prose said 29 where a reader counts 31 buttons; the number now comes from one constant tested against the rendered labels
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P2-1/P3-14: §10 rule 6 said "1.2 to 2 times"; it now interpolates O200K_BAND ("most languages need 1.2 to 1.9 times as many o200k tokens as English, Khmer 3.5 times and Amharic 6.2"), guarded by FieldGuide.test.ts. The §7 lede is reworded ("needs more tokens", one sentence with Khmer and Amharic) with the same figures. FieldGuide.svelte:40, App.svelte:183-187
+  - 2026-12-08 pass-12 round 2 · TRUE · MultilingualTax.svelte:350 "Newer tokenizers narrow the gap; none closes it." (replaces "...likely to last as long as the imbalance in their training text"); all 39 translations cost more than English on cl100k and o200k (min o200k ratio Chinese 1.06); pinned by MultilingualTax.test.ts "says no tokenizer closes the gap, and none does"
 
 ## C-134 · §9: byte-level research models since at least 2015; pretrained tokenizer-free models from 2021; H-Net's widest gains
 - claim: Gillick et al. (2015) read text as bytes with no tokenization; CANINE (characters) and ByT5 (bytes) are pretrained tokenizer-free models (2021), six years later; H-Net's lead over tokenized pipelines grows where tokenization heuristics are weaker: Chinese, code and DNA.
@@ -2027,6 +2087,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     (before: 39 characters with both ' and ’; 96 pieces; 186 tokens; 53% of start)
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: line 8 had a curly apostrophe, lines 1 and 4 straight ones, so the vocabulary counted two apostrophes. Prose now gives only the saving (47%), not also the remaining share (53%)
+  - 2026-12-08 pass-12 · reworded · BpeAnimation.svelte payoff now "Each merge adds one piece to the vocabulary and saves tokens, the early ones most: 11 for the first merge, 2 each for the last 35. All 57 merges take the sonnet from 351 to 185 tokens, 47% shorter. §5 returns to that trade at full size."; 351/185/47%/57 unchanged and interpolated; new computed 11 (351-340), 2 (187-185), last 35 merges (steps 23-57) save 2, each equal to that step's count; guards in BpeAnimation.test.ts
+  - 2026-12-08 pass-12 round 2 · reworded · BpeAnimation.svelte payoff now "Each merge adds one piece to the vocabulary and saves one token for every pair it joins. All 57 merges take the sonnet from 351 to 185 tokens, 47% shorter."; the 11 / 2 / last-35 figures moved into the BpeChart caption (still computed from bpe-merges.json); 351 / 185 / 47% / 57 unchanged
 
 ## C-138 · §10 rule 7: digit groups and the tab/space count
 - claim: GPT-4, GPT-4o and Llama 3 cut digit runs into groups of up to three; the §8 JSON example indented with tabs is 36 o200k tokens against 34 with four spaces (compact: 20).
@@ -2041,6 +2103,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     four spaces 34 tabs 36 compact 20
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P2: rule promised "code" and called whitespace "hard to predict" without a number
+  - 2026-12-08 pass-12 · TRUE · StructuredTax.svelte struct-note now "indenting with tabs instead of spaces gives 36 tokens against 34" (pinned by a test that re-indents with tabs); FieldGuide cites the same 36 against 34
+  - 2026-12-08 pass-12 round 2 · reworded · tab sentence now "Indented with tabs instead of four spaces, the same payload takes 36 tokens rather than 34" (tested)
 
 ## C-139 · §5 regex: CamelCase and combining marks
 - claim: The o200k pre-tokenizer splits "CamelCase" into "Camel" and "Case" and keeps a combining mark in its word's chunk; cl100k starts a new chunk at the mark.
@@ -2058,6 +2122,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "handles CamelCase and combining marks more cleanly" replaced by the observed behaviour. Note: o200k does not split at every capital ("HTTPResponse" stays whole), so the prose names the CamelCase example only
   - 2026-12-08 pass-11 facts check · OVERSTATED → fixed · "starts a new chunk at every mark": stacked marks share a chunk in cl100k ("Việt" → ["Vie","̣̂","t"]). Now "splits the word at the mark"
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P3-6/P3-7: side expedition now names the on-screen example ("Under o200k, LotOfMoney breaks at each capital": o200k chunks " Lot","Of","Money") and adds "cl100k and o200k leave that space as a chunk of its own" before a number (both give " is"," ","123", GPT-2 gives " 1234567"). Difference 2 split into two sentences, facts unchanged
+  - 2026-12-08 pass-12 · TRUE · RegexPlayground.svelte note kept the LotOfMoney sentence among its three; the leading-space trivia was cut
+  - 2026-12-08 pass-12 round 2 · REMOVED from the page · the combining-mark clause ("o200k keeps a combining mark in its word chunk; cl100k starts a new chunk at the mark") was cut from the §5 prose; CamelCase/LotOfMoney remains
 
 ## C-140 · Credits: Gerland plate licensed as anonymous
 - claim: Commons tags the Berghaus atlas scan PD-anon-expired with the author given as unknown (it lists Georg Gerland, 1833-1919, among the editors; the page says only "as tagged on Commons, which gives the atlas’s author as unknown").
@@ -2102,11 +2168,12 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     en 170/33 = 5.15 ; hi 189/54 = 3.50 ; am 103/206 = 0.50 (lowest of 40; Japanese next at 1.18)
 - history:
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P1-2: replaces "The rule of thumb of roughly 4 characters per token breaks badly on non-English text and code", which no section measured
+  - 2026-12-08 pass-12 round 2 · reworded · MultilingualTax.svelte ratio sentence now ends "That is {cpt} characters per token, against {enCpt} for English" (English baseline: "33 tokens, 1.0x, 5.2 characters per token"), so the §7 source for FieldGuide.svelte:19 is back on the page; recomputed per notes: en 170/33 = 5.15, hi 189/54 = 3.50, am 103/206 = 0.50; pinned by MultilingualTax.test.ts
 
 ## C-143 · §3 side expedition: where the spaces go
 - claim: Byte-level BPE (Ġ) and SentencePiece (▁) keep a word's leading space and fold it into the word's first token, each with its own marker; WordPiece drops the space and marks continuation pieces (## in BERT).
 - locations:
-  - src/lib/FourAlgorithms.svelte:70-76 (the MARKERS table below it already said this per row)
+  - src/lib/FourAlgorithms.svelte:74-78 (the MARKERS table below it already said this per row)
 - type: factual
 - verdict: TRUE
 - confidence: HIGH
@@ -2116,6 +2183,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "it will keep the spaces and replace them with a `Ġ` symbol, enabling it to recover the original spaces if we decode the tokens" ; "replaces spaces with a special character, `▁`" ; "the pre-tokenization involves splitting on whitespace and punctuation" (BERT) ; "it identifies subwords by adding a prefix (like `##` for BERT)"
 - history:
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P2-6: the heading "Where did the spaces go?" was never answered; the paragraph now answers it ("Mostly into the tokens")
+  - 2026-12-08 pass-12 · reworded · now "GPT-style BPE and SentencePiece fold the space into the next word’s first token and draw it with a marker of their own. WordPiece drops it and marks the pieces that continue a word instead. The table lists the markers, starting with the one this page draws."; draft "each family keeps the space inside its tokens" was false for WordPiece and was not shipped; same claim, TRUE (HF course ch. 6); "Mostly into the tokens" opener gone
 
 ## C-144 · §8 live-price note: cache rates under the LiteLLM overlay
 - claim: With live LiteLLM prices, cache read and write rates keep the snapshot's ratio to the input rate.
@@ -2131,11 +2199,12 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-17: "with cache rates scaled in proportion" now "cache rates keep their verified ratio to the input rate"
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE, scoped · final fixes #2: "Each cache rate is the refreshed input rate multiplied by the ratio we verified" also covered unmatched rows and Gemini 3.8 Flash, which keep snapshot cache rates (livePrices.svelte.ts priced(): `if (!live || DATED_CHANGE.has(m.id)) return m`). Now "a refreshed row’s cache rates are its new input rate multiplied by the ratio we verified"
+  - 2026-12-08 pass-12 round 2 · reworded · livePricing.ts freshnessNote reworded in round 2 (cache-rate ratio claim unchanged); not re-read word by word here
 
 ## C-145 · §3 side expedition: which of the nine words the three algorithms agree on
 - claim: Trained on the same text to 1,000 pieces, BPE and WordPiece make the same cuts on "tokenization" and Unigram cuts "ken" in two; all three agree on "lowering" and "wonderland"; no two agree on "unbelievable".
 - locations:
-  - src/lib/FourAlgorithms.svelte:31-37
+  - src/lib/FourAlgorithms.svelte:38-42
 - type: computed
 - verdict: TRUE
 - confidence: HIGH
@@ -2148,6 +2217,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     (also: BPE=WordPiece on internationalization, rabbithole; BPE=Unigram on unhappiness; all differ on transformers, antidisestablishment)
 - history:
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P1-2: "they still disagree on how to split a word" sat above a default where two of the three agree
+  - 2026-12-08 pass-12 · reworded · now "...they still split many words differently. Pick a word below: all three agree on lowering, and no two agree on unbelievable." Re-run of encode() 2026-12-08: lowering = low|er|ing in all three (WordPiece low|##er|##ing); unbelievable = un|belie|v|able, un|##b|##el|##i|##e|##v|##able, un|be|li|e|v|a|ble; guard FourAlgorithms.test.ts "backs the prose’s agreement claims with the widget’s own output". REMOVED: BPE = WordPiece on tokenization with Unigram cutting ken in two; all three agree on wonderland
+  - 2026-12-08 pass-12 · REMOVED from the page · "Every split above matches what Hugging Face’s tokenizers library produces" is gone; grep of src finds no such sentence on the page (only a code comment in miniTokenizers.test.ts and VocabTradeoff.svelte noting HF parameter counts). The fact stays guarded by miniTokenizers.test.ts "miniTokenizers vs HuggingFace ground truth", so it can return without new verification
 
 ## C-146 · §8 formatting tax: where the 14 tokens go
 - claim: The shipped pretty JSON is 34 o200k tokens; with only the indentation removed (line breaks kept) it is 28; compact it is 20. Indentation is 6 of the 14 tokens saved; line breaks and the spaces after colons and commas are the other 8.
@@ -2165,6 +2236,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE, corrected · facts r3 #1: "Indentation is the smaller part" depended on order (line breaks first: 2, then indentation 8). Now names the order: "Stripping the indentation alone brings it to 28, so 6 of the 14; removing the line breaks and the spaces after colons and commas then saves the other 8." "the last space of each indent merges with the quote after it" failed for the closing brace (" }\n"); now "with what follows it, a quote or a closing brace". The 25 above was the one-line form with ", " kept after every comma; the verifier's 24 is the form joined without a space at line ends; both re-measured (24 and 25 are different strings)
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P2-4: "so 6 of the 14" now "accounts for 6 of the 14 tokens saved"; numbers unchanged (34 / 28 / 20, tabs 36). Empty-box readout no longer shows "−34 tokens (100% fewer)": the savings span needs non-empty text (tested)
   - 2026-12-08 pass-11 regrade-7 · CORRECTED · "A run of four spaces is a single o200k token" was not what the chips show: o200k encodes the PRETTY sample's indents as single tokens of 3 and 7 spaces, the last space joining the following ` "` or ` }\n` (run with gpt-tokenizer o200k_base; 34 tokens). Prose now says three and seven; "so tabs save nothing" dropped (tabs cost 36)
+  - 2026-12-08 pass-12 · REMOVED from the page · the 28-token "stripping the indentation alone" figure and the 6-of-14 accounting are cut from StructuredTax.svelte; this row is retired (claim no longer on the page; numbers remain true as computed in pass-11)
 
 ## C-147 · §6 cloud caption: distances used
 - claim: Nearest neighbours are measured by cosine similarity and centroid ranks by Euclidean distance, both on the original 768-dimensional GPT-2 small embeddings.
@@ -2179,6 +2251,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     dist_to_centroid = np.linalg.norm(E - centroid, axis=1) ; nn = NearestNeighbors(n_neighbors=11, metric="cosine").fit(E)
 - history:
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P3-11: the caption named cosine only for UMAP
+  - 2026-12-08 pass-12 · moved · the caption under the canvas is gone; the "How the map was drawn" figure (EmbeddingProjection.svelte) says neighbors and centroid figures are measured on the full 768 numbers, not on the drawing. See C-157
 
 ## C-148 · §5 fertility sample
 - claim: The default fertility sample is one Russian sentence of 11 words, the first sentence of Article 1 of the UDHR (the shipped sample spells своём with ё; udhr.json has своем).
@@ -2237,6 +2310,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     wrote 57 merges; vocab 38 -> 95; tokens 351 -> 185
 - history:
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · TRUE · regrade-5 P2-1/P2-2: the lede said BPE "starts from single characters" one paragraph after §2 said bytes; the payoff defined the token count as "how many of them" (the distinct pieces)
+  - 2026-12-08 pass-12 · REMOVED from the page · the definition sentence ("the token count is the number of pieces the text is cut into") and vocabulary sizes 38 to 95 left the §3 payoff prose (the vocabulary size still shows in the widget stats line); BpeAnimation.svelte:102-108
 
 ## C-152 · §4 Strawberry preset now matches §1's question
 - claim: "How many R’s are in the word strawberry?" (curly apostrophe, as in §1) is 12 GPT-2 tokens and 10 on GPT-4, GPT-4o and Llama 3; with a straight apostrophe all four are 10.
@@ -2265,6 +2339,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     hi o200k 54 tokens, en 33 → 61% ; zh-Hans → "hold about 9N%"
 - history:
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P3-3 ("only about 94%") and P3-4 (61% beside 1.6 times)
+  - 2026-12-08 pass-12 · reworded · ratio sentence now "54 tokens to English's 33, 1.6 times as many" (MultilingualTax.test.ts); the window line is now "At that ratio, a 128K-token context window holds only about 61% as much Hindi text as English" (the "54 tokens here for every 33" parenthesis is gone); numbers unchanged, computed live
 
 ## C-154 · §2: characters are Unicode code points; a flag counts as two
 - claim: The §2 widget counts characters as Unicode code points ([...text].length), so 🇺🇦 (two regional-indicator code points) counts as 2. An entry in the vocabulary can be smaller than a character (🍓 is two byte fragments in o200k, per the default readout).
@@ -2313,6 +2388,94 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     NousResearch/Meta-Llama-3-8B config: hidden_size 4096, vocab_size 128256, tie_word_embeddings False
 - history:
   - 2026-12-08 post-launch · TRUE · owner asked what the d_model slider was for (width is fixed per model); replaced by four real models and a share-of-the-model column
+
+## C-157 · §6 figures: the map's construction and the centroid histogram
+- claim: (a) For each specimen the figure shows its real 768 GPT-2 small input-embedding values, the 50 values from PCA(n_components=50, random_state=42) over all 50,257 rows, and its map coordinates. (b) Those 50 PCA directions keep about 22% of the variation (explained-variance ratio sum 0.2165). (c) The histogram is the Euclidean distance of every token to the mean embedding in 768 dimensions (range 1.53 to 5.57); externalToEVA is rank 1 and RandomRedditor rank 51.
+- locations:
+  - src/lib/EmbeddingProjection.svelte ; src/lib/CentroidChart.svelte ; src/lib/EmbeddingCloud.svelte (cloud-result paragraph) ; public/cloud/figures.json
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: precompute/build_cloud_figures.py run 2026-12-08 on openai-community/gpt2 model.safetensors (wte.weight read directly), scikit-learn 1.9.1, numpy 2.5.5; it asserts its distances equal precompute/out/norms.f32.bin (the shipped cloud build) to 1e-4
+- quote: |
+    ' SolidGoldMagikarp' rank 14357 dist 3.1754 ; ' RandomRedditor' rank 51 dist 1.5437 ; ' externalToEVA' rank 1 dist 1.5305 ; 'rawdownloadcloneembedreportprint' rank 50214 dist 4.8235 ; pca variance kept 0.2165 ; hist range 1.5305226 5.568776
+- history:
+  - 2026-12-08 pass-12 · TRUE · new figures after owner feedback (worklist research/editorial/pass-12/worklist.md)
+  - 2026-12-08 pass-12 round 2 · reworded · CentroidChart caption states how many specimens are among the 100 tokens nearest the centroid, computed from the data (two of seven on the real data: externalToEVA rank 1, RandomRedditor rank 51); the §6 lede no longer says "two of the seven"; EmbeddingCloud.svelte:343 cloud-result still says "two of our seven fit"
+
+## C-158 · §7 ranked chart: every ratio on every tokenizer lies between 1x and 24x
+- claim: In the §7 ranked bar chart (selected tokenizer as the bar, the other two as marks, doubling axis 1x to 24x) every language's ratio vs English on every tokenizer lies in [1, 24); the largest is GPT-2 Tamil 20.12 and the smallest English 1.00. Script families in the legend are Latin; Greek and Cyrillic; Arabic and Hebrew; Chinese, Japanese, Korean; Indic, Thai, Khmer; Armenian, Georgian, Ethiopic (SCRIPT_FAMILY_OF in taxStats.ts).
+- locations:
+  - src/lib/MultilingualTax.svelte ; src/lib/taxStats.ts (TAX_AXIS_MAX)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (changes only if udhr.json is regenerated)
+- source: lane C pass-12 notes: node script encoding every udhr.json passage with gpt-tokenizer r50k/cl100k/o200k; taxStats.test.ts "fits every ratio on every tokenizer between 1x and the axis end" (re-run 2026-12-08, passes)
+- quote: |
+    max GPT-2 Tamil 20.12 ; min English 1.00 ; all ratios in [1, 24)
+- history:
+  - 2026-12-08 pass-12 · TRUE · new chart; all ratios computed live by allStats, none typed in prose
+
+## C-159 · §5 figures: pre-tokenizer alternatives, whole vs pieces, digit groups vs place value
+- claim: (a) The cl100k alternatives shown in PatternFigure join back into the shipped regex and cut the same chunks as pretokenize.ts; (b) in o200k the whole "~\n//" is 2 tokens and the pieces "~" + "\n//" counted apart are 3; (c) PlaceValueFigure shows o200k digit groups against place value, each group's worth computed with BigInt.
+- locations:
+  - src/lib/PatternFigure.svelte ; src/lib/patternParts.ts ; src/lib/WholeVsPieces.svelte ; src/lib/PlaceValueFigure.svelte ; src/lib/TokenizerInternals.svelte
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: patternParts.test.ts ("joins back into the shipped cl100k regex", "cuts the same chunks as the shipped pre-tokenizer"; re-run 2026-12-08, passes); (b) asserted in TokenizerInternals.test.ts per lane B notes (not re-run); (c) place-value arithmetic not independently re-checked here
+- quote: |
+    o200k "~\n//" -> 2 tokens ; "~" + "\n//" -> 3 (see C-097)
+- history:
+  - 2026-12-08 pass-12 · TRUE (a), (b) per tests; (c) UNVERIFIED here · new figures from lane B; no new numbers in prose
+  - 2026-12-08 pass-12 round 2 · TRUE · PatternFigure caption now "Digits go in threes from the left: 2024 becomes 202|4 and 12345 becomes 123|45. A word keeps the space in front of it (␣don), and a full stop takes the line break after it." Re-run 2026-12-08 through pretokenize(cl100k): 2024 -> 202|4; 12345 -> 123|45; " don" one chunk; "end.\n\n" -> end | .\n\n | Next (the full stop takes the line breaks). Place-value sentence "the token 123 is worth 123 in 123 but 1,230,000 in 1234567" is arithmetic (123 x 10^4), not run through the figure code
+
+## C-160 · §8 RequestLedger tool-prompt row: figures shown, gap worded "No published figure for this model"
+- claim: The "Provider tool-use system prompt" row shows "497 tokens with tool choice auto or none; 589 with any or tool" for Sonnet 4.6 (from the TOOL_PROMPT table, Anthropic's pricing page). Where the table has none it reads "No published figure for this model; the row is zero and the real total can be higher", and "no published figure for any or tool, entered as zero" for the any/tool column of Fable 5.2 and Opus/Sonnet 5.5.
+- locations:
+  - src/lib/RequestLedger.svelte
+- type: factual
+- verdict: UNVERIFIED
+- confidence: MEDIUM
+- volatility: volatile (Anthropic may publish figures)
+- source: lane D pass-12 notes: figures unchanged from C-118 (verified in pass-11 against Anthropic's pricing page); RequestLedger.test.ts checks the Sonnet 4.6 title (497 / 589) and the row's token count. The "no published figure" wording applies to any row without a table entry; not re-fetched in pass-12
+- quote: |
+    see C-118 (286 / 497 auto-none; 406 / 589 any-tool; Fable 5.2 and Opus/Sonnet 5.5 any-tool unpublished as of pass-11)
+- history:
+  - 2026-12-08 pass-12 · UNVERIFIED · new visible wording replaces the paragraph that listed all figures; re-check against the live Anthropic pricing page before deploy
+  - 2026-12-08 pass-12 round 2 · reworded · RequestLedger.svelte:123 now "Anthropic publishes the size of the tool-use prompt it adds when tools are present; the row shows it where Anthropic gives a figure." Supersedes the "No published figure for this model" wording; claim now rests on C-118 (Anthropic publishes figures for some models); the gap itself is no longer asserted in prose
+
+## C-161 · §8 RequestLedger dollar bar: "Output is N% of the tokens and M% of the cost"
+- claim: The dollar figure caption "The same request in dollars: input $X (solid), reserved output $Y (hatched), if the reply uses all of it. Output is N% of the tokens and M% of the cost" computes X, Y, N and M from the same rates as the totals line.
+- locations:
+  - src/lib/RequestLedger.svelte
+- type: computed
+- verdict: UNVERIFIED
+- confidence: MEDIUM
+- volatility: volatile (rates)
+- source: lane D pass-12 notes say it is computed from the totals line's rates; RequestLedger.test.ts only checks the caption format (/Output is \d+%/) and the hatching, not the numbers
+- quote: |
+    none (derived live)
+- history:
+  - 2026-12-08 pass-12 · UNVERIFIED · new figure; numbers are computed, not typed, but not cross-checked by a test
+
+## C-162 · §8 CachingSimulator break-even request in the new cost chart
+- claim: The cumulative-cost chart marks as the break-even request the first request at which caching costs no more than not caching, equal to the estimator's (cacheEstimate) answer; an exact tie counts as break-even.
+- locations:
+  - src/lib/CachingSimulator.svelte
+- type: computed
+- verdict: TRUE
+- confidence: MEDIUM
+- volatility: stable
+- source: CachingSimulator.test.ts "draws cumulative cost and marks the break-even request the estimator gives" and the tie case (lane D notes say it is tested request by request); not re-run in pass-12 by this fold
+- quote: |
+    break-even: ${k} (from the test)
+- history:
+  - 2026-12-08 pass-12 · TRUE · new chart replaces the lede sentence about read percentages (see C-117)
+
 
 ## Archived
 

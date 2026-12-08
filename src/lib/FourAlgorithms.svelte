@@ -14,9 +14,9 @@
   let word = $state('tokenization')
 
   const ALGOS: { id: Algo; label: string; how: string }[] = [
-    { id: 'bpe', label: 'BPE', how: 'replays a ranked merge list' },
-    { id: 'wordpiece', label: 'WordPiece', how: 'greedy longest match (## = continuation)' },
-    { id: 'unigram', label: 'Unigram', how: 'picks the most probable split (Viterbi)' },
+    { id: 'bpe', label: 'BPE', how: 'applies its learned merges, in order' },
+    { id: 'wordpiece', label: 'WordPiece', how: 'matches the longest piece it knows, left to right' },
+    { id: 'unigram', label: 'Unigram', how: 'picks the most probable split' },
   ]
 
   // Boundary markers: how each family writes a space or a continuation in its
@@ -37,10 +37,8 @@
   <p>
     BPE is one of three common recipes. Train all three on the same text
     (<em>Alice in Wonderland</em>) to the same vocabulary of 1,000 pieces, and
-    they still split many words differently. On the default word, BPE and
-    WordPiece make the same cuts and Unigram cuts <em>ken</em> in two. All
-    three agree on <em>lowering</em> and <em>wonderland</em>, and no two agree
-    on <em>unbelievable</em>.
+    they still split many words differently. Pick a word below: all three agree
+    on <em>lowering</em>, and no two agree on <em>unbelievable</em>.
   </p>
 
   <div class="words">
@@ -72,17 +70,12 @@
     {/each}
   </div>
 
-  <p class="note muted" data-testid="four-note">
-    Every split above matches what Hugging Face’s tokenizers library produces
-    when trained on the same text.
-  </p>
-
   <h3>Where did the spaces go?</h3>
   <p>
-    Mostly into the tokens. Byte-level BPE and SentencePiece fold a word’s
-    leading space into its first token and write the space with a symbol of
-    their own. WordPiece drops the space and instead marks the pieces that
-    continue a word. The first row is the marker this page draws:
+    GPT-style BPE and SentencePiece fold the space into the next word’s first
+    token and draw it with a marker of their own. WordPiece drops it and marks
+    the pieces that continue a word instead. The table lists the markers,
+    starting with the one this page draws.
   </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
   <div class="table-scroll" tabindex="0" role="region" aria-label="Word-boundary markers"><table class="ring" data-testid="decoder-ring">
@@ -193,11 +186,6 @@
   }
   .piece--alt {
     background: var(--parchment-dark);
-  }
-  .note {
-    font-size: 0.85rem;
-    line-height: 1.55;
-    margin-top: 1rem;
   }
   .muted {
     color: var(--ink-soft);

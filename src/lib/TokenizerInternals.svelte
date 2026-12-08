@@ -5,6 +5,9 @@
   import TokenInspector from './TokenInspector.svelte'
   import { countTokens, type Token } from './tokenize'
   import { sharedPin } from './sharedPin.svelte'
+  import PatternFigure from './PatternFigure.svelte'
+  import WholeVsPieces from './WholeVsPieces.svelte'
+  import MissingTokens from './MissingTokens.svelte'
 
   let visible = $state(false)
   let TokenizedText = $state<typeof TokenizedTextComponent | null>(null)
@@ -107,55 +110,39 @@
     <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString()} tokens and
     <code>o200k_base</code> has {VOCAB.o200k.toLocaleString()}, roughly double.
     With about 100,000 more slots, o200k learned whole tokens for Cyrillic
-    words, more CJK (Chinese, Japanese and Korean) characters and common emoji that cl100k never formed.
-    OpenAI has not published comparative statistics on the two training
-    corpora, but the new vocabulary points to a more multilingual corpus.
+    words, more CJK (Chinese, Japanese and Korean) characters and common emoji
+    that cl100k never formed, so its unpublished training corpus was
+    probably more multilingual.
   </p>
   <p>
-    The box at the top of this section shows what a missing token costs. <code>Спасибо</code> is
-    <strong>one o200k token and six cl100k tokens</strong>, and 約 is one o200k
-    token but two byte fragments in cl100k. A whole-character token helps only
-    when the text matches it exactly. 🙏 alone is a single o200k token, but the
-    ␣🙏 in the default text, with its leading space, splits into two byte
-    fragments.
-    Plain English barely differs between the
-    two, because both vocabularies cover Latin text densely.
+    Without a token for the whole word or character, cl100k falls back on
+    smaller ones: Спасибо takes six pieces, and 約 two byte fragments. A
+    whole-character token helps only
+    when the text matches it exactly: 🙏 alone is one o200k token, but with a
+    leading space it splits into two byte fragments. Plain English barely
+    differs between the two, because both vocabularies cover Latin text
+    densely.
   </p>
+  {#if visible}<MissingTokens />{/if}
 
   <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
     The regexes differ less. Both cap digit runs at three, which is where <SectionRef n={4} />’s
     <code>123|456|7</code> comes from. They part ways on letters. o200k splits
     a run of letters where the <em>case</em> or the Unicode letter category
-    changes, so CamelCase becomes Camel and Case, and it keeps a combining
-    mark in its word’s chunk, where cl100k splits the word at the mark.
+    changes, so CamelCase becomes Camel and Case.
   </p>
+  {#if visible}<PatternFigure />{/if}
   <p>
-    Both patterns let a run of punctuation carry on into the line breaks
-    after it, and o200k’s takes in slashes as well, so the count for a
-    string can depend on what comes before it. On its own,
-    <code>\n//</code> is two chunks and two o200k tokens (IDs 198 and 393).
-    After <code>~</code> it joins the tilde’s chunk and becomes the single
-    token ID 3914, which encoding <code>\n//</code> alone never produces. In
-    cl100k only the line break joins the tilde. In both tokenizers
-    <code>~\n//</code> costs two tokens, while <code>~</code> and
-    <code>\n//</code> counted separately cost three. Counting a prompt piece
-    by piece can get the total wrong.
+    A punctuation run reaches into the line breaks after it, so counting a
+    text in pieces can give a different total than counting it whole.
   </p>
+  {#if visible}<WholeVsPieces />{/if}
   <p>
-    The box above changes vocabulary, merges and regex at once and cannot
-    separate them. The byte fragments in non-Latin scripts are still the
+    Because the two differ in vocabulary, merges and regex at once, comparing
+    them cannot show which one caused a difference. The byte fragments in non-Latin scripts are still the
     vocabulary’s doing, because the regex only decides where each chunk ends.
   </p>
-  <details>
-    <summary>The two patterns, abridged</summary>
-    <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The code sample can scroll horizontally. -->
-    <pre tabindex="0"><code>cl100k: (?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]?\p&lbrace;L&rbrace;+
-        |\p&lbrace;N&rbrace;&lbrace;1,3&rbrace;| ?[^\s\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]+[\r\n]*|\s+
-
-o200k:  ...[\p&lbrace;Lu&rbrace;\p&lbrace;Lt&rbrace;\p&lbrace;Lm&rbrace;\p&lbrace;Lo&rbrace;\p&lbrace;M&rbrace;]*[\p&lbrace;Ll&rbrace;...]+
-        |\p&lbrace;N&rbrace;&lbrace;1,3&rbrace;| ?[^\s\p&lbrace;L&rbrace;\p&lbrace;N&rbrace;]+[\r\n/]*|\s+</code></pre>
-  </details>
 </div>
 
 <style>
@@ -218,23 +205,6 @@ o200k:  ...[\p&lbrace;Lu&rbrace;\p&lbrace;Lt&rbrace;\p&lbrace;Lm&rbrace;\p&lbrac
     padding: 0 0.25em;
     color: var(--rust);
     font-family: var(--mono, monospace);
-  }
-  details {
-    margin-top: 0.6rem;
-    font-size: 0.85rem;
-  }
-  summary {
-    cursor: pointer;
-    color: var(--ink-soft);
-  }
-  pre {
-    overflow-x: auto;
-    background: var(--parchment-light);
-    border: 1px solid var(--line);
-    border-radius: 4px;
-    padding: 0.6rem;
-    font-size: 0.78rem;
-    line-height: 1.45;
   }
   .muted {
     color: var(--ink-soft);

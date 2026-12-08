@@ -98,14 +98,7 @@
   <p class="invalid" role="status" data-testid="struct-invalid">{invalidJson ? 'Not valid JSON; nothing to compact.' : ''}</p>
 
   <p class="note muted" data-testid="struct-note">
-    Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer.
-    Stripping the indentation alone brings it to 28 and accounts for 6 of
-    the 14 tokens saved; removing the line breaks and the spaces after colons
-    and commas saves the other 8. Indentation is cheap because each indent's
-    run of spaces is a single o200k token, three spaces at the first level
-    and seven at the second; the last space of each indent merges with what
-    follows it, a quote or a closing brace, as the chips show. Indenting with
-    tabs instead raises the count to 36.
+    Indented with tabs instead of four spaces, the same payload takes 36 tokens rather than 34.
   </p>
 </div>
 

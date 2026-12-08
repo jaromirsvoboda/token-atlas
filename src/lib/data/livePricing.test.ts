@@ -130,34 +130,33 @@ describe('freshnessNote', () => {
     expect(note).not.toMatch(/refreshed/i)
   })
 
-  it('with a live refresh, says what was refreshed and what still uses the snapshot', () => {
+  // Pass 12: the live note ran to ~120 words of plumbing. Now: what was
+  // refreshed, from where, which rows were held back and why, and that the
+  // cache rates are estimates from verified ratios (C-144).
+  it('with a live refresh, says in one sentence what was refreshed, from where and when', () => {
     const note = freshnessNote(17, 17, '2026-12-08')
-    expect(note).toContain('all 17 of our models')
-    expect(note).toMatch(/refreshed/i)
-    expect(note).toContain('2026-12-08')
-    expect(note).toMatch(/ledger and the caching estimate/)
+    expect(note).toBe(
+      'Rates for all 17 of our models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on 2026-12-08.',
+    )
     expect(note).not.toMatch(/as of/i)
-    expect(note).not.toMatch(/set date/)
   })
 
   // Pass 11 Codex review P3-4: a row the refresh leaves alone is named.
   // Re-grade 5 P2-5: say plainly that the row is not refreshed, and why.
-  // Re-grade 6 P2-5: "17 of 17 models matched" sat three sentences before
-  // "is not refreshed". The count now says what the map lists, the exception
-  // follows it at once, and the cache-rate sentence covers refreshed rows only.
-  it('names the models kept at their published rates, and why', () => {
+  // Re-grade 6 P2-5: the count must not call a held-back row refreshed.
+  it('counts only refreshed rows and names the ones held back, and why', () => {
     const note = freshnessNote(17, 17, '2026-12-08', ['Gemini 3.8 Flash'])
-    expect(note).toContain(
-      'which lists all 17 of our models. Gemini 3.8 Flash is listed there but keeps its verified rate: its row already shows a dated price change, which a live rate could undo or bring in early. The request ledger',
+    expect(note).toBe(
+      'Rates for 16 of our 17 models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on 2026-12-08. Gemini 3.8 Flash keeps its verified rate, because a live rate could undo the dated price change its row shows.',
     )
-    expect(note).not.toMatch(/models matched/)
-    expect(freshnessNote(17, 17, '2026-12-08', ['A', 'B'])).toContain('A and B are listed there but keep their verified rates: their rows')
-    expect(note).toContain('Each refreshed row’s cache rates keep the cache-to-input ratios we verified, applied to its new input rate.')
+    expect(freshnessNote(17, 17, '2026-12-08', ['A', 'B'])).toContain('A and B keep their verified rates, because a live rate could undo the dated price changes their rows show.')
+    expect(note.split(/(?<=\.) /)).toHaveLength(2)
   })
 
   it('says which rows the map did not list', () => {
-    expect(freshnessNote(15, 17, '2026-12-08')).toContain('which lists 15 of our 17 models. The other 2 keep their verified rates.')
-    expect(freshnessNote(16, 17, '2026-12-08')).toContain('The other one keeps its verified rate.')
+    expect(freshnessNote(15, 17, '2026-12-08')).toContain('15 of our 17 models were refreshed')
+    expect(freshnessNote(15, 17, '2026-12-08')).toContain('; the 2 models the map does not list keep their verified rates.')
+    expect(freshnessNote(16, 17, '2026-12-08')).toContain('; the one model the map does not list keeps its verified rate.')
   })
 })
 

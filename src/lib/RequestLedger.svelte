@@ -51,6 +51,8 @@
     'claude-sonnet-4-6': [497, 589],
     'claude-haiku-5-5': [286, 406],
   }
+  // Only these models have a figure, so only they get the tool-choice control.
+  const hasToolFigure = $derived(model?.id in TOOL_PROMPT)
   const toolPrompt = $derived(clampCount(tools) === 0 ? 0 :
     (TOOL_PROMPT[model?.id]?.[toolChoice === 'auto' ? 0 : 1] ?? 0))
   const parts = $derived([
@@ -69,6 +71,18 @@
   // read as a confident sum; they show its "…" or "?" instead (P3-4). The
   // over-window warning still uses `totalTokens`: if the counted rows alone
   // exceed the window, the message can only add to that.
+  // Dollars per side: the reserved output is a small share of the tokens
+  // but a large share of the bill, because output tokens cost more.
+  const inputUsd = $derived(inputTokens * model.inputPerM / 1e6)
+  const outputUsd = $derived(parts[6].tokens * model.outputPerM / 1e6)
+  const outputShare = $derived(totalUsd > 0 ? outputUsd / totalUsd * 100 : 0)
+  const outputTokenShare = $derived(totalTokens > 0 ? parts[6].tokens / totalTokens * 100 : 0)
+  // Exact figures for the provider tool-use prompt row, shown under its label.
+  const toolPromptNote = $derived.by(() => {
+    const [auto, any] = TOOL_PROMPT[model?.id] ?? [null, null]
+    if (auto === null) return 'No published figure for this model; the row is zero and the real total can be higher.'
+    return `${auto} tokens with tool choice auto or none; ${any === null ? 'no published figure for any or tool, entered as zero, so the real total can be higher' : `${any} with any or tool`}.`
+  })
   const totalPending = $derived(userTokens === null ? (userFailed ? '?' : '…') : null)
 </script>
 
@@ -77,7 +91,7 @@
   <p>The table priced your message and its reply, nothing else. The ledger below takes one illustrative request, with figures you can edit, and sets the message beside a system prompt, the definitions of any tools (functions the model may call) and the conversation so far. All of those parts are sent, and billed, again on each call.</p>
   <div class="controls">
     <label>Model <select data-testid="ledger-model" bind:value={modelId}>{#each rows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
-    <label>Tool choice <select data-testid="ledger-tool-choice" bind:value={toolChoice}><option value="auto">auto / none</option><option value="any">any / tool</option></select></label>
+    {#if hasToolFigure}<label>Tool choice <select data-testid="ledger-tool-choice" bind:value={toolChoice}><option value="auto">auto / none</option><option value="any">any / tool</option></select></label>{/if}
     <label>Context window <select data-testid="ledger-window" bind:value={windowSize}><option value={128000}>128K</option><option value={200000}>200K</option><option value={1000000}>1M</option></select></label>
   </div>
   <!-- The bar repeats the table below, which is its key (a swatch per row). -->
@@ -86,9 +100,15 @@
   </div>
   <div class="capacity" role="progressbar" aria-labelledby="ledger-capacity-label" aria-valuenow={totalPending ? undefined : Math.min(totalTokens, windowSize)} aria-valuemin={0} aria-valuemax={windowSize} aria-valuetext={`${totalPending ?? totalTokens.toLocaleString('en-US')} of ${windowSize.toLocaleString('en-US')} tokens`}><div style={`width: ${totalPending ? 0 : Math.min(100, totalTokens / windowSize * 100)}%`}></div></div>
   <p class="capacity-label" id="ledger-capacity-label">Share of the context window</p>
+  {#if !totalPending && totalUsd > 0}
+    <figure class="dollars" data-testid="ledger-dollars">
+      <div class="stack" aria-hidden="true"><div class="usd-in" style={`width: ${100 - outputShare}%`}></div><div class="usd-out" data-testid="ledger-usd-out" style={`width: ${outputShare}%`}></div></div>
+      <figcaption>The same request in dollars: input {formatUsd(inputUsd)} (solid), reserved output {formatUsd(outputUsd)} (hatched), if the reply uses all of it. Output is {outputTokenShare.toFixed(0)}% of the tokens and {outputShare.toFixed(0)}% of the cost.</figcaption>
+    </figure>
+  {/if}
   <table><caption class="sr-only">Tokens in each part of the request</caption><thead><tr><th scope="col">Request part</th><th scope="col">Tokens</th></tr></thead><tbody>
     {#each parts as part, i}
-      <tr><th scope="row"><span class="swatch slice-{i}" aria-hidden="true"></span>{part.label}</th><td>
+      <tr><th scope="row"><span class="swatch slice-{i}" aria-hidden="true"></span>{part.label}{#if i === 2}<small class="tp" data-testid="ledger-tool-note">{toolPromptNote}</small>{/if}</th><td>
         {#if part.editable === 'system'}<input aria-label="System prompt tokens" data-testid="ledger-system" type="number" min="0" bind:value={system} />
         {:else if part.editable === 'tools'}<input aria-label="Tool definition tokens" data-testid="ledger-tools" type="number" min="0" bind:value={tools} />
         {:else if part.editable === 'framing'}<input aria-label="Message framing tokens" data-testid="ledger-framing" type="number" min="0" bind:value={framing} />
@@ -100,9 +120,9 @@
   </tbody></table>
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalPending ?? totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd" data-usd={totalUsd} data-input-tokens={inputTokens}>{totalPending ?? formatUsd(totalUsd)}</strong> for one request</p>
   {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
-  <p>Some of the tokens come from the provider. Role markers and special tokens add a few per message (the framing row approximates them), and each tool call and result in the conversation adds more. When a request includes tools, Anthropic also inserts its own tool-use system prompt. With tool choice auto or none it is 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 and 497 on Sonnet 4.6; with any or tool, 406 on Haiku 5.5 and 589 on Sonnet 4.6. Anthropic publishes no figure for Fable 5.2, or for Opus and Sonnet 5.5 with any or tool. There we enter zero in that row, and the real total can be higher.</p>
+  <p>Providers also add a few tokens per message for role markers. Anthropic publishes the size of the tool-use prompt it adds when tools are present; the row shows it where Anthropic gives a figure.</p>
   <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
-  <aside class="cartouche"><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too; each provider sets the counts, often by resolution or page count. This page counts text only.</aside>
+  <aside class="cartouche"><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too; this page counts text only.</aside>
 </div>
 
 <style>
@@ -111,6 +131,12 @@
   .controls { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0; }
   .controls label { display: grid; gap: .25rem; }
   .stack { display: flex; height: 1.25rem; border: 1px solid var(--line); overflow: hidden; background: var(--parchment-light); }
+  .dollars { margin: .6rem 0 0; }
+  .dollars .stack { height: .9rem; }
+  .dollars figcaption { margin-top: .25rem; font-size: .8rem; color: var(--ink-soft); }
+  .tp { display: block; font-weight: normal; font-size: .75rem; color: var(--ink-soft); line-height: 1.35; }
+  .usd-in { background: var(--ink-soft); }
+  .usd-out { background: repeating-linear-gradient(45deg, var(--rust) 0 2px, var(--parchment-light) 2px 4px); }
   .capacity { height: .35rem; background: var(--parchment-light); border: 1px solid var(--line); margin-top: .4rem; }
   .capacity div { height: 100%; background: var(--ink); }
   .capacity-label { margin: .2rem 0 0; font-size: .8rem; color: var(--ink-soft); }

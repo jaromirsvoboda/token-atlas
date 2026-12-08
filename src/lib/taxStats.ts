@@ -31,9 +31,10 @@ export interface LangStats {
   ratioVsEnglish: number
 }
 
-// The §7 lede quotes this band. It counts ratios as the language buttons
-// show them, rounded to one decimal, so the sentence agrees with what a reader
-// counts under it. taxBand.test.ts checks it against the rendered buttons.
+// The §7 lede quotes this band. It counts ratios as the chart rows (one
+// button per language) show them, rounded to one decimal, so the sentence
+// agrees with what a reader counts under it. taxBand.test.ts checks it
+// against the rendered rows.
 export const O200K_BAND = { count: 31, low: 1.2, high: 1.9 } as const
 
 const find = (code: string): UdhrLanguage | undefined =>
@@ -66,4 +67,54 @@ export async function tokenStats(
 
 export async function allStats(encoding: EncodingName): Promise<LangStats[]> {
   return Promise.all(UDHR_ARTICLE1.map((l) => tokenStats(l.code, encoding)))
+}
+
+// The §7 chart puts every ratio, on all three tokenizers, on one doubling
+// axis: 1× (English) at the left edge, TAX_AXIS_MAX at the right. GPT-2's
+// Tamil (about 20×) is the widest; taxStats.test.ts checks that all fit.
+export const TAX_AXIS_MAX = 24
+
+/** Position of a ratio along the chart's doubling axis, 0–100 (percent). */
+export function taxAxisPosition(ratio: number): number {
+  const p = (Math.log2(ratio) / Math.log2(TAX_AXIS_MAX)) * 100
+  return Math.min(100, Math.max(0, p))
+}
+
+// The chart's colour key: writing systems grouped into six families, so a
+// reader can see the cheap Latin rows and the costly South Asian ones apart.
+// `sample` shows letters of each family in the legend; each chart row shows
+// the first letter of its own passage, so the script reads without colour.
+export const SCRIPT_FAMILIES = [
+  { id: 'latin', label: 'Latin', sample: 'A' },
+  { id: 'greek-cyrillic', label: 'Greek and Cyrillic', sample: 'Ω Ж' },
+  { id: 'arabic-hebrew', label: 'Arabic and Hebrew', sample: 'ع א' },
+  { id: 'east-asian', label: 'Chinese, Japanese, Korean', sample: '人 す 모' },
+  { id: 'south-asian', label: 'Indic, Thai, Khmer', sample: 'स ม ក' },
+  { id: 'other', label: 'Armenian, Georgian, Ethiopic', sample: 'Ա ა ሀ' },
+] as const
+
+export type ScriptFamily = (typeof SCRIPT_FAMILIES)[number]['id']
+
+export const SCRIPT_FAMILY_OF: Record<string, ScriptFamily> = {
+  Latin: 'latin',
+  Greek: 'greek-cyrillic',
+  Cyrillic: 'greek-cyrillic',
+  Arabic: 'arabic-hebrew',
+  Hebrew: 'arabic-hebrew',
+  Han: 'east-asian',
+  'Kana+Han': 'east-asian',
+  Hangul: 'east-asian',
+  Devanagari: 'south-asian',
+  Bengali: 'south-asian',
+  Tamil: 'south-asian',
+  Thai: 'south-asian',
+  Khmer: 'south-asian',
+  Armenian: 'other',
+  Georgian: 'other',
+  Ethiopic: 'other',
+}
+
+/** The chart family of a UDHR `script` name; unknown scripts fall in "other". */
+export function scriptFamily(script: string): ScriptFamily {
+  return SCRIPT_FAMILY_OF[script] ?? 'other'
 }

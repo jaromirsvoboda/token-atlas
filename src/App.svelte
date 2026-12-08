@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PriceSpread from './lib/PriceSpread.svelte'
   import SectionRef from './lib/SectionRef.svelte'
   import StrawberryHook from './lib/StrawberryHook.svelte'
   import SpellItOut from './lib/SpellItOut.svelte'
@@ -186,8 +187,8 @@
         answered “182”. Strings like this one are glitch tokens: entries in a
         model’s own vocabulary that the model mishandles. We tested a published
         observation, that many glitch tokens sit near the center of a model’s
-        embedding space. On GPT-2 small it holds for two of the seven specimens
-        below.
+        embedding space; the map below shows how well it held
+        up.
       </p>
       <Plate
         mode="hero"
@@ -228,13 +229,14 @@
       <p class="lede">
         Amharic, the most expensive language in <SectionRef n={7} /> for GPT-4o, needs 6.2
         times as many tokens as English. Between models, the price of a token
-        varies far more. The table below opens on a short message and a
-        200-token reply, sent 1,000 times, and prices them on current models
-        from OpenAI, Anthropic and Google and on a few older ones kept for
-        comparison. The most expensive of those models charges {PRICE_SPREAD}
-        times as much per input token as the cheapest. Under the table, the
-        ledger takes a single request apart.
+        varies far more. The chart below sets the current models from OpenAI,
+        Anthropic and Google beside a few older ones: the most expensive model
+        charges {PRICE_SPREAD} times as much per input token as the cheapest.
+        The table under the chart opens on a short message and a 200-token
+        reply, sent 1,000 times, and prices them on each of those models. Under
+        the table, the ledger takes a single request apart.
       </p>
+      <PriceSpread />
       <CostCalculator />
       <RequestLedger />
       <StructuredTax />

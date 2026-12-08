@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { tokenStats, allStats, O200K_BAND } from './taxStats'
+import {
+  tokenStats,
+  allStats,
+  O200K_BAND,
+  TAX_AXIS_MAX,
+  taxAxisPosition,
+  SCRIPT_FAMILIES,
+  SCRIPT_FAMILY_OF,
+  scriptFamily,
+} from './taxStats'
 import { countTokens } from './tokenize'
 import { UDHR_ARTICLE1 } from './data/udhr'
 
@@ -120,5 +129,51 @@ describe('figures quoted in the §7 prose', () => {
     )
     expect(await countTokens(vi, 'o200k')).toBe(50)
     expect(await countTokens(tonesApart, 'o200k')).toBe(112)
+  })
+})
+
+// Pass 12: the §7 chart draws every ratio on one doubling axis from 1× (the
+// English baseline) to TAX_AXIS_MAX, and colours each row by script family.
+describe('§7 chart scale and script families', () => {
+  it('fits every ratio on every tokenizer between 1× and the axis end', async () => {
+    for (const enc of ['gpt2', 'cl100k', 'o200k'] as const) {
+      for (const s of await allStats(enc)) {
+        expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeGreaterThanOrEqual(1)
+        expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeLessThan(TAX_AXIS_MAX)
+      }
+    }
+  })
+
+  it('places ratios on a doubling scale: 1× at the start, each doubling one equal step', () => {
+    expect(taxAxisPosition(1)).toBe(0)
+    expect(taxAxisPosition(TAX_AXIS_MAX)).toBeCloseTo(100)
+    const step = taxAxisPosition(2)
+    expect(taxAxisPosition(4)).toBeCloseTo(2 * step)
+    expect(taxAxisPosition(16)).toBeCloseTo(4 * step)
+    // Off-scale values stay inside the track.
+    expect(taxAxisPosition(0.5)).toBe(0)
+    expect(taxAxisPosition(1000)).toBe(100)
+  })
+
+  it('puts every language in exactly one script family, and every family is used', () => {
+    const ids = SCRIPT_FAMILIES.map((f) => f.id)
+    for (const l of UDHR_ARTICLE1) {
+      // Named explicitly, not caught by the "other" fallback.
+      expect(Object.keys(SCRIPT_FAMILY_OF), `${l.name} (${l.script})`).toContain(l.script)
+      expect(ids, `${l.name} (${l.script})`).toContain(scriptFamily(l.script))
+    }
+    const used = new Set(UDHR_ARTICLE1.map((l) => scriptFamily(l.script)))
+    expect([...used].sort()).toEqual([...ids].sort())
+  })
+
+  it('maps sample languages to the families a reader would expect', () => {
+    const family = (code: string) => scriptFamily(UDHR_ARTICLE1.find((l) => l.code === code)!.script)
+    expect(family('am')).toBe('other')
+    expect(family('hi')).toBe('south-asian')
+    expect(family('th')).toBe('south-asian')
+    expect(family('ko')).toBe('east-asian')
+    expect(family('vi')).toBe('latin')
+    expect(family('sr')).toBe('greek-cyrillic')
+    expect(family('he')).toBe('arabic-hebrew')
   })
 })

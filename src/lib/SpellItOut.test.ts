@@ -49,6 +49,19 @@ describe('SpellItOut (§1 companion)', () => {
     expect(note).toMatch(/arXiv/i)
   })
 
+  // Pass 12 review P3: the note ends on the ledgered reasoning-model sentence
+  // (C-129), not the unledgered "usually get the count right anyway", and
+  // the "last line of the box" it points at really is the spelled-out word.
+  it('ends the note on a sourced sentence that points at the spelled-out line', async () => {
+    const { getByTestId, findAllByTestId } = render(SpellItOut)
+    const note = getByTestId('spell-note').textContent ?? ''
+    expect(note).not.toMatch(/usually get the count right/)
+    expect(note).toMatch(/what the last line of the box does: spell the word out/)
+    const input = getByTestId('spell-word') as HTMLTextAreaElement
+    expect(input.value.split('\n').at(-1)).toBe('s t r a w b e r r y')
+    expect((await findAllByTestId('spell-line')).length).toBe(input.value.split('\n').length)
+  })
+
   it('re-tokenizes live as the phrase is edited (row count tracks line count)', async () => {
     const { getByTestId, findAllByTestId } = render(SpellItOut)
     await waitFor(async () => {

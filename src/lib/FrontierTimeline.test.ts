@@ -28,6 +28,21 @@ describe('FrontierTimeline', () => {
     }
   })
 
+  // Pass 12, item 7: the Unigram card says what Unigram is in one sentence;
+  // the BLT card drops the training-compute comparison.
+  it('explains Unigram in one sentence and keeps the BLT card to its point', async () => {
+    const { getByTestId, getAllByRole } = render(FrontierTimeline)
+    const card = () => getByTestId('milestone-detail').querySelector('p')!.textContent!.trim()
+    const tab = (title: RegExp) => getAllByRole('tab').find((t) => title.test(t.textContent!))!
+    await fireEvent.click(tab(/Unigram/))
+    expect(card()).toMatch(/Unigram/)
+    expect(card().split(/(?<=[.!?])\s/)).toHaveLength(1)
+    await fireEvent.click(tab(/Byte Latent/))
+    expect(card()).not.toMatch(/equal training compute/)
+    expect(card()).not.toMatch(/FLOPs/)
+    expect(card()).toMatch(/50%/)
+  })
+
   it('opens on the origin of BPE', () => {
     const { getByTestId } = render(FrontierTimeline)
     expect(getByTestId('milestone-detail').textContent).toMatch(/1994/)

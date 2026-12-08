@@ -44,15 +44,16 @@ describe('BpeAnimation (§3)', () => {
   })
 
   // Pass 11 (editor-in-chief P2-7, fresh-reader P1-5): the widget states its
-  // payoff in prose. Every number in that sentence must be the one the widget
-  // itself shows at step 0 and at the last step, not a figure typed by hand.
-  it('payoff paragraph states the start and end figures the widget shows', async () => {
+  // payoff in prose. Pass 12 moved the step-by-step numbers into the figure;
+  // the one remaining sentence must still state figures the widget itself
+  // shows at step 0 and at the last step, not ones typed by hand.
+  it('payoff sentence states the start and end figures the widget shows', async () => {
     const { getByTestId } = render(BpeAnimation)
     const payoff = () => getByTestId('bpe-payoff').textContent ?? ''
     const numbers = () => (payoff().match(/\d+/g) ?? []).map(Number)
     const startTokens = Number(getByTestId('bpe-tokencount').textContent)
     expect(numbers()).toContain(startTokens)
-    expect(numbers()).toContain(Number(getByTestId('bpe-vocabsize').textContent))
+    expect(numbers()).toContain(bpe.steps.length)
     await fireEvent.input(getByTestId('bpe-scrubber'), {
       target: { value: String(bpe.steps.length) },
     })
@@ -63,9 +64,38 @@ describe('BpeAnimation (§3)', () => {
     )
     const endTokens = Number(getByTestId('bpe-tokencount').textContent)
     expect(numbers()).toContain(endTokens)
-    expect(numbers()).toContain(Number(getByTestId('bpe-vocabsize').textContent))
-    // "bought a text N% shorter": the saving, not the remaining share.
+    // "N% shorter": the saving, not the remaining share.
     expect(numbers()).toContain(Math.round(100 - (100 * endTokens) / startTokens))
+  })
+
+  // Pass 12 editor feedback: the per-merge savings live in the chart's
+  // caption (BpeChart.test.ts); the payoff says them once, there, not twice.
+  it('payoff leaves the per-merge savings to the chart caption', () => {
+    const { getByTestId } = render(BpeAnimation)
+    const text = (getByTestId('bpe-payoff').textContent ?? '').replace(/\s+/g, ' ')
+    expect(text).not.toMatch(/for the first|each for the last/)
+    expect(getByTestId('bpe-chart').querySelector('figcaption')).toHaveTextContent('the first saves')
+  })
+
+  // Pass 12 review P3: the toy note says what training across the whole
+  // text does. Merge 1 really is "e" + space; the real tokenizers' " the"
+  // is checked against cl100k/o200k in the claims ledger.
+  it('toy note names the toy’s first merge', () => {
+    const { getByTestId } = render(BpeAnimation)
+    expect(bpe.steps[0].merged).toBe('e ')
+    expect(getByTestId('bpe-toy-note')).toHaveTextContent('first merge glues a space to the end of a word (e␣)')
+  })
+
+  // Pass 12 (Lane A): the figure next to the slider marks the current step.
+  it('moves the figure’s marker with the slider', async () => {
+    const { getByTestId } = render(BpeAnimation)
+    const markerX = () =>
+      getByTestId('bpe-chart-marker').querySelector('line')!.getAttribute('x1')
+    const x0 = markerX()
+    await fireEvent.input(getByTestId('bpe-scrubber'), {
+      target: { value: String(bpe.steps.length) },
+    })
+    await waitFor(() => expect(markerX()).not.toBe(x0))
   })
 
   it('play/pause button toggles its label', async () => {

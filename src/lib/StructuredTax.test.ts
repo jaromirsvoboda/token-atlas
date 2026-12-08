@@ -41,9 +41,11 @@ describe('StructuredTax', () => {
     )
   })
 
-  it('explains the whitespace/indentation tax', () => {
+  // Pass 12: the badge shows what compacting saves (−14, 41% fewer); the
+  // note adds only the tabs fact the Field Guide cites.
+  it('adds only the tabs comparison below the widget', () => {
     const { getByTestId } = render(StructuredTax)
-    expect(getByTestId('struct-note').textContent ?? '').toMatch(/whitespace|indentation|minif/i)
+    expect(getByTestId('struct-note').textContent?.trim()).toBe('Indented with tabs instead of four spaces, the same payload takes 36 tokens rather than 34.')
   })
 
   it('leaves invalid JSON unchanged when compacting', async () => {
@@ -64,24 +66,28 @@ describe('StructuredTax', () => {
 
   // Editor-in-chief P2-4: the result is the payoff under the widget, not a
   // spoiler above it.
-  it('states the measured result below the widget only', () => {
+  // Pass 12: one statement per fact. The saving is the badge's alone.
+  it('states the measured saving in the badge, not in the prose', async () => {
     const { getByTestId, container } = render(StructuredTax)
     const note = getByTestId('struct-note').textContent ?? ''
-    for (const fact of ['34', '20', '41%', '36']) expect(note).toContain(fact)
+    expect(note).not.toMatch(/41%|\b20\b|\b14\b/)
     const intro = container.querySelector('h3 + p')?.textContent ?? ''
     expect(intro).not.toMatch(/41%|\b34\b/)
+    await waitFor(() => expect(getByTestId('struct-tokens').textContent).toBe('34'))
+    await fireEvent.click(getByTestId('minify-btn'))
+    await waitFor(() => expect(getByTestId('struct-savings').textContent?.replace(/\s+/g, ' ').trim()).toBe('−14 tokens (41% fewer)'))
   })
 
-  // Re-grade 4 P2-1: the note splits the 14 saved tokens into indentation (6)
-  // and line breaks plus separator spaces (8). Remove only the indentation
-  // from the shipped payload and count it.
-  it('backs the indentation share of the saving', async () => {
+  // The badge's 34, 20 and 41% and the note's 36 are measured, not typed from memory.
+  it('backs the numbers in the note with the real tokenizer', async () => {
     const { getByTestId } = render(StructuredTax)
     const pretty = (getByTestId('struct-input') as HTMLTextAreaElement).value
-    const noIndent = pretty.split('\n').map((l) => l.trimStart()).join('\n')
-    expect(await countTokens(pretty, 'o200k')).toBe(34)
-    expect(await countTokens(noIndent, 'o200k')).toBe(28)
-    expect(getByTestId('struct-note').textContent?.replace(/\s+/g, ' ')).toContain('Stripping the indentation alone brings it to 28 and accounts for 6 of the 14 tokens saved')
+    const before = await countTokens(pretty, 'o200k')
+    const after = await countTokens(JSON.stringify(JSON.parse(pretty)), 'o200k')
+    expect([before, after]).toEqual([34, 20])
+    expect(Math.round(((before - after) / before) * 100)).toBe(41)
+    // FieldGuide cites this: tabs for indentation give 36 tokens against 34.
+    expect(await countTokens(pretty.replace(/^( {4})+/gm, (m) => '\t'.repeat(m.length / 4)), 'o200k')).toBe(36)
   })
 
   // a11y P3-4: the status region is mounted before it has anything to say,

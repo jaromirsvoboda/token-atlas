@@ -1,10 +1,18 @@
 <script lang="ts">
+  import { untrack } from 'svelte'
   import TokenizedTextComponent from './TokenizedText.svelte'
   import TokenInspector from './TokenInspector.svelte'
   import Announce from './Announce.svelte'
   import { whenSectionNear } from './inView'
-  import { tokenStats, allStats, type LangStats } from './taxStats'
-  import { UDHR_ARTICLE1, UDHR_SOURCE } from './data/udhr'
+  import {
+    tokenStats,
+    allStats,
+    taxAxisPosition,
+    scriptFamily,
+    SCRIPT_FAMILIES,
+    type LangStats,
+  } from './taxStats'
+  import { UDHR_ARTICLE1 } from './data/udhr'
   import type { EncodingName, Token } from './tokenize'
 
   let visible = $state(false)
@@ -26,37 +34,58 @@
     { id: 'o200k', label: 'GPT-4o (2024)' },
   ]
 
-  // Rank every language by how many tokens it costs vs English, in the current
-  // encoding. The order is the point of the section — cheapest first, then the
-  // climbing "tax". It re-sorts when you switch tokenizers (watch CJK drop with
-  // GPT-4o). Async, so the buttons start in source order until counts arrive.
-  let ranked = $state<LangStats[]>([])
+  // Each language's ratio vs English, per tokenizer. The selected tokenizer
+  // loads first (its ratios rank the rows and size the bars); the other two
+  // follow and become the marks that show how the cost shrank. A tokenizer
+  // that never arrives leaves no entry: rows stay in source order without
+  // bars, and the passage below says it could not load.
+  let ratios = $state<Partial<Record<EncodingName, Record<string, number>>>>({})
   $effect(() => {
     if (!visible) return
-    const enc = encoding
+    const first = encoding
     let cancelled = false
-    // If the tokenizer never arrives, the buttons stay in source order
-    // without ratios, and the passage row below says it could not load.
-    allStats(enc).then(
-      (all) => {
-        if (!cancelled) {
-          ranked = [...all].sort((a, b) => a.ratioVsEnglish - b.ratioVsEnglish)
+    const queue = [first, ...ENCODINGS.map((e) => e.id).filter((id) => id !== first)]
+    ;(async () => {
+      for (const enc of queue) {
+        if (untrack(() => ratios[enc])) continue
+        try {
+          const all = await allStats(enc)
+          if (cancelled) return
+          ratios[enc] = Object.fromEntries(all.map((s) => [s.code, s.ratioVsEnglish]))
+        } catch {
+          if (cancelled) return
         }
-      },
-      () => {
-        if (!cancelled) ranked = []
-      },
-    )
+      }
+    })()
     return () => {
       cancelled = true
     }
   })
 
-  const ordered = $derived(
-    ranked.length
-      ? ranked.map((s) => ({ code: s.code, name: s.name, ratio: s.ratioVsEnglish }))
-      : UDHR_ARTICLE1.map((l) => ({ code: l.code, name: l.name, ratio: null })),
-  )
+  // The rows of the chart, cheapest first in the selected tokenizer. The
+  // order is the point of the section; it re-sorts when you switch tokenizers
+  // (watch Chinese and Japanese drop with GPT-4o).
+  const ordered = $derived.by(() => {
+    const current = ratios[encoding]
+    const rows = UDHR_ARTICLE1.map((l) => ({
+      code: l.code,
+      name: l.name,
+      family: scriptFamily(l.script),
+      familyLabel: SCRIPT_FAMILIES.find((f) => f.id === scriptFamily(l.script))!.label,
+      // The first letter of the passage, so the script shows without colour.
+      letter: l.text.match(/\p{L}\p{M}*/u)?.[0] ?? '',
+      ratio: current?.[l.code] ?? null,
+      marks: ENCODINGS.filter((e) => e.id !== encoding && ratios[e.id]).map((e) => ({
+        enc: e.id,
+        label: e.label,
+        ratio: ratios[e.id]![l.code],
+      })),
+    }))
+    return current ? rows.sort((a, b) => a.ratio! - b.ratio!) : rows
+  })
+
+  // Gridlines at each doubling; the axis starts at 1×, the English baseline.
+  const GRID = [1, 2, 4, 8, 16].map((v) => ({ v, x: taxAxisPosition(v) }))
 
   const lang = $derived(UDHR_ARTICLE1.find((l) => l.code === selected)!)
 
@@ -98,7 +127,7 @@
   // inherit the passage's `lang` (a screen reader would voice it in Hindi).
   let active = $state<Token | null>(null)
 
-  // The 40 languages are one radio group with a single tab stop (selection
+  // The 40 rows are one radio group with a single tab stop (selection
   // follows the arrow keys, as in the ARIA radio pattern).
   function onLangKeydown(event: KeyboardEvent) {
     const i = ordered.findIndex((l) => l.code === selected)
@@ -113,20 +142,51 @@
       default: return
     }
     event.preventDefault()
-    selected = ordered[next].code
+    const code = ordered[next].code
+    selected = code
     const group = (event.currentTarget as HTMLElement).parentElement
-    group?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus()
+    group?.querySelector<HTMLElement>(`[data-testid="lang-${code}"]`)?.focus({ preventScroll: true })
   }
 
+  // The chart scrolls inside its own box so the tokenizer buttons and the
+  // passage stay within a screen of it. Bring the selected row into view when
+  // the selection or the tokenizer changes, or the ranking first arrives,
+  // moving only the box, never the page. The marks arriving later do not
+  // re-run this, so a box the reader has scrolled stays where it is.
+  let box = $state<HTMLElement | null>(null)
+  const rankedNow = $derived(Boolean(ratios[encoding]))
+  $effect(() => {
+    const code = selected
+    void encoding
+    void rankedNow
+    if (!box) return
+    const row = box.querySelector<HTMLElement>(`[data-testid="lang-${code}"]`)
+    if (!row) return
+    const head = box.querySelector<HTMLElement>('.axis')?.offsetHeight ?? 0
+    const top = row.offsetTop - head
+    const bottom = row.offsetTop + row.offsetHeight
+    if (top < box.scrollTop || bottom > box.scrollTop + box.clientHeight) {
+      box.scrollTop = top - (box.clientHeight - head - row.offsetHeight) / 2
+    }
+  })
+
+  // Characters (code points) per token in the English passage, for the
+  // read-out's comparison; §10's field guide quotes these figures.
+  const englishCpt = $derived(
+    stats
+      ? ([...UDHR_ARTICLE1.find((l) => l.code === 'en')!.text].length / Math.round(stats.tokens / stats.ratioVsEnglish)).toFixed(1)
+      : '',
+  )
+
   const encLabel = $derived(ENCODINGS.find((e) => e.id === encoding)!.label)
+  const otherEncodings = $derived(ENCODINGS.filter((e) => e.id !== encoding))
+  const fresh = $derived(stats && stats.code === selected && statsEncoding === encoding)
   const rowName = $derived(
-    stats && stats.code === selected && statsEncoding === encoding
-      ? `${lang.name}, ${encLabel}: ${stats.tokens} tokens`
-      : `${lang.name}, ${encLabel}`,
+    fresh ? `${lang.name}, ${encLabel}: ${stats!.tokens} tokens` : `${lang.name}, ${encLabel}`,
   )
   const summary = $derived(
-    stats && stats.code === selected && statsEncoding === encoding
-      ? `${stats.name}, ${encLabel}: ${stats.tokens} tokens, ${stats.ratioVsEnglish.toFixed(1)} times as many as English`
+    fresh
+      ? `${stats!.name}, ${encLabel}: ${stats!.tokens} tokens, ${stats!.ratioVsEnglish.toFixed(1)} times as many as English`
       : '',
   )
 </script>
@@ -135,39 +195,102 @@
   <p data-testid="tax-intro">
     For the comparison we chose Article 1 of the Universal Declaration of Human
     Rights, one of the most widely translated texts, in English and
-    {UDHR_ARTICLE1.length - 1} other languages. The buttons run from
-    cheapest to most expensive relative to the English and re-sort for each
-    tokenizer. Hindi, selected by default, costs 1.6 times the English on GPT-4o,
-    5.5 times on GPT-4 (2023) and 9.0 times on GPT-2 (2019).
+    {UDHR_ARTICLE1.length - 1} other languages. The chart ranks them by cost
+    relative to English. Each bar shows the selected tokenizer; the marks show
+    where the other two put that language (a ring for GPT-2, a tick for GPT-4,
+    a diamond for GPT-4o). Select a row to see that passage cut into tokens. Hindi,
+    selected by default, costs 1.6 times the English on GPT-4o, 5.5 times on
+    GPT-4 (2023) and 9.0 times on GPT-2 (2019).
   </p>
-  <div class="controls">
-    <div class="encodings" role="group" aria-label="Tokenizer">
-      {#each ENCODINGS as e (e.id)}
-        <button
-          data-testid={`enc-${e.id}`}
-          class:active={encoding === e.id}
-          aria-pressed={encoding === e.id}
-          onclick={() => (encoding = e.id)}>{e.label}</button
-        >
-      {/each}
-    </div>
-    <div class="langs" role="radiogroup" aria-label="Language">
-      {#each ordered as l (l.code)}
-        <button
-          data-testid={`lang-${l.code}`}
-          data-ratio={l.ratio ?? undefined}
-          class:active={selected === l.code}
-          role="radio"
-          aria-checked={selected === l.code}
-          tabindex={selected === l.code ? 0 : -1}
-          onkeydown={onLangKeydown}
-          onclick={() => (selected = l.code)}
-          >{l.name}{#if l.ratio !== null}<span class="badge">{fmtRatio(l.ratio)}</span
-            >{/if}</button
-        >
-      {/each}
-    </div>
+
+  <div class="encodings" role="group" aria-label="Tokenizer">
+    {#each ENCODINGS as e (e.id)}
+      <button
+        data-testid={`enc-${e.id}`}
+        class:active={encoding === e.id}
+        aria-pressed={encoding === e.id}
+        onclick={() => (encoding = e.id)}>{e.label}</button
+      >
+    {/each}
   </div>
+
+  <figure class="chart">
+    <div class="legend" data-testid="tax-legend">
+      <ul class="key">
+        {#each SCRIPT_FAMILIES as f (f.id)}
+          <li data-family={f.id}
+            ><span class="swatch" aria-hidden="true"></span><span class="sample" aria-hidden="true"
+              >{f.sample}</span
+            >{f.label}</li
+          >
+        {/each}
+      </ul>
+      <ul class="key">
+        <li>Bars: {encLabel}</li>
+        {#each otherEncodings as e (e.id)}
+          <li><span class={`glyph glyph--${e.id}`} aria-hidden="true"></span>{e.label}</li>
+        {/each}
+      </ul>
+    </div>
+
+    <div class="box" bind:this={box}>
+      <div class="axis" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span class="scale">
+          {#each GRID as g (g.v)}
+            <span class="tick" style:left={`${g.x}%`}>{g.v}×</span>
+          {/each}
+        </span>
+        <span></span>
+      </div>
+      <div class="langs" role="radiogroup" aria-label="Language">
+        {#each ordered as l (l.code)}
+          <button
+            data-testid={`lang-${l.code}`}
+            data-ratio={l.ratio ?? undefined}
+            data-family={l.family}
+            class="row"
+            class:active={selected === l.code}
+            role="radio"
+            aria-checked={selected === l.code}
+            tabindex={selected === l.code ? 0 : -1}
+            onkeydown={onLangKeydown}
+            onclick={() => (selected = l.code)}
+          >
+            <span class="letter" lang={l.code} aria-hidden="true">{l.letter}</span>
+            <span class="name">{l.name}</span><span class="sr-only">, script family {l.familyLabel}; </span>
+            <span class="track" aria-hidden="true">
+              {#each GRID as g (g.v)}
+                <span class="grid" style:left={`${g.x}%`}></span>
+              {/each}
+              {#if l.ratio !== null}
+                <span class="bar" style:width={`${taxAxisPosition(l.ratio)}%`}></span>
+              {/if}
+              {#each l.marks as m (m.enc)}
+                <span
+                  class={`glyph glyph--${m.enc} mark`}
+                  data-enc={m.enc}
+                  data-ratio={m.ratio}
+                  style:left={`${taxAxisPosition(m.ratio)}%`}
+                ></span>
+              {/each}
+            </span>
+            {#if l.ratio !== null}<span class="sr-only">{`${encLabel}:`}</span>
+              <span class="badge">{fmtRatio(l.ratio)}</span
+              >{/if}{#if l.marks.length}<span class="sr-only"
+                >{l.marks.map((m) => `, ${m.label}: ${fmtRatio(m.ratio)}`).join('')}</span
+              >{/if}
+          </button>
+        {/each}
+      </div>
+    </div>
+
+    <figcaption>
+      Tokens for the same passage relative to English, with {encLabel} as bars,
+      cheapest first. Each gridline doubles the count.
+    </figcaption>
+  </figure>
 
   <!-- Kept: this group is English and sits outside the passage's own lang, so
        the row is voiced in English; the chips inherit the passage language. -->
@@ -184,104 +307,309 @@
   <Announce text={summary} />
 
   {#if stats}
-    <p class="stats">
-      <strong data-testid="tax-tokens">{stats.tokens}</strong> tokens
-      <span class="muted">· {stats.chars} characters · {stats.script}</span>
-      {#if stats.fertility !== null}
-        <span class="muted" data-testid="tax-fertility">
-          · {stats.fertility.toFixed(2)} tokens/word
-        </span>
-      {/if}
-    </p>
-
     <p class="ratio">
       {#if selected === 'en'}
         English is the baseline:
-        <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>.
+        <strong data-testid="tax-tokens">{stats.tokens}</strong> tokens,
+        <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>,
+        <span data-testid="tax-cpt">{(stats.chars / stats.tokens).toFixed(1)}</span> characters
+        per token.
       {:else}
         For this passage, {stats.name} needs
+        <strong data-testid="tax-tokens">{stats.tokens}</strong> tokens to
+        English’s {Math.round(stats.tokens / stats.ratioVsEnglish)},
         <strong data-testid="tax-ratio">{stats.ratioVsEnglish.toFixed(1)} times</strong>
-        as many tokens as English, and the input bill grows by the same factor.
+        as many, and the input bill grows by the same factor. That is
+        <span data-testid="tax-cpt">{(stats.chars / stats.tokens).toFixed(1)}</span> characters
+        per token, against {englishCpt} for English.
       {/if}
     </p>
 
     {#if selected !== 'en'}
       <p class="window" data-testid="tax-window">
-        If that ratio held across a whole document ({stats.tokens} tokens here
-        for every {Math.round(stats.tokens / stats.ratioVsEnglish)} in
-        English), a 128K-token context window would hold {windowPct < 90 ? 'only ' : ''}about
+        At that ratio, a 128K-token context window holds {windowPct < 90 ? 'only ' : ''}about
         <strong>{windowPct}%</strong> as much {stats.name} text as English.
       </p>
     {/if}
   {/if}
 
   <p data-testid="tax-studies">
-    One passage is a small sample. Larger studies point the same way. Petrov
-    et al. (2023, arXiv:2305.15425) find that text in languages that need
-    more tokens per word costs more to process, takes longer and fills a
-    context window sooner. Ahia et al. (2023, arXiv:2305.13707) find that
-    speakers of those languages tend to pay more for poorer results, and
-    Lundin et al. (2025, arXiv:2509.05486) find that across 16 African
-    languages, models score lower where text needs more tokens per word. Newer tokenizers narrow
-    the gap; the three Hindi figures above show by how much. The gap is likely
-    to last as long as the imbalance in tokenizer training text does.
+    Larger studies agree: languages that need more tokens per word cost more
+    to process and fill a context window sooner (<a
+      href="https://arxiv.org/abs/2305.15425"
+      target="_blank"
+      rel="noreferrer">Petrov et al. 2023<span class="sr-only"> (opens in a new tab)</span></a
+    >), their speakers tend to pay more for poorer results (<a
+      href="https://arxiv.org/abs/2305.13707"
+      target="_blank"
+      rel="noreferrer">Ahia et al. 2023<span class="sr-only"> (opens in a new tab)</span></a
+    >), and, across African languages, models score lower on them (<a
+      href="https://arxiv.org/abs/2509.05486"
+      target="_blank"
+      rel="noreferrer">Lundin et al. 2025<span class="sr-only"> (opens in a new tab)</span></a
+    >). Newer tokenizers narrow the gap; none closes it.
   </p>
 
   <p data-testid="tax-nfc">
-    Even the way an accent is stored changes the count. Our source, the Unicode
-    UDHR project, stores Vietnamese tone marks as separate combining
-    characters: the ả in “cả” is the letter a followed by a combining hook. We
-    normalized every passage to Unicode NFC, the precomposed form that many
-    keyboards produce. Do the same with text from such a source before you
-    count it or send it. The Vietnamese passage takes 112 GPT-4o tokens as the
-    project stores it and 50 in NFC, with no visible difference.
-  </p>
-
-  <p class="source muted">
-    {UDHR_SOURCE} · ranked by token count with the selected tokenizer
+    The same Vietnamese passage can cost 112 GPT-4o tokens or 50 and look
+    identical on screen: the Unicode UDHR project stores each tone mark as a
+    separate character, and merging marks into their letters (Unicode NFC) more
+    than halves the count. We normalized every passage to NFC; do the same
+    before you count or send text.
   </p>
 </div>
 
 <style>
-  /* Minimal, neutral styling — cohesive cartography pass comes later. */
-  .controls {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    margin-bottom: 1rem;
+  /* Script families: muted map tints that hold 3:1 against the parchment,
+   * the selection highlight and, in their lighter dark-mode variants, the
+   * dark leather. */
+  .tax {
+    --fam-latin: #3f6283;
+    --fam-greek-cyrillic: #55703a;
+    --fam-arabic-hebrew: #8c6212;
+    --fam-east-asian: #954365;
+    --fam-south-asian: #68498a;
+    --fam-other: #2c6f68;
   }
-  .langs,
+  @media (prefers-color-scheme: dark) {
+    .tax {
+      --fam-latin: #8fb0d0;
+      --fam-greek-cyrillic: #a3bf7f;
+      --fam-arabic-hebrew: #d6ae5a;
+      --fam-east-asian: #d891b0;
+      --fam-south-asian: #b89ad3;
+      --fam-other: #7cc4b9;
+    }
+  }
+  [data-family='latin'] { --fam: var(--fam-latin); }
+  [data-family='greek-cyrillic'] { --fam: var(--fam-greek-cyrillic); }
+  [data-family='arabic-hebrew'] { --fam: var(--fam-arabic-hebrew); }
+  [data-family='east-asian'] { --fam: var(--fam-east-asian); }
+  [data-family='south-asian'] { --fam: var(--fam-south-asian); }
+  [data-family='other'] { --fam: var(--fam-other); }
+
   .encodings {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
+    margin: 1rem 0 0.5rem;
   }
-  button {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.35rem;
+  .encodings button {
     font: inherit;
     font-size: 0.92rem;
     padding: 0.15rem 0.55rem;
-    border: 1px solid var(--line, rgba(0, 0, 0, 0.25));
+    border: 1px solid var(--line);
     border-radius: 4px;
     background: transparent;
     color: inherit;
     cursor: pointer;
   }
-  button.active {
-    background: var(--ink, #2d2a24);
-    color: var(--parchment-light, #faf7f0);
-    border-color: var(--ink, #2d2a24);
+  .encodings button.active {
+    background: var(--ink);
+    color: var(--parchment-light);
+    border-color: var(--ink);
+  }
+
+  .chart {
+    margin: 0 0 1rem;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1.2rem;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+  }
+  .key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .swatch {
+    display: inline-block;
+    width: 0.8rem;
+    height: 0.55rem;
+    background: var(--fam);
+  }
+
+  /* The rows, a 1880s ledger of ruled lines: name, track, ratio. */
+  .box {
+    position: relative;
+    max-height: min(26rem, 55vh);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .axis,
+  .row {
+    display: grid;
+    grid-template-columns: 1.3rem minmax(0, 7.5rem) minmax(0, 1fr) 2.6rem;
+    column-gap: 0.4rem;
+    align-items: center;
+  }
+  .axis {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--parchment);
+    border-bottom: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+    height: 1.3rem;
+    padding: 0 0.3rem;
+  }
+  .scale {
+    position: relative;
+    height: 100%;
+  }
+  .tick {
+    position: absolute;
+    top: 0.2rem;
+    transform: translateX(-50%);
+  }
+  .tick:first-child {
+    transform: none;
+  }
+  .langs {
+    display: flex;
+    flex-direction: column;
+  }
+  .row {
+    width: 100%;
+    min-height: 1.5rem;
+    padding: 0 0.3rem;
+    border: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .row + .row {
+    border-top: 1px dotted var(--line);
+  }
+  .row:hover {
+    background: var(--parchment-light);
+  }
+  .row.active {
+    background: var(--parchment-dark);
+    font-weight: 700;
+  }
+  .row:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+  }
+  .letter,
+  .sample {
+    color: var(--fam);
+    font-weight: 400;
+    text-align: center;
+    line-height: 1;
+  }
+  .sample {
+    font-size: 0.85rem;
+    margin-right: 0.15rem;
+  }
+  .name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .track {
+    position: relative;
+    height: 1rem;
+  }
+  .grid {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--line);
+    opacity: 0.6;
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    height: 0.6rem;
+    min-width: 2px;
+    background: var(--fam);
   }
   .badge {
-    font-family: var(--mono, monospace);
+    font-family: var(--mono);
     font-size: 0.72rem;
-    color: var(--ink-soft, #6b6354);
+    font-weight: 400;
+    text-align: right;
+    color: var(--ink-soft);
   }
-  button.active .badge {
-    color: var(--parchment-dark, #d8c39a);
+  .row.active .badge {
+    color: var(--ink);
   }
+
+  /* Marks for the tokenizers that are not the bar: GPT-2 a ring, GPT-4 a
+   * tick, GPT-4o a diamond. Shared by the legend and the rows. */
+  .glyph {
+    display: inline-block;
+    box-sizing: border-box;
+  }
+  .glyph--gpt2 {
+    width: 0.55rem;
+    height: 0.55rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+  }
+  .glyph--cl100k {
+    width: 2px;
+    height: 0.8rem;
+    background: var(--ink);
+  }
+  .glyph--o200k {
+    width: 0.45rem;
+    height: 0.45rem;
+    background: var(--ink);
+    transform: rotate(45deg);
+  }
+  /* A parchment halo keeps a mark legible where it sits on a bar. */
+  .mark {
+    position: absolute;
+    top: 50%;
+    translate: -50% -50%;
+    box-shadow: 0 0 0 1.5px var(--parchment);
+  }
+  .row.active .mark {
+    box-shadow: 0 0 0 1.5px var(--parchment-dark);
+  }
+
+  /* A phone: a narrower name column and a shorter box keep the tokenizer
+   * buttons and the passage within one screen of the chart. */
+  @media (max-width: 520px) {
+    .axis,
+    .row {
+      grid-template-columns: 1.2rem minmax(0, 5.6rem) minmax(0, 1fr) 2.2rem;
+      column-gap: 0.3rem;
+    }
+    .box {
+      max-height: min(24rem, 48vh);
+    }
+    .legend,
+    .key {
+      gap: 0.1rem 0.6rem;
+      font-size: 0.74rem;
+    }
+  }
+
   .passage {
     margin: 1rem 0;
   }
@@ -290,8 +618,5 @@
   }
   .ratio {
     line-height: 1.5;
-  }
-  .muted {
-    color: var(--ink-soft, #6b6354);
   }
 </style>

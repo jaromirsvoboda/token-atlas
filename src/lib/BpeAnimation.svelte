@@ -3,6 +3,7 @@
   import bpe from './data/bpe-merges.json'
   import { applyMerges, type BpeTraining } from './bpeTrain'
   import Announce from './Announce.svelte'
+  import BpeChart from './BpeChart.svelte'
 
   const data = bpe as unknown as BpeTraining
 
@@ -14,10 +15,10 @@
   const vocabSize = $derived(data.initialVocab.length + step)
 
   // The payoff paragraph's numbers come from the training data, so they stay
-  // true if the toy is retrained on another text.
+  // true if the toy is retrained on another text. What each merge saves is
+  // the chart's caption (BpeChart).
   const startTokens = applyMerges(data.corpus, []).length
   const endTokens = applyMerges(data.corpus, data.steps).length
-  const endVocab = data.initialVocab.length + data.steps.length
   const endSaving = Math.round(100 - (100 * endTokens) / startTokens)
 
   // Make whitespace visible in chips/labels.
@@ -66,6 +67,7 @@
     />
     <span class="step" data-testid="bpe-step">{step} / {data.steps.length}</span>
   </div>
+  <BpeChart steps={data.steps} initial={startTokens} current={step} />
   <Announce text={spoken} />
 
   <div class="stats">
@@ -93,23 +95,18 @@
 
   <p class="source muted">Training text: {bpe.source}</p>
   <p data-testid="bpe-payoff">
-    The vocabulary is the set of distinct pieces; the token count is the
-    number of pieces the text is cut into. Each merge adds one piece to the
-    vocabulary and shortens the text. The eight lines start as {startTokens}
-    tokens drawn from {data.initialVocab.length} single characters. After all
-    {data.steps.length} merges the vocabulary holds {endVocab} pieces and the
-    text is down to {endTokens} tokens: {data.steps.length} more pieces to
-    store bought a text {endSaving}% shorter. <SectionRef n={5} /> returns to that trade at full
-    size.
+    Each merge adds one piece to the vocabulary and saves one token for every
+    pair it joins. All {data.steps.length} merges take the sonnet from
+    {startTokens} to {endTokens} tokens, {endSaving}% shorter.
+    <SectionRef n={5} /> returns to that trade at full size.
   </p>
   <p class="note muted" data-testid="bpe-toy-note">
-    This toy trains on characters and lets merges run across the whole text.
-    That is why its first merges glue a space to the <em>end</em> of a word
-    (<code>e␣</code>) and some later ones cross word boundaries. It stops when
-    no pair repeats and breaks ties by first occurrence. The four tokenizers
-    compared in <SectionRef n={4} /> start from bytes (<SectionRef n={2} />) and split the text into chunks before
-    merging (<SectionRef n={5} />), which keeps a space on the <em>front</em> of the next word
-    (<code>␣the</code>).
+    This toy trains on characters and lets merges run across the whole text,
+    so its first merge glues a space to the end of a word (e␣). The four
+    tokenizers compared in <SectionRef n={4} /> start from bytes instead
+    (<SectionRef n={2} />). They also cut the text into chunks before merging,
+    which keeps the space on the front of the next word (␣the);
+    <SectionRef n={5} /> shows how.
   </p>
 </div>
 

@@ -68,9 +68,10 @@
     }
   })
 
-  // The payoff line under the columns: which tokenizer needs the most tokens
-  // for this text, which the fewest, and the ratio. Computed only once all four
-  // counts are in, so it never compares a stale column with a fresh one.
+  // The bars' caption: which tokenizer needs the most tokens for this text,
+  // which the fewest, and the ratio. The counts themselves are printed once,
+  // in the column headers. Computed only once all four counts are in, so it
+  // never compares a stale column with a fresh one.
   const listNames = (names: string[]) =>
     names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
   const summary = $derived.by(() => {
@@ -81,14 +82,22 @@
     const min = Math.min(...nums)
     const most = COLUMNS.filter((_, i) => nums[i] === max).map((c) => c.label)
     const fewest = COLUMNS.filter((_, i) => nums[i] === min).map((c) => c.label)
-    const tok = (n: number) => `${n} token${n === 1 ? '' : 's'}`
     // Empty input: "All four need 0 tokens" says nothing (re-grade 4, P3-5).
     if (max === 0) return null
-    if (max === min) return `All four tokenizers need ${tok(max)} for this text.`
-    if (min === 0) return `${listNames(most)} ${most.length === 1 ? 'needs' : 'need'} ${tok(max)} for this text.`
+    if (max === min) return 'All four tokenizers need the same number of tokens for this text.'
+    const need = most.length === 1 ? 'needs' : 'need'
+    if (min === 0) return `${listNames(most)} ${need} the most tokens for this text; ${listNames(fewest)} none.`
     const ratio = (max / min).toFixed(1)
-    return `${listNames(most)} ${most.length === 1 ? 'needs' : 'need'} ${tok(max)} for this text, ${ratio} times as many as ${listNames(fewest)} (${min}).`
+    return `${listNames(most)} ${need} ${ratio} times as many tokens as ${listNames(fewest)} for this text.`
   })
+
+  // The bars under the columns: each tokenizer's count against the largest,
+  // unlabelled (the column headers carry the numbers).
+  const barMax = $derived(Math.max(0, ...COLUMNS.map((c) => counts[c.id] ?? 0)))
+  const barsReady = $derived(barMax > 0 && COLUMNS.every((c) => counts[c.id] !== undefined))
+  const barsLabel = $derived(
+    COLUMNS.map((c) => `${c.label} ${counts[c.id] ?? '?'} token${counts[c.id] === 1 ? '' : 's'}`).join(', '),
+  )
 
   // Spoken after an edit: the four counts in column order, once all are in.
   const spoken = $derived(
@@ -132,7 +141,19 @@
   </div>
   <TokenInspector token={active} />
   <Announce text={spoken} />
-  {#if summary}<p class="summary" data-testid="compare-summary">{summary}</p>{/if}
+  {#if barsReady}
+    <figure class="bars" data-testid="compare-bars">
+      <div class="bar-rows" role="img" aria-label={`Tokens for this text: ${barsLabel}`}>
+        {#each COLUMNS as col (col.id)}
+          <div class="bar-row">
+            <span class="bar-name">{col.label}</span>
+            <span class="bar-track"><span class="bar" data-testid={`bar-${col.id}`} style:width={`${((counts[col.id] ?? 0) / barMax) * 100}%`}></span></span>
+          </div>
+        {/each}
+      </div>
+      {#if summary}<figcaption data-testid="compare-summary">{summary}</figcaption>{/if}
+    </figure>
+  {/if}
   <p class="legend muted">
     A column that seems to drop letters has cut a character into byte
     fragments, the hatched <span class="chip-demo">◌</span> chips from <SectionRef n={2} />,
@@ -210,8 +231,34 @@
     color: var(--ink-soft);
     white-space: nowrap;
   }
-  .summary {
-    margin: 0.75rem 0 0.25rem;
+  .bars {
+    margin: 0.9rem 0 0;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 0.1rem 0;
+  }
+  .bar-track {
+    display: block;
+    min-width: 0;
+  }
+  .bar {
+    display: block;
+    height: 0.7rem;
+    background: var(--rust-soft, var(--rust));
+    border: 1px solid var(--rust);
+    border-radius: 2px;
+    box-sizing: border-box;
+  }
+  .bars figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--ink-soft);
   }
   .legend {
     font-size: 0.85rem;

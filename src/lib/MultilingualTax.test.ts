@@ -3,6 +3,7 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import MultilingualTax from './MultilingualTax.svelte'
 import { countTokens } from './tokenize'
 import { UDHR_ARTICLE1 } from './data/udhr'
+import { allStats, taxAxisPosition, scriptFamily, SCRIPT_FAMILIES } from './taxStats'
 
 const zhText = UDHR_ARTICLE1.find((l) => l.code === 'zh-Hans')!.text
 
@@ -58,21 +59,49 @@ describe('MultilingualTax (§7)', () => {
     await fireEvent.click(getByTestId('lang-cs')) // Czech (space-delimited)
     const win = await findByTestId('tax-window')
     expect(win.textContent).toMatch(/%/)
-    expect(getByTestId('tax-fertility').textContent).toMatch(/tokens\/word/)
+  })
+
+  // Pass 12, item 3: the read-out has no bare script name or undefined
+  // "tokens/word".
+  it('keeps the read-out free of tokens/word and bare script names', async () => {
+    const { container, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-ratio')
+    const text = container.textContent!
+    expect(text).not.toMatch(/tokens\/word/)
+    expect(text).not.toMatch(/\bDevanagari\b/)
+  })
+
+  // Review P2-3: §10's field guide quotes §7 for about 5 characters per
+  // GPT-4o token in English, 3.5 in Hindi and half a character in Amharic.
+  it('gives characters per token for the selected language and for English', async () => {
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-cpt')
+    await waitFor(() => {
+      const p = getByTestId('tax-ratio').closest('p')!.textContent!.replace(/\s+/g, ' ')
+      expect(p).toContain('That is 3.5 characters per token, against 5.2 for English.')
+    })
+    await fireEvent.click(getByTestId('lang-am'))
+    await waitFor(() => expect(getByTestId('tax-cpt').textContent).toBe('0.5'))
+    await fireEvent.click(getByTestId('lang-en'))
+    await waitFor(() => expect(getByTestId('tax-cpt').textContent).toBe('5.2'))
   })
 
   // Re-grade 6 P3-3/P3-4: "only" is dropped near parity, and the token
   // counts behind the percentage are shown so 61% beside "1.6 times" checks.
-  it('words the context-window share by its size and shows the counts behind it', async () => {
+  // Pass 12, item 4: the counts sit in the ratio sentence, once; the window
+  // sentence has no parenthetical restating them.
+  it('words the context-window share by its size and shows the counts behind it once', async () => {
     const { getByTestId, findByTestId } = render(MultilingualTax)
     await findByTestId('tax-tokens')
     await fireEvent.click(getByTestId('lang-zh-Hans'))
-    await waitFor(() => expect(getByTestId('tax-window').textContent).toMatch(/hold about 9\d%/))
+    await waitFor(() => expect(getByTestId('tax-window').textContent).toMatch(/holds about 9\d%/))
     await fireEvent.click(getByTestId('lang-hi'))
     await waitFor(() => {
-      const text = getByTestId('tax-window').textContent!.replace(/\s+/g, ' ')
-      expect(text).toContain('(54 tokens here for every 33 in English)')
-      expect(text).toContain('hold only about 61%')
+      const window = getByTestId('tax-window').textContent!.replace(/\s+/g, ' ')
+      expect(window).toContain('holds only about 61%')
+      expect(window).not.toMatch(/[()]|\b54\b|\b33\b/)
+      const ratio = getByTestId('tax-ratio').closest('p')!.textContent!.replace(/\s+/g, ' ')
+      expect(ratio).toContain('54 tokens to English’s 33')
     })
   })
 
@@ -199,5 +228,168 @@ describe('MultilingualTax (§7)', () => {
       )
     })
     expect(getByRole('group', { name: /^Czech/ }).hasAttribute('lang')).toBe(false)
+  })
+})
+
+// Pass 12: the ranked bar chart is the language picker.
+describe('MultilingualTax chart (§7)', () => {
+  const pct = (el: Element, prop: 'width' | 'left') =>
+    parseFloat((el as HTMLElement).style[prop])
+  const row = (container: HTMLElement, code: string) =>
+    container.querySelector<HTMLElement>(`[data-testid="lang-${code}"]`)!
+
+  it('sits in a figure with a caption, the language radio group inside it', () => {
+    const { getByRole } = render(MultilingualTax)
+    const group = getByRole('radiogroup', { name: 'Language' })
+    const figure = group.closest('figure')!
+    expect(figure).not.toBeNull()
+    expect(figure.querySelector('figcaption')!.textContent).toMatch(/relative to English/)
+  })
+
+  it('draws each language as a bar on the doubling axis, the older tokenizers as marks', async () => {
+    const { container } = render(MultilingualTax)
+    await waitFor(() => {
+      expect(container.querySelectorAll('[role="radio"][data-ratio]')).toHaveLength(40)
+      expect(row(container, 'hi').querySelectorAll('.mark')).toHaveLength(2)
+    })
+    for (const r of container.querySelectorAll('[role="radio"]')) {
+      const bar = r.querySelector('.bar')!
+      expect(pct(bar, 'width')).toBeCloseTo(taxAxisPosition(Number(r.getAttribute('data-ratio'))), 1)
+    }
+    const [gpt2, cl100k] = await Promise.all([allStats('gpt2'), allStats('cl100k')])
+    const hi = row(container, 'hi')
+    const mark = (enc: string) => hi.querySelector(`.mark[data-enc="${enc}"]`)!
+    expect(Number(mark('gpt2').getAttribute('data-ratio'))).toBe(
+      gpt2.find((s) => s.code === 'hi')!.ratioVsEnglish,
+    )
+    expect(Number(mark('cl100k').getAttribute('data-ratio'))).toBe(
+      cl100k.find((s) => s.code === 'hi')!.ratioVsEnglish,
+    )
+    // The shrink: GPT-2 furthest right, then GPT-4, then the GPT-4o bar.
+    expect(pct(mark('gpt2'), 'left')).toBeGreaterThan(pct(mark('cl100k'), 'left'))
+    expect(pct(mark('cl100k'), 'left')).toBeGreaterThan(pct(hi.querySelector('.bar')!, 'width'))
+  })
+
+  it('moves the bar to the chosen tokenizer and marks the other two', async () => {
+    const { container, getByTestId } = render(MultilingualTax)
+    await fireEvent.click(getByTestId('enc-gpt2'))
+    await waitFor(() => {
+      const hi = row(container, 'hi')
+      expect(hi.querySelector('.badge')!.textContent).toBe('9.0×')
+      const encs = [...hi.querySelectorAll('.mark')].map((m) => m.getAttribute('data-enc')).sort()
+      expect(encs).toEqual(['cl100k', 'o200k'])
+    })
+  })
+
+  // Review P2-1: the family is in the name, not only in the colour.
+  it('names each row with its script family and its ratio on all three tokenizers', async () => {
+    const { container, getByRole } = render(MultilingualTax)
+    await waitFor(() => expect(row(container, 'hi').querySelectorAll('.mark')).toHaveLength(2))
+    const radio = getByRole('radio', {
+      name: /^Hindi, script family Indic, Thai, Khmer; GPT-4o \(2024\): 1\.6×/,
+    })
+    expect(radio).toBe(row(container, 'hi'))
+    const name = radio.textContent!.replace(/\s+/g, ' ')
+    expect(name).toContain('GPT-4 (2023): 5.5×')
+    expect(name).toContain('GPT-2 (2019): 9.0×')
+  })
+
+  it('shows the first letter of each passage, so the script reads without colour', () => {
+    const { container } = render(MultilingualTax)
+    const letter = (code: string) => row(container, code).querySelector('.letter')!
+    expect(letter('hi').textContent).toBe('स')
+    expect(letter('hi')).toHaveAttribute('lang', 'hi')
+    expect(letter('zh-Hans').textContent).toBe('人')
+    expect(letter('en').textContent).toBe('A')
+    for (const l of UDHR_ARTICLE1) expect(letter(l.code).textContent, l.name).not.toBe('')
+  })
+
+  it('moves the choice with ArrowRight, wraps ArrowUp from the first row, and jumps with End', async () => {
+    const { container, getByRole } = render(MultilingualTax)
+    await waitFor(() =>
+      expect(container.querySelectorAll('[role="radio"][data-ratio]')).toHaveLength(40),
+    )
+    const radios = () => [...getByRole('radiogroup').querySelectorAll<HTMLElement>('[role="radio"]')]
+    const checked = () => radios().findIndex((r) => r.getAttribute('aria-checked') === 'true')
+    await fireEvent.click(radios()[0])
+    await fireEvent.keyDown(radios()[0], { key: 'ArrowRight' })
+    await waitFor(() => expect(checked()).toBe(1))
+    expect(document.activeElement).toBe(radios()[1])
+    await fireEvent.click(radios()[0])
+    await fireEvent.keyDown(radios()[0], { key: 'ArrowUp' })
+    await waitFor(() => expect(checked()).toBe(39))
+    await fireEvent.keyDown(radios()[39], { key: 'Home' })
+    await waitFor(() => expect(checked()).toBe(0))
+    await fireEvent.keyDown(radios()[0], { key: 'End' })
+    await waitFor(() => expect(checked()).toBe(39))
+    expect(document.activeElement).toBe(radios()[39])
+  })
+
+  it('colours each row by script family and keys every family in the legend', () => {
+    const { container } = render(MultilingualTax)
+    for (const l of UDHR_ARTICLE1) {
+      expect(row(container, l.code)).toHaveAttribute('data-family', scriptFamily(l.script))
+    }
+    const keys = [...container.querySelectorAll('[data-testid="tax-legend"] [data-family]')]
+    expect(keys.map((k) => k.getAttribute('data-family'))).toEqual(SCRIPT_FAMILIES.map((f) => f.id))
+    for (const [i, k] of keys.entries()) expect(k.textContent).toContain(SCRIPT_FAMILIES[i].label)
+  })
+})
+
+// Pass 12, items 2, 5 and 6: short prose, live numbers, citations as links.
+describe('MultilingualTax prose (§7)', () => {
+  const sentences = (text: string) =>
+    text.replace(/\s+/g, ' ').replace(/et al\./g, 'et al').trim().split(/(?<=[.!?])\s/)
+
+  it('states the NFC point in two sentences with the live Vietnamese counts', async () => {
+    const vi = UDHR_ARTICLE1.find((l) => l.code === 'vi')!.text
+    const TONES = /[̣̀́̃̉]/g
+    const tonesApart = vi.normalize('NFD').replace(/(\p{L})(\p{M}*)/gu, (_, b, marks) =>
+      (b + marks.replace(TONES, '')).normalize('NFC') + (marks.match(TONES) ?? []).join(''),
+    )
+    const [nfc, apart] = await Promise.all([countTokens(vi, 'o200k'), countTokens(tonesApart, 'o200k')])
+    const { getByTestId } = render(MultilingualTax)
+    const text = getByTestId('tax-nfc').textContent!.replace(/\s+/g, ' ')
+    expect(sentences(text).length).toBeLessThanOrEqual(2)
+    expect(text).toContain(`${apart} GPT-4o tokens`)
+    expect(text).toContain(`or ${nfc} and look identical`)
+    expect(text).toMatch(/NFC/)
+  })
+
+  it('sums up the studies in two sentences with three linked citations', () => {
+    const { getByTestId } = render(MultilingualTax)
+    const p = getByTestId('tax-studies')
+    expect(sentences(p.textContent!)).toHaveLength(2)
+    const links = [...p.querySelectorAll('a')]
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      'https://arxiv.org/abs/2305.15425',
+      'https://arxiv.org/abs/2305.13707',
+      'https://arxiv.org/abs/2509.05486',
+    ])
+    expect(links.map((a) => a.textContent!.replace(/\s*\(opens in a new tab\)/, ''))).toEqual([
+      'Petrov et al. 2023',
+      'Ahia et al. 2023',
+      'Lundin et al. 2025',
+    ])
+  })
+
+  // Review P2-4: "none closes it" holds while every translation costs more
+  // than the English on both newer tokenizers.
+  it('says no tokenizer closes the gap, and none does', async () => {
+    const { getByTestId } = render(MultilingualTax)
+    expect(getByTestId('tax-studies').textContent).toMatch(/Newer tokenizers narrow the gap; none closes it\.$/)
+    for (const enc of ['cl100k', 'o200k'] as const) {
+      const others = (await allStats(enc)).filter((s) => s.code !== 'en')
+      expect(others).toHaveLength(39)
+      for (const s of others) expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeGreaterThan(1)
+    }
+  })
+
+  it('quotes the Hindi trio once', async () => {
+    const { container, findByTestId } = render(MultilingualTax)
+    await findByTestId('tax-ratio')
+    const prose = [...container.querySelectorAll('p')].map((p) => p.textContent).join(' ')
+    expect(prose.match(/9\.0 times/g)).toHaveLength(1)
+    expect(prose.match(/5\.5 times/g)).toHaveLength(1)
   })
 })

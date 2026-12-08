@@ -38,11 +38,29 @@ describe('NumberTokens (§ arithmetic)', () => {
     )
   })
 
-  it('corrects the Llama per-digit myth and cites the arithmetic work', () => {
-    const { getByTestId } = render(NumberTokens)
-    const note = getByTestId('number-note').textContent ?? ''
-    expect(note).toMatch(/Llama 1|Mixtral|Gemma/)
-    expect(note).toMatch(/arXiv/i)
+  // Pass 12 editor feedback: the intro's worked example must be the one the
+  // place-value figure draws for the default number, and the note's comma
+  // claim must be what the rows show once separators are on.
+  it('intro states what the token 123 is worth, as the figure draws it', async () => {
+    const { container, getByTestId, findByTestId } = render(NumberTokens)
+    const intro = (container.querySelector('.numbers > p')!.textContent ?? '').replace(/\s+/g, ' ')
+    expect(intro).toMatch(/123 is worth 123 in 123 but 1,230,000 in 1234567/)
+    await findByTestId('pv-token')
+    const first = getByTestId('pv-token').querySelector('.cell')!
+    await waitFor(() => expect(first.querySelector('.chip')?.textContent).toBe('123'))
+    expect(first.querySelector('.val')?.textContent).toBe('1,230,000')
+  })
+
+  it('note states the comma split and its two extra tokens, as the rows show', async () => {
+    const { getByTestId, findByTestId } = render(NumberTokens)
+    const note = (getByTestId('number-note').textContent ?? '').replace(/\s+/g, ' ')
+    expect(note).toContain('1|,|234|,|567')
+    expect(note).toMatch(/two extra tokens/)
+    const o = await findByTestId('groups-o200k')
+    await waitFor(() => expect(boundaries(o)).toBe('123|456|7'))
+    await fireEvent.click(getByTestId('commas-toggle'))
+    for (const e of ['cl100k', 'o200k', 'llama3'])
+      await waitFor(() => expect(boundaries(getByTestId(`groups-${e}`))).toBe('1|,|234|,|567'))
   })
 
   it('labels the input and shows discarded non-digits', async () => {
@@ -69,5 +87,49 @@ describe('NumberTokens (§ arithmetic)', () => {
       expect(names.length).toBeGreaterThanOrEqual(3)
       for (const n of names) expect(n).toMatch(/^.+: \d+ tokens?$/)
     })
+  })
+
+  it("draws tokenizer groups against place-value groups, with each group's worth", async () => {
+    const { getByTestId, findByTestId } = render(NumberTokens)
+    const tok = await findByTestId('pv-token')
+    const cells = (el: Element) =>
+      [...el.querySelectorAll('.cell')].map((c) => `${c.querySelector('.chip')?.textContent}=${c.querySelector('.val')?.textContent}`)
+    await waitFor(() => expect(cells(tok)).toEqual(['123=1,230,000', '456=4,560', '7=7']))
+    expect(cells(getByTestId('pv-place'))).toEqual(['1=1,000,000', '234=234,000', '567=567'])
+  })
+
+  it('redraws the figure for new digits, and hides it when none are left', async () => {
+    const { getByTestId, findByTestId, queryByTestId } = render(NumberTokens)
+    await findByTestId('pv-token')
+    await fireEvent.input(getByTestId('number-input'), { target: { value: '123456' } })
+    await waitFor(() => {
+      const chips = [...getByTestId('pv-token').querySelectorAll('.chip')].map((c) => c.textContent)
+      expect(chips).toEqual(['123', '456'])
+    })
+    await fireEvent.input(getByTestId('number-input'), { target: { value: '' } })
+    await waitFor(() => expect(queryByTestId('place-value-figure')).toBeNull())
+  })
+
+  it('groups a 16+ digit number by place value on the digits it draws', async () => {
+    const { getByTestId, findByTestId } = render(NumberTokens)
+    await findByTestId('pv-token')
+    await fireEvent.input(getByTestId('number-input'), { target: { value: '12345678901234567890' } })
+    const cells = (el: Element) =>
+      [...el.querySelectorAll('.cell')].map((c) => `${c.querySelector('.chip')?.textContent}=${c.querySelector('.val')?.textContent}`)
+    await waitFor(() => expect(getByTestId('pv-token').querySelectorAll('.cell').length).toBe(5))
+    expect(cells(getByTestId('pv-place'))).toEqual([
+      '123=123,000,000,000,000',
+      '456=456,000,000,000',
+      '789=789,000,000',
+      '012=12,000',
+      '345=345',
+    ])
+    expect(cells(getByTestId('pv-token'))[0]).toBe('123=123,000,000,000,000')
+    expect(getByTestId('place-value-figure').textContent).toMatch(/cut to its first 15 digits/)
+  })
+
+  it('links the arithmetic citation', () => {
+    const { container } = render(NumberTokens)
+    expect(container.querySelector('a[href="https://arxiv.org/abs/2402.14903"]')?.textContent).toBe('arXiv:2402.14903')
   })
 })

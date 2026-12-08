@@ -28,9 +28,9 @@ describe('RegexPlayground', () => {
     )
   })
 
-  // facts-delta P2-3: the note says GPT-2 and cl100k split off 't while o200k
-  // keeps the contraction whole; a reader who types it must see exactly that.
-  it('splits a straight-apostrophe contraction as the note says, per pattern', async () => {
+  // facts-delta P2-3: GPT-2 and cl100k split off 't while o200k keeps the
+  // contraction whole; a reader who types it must see exactly that.
+  it('splits a straight-apostrophe contraction per pattern', async () => {
     const { getByTestId } = render(RegexPlayground)
     await fireEvent.input(getByTestId('regex-input'), { target: { value: "isn't that" } })
     const chunks = (e: string) =>
@@ -38,7 +38,15 @@ describe('RegexPlayground', () => {
     await waitFor(() => expect(chunks('o200k')).toEqual(["isn't", ' that']))
     expect(chunks('gpt2')).toEqual(['isn', "'t", ' that'])
     expect(chunks('cl100k')).toEqual(['isn', "'t", ' that'])
-    expect(getByTestId('regex-note').textContent).toMatch(/GPT-2 and cl100k split off 't, while o200k keeps the\s+contraction in one chunk/)
+  })
+
+  it('keeps the note to its three points: digit cap, CamelCase, chunk count as a floor', () => {
+    const { getByTestId } = render(RegexPlayground)
+    const note = getByTestId('regex-note').textContent ?? ''
+    expect(note).toMatch(/cap digits at three/)
+    expect(note).toMatch(/LotOfMoney/)
+    expect(note).toMatch(/floor/)
+    expect(note.split(/[.?!]\s/).length).toBeLessThanOrEqual(3)
   })
 
   it('explains that merges never cross these boundaries', () => {

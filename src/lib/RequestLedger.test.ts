@@ -66,7 +66,7 @@ describe('RequestLedger', () => {
     expect(text).toContain('POST /v1/messages/count_tokens')
     expect(text).toContain('count_tokens call')
     // Editor-in-chief P2-2: say whether the ~30% is applied to the Claude rows.
-    expect(text).toMatch(/approximately 30%[^.]*\.[^.]*not apply it/)
+    expect(text).toMatch(/approximately 30%[^.]*so our counts do not add it/)
   })
 })
 
@@ -80,7 +80,7 @@ describe('§8 states each counting caveat once', () => {
       .concat(render(CostReference).container.textContent ?? '')
       .join('\n')
     const count = (re: RegExp) => text.match(re)?.length ?? 0
-    expect(count(/30%/g)).toBe(1)
+    expect(count(/approximately 30% more/g)).toBe(1)
     expect(count(/Gemma/g)).toBe(1)
     expect(count(/\/v1\/messages\/count_tokens/g)).toBe(1)
     expect(count(/\/v1\/responses\/input_tokens/g)).toBe(1)
@@ -107,6 +107,60 @@ describe('§8 states each counting caveat once', () => {
       expect(swatch).toHaveAttribute('aria-hidden', 'true')
       expect(slices[i]).toHaveClass(`slice-${i}`)
     })
+  })
+
+  // The dollar bar: tokens times rate, so the reserved output's cost share
+  // is larger than its token share.
+  it('sizes the dollar bar by tokens times rate', async () => {
+    const { getByTestId } = render(RequestLedger)
+    await waitFor(() => expect(Number(getByTestId('ledger-user-tokens').textContent)).toBeGreaterThan(0))
+    const usdEl = getByTestId('ledger-total-usd')
+    const input = Number(usdEl.getAttribute('data-input-tokens'))
+    const total = Number(usdEl.getAttribute('data-usd'))
+    const opus = MODEL_PRICES[0]
+    const outUsd = (1500 * opus.outputPerM) / 1e6
+    const width = parseFloat((getByTestId('ledger-usd-out') as HTMLElement).style.width)
+    expect(width).toBeCloseTo((outUsd / total) * 100, 3)
+    expect(width).toBeGreaterThan((1500 / (input + 1500)) * 100)
+    expect(getByTestId('ledger-dollars').querySelector('figcaption')?.textContent).toMatch(/Output is \d+% of the tokens and \d+% of the cost/)
+    expect(getByTestId('ledger-dollars').querySelector('[aria-hidden="true"]')).not.toBeNull()
+  })
+
+  it('shows the exact provider tool-prompt figures as visible text in the row, not in the prose', async () => {
+    const { getByTestId, container } = render(RequestLedger)
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-sonnet-4-6' } })
+    await waitFor(() => expect(getByTestId('ledger-tool-note').textContent).toContain('497 tokens with tool choice auto or none; 589 with any or tool'))
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-5' } })
+    await fireEvent.change(getByTestId('ledger-tool-choice'), { target: { value: 'any' } })
+    await waitFor(() => expect(getByTestId('ledger-tool-note').textContent).toMatch(/entered as zero.*real total can be higher/))
+    expect(container.querySelector('.sources')?.previousElementSibling?.textContent).not.toMatch(/497|589|286/)
+  })
+
+  // Pass 12: only Anthropic publishes its tool-use prompt, so the choice
+  // that selects between its figures shows only where a figure exists.
+  it('offers the tool-choice control only for models with a published tool-prompt figure', async () => {
+    const { getByTestId, queryByTestId } = render(RequestLedger)
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-6.2-astra' } })
+    await waitFor(() => expect(queryByTestId('ledger-tool-choice')).toBeNull())
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-haiku-5-5' } })
+    await waitFor(() => expect(queryByTestId('ledger-tool-choice')).not.toBeNull())
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gemini-4-carbon' } })
+    await waitFor(() => expect(queryByTestId('ledger-tool-choice')).toBeNull())
+  })
+
+  it('says whose tool-use prompt size is published, without claiming it for every provider', () => {
+    const { container } = render(RequestLedger)
+    const prose = container.querySelector('.sources')?.previousElementSibling?.textContent ?? ''
+    expect(prose).toContain('Anthropic publishes the size of the tool-use prompt it adds when tools are present; the row shows it where Anthropic gives a figure.')
+    expect(prose).not.toMatch(/a few hundred/)
+  })
+
+  it('hides the dollar bar when the request costs nothing', async () => {
+    const { getByTestId, queryByTestId } = render(RequestLedger)
+    await waitFor(() => expect(getByTestId('ledger-dollars')).toBeTruthy())
+    for (const id of ['system', 'tools', 'framing', 'history', 'output']) await fireEvent.input(getByTestId(`ledger-${id}`), { target: { value: '0' } })
+    window.dispatchEvent(new CustomEvent('atlas-cost-text', { detail: '' }))
+    await waitFor(() => expect(queryByTestId('ledger-dollars')).toBeNull())
   })
 
   it('names the context-window bar and speaks its value in tokens', async () => {

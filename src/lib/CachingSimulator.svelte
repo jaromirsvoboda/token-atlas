@@ -5,6 +5,18 @@
   import { liveOverlay, priced } from './data/livePrices.svelte'
 
   const cacheRows = pricesOn(todayIso()).filter((m) => m.cachedInputPerM != null)
+
+  // The lede's discount, from the rates: the dearest cache read on a current
+  // model as a share of its input price, and each older model above that.
+  // priced() scales cache rates with the input rate, so a live refresh
+  // leaves these shares unchanged.
+  const share = (m: { cachedInputPerM?: number; inputPerM: number }) => Math.round((m.cachedInputPerM! / m.inputPerM) * 100)
+  const FRACTION: Record<number, string> = { 50: 'half', 25: 'a quarter', 20: 'a fifth', 10: 'a tenth', 5: 'a twentieth' }
+  const currentShare = Math.max(...cacheRows.filter((m) => !m.legacy).map(share))
+  const olderAbove = cacheRows.filter((m) => m.legacy && share(m) > currentShare)
+  const discount =
+    `at ${FRACTION[currentShare] ?? `${currentShare}%`} of the input price or less on every current model` +
+    olderAbove.map((m, i) => `${i === 0 ? ', and at ' : ', '}${FRACTION[share(m)] ? `${FRACTION[share(m)]} of it` : `${share(m)}%`} on the older ${m.name}`).join('')
   let modelId = $state(cacheRows[0]?.id ?? '')
   let prefix = $state(1500)
   let unique = $state(120)
@@ -24,13 +36,64 @@
   const spoken = $derived(
     `Without caching ${formatUsd(result.naiveUsd)}, with caching ${formatUsd(result.cachedUsd)}, ${savedPct < 0 ? `costs ${-savedPct}% more` : `saved ${savedPct}%`}`,
   )
+  // Cumulative cost is a straight line in the request number (the first call
+  // writes the prefix, every later one adds the same expected cost), so three
+  // points per line are the whole curve. Break-even is the first request at
+  // which caching is costs no more, found from the line and checked with the
+  // estimator itself.
+  let width = $state(0)
+  let figure = $state<HTMLElement>()
+  // Guarded: where ResizeObserver is missing (jsdom) the width is read once.
+  $effect(() => {
+    const el = figure
+    if (!el) return
+    width = el.clientWidth
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => (width = el.clientWidth))
+    ro.observe(el)
+    return () => ro.disconnect()
+  })
+  const W = $derived(Math.max(300, Math.round(width)))
+  const H = 200, L = 64, R = 14, T = 14, B = 44
+  const chart = $derived.by(() => {
+    const at = (k: number) => cacheEstimate(model, prefix, unique, k, hits / 100)
+    const first = at(1), last = at(calls)
+    const top = Math.max(last.naiveUsd, last.cachedUsd, first.cachedUsd, 1e-12)
+    const x = (k: number) => L + (k / calls) * (W - L - R)
+    const y = (usd: number) => T + (1 - usd / top) * (H - T - B)
+    let breakEven: number | null = null
+    // Equal costs differ by float noise; a tie counts as no more.
+    const noMore = (k: number) => at(k).cachedUsd <= at(k).naiveUsd * (1 + 1e-9)
+    if (first.eligible && calls > 1) {
+      const slope = (last.cachedUsd - last.naiveUsd - (first.cachedUsd - first.naiveUsd)) / (calls - 1)
+      let k = noMore(1) ? 1 : slope < 0 ? Math.ceil(1 + (first.cachedUsd - first.naiveUsd) / -slope) : Infinity
+      // Float error can put the ceiling one request late at an exact tie:
+      // step back while the previous request already costs no more.
+      for (let i = 0; i < 3 && k > 1 && k <= calls && noMore(k - 1); i++) k--
+      if (k <= calls && noMore(k)) breakEven = k
+    } else if (first.eligible && noMore(1)) breakEven = 1
+    const naiveLine = `${x(0)},${y(0)} ${x(calls)},${y(last.naiveUsd)}`
+    const cachedLine = calls > 1 ? `${x(0)},${y(0)} ${x(1)},${y(first.cachedUsd)} ${x(calls)},${y(last.cachedUsd)}` : `${x(0)},${y(0)} ${x(1)},${y(first.cachedUsd)}`
+    return { top, x, y, breakEven, naiveLine, cachedLine, eligible: first.eligible }
+  })
+  // What the curve shows, in one sentence: the caption and the chart's label.
+  const verdict = $derived(
+    chart.breakEven !== null
+      ? `Caching pays for itself from request ${chart.breakEven.toLocaleString('en-US')}.`
+      : chart.eligible
+        ? `Over these ${calls.toLocaleString('en-US')} requests, caching never pays for itself.`
+        : 'Nothing is cached, so the lines coincide.',
+  )
+  const chartLabel = $derived(
+    `Cumulative cost over ${calls.toLocaleString('en-US')} requests: ${formatUsd(result.naiveUsd)} without caching, ${formatUsd(result.cachedUsd)} with caching. ${verdict}`,
+  )
   // Before GPT-5.6 OpenAI's minimum varies by request settings; 1,024 is an assumption.
   const openAiAssumed = $derived(model.provider === 'OpenAI' && model.cacheWritePerM === undefined)
 </script>
 
 <div class="cache">
   <h3>Prompt caching</h3>
-  <p>When the start of a prompt repeats from call to call, providers can cache that prefix and bill the repeat at a discount. Reading from the cache costs 10% of the input price or less on every current model in the table (the legacy GPT-4o row pays half). The cache matches the exact token sequence of the prefix, so a timestamp or a reordered field near the top breaks the match from that point on. Put stable instructions and tool schemas first, and more of each request is billed at the cached rate.</p>
+  <p>Providers bill a repeated prompt prefix {discount}. The cache matches the exact token sequence, so a timestamp near the top breaks it; put stable instructions and tool schemas first.</p>
 
   <div class="controls">
     <label>Model <select data-testid="cache-model" bind:value={modelId}>{#each cacheRows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
@@ -40,15 +103,33 @@
     <label>Cache hit rate (%) <input type="number" min="0" max="100" placeholder="0" data-testid="cache-hit-rate" bind:value={hitRate} onchange={() => (hitRate = hits)} /></label>
   </div>
 
-  <p data-testid="cache-eligibility">{minimumCacheTokens(model) === 0 ? 'Google lists no caching minimum for this model, and we apply none.' : result.eligible ? `Prefix meets the ${minimumCacheTokens(model).toLocaleString()}-token minimum${openAiAssumed ? ' (our assumption; OpenAI says it varies with request settings for this model)' : ''}.` : `Prefix is below the ${minimumCacheTokens(model).toLocaleString()}-token minimum${openAiAssumed ? ' (our assumption)' : ''}; no cache discount applies.`}</p>
+  <p data-testid="cache-eligibility">{minimumCacheTokens(model) === 0 ? 'Google lists no minimum prefix for this model, so we apply none.' : result.eligible ? `The prefix is long enough to cache (minimum ${minimumCacheTokens(model).toLocaleString()} tokens${openAiAssumed ? '; OpenAI’s varies, so this is our assumption' : ''}).` : `The prefix is shorter than the ${minimumCacheTokens(model).toLocaleString()}-token minimum${openAiAssumed ? ' (our assumption)' : ''}, so nothing is cached.`}</p>
   <div class="results">
     <div class="res"><div class="lbl">No caching</div><div class="amt" data-testid="cache-naive" data-usd={result.naiveUsd}>{formatUsd(result.naiveUsd)}</div></div>
     <div class="res res--win"><div class="lbl">With caching</div><div class="amt" data-testid="cache-cached" data-usd={result.cachedUsd}>{formatUsd(result.cachedUsd)}</div></div>
     <div class="res"><div class="lbl" data-testid="cache-saved-label">{savedLabel}</div><div class="amt" data-testid="cache-saved">{Math.abs(savedPct)}%</div></div>
   </div>
+  <figure class="curve" data-testid="cache-curve" bind:this={figure}>
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={chartLabel}>
+      <line class="axis" x1={L} y1={chart.y(0)} x2={W - R} y2={chart.y(0)} />
+      <line class="axis" x1={L} y1={T} x2={L} y2={chart.y(0)} />
+      <text class="tick" x={L - 4} y={chart.y(0) + 4} text-anchor="end">$0</text>
+      <text class="tick" x={L - 4} y={T + 4} text-anchor="end">{formatUsd(chart.top)}</text>
+      <text class="tick" x={L} y={H - 26} text-anchor="middle">0</text>
+      <text class="tick" x={W - R} y={H - 26} text-anchor="end">{calls.toLocaleString('en-US')}</text>
+      <text class="tick" x={(L + W - R) / 2} y={H - 8} text-anchor="middle">requests</text>
+      <polyline class="naive" points={chart.naiveLine} />
+      <polyline class="cached" points={chart.cachedLine} />
+      {#if chart.breakEven !== null}
+        <line class="even" x1={chart.x(chart.breakEven)} y1={T} x2={chart.x(chart.breakEven)} y2={chart.y(0)} />
+        <text class="tick even-label" x={chart.x(chart.breakEven) + (chart.x(chart.breakEven) > (L + W) / 2 ? -4 : 4)} y={T + 12} text-anchor={chart.x(chart.breakEven) > (L + W) / 2 ? 'end' : 'start'}>break-even: {chart.breakEven.toLocaleString('en-US')}</text>
+      {/if}
+    </svg>
+    <figcaption>Cumulative cost by request number. <span class="k naive-key">Dashed: no caching.</span> <span class="k cached-key">Solid: with caching.</span> {verdict}</figcaption>
+  </figure>
   <Announce text={spoken} baseline={liveOverlay.prices} />
 
-  <p class="note muted" data-testid="cache-note">In our estimate, only a shared prefix that meets the minimum is cached. The first request writes it, and each later miss, caused by an expired entry or a changed prefix, writes it again. Hits pay the selected model’s cached-read price; unique input always pays the full input price. Each provider’s minimums, write prices and lifetimes are in the reference panel below.</p>
+  <p class="note muted" data-testid="cache-note">The first request pays to write the cache, and so does every later miss, from an expired entry or a changed prefix; the reference panel below lists each provider’s write price.</p>
 </div>
 
 <style>
@@ -103,6 +184,16 @@
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
+  .curve { margin: 1rem 0; }
+  .curve svg { display: block; max-width: 100%; }
+  .curve figcaption { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
+  .axis { stroke: var(--ink-soft); stroke-width: 1; }
+  .tick { font-family: var(--serif); font-size: 12px; fill: var(--ink-soft); }
+  .naive { fill: none; stroke: var(--ink-soft); stroke-width: 1.6; stroke-dasharray: 5 3; }
+  .cached { fill: none; stroke: var(--rust); stroke-width: 2; }
+  .even { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
+  .even-label { fill: var(--ink); }
+  .k { white-space: nowrap; }
   .note {
     font-size: 0.85rem;
     line-height: 1.55;
