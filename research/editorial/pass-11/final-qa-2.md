@@ -1,6 +1,6 @@
 # token-atlas: final QA 2 (production build)
 
-2026-12-08. Branch `pass-10` at `151769a`. Built with `VITE_BASE=/token-atlas/ npx vite build --outDir /tmp/claude-1001/qa2-dist`, served with `vite preview` on `127.0.0.1:4194/token-atlas/` (the server is now stopped). Chromium through Playwright from `ai-tells/node_modules`, with axe-core from the same place. Nothing in the repo was changed, and `git status` is clean.
+2026-12-08. Branch `pass-10` at `151769a`. Built with `VITE_BASE=/token-atlas/ npx vite build --outDir <tmp>/qa2-dist`, served with `vite preview` on `127.0.0.1:4194/token-atlas/` (the server is now stopped). Chromium through Playwright from `ai-tells/node_modules`, with axe-core from the same place. Nothing in the repo was changed, and `git status` is clean.
 
 Note on serving: `vite preview` needs `VITE_BASE=/token-atlas/` in its environment too. Without it, `/token-atlas/assets/*` returns 404. My first run hit this; the results below come from the corrected run.
 
@@ -10,7 +10,7 @@ Note on serving: `vite preview` needs `VITE_BASE=/token-atlas/` in its environme
 
 ## Measured baseline (1440, 768, 390 and 320 px, light and dark: 8 runs)
 
-Raw results: `/tmp/claude-1001/qa2/sweep.json`.
+Raw results: `<tmp>/qa2/sweep.json`.
 
 | Check | Result |
 |---|---|
@@ -26,7 +26,7 @@ Raw results: `/tmp/claude-1001/qa2/sweep.json`.
 
 ## The fixes
 
-Raw results: `/tmp/claude-1001/qa2/fixes.json`.
+Raw results: `<tmp>/qa2/fixes.json`.
 
 | Fix | Result |
 |---|---|
@@ -73,7 +73,7 @@ Safari, Firefox, real phones, a screen reader, throttled network, print. The Lit
 
 ## Files
 
-- Scripts: `/tmp/claude-1001/qa2/scripts/` (`common.js`, `sweep.js`, `fixes.js`, `blocked.js`, `blocked2.js`, `nf.js`, `bpe.js`)
-- JSON results: `/tmp/claude-1001/qa2/sweep.json`, `fixes.json`, `blocked.json`
-- Screenshots: `/tmp/claude-1001/qa2/shots/`
-- Contact sheets: `/tmp/claude-1001/qa2/sheets/`
+- Scripts: `<tmp>/qa2/scripts/` (`common.js`, `sweep.js`, `fixes.js`, `blocked.js`, `blocked2.js`, `nf.js`, `bpe.js`)
+- JSON results: `<tmp>/qa2/sweep.json`, `fixes.json`, `blocked.json`
+- Screenshots: `<tmp>/qa2/shots/`
+- Contact sheets: `<tmp>/qa2/sheets/`

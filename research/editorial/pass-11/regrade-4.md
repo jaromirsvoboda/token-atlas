@@ -1,7 +1,7 @@
 # Pass 11, re-grade 4 (independent)
 
 Date: 2026-12-08. Branch `pass-10` at `9637c59`. Graded from the rendered page
-(Pages build into `/tmp/claude-1001/regrade4-dist`, served on port 4191, text
+(Pages build into `<tmp>/regrade4-dist`, served on port 4191, text
 extracted with Playwright with every disclosure open, each specimen card and
 timeline year selected in turn). I did not read `regrade-1..3.md`,
 `editor-in-chief.md`, `voice-second-read.md` or any pass-10 review.

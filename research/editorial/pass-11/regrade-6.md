@@ -1,7 +1,7 @@
 # Pass 11, re-grade 6 (independent)
 
 Commit 151769a, branch pass-10. Graded 2026-12-08 from the rendered page
-(Pages build into `/tmp/claude-1001/regrade6-dist`, Playwright/Chromium, all
+(Pages build into `<tmp>/regrade6-dist`, Playwright/Chromium, all
 four disclosures opened; presets, one-token and empty inputs tried in §1, §2,
 §4, §5, §7, §8, §9; all seven specimen cards and all nine timeline entries
 read). No earlier re-grade, `editor-in-chief.md`, `voice-second-read.md` or

@@ -1,7 +1,7 @@
 # Pass 11, re-grade 5 (independent)
 
 Date: 2026-12-08. Branch `pass-10`. Read from a build of commit 3220dad
-(`VITE_BASE=/token-atlas/ npx vite build --outDir /tmp/claude-1001/regrade5-dist`),
+(`VITE_BASE=/token-atlas/ npx vite build --outDir <tmp>/regrade5-dist`),
 served on port 4192 and extracted with Playwright: all ten sections, both side
 expeditions, the "two patterns" disclosure, the credits disclosure, all seven
 specimen cards, all nine timeline entries, every preset and select option, and

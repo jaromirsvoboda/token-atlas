@@ -43,7 +43,7 @@ whose logic slips); §6 is the strongest.
 
 ## Method and coverage
 
-Built with `VITE_BASE=/token-atlas/ npx vite build --outDir /tmp/claude-1001/regrade3-dist`,
+Built with `VITE_BASE=/token-atlas/ npx vite build --outDir <tmp>/regrade3-dist`,
 served on port 4190, extracted `document.body.innerText` with Playwright after
 scrolling every section into view and opening all four `<details>`. 44 KB of
 rendered text read end to end, then cross-referenced to source. The preview
