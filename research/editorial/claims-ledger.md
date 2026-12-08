@@ -2280,6 +2280,23 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P2-1 (lede rewritten, kinds-of-token list not repeated from §1) and P3-5 (flag reads "2 characters")
 
+## C-155 · §2 byte-floor and 𠜎 gloss (owner feedback after launch)
+- claim: (a) UTF-8 spends one to four bytes per character and a byte has 256 values; the four tokenizers on the page give each byte value a token, so any text round-trips, even characters absent from training. (b) Older fixed-vocabulary tokenizers such as BERT's replace what is missing from the vocabulary with an "unknown" token. (c) 𠜎 (U+2070E) is a rare Chinese character meaning "to castrate a fowl" (Unihan kDefinition). (d) The "CJK (Chinese, Japanese and Korean)" expansion moved from §2 to §5, its first use now.
+- locations:
+  - src/lib/WhatIsAToken.svelte (byte-floor and byte-fragments paragraphs)
+  - src/lib/TokenizerInternals.svelte (vocab-sizes paragraph)
+- type: factual + computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: RFC 3629 §3 ; google-research/bert tokenization.py (WordpieceTokenizer) ; Unihan database via unicode.org GetUnihanData.pl?codepoint=2070E ; local round-trip of "𠜎\u{10FFFD}\u{E0001}" through r50k, cl100k, o200k (gpt-tokenizer) and llama3-tokenizer-js, all lossless, run 2026-12-08
+- quote: |
+    RFC 3629: "In UTF-8, characters from the U+0000..U+10FFFF range (the UTF-16 accessible range) are encoded using sequences of 1 to 4 octets."
+    bert tokenization.py: "def __init__(self, vocab, unk_token="[UNK]", max_input_chars_per_word=200):" ; "if is_bad: output_tokens.append(self.unk_token)"
+    Unihan U+2070E: kDefinition "to castrate a fowl, a capon" ; kMandarin xiàn ; kCantonese sin3
+- history:
+  - 2026-12-08 post-launch · TRUE · owner: the byte-floor sentence was unclear and 𠜎 needed a meaning; §2 bridge also gained links for §2 and §7
+
 ## Archived
 
 <!-- Archived claims move here with full history preserved. Empty for now. -->

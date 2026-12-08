@@ -99,9 +99,14 @@
   </div>
 
   <p class="byte-floor muted" data-testid="byte-floor">
-    The tokenizers on this page (GPT-2, GPT-4, GPT-4o and Llama 3) all start
-    from the <strong>256 possible byte values</strong>, so any valid text can
-    be encoded, and none of them needs an “unknown” token.
+    Computers store text as bytes. UTF-8, the usual encoding, writes each
+    character as one to four bytes, and a byte can take only
+    <strong>256 values</strong>. The tokenizers on this page (GPT-2, GPT-4,
+    GPT-4o and Llama 3) give each of those 256 values a token, so any text
+    can be spelled out byte by byte, even a character absent from the
+    tokenizer’s training text. Older tokenizers, BERT’s for one, worked from a
+    fixed list of words and characters. Anything not on the list became a
+    single “unknown” token, and the model never saw what had been there.
   </p>
   <p class="byte-floor muted" data-testid="byte-fragments">
     Which strings get a token of their own is settled when the tokenizer is
@@ -109,9 +114,9 @@
     up often enough in the tokenizer’s training text. A character that never
     earned one is stored as UTF-8 byte fragments, drawn as hatched
     <span class="chip">◌</span> chips. In the default text, 🍓 becomes two
-    such fragments and 𠜎, a rare CJK (Chinese, Japanese and Korean)
-    character, becomes four, though both characters are 4 bytes long. A
-    common emoji such as 🙏 earned a single token.
+    such fragments and 𠜎 (a rare Chinese character meaning “to castrate
+    a fowl”) becomes four, though both characters are 4 bytes long. A
+    common emoji such as 🙏 got a single token.
   </p>
 
 </div>

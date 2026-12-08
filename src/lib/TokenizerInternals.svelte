@@ -106,7 +106,7 @@
     <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString()} tokens and
     <code>o200k_base</code> has {VOCAB.o200k.toLocaleString()}, roughly double.
     With about 100,000 more slots, o200k learned whole tokens for Cyrillic
-    words, more CJK characters and common emoji that cl100k never formed.
+    words, more CJK (Chinese, Japanese and Korean) characters and common emoji that cl100k never formed.
     OpenAI has not published comparative statistics on the two training
     corpora, but the new vocabulary points to a more multilingual corpus.
   </p>

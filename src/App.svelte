@@ -94,7 +94,8 @@
         The strawberry is a curiosity; the count is what you pay for. How many
         tokens a text becomes depends on the tokenizer and on the language. The same sentence can need several times as many tokens in
         one language as in another, and each extra token uses up context
-        window and adds to the bill. §2 to §7 explain where those
+        window and adds to the bill. <a href="#what-is-a-token">§2</a> to
+        <a href="#multilingual">§7</a> explain where those
         differences come from. If you came only for the bill,
         <a href="#cost">§8</a> has the prices and
         <a href="#field-guide">§10</a> the rules.
