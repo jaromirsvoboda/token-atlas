@@ -61,8 +61,8 @@
   <p>
     Whether strawberry is one token depends on what comes before it. With a
     leading space it is the single token shown above. In quotes it falls into three
-    pieces, <code>str</code>, <code>aw</code> and <code>berry</code>, and with
-    a comma in front, the comma fuses onto <code>str</code>. Spelled out with spaces,
+    pieces: <code>str</code>, <code>aw</code> and <code>berry</code>. With a
+    comma in front, the comma fuses onto <code>str</code>. Spelled out with spaces,
     each letter finally gets a token of its own.
   </p>
 

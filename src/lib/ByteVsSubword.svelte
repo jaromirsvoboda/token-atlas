@@ -91,10 +91,10 @@
   </p>
 
   <p data-testid="bvs-note">
-    That multiplier is one reason frontier models still tokenize: the
-    architectures that avoid paying for every byte are only a few years old.
-    The other reason is everything built around the models: prices,
-    context limits and prompt caches are all counted in tokens.
+    That multiplier is one reason frontier models still tokenize, and the
+    byte-level architectures that avoid its cost are only a few years old. The other
+    reason is everything built around the models. Prices, context limits and
+    prompt caches are all counted in tokens.
   </p>
 </div>
 

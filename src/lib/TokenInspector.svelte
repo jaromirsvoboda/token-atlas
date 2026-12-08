@@ -1,4 +1,12 @@
+<script module lang="ts">
+  // Strips currently on the page. The first one spells out how to inspect a
+  // token; the rest show a short cue, so the sentence is not printed under
+  // each of the page's nine chip rows (re-grade 3, P3-22).
+  let live = 0
+</script>
+
 <script lang="ts">
+  import { onDestroy } from 'svelte'
   import type { Token } from './tokenize'
 
   // Specimen-label strip for the chip rows: a one-line caption slot that is
@@ -7,6 +15,9 @@
   // muted hint. Only the readout sits in the live region: inside it, the
   // hint would be announced again every time focus leaves a chip.
   let { token }: { token: Token | null } = $props()
+
+  const first = live++ === 0
+  onDestroy(() => live--)
 
   const toHex = (bytes: number[]) =>
     bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ')
@@ -30,7 +41,9 @@
     {/if}</span
   >
   {#if !token}
-    <span class="hint">Hover, tap or use the arrow keys on a token to see its ID and bytes.</span>
+    <span class="hint"
+      >{first ? 'Hover, tap or use the arrow keys on a token to see its ID and bytes.' : 'Hover or tap a token.'}</span
+    >
   {/if}
 </div>
 

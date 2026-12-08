@@ -4,6 +4,7 @@
   // editorial standard still surfaces them as good citizenship and as the
   // audit trail for the licensing claim.
   import { IMAGE_CREDITS } from './data/credits'
+  import { GLITCH_SOURCE, GLITCH_SOURCE_URL } from './data/glitchTokens'
 </script>
 
 <footer class="credits" data-testid="credits">
@@ -32,7 +33,9 @@
     via Fontsource). Translations of Article 1 of the Universal Declaration of
     Human Rights: United Nations, via the Unicode UDHR project. Training texts
     for §3: <em>Alice’s Adventures in Wonderland</em> and Shakespeare’s Sonnet
-    18 (public domain). Live prices: the LiteLLM cost map.
+    18 (public domain). Glitch-token specimens for §6:
+    <a href={GLITCH_SOURCE_URL} target="_blank" rel="noreferrer">{GLITCH_SOURCE}<span class="sr-only"> (opens in a new tab)</span></a>.
+    Live prices: the LiteLLM cost map.
   </p>
 
   <details class="image-credits">

@@ -56,12 +56,12 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
   {
     srcs: ['/imagery/berghaus-sprachen-1892.webp'],
     work:
-      'Georg Gerland, “Die Sprachen der Erde bis um 1890”, plate XIV (VII. Abt. Völkerkunde) of Berghaus’ Physikalischer Atlas, 3rd ed., ed. Hermann Berghaus, Gotha: Justus Perthes, 1892.',
+      'Georg Gerland, “Die Sprachen der Erde bis um 1890”, plate XIV (VII. Abt. Völkerkunde) of Berghaus’ Physikalischer Atlas, 3rd ed., ed. Hermann Berghaus, Gotha: Justus Perthes, 1892',
     source:
-      'Polona Digital Library (Biblioteka Narodowa, Warsaw), scan from the copy held by the Biblioteka Jagiellońska, Kraków, mirrored to Wikimedia Commons.',
+      'Polona Digital Library (Biblioteka Narodowa, Warsaw), scan from the copy held by the Biblioteka Jagiellońska, Kraków, mirrored to Wikimedia Commons',
     sourceUrl:
       'https://commons.wikimedia.org/wiki/File:Physikalischer_Atlas_1892_(83064525).jpg',
-    license: 'PD-anon (125 years from publication), as tagged on Commons, which gives the atlas’s author as unknown',
+    license: 'PD-anon (125 years from publication), as tagged on Commons, which treats the atlas as anonymous; the plate itself is Gerland’s',
     licenseQuote:
       'This work was published before January 1, 1901 and it is anonymous or pseudonymous due to unknown authorship. It is in the public domain in the United States as well as countries and areas where the copyright terms of anonymous or pseudonymous works are 125 years or fewer since publication.',
     licenseVerified: '2026-05-24',
@@ -95,7 +95,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
       '/imagery/cm-blusen.webp',
     ],
     work:
-      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539): the seven creatures in the §6 specimen catalog.',
+      'Sea-creature crops from Olaus Magnus, Carta Marina (Venice, 1539): the seven creatures in the §6 specimen catalog',
     // The license text is on each file page, not on the category page, so
     // the link goes to one of the seven (ledger C-077).
     source:

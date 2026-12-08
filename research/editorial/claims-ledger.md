@@ -561,6 +561,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-21: the 2018 card glosses subword regularization ("training can sample a different split of the same word on each pass"), per the 1804.10959 quote above. FrontierTimeline.svelte:30
 
 ## C-049 · Four-algorithms demo trained on Alice in Wonderland with 1,000-token vocab
 - claim: The §3 FourAlgorithms component uses BPE/WordPiece/Unigram tokenizers trained on Alice's Adventures in Wonderland with a 1,000-token vocabulary budget.
@@ -733,6 +734,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-17 pass-10 · origin fix U2
   - 2026-10-18 · fix: 07a5fa5
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-12: origin now only "The handle of Bitcoin developer Peter Todd (his GitHub and Reddit name)." The unsourced "completions drift toward crypto, Bitcoin and online controversy" is replaced in the failure field by what the post says: "Mixed in with this is a much smaller proportion of outputs with the opposite affective tone (as well as a lot of affect-free ramblings and cryptocurrency-themed poetry)" (greaterwrong mirror, fetched 2026-12-08). glitchTokens.ts:55-56
 
 ## C-063 · externalToEVA comes from Kerbal Space Program
 - claim: " externalToEVA" is one of ten GPT-2 glitch tokens traced to Kerbal Space Program files.
@@ -840,6 +842,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · FALSE · fix W3
   - 2026-10-18 · fix: 07a5fa5 (README), 2026-10-18 (CLAUDE.md)
   - 2026-12-08 pass-11 wave 1 · TRUE · GitHub API: {"created_at":"2024-02-18T01:46:18Z","state":"open","title":"Steal token visualisation code"}. README.md:15
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P2-7: README now says the issue suggests minbpe reuse the token-visualisation code in tiktoken's _educational.py because showing the intermediate steps helps; no longer "suggests showing BPE's intermediate steps visually". GitHub API re-fetched: title "Steal token visualisation code", state open, created 2024-02-18; body "consider stealing the token visualisation code from here in some form". README.md:35
 
 ## C-069 · Berghaus 1892 language plate: designed by Gerland; Heinrich Berghaus died 1884
 - claim: "Die Sprachen der Erde bis um 1890" (Abt. VII No XIV, Berghaus' Physikalischer Atlas No 74, 1892 edition ed. Hermann Berghaus) is signed "Entw. v. Dr G. Gerland 188x, Ausg. 1890"; Heinrich Berghaus died 1884.
@@ -1365,6 +1368,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-10-20 pass-10b · closes the three open items from the brief
   - 2026-10-20 · fix: (a) caption now says "some frequent letter pairs"; (b) T5 source added to the cite, 2026-10-20
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · (c) TRUE, widened · regrade-3 P2-5: the §9 lede now says every model priced in §8 "still reads its input as tokens and bills by them". Reads tokens: OpenAI rows use the published o200k/cl100k (CostCalculator estimate note); Anthropic: "Claude Sonnet 4.6 and earlier models use the previous tokenizer" (C-053/C-118); Google: "Gemini and other generative AI models process input and output at a granularity" called a token (ai.google.dev/gemini-api/docs/tokens, fetched 2026-12-08). App.svelte:222-226
 ## C-102 · Vietnamese UDHR passage: 112 o200k tokens as the source stores it, 50 in NFC
 - claim: The Unicode UDHR project's Vietnamese Article 1 is not NFC (tone marks are combining characters; "cả" is c + a + U+0309 combining hook above); it costs 112 o200k tokens as stored and 50 after NFC. The shipped passage is now NFC.
 - locations:
@@ -1534,6 +1538,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 · proposed in facts.md
   - 2026-12-08 pass-11 wave 1 · TRUE · every clause of the OpenAI paragraph has a matching sentence; pricing.ts cacheWritePerM values are 1.25x input on all three GPT-6 rows (10/8, 2.5/2, 0.125/0.1)
   - 2026-12-08 pass-11 wave 3 · the OpenAI caching paragraph moved from CachingSimulator into the reference panel (CostReference.svelte:51-64); every cell matches the quotes above
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-20: the CostReference row label is now "OpenAI GPT-6 models (rules from GPT-5.6 on)"; GPT-5.6 is not itself a priced row. Figures unchanged. CostReference.svelte:52
 
 ## C-111 · No published GPT-6 tokenizer as of 2026-12-08 (supersedes the GPT-6 part of C-080)
 - claim: tiktoken maps the gpt-5 prefix, gpt-4o, o1, o3 and o4-mini to o200k_base and gpt-3.5-turbo to cl100k_base; no key contains gpt-6.
@@ -1687,6 +1692,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · Fable 5.1 replaced by Fable 5.2 in prose and data; every figure re-read from the live pages
   - 2026-12-08 pass-11 wave 3 · Anthropic caching and counting facts moved into CostReference.svelte:26-30, 66-71; tool-use overhead stays at RequestLedger.svelte:98. Unchanged figures
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-18: RequestLedger.svelte:98 now names the gaps: no tool-use prompt figure is published for Fable 5.2, or for Opus and Sonnet 5.5 with any/tool (the table rows quoted above have no such entries); the row shows zero there
 
 ## C-119 · OpenAI usage path and Google token counting (re-check of C-066, C-090, C-091)
 - claim: OpenAI reports cached reads at usage.input_tokens_details.cached_tokens. The Gemini API has a count_tokens call. google-genai's local tokenizer table has no key for Gemini 4, 3.8 Flash or 3.5 Flash-Lite.
@@ -1940,6 +1946,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     lowest translation: Chinese 35 tokens vs English 33
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: prose said 29 where a reader counts 31 buttons; the number now comes from one constant tested against the rendered labels
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P2-1/P3-14: §10 rule 6 said "1.2 to 2 times"; it now interpolates O200K_BAND ("most languages need 1.2 to 1.9 times as many o200k tokens as English, Khmer 3.5 times and Amharic 6.2"), guarded by FieldGuide.test.ts. The §7 lede is reworded ("needs more tokens", one sentence with Khmer and Amharic) with the same figures. FieldGuide.svelte:40, App.svelte:183-187
 
 ## C-134 · §9: byte-level research models since at least 2015; pretrained tokenizer-free models from 2021; H-Net's widest gains
 - claim: Gillick et al. (2015) read text as bytes with no tokenization; CANINE (characters) and ByT5 (bytes) are pretrained tokenizer-free models (2021), six years later; H-Net's lead over tokenized pipelines grows where tokenization heuristics are weaker: Chinese, code and DNA.
@@ -1989,6 +1996,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     o200k: "\n//" -> [198,393] ; "~\n//" -> [93,3914]
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "a diverse set of models" replaced by three models named in the paper's table
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-10: the oddity is its own paragraph and says "cannot be reached by encoding their own text, yet the tokenizer still produces them in context"; re-run: "\n//" -> [198,393], "~\n//" -> [93,3914]. GlitchTokens.svelte:84-89
 
 ## C-137 · §3 BPE toy after normalising the sonnet's apostrophes
 - claim: The training text (Sonnet 18, lines 1 to 8, all apostrophes typographic) is 351 characters from 38 distinct characters; training stops after 57 merges with 95 pieces and 185 tokens, 47% shorter than the start.
@@ -2048,6 +2056,63 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     "| Author           = {{author|unknown}}" ; "| Editor           = Georg Karl Cornelius Gerland, Julius von Hann, ..." ; "Gerland, Georg Karl Cornelius (1833-1919). Oprac" ; "| Permission       = {{PD-anon-expired|1=1892}}"
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: the entry named Gerland as author above a licence quote for anonymous works; the licence line now says it is the Commons tag and why
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-23/24: licence line now "PD-anon (125 years from publication), as tagged on Commons, which treats the atlas as anonymous; the plate itself is Gerland’s"; trailing periods dropped from work and source so the meta line no longer prints ". ·". Wikidata Q124577: "German geographer (1833–1919)". No new legal claim added
+
+## C-141 · §8 lede and ledger opener: what the table prices on load
+- claim: The §8 table loads with a short message (the default trilingual text), a 200-token reply and 1,000 requests; the request ledger under it prices one request.
+- locations:
+  - src/App.svelte:205-213 (lede) ; src/lib/RequestLedger.svelte:72 (opener) ; src/lib/CostCalculator.svelte:29, 37 (defaults)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: changes with the CostCalculator defaults; guarded by editorial-invariants.test.ts ("§8 lede against the cost table on load"), which reads both defaults from the component source
+- source: CostCalculator.svelte at fca0d33
+- quote: |
+    let outputChoice = $state(200) ; let requests = $state(1_000) ; RequestLedger total: "{formatUsd(totalUsd)} for one request"
+- history:
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P1-1: the lede said "The table below prices one message, with a reply" while the table showed 1,000 requests (about $8 for a 20-token message). Now "opens on a short message and a 200-token reply, sent 1,000 times ... Under the table, the ledger takes a single request apart." Ledger opener: "The table priced your message and its reply, nothing else. The ledger below takes one illustrative request"
+
+## C-142 · §10 rule 1: characters per token on the §7 passages
+- claim: On o200k, §7's English passage is 170 characters in 33 tokens (about 5 per token), the Hindi passage 189 in 54 (3.5) and the Amharic passage 103 in 206 (0.5, "half a character"). The 4-characters-per-token rule of thumb therefore does not carry across languages.
+- locations:
+  - src/lib/FieldGuide.svelte:15 (ref now §7, §8)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (udhr.json, gpt-tokenizer); guarded by FieldGuide.test.ts, which recomputes all three
+- source: countTokens(o200k) over UDHR_ARTICLE1, run locally 2026-12-08; the §7 readout shows "N tokens · M characters" for each language
+- quote: |
+    en 170/33 = 5.15 ; hi 189/54 = 3.50 ; am 103/206 = 0.50 (lowest of 40; Japanese next at 1.18)
+- history:
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P1-2: replaces "The rule of thumb of roughly 4 characters per token breaks badly on non-English text and code", which no section measured
+
+## C-143 · §3 side expedition: where the spaces go
+- claim: Byte-level BPE (Ġ) and SentencePiece (▁) keep a word's leading space and fold it into the word's first token, each with its own marker; WordPiece drops the space and marks continuation pieces (## in BERT).
+- locations:
+  - src/lib/FourAlgorithms.svelte:70-76 (the MARKERS table below it already said this per row)
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: Hugging Face LLM course, chapter 6, sections 4 and 6 (raw mdx on GitHub, fetched 2026-12-08)
+- quote: |
+    "it will keep the spaces and replace them with a `Ġ` symbol, enabling it to recover the original spaces if we decode the tokens" ; "replaces spaces with a special character, `▁`" ; "the pre-tokenization involves splitting on whitespace and punctuation" (BERT) ; "it identifies subwords by adding a prefix (like `##` for BERT)"
+- history:
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P2-6: the heading "Where did the spaces go?" was never answered; the paragraph now answers it ("Mostly into the tokens")
+
+## C-144 · §8 live-price note: cache rates under the LiteLLM overlay
+- claim: With live LiteLLM prices, cache read and write rates keep the snapshot's ratio to the input rate.
+- locations:
+  - src/lib/data/livePricing.ts:84
+- type: computed (code behaviour)
+- verdict: TRUE
+- confidence: HIGH
+- volatility: changes with priced() in src/lib/data/livePrices.svelte.ts
+- source: src/lib/data/livePrices.svelte.ts priced() at fca0d33
+- quote: |
+    const scale = live.inputPerM / m.inputPerM ; cachedInputPerM: m.cachedInputPerM * scale ; cacheWritePerM: m.cacheWritePerM * scale
+- history:
+  - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-17: "with cache rates scaled in proportion" now "cache rates keep their verified ratio to the input rate"
 
 ## Archived
 

@@ -103,7 +103,7 @@
     With the extra ~100,000 slots, o200k learned whole tokens for Cyrillic
     words, more CJK characters and common emoji that cl100k never formed.
     OpenAI has not published comparative statistics on the two training
-    corpora, but the new vocabulary points to a more multilingual one.
+    corpora, but the new vocabulary points to a more multilingual corpus.
   </p>
   <p>
     The box shows what a missing token costs. <code>Спасибо</code> is

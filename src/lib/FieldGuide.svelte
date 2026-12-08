@@ -4,6 +4,7 @@
   // are guarded by the editorial-invariants cross-reference test). The last
   // rule is also the last line of the essay.
   import { PRICE_SPREAD } from './data/pricing'
+  import { O200K_BAND } from './taxStats'
 
   // Rule 3's spread is the same figure the §8 lede computes from the price
   // table, so a price refresh cannot leave the two sections disagreeing.
@@ -12,8 +13,8 @@
   const RULES: { rule: string; why: string; ref: string }[] = [
     {
       rule: 'Count tokens before you send.',
-      why: 'GPT-4o and the GPT-5 family use o200k, an open lookup table that gpt-tokenizer or tiktoken can run in CI. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint. The rule of thumb of roughly 4 characters per token breaks badly on non-English text and code.',
-      ref: '§2, §8',
+      why: 'The rule of thumb of roughly 4 characters per token does not carry across languages. In §7 the English passage averages about 5 characters per GPT-4o token, the Hindi passage 3.5 and the Amharic passage half a character. GPT-4o and the GPT-5 family use o200k, an open lookup table that gpt-tokenizer or tiktoken can run in CI. The GPT-6, Claude and Gemini models in §8 have no tokenizer you can run yourself, but OpenAI, Anthropic and Google each offer a token-count endpoint.',
+      ref: '§7, §8',
     },
     {
       rule: 'Price the whole request, output included.',
@@ -37,7 +38,7 @@
     },
     {
       rule: 'Budget more tokens for non-English text.',
-      why: 'For the passage in §7, o200k needs 1.2 to 2 times as many tokens as English for most languages, 3.5 times for Khmer and 6.2 for Amharic. A context window holds proportionally less text in those languages, and the same content costs that much more to send.',
+      why: `For the passage in §7, most languages need ${O200K_BAND.low} to ${O200K_BAND.high} times as many o200k tokens as English, Khmer 3.5 times and Amharic 6.2. A context window holds proportionally less text in those languages, and the same content costs that much more to send.`,
       ref: '§7',
     },
     {

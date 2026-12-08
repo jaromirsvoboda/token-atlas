@@ -53,8 +53,8 @@
     treat as punctuation. With a straight apostrophe (<code>isn't</code>),
     GPT-2 and cl100k split off <code>'t</code>, while o200k keeps the
     contraction in one chunk. No merge crosses a chunk boundary and each chunk
-    becomes at least one token, which is why no tokenizer can cut this text
-    into fewer tokens than its row shows chunks.
+    becomes at least one token, so each row’s chunk count is a floor on that
+    tokenizer’s token count.
   </p>
 </div>
 

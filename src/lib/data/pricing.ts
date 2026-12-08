@@ -93,7 +93,7 @@ export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
     inputPerM: 0.5,
     outputPerM: 1.5,
     legacy: true,
-    note: 'Older GPT generation: its cl100k tokenizer splits non-English text into many more tokens than o200k. OpenAI shut it down on 2026-10-23; the last listed rate is shown.',
+    note: 'Older GPT generation. Its cl100k tokenizer splits non-English text into many more tokens than o200k. OpenAI shut it down on 2026-10-23; the last listed rate is shown.',
   },
 
   // Anthropic: ESTIMATED (no published tokenizer; o200k proxy)

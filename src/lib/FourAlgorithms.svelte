@@ -69,9 +69,10 @@
 
   <h3>Where did the spaces go?</h3>
   <p>
-    The families also mark word boundaries differently, and the same word
-    looks different in each one’s vocabulary files. The first row is the
-    marker this page draws:
+    Mostly into the tokens. Byte-level BPE and SentencePiece fold a word’s
+    leading space into its first token and write the space with a symbol of
+    their own. WordPiece drops the space and instead marks the pieces that
+    continue a word. The first row is the marker this page draws:
   </p>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
   <div class="table-scroll" tabindex="0" role="region" aria-label="Word-boundary markers"><table class="ring" data-testid="decoder-ring">

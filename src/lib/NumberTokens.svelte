@@ -89,8 +89,7 @@
   <p data-testid="number-note">
     With thousands separators, GPT-4, GPT-4o and Llama 3 cut
     <code>1|,|234|,|567</code>, in step with place value, at the price of two
-    extra tokens for the commas. Other schemes go their own way. GPT-2 has no
-    three-digit cap and splits a digit run wherever its merges happen to fall
+    extra tokens for the commas. GPT-2 has no three-digit cap and splits a digit run wherever its merges happen to fall
     (<code>123|45|67</code> without separators). Llama 1 and 2 and Gemma give
     every digit its own token, and xVal encodes each number as a single
     value-scaled token (arXiv:2310.02989). The grouping matters for

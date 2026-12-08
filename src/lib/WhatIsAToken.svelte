@@ -60,11 +60,8 @@
 <div class="what">
   <p>
     For common English the token count is the smallest of the three: the word
-    “the” is 3 characters, 3 bytes and a single token. Which strings get a
-    token of their own is settled when the tokenizer is built, before the
-    model ever trains. A string earns its slot by turning up often enough in
-    the tokenizer’s training text. The default text below runs the other way:
-    8 characters, 9 tokens.
+    “the” is 3 characters, 3 bytes and a single token. The default text below
+    runs the other way: 8 characters, 9 tokens.
   </p>
 
   <label class="field">
@@ -106,11 +103,14 @@
     be encoded, and none of them needs an “unknown” token.
   </p>
   <p class="byte-floor muted" data-testid="byte-fragments">
-    A character that never earned a token of its own is stored as UTF-8 byte
-    fragments, drawn as hatched <span class="chip">◌</span> chips. In the
-    default text, 🍓 becomes two such fragments and 𠜎, a rare CJK (Chinese,
-    Japanese and Korean) character, becomes four. Each is 4 bytes long. A
-    common emoji such as 🙏 is a single token.
+    Which strings get a token of their own is settled when the tokenizer is
+    built, before the model ever trains. A string earns its slot by turning
+    up often enough in the tokenizer’s training text. A character that never
+    earned one is stored as UTF-8 byte fragments, drawn as hatched
+    <span class="chip">◌</span> chips. In the default text, 🍓 becomes two
+    such fragments and 𠜎, a rare CJK (Chinese, Japanese and Korean)
+    character, becomes four, though both characters are 4 bytes long. A
+    common emoji such as 🙏 earned a single token.
   </p>
 
 </div>

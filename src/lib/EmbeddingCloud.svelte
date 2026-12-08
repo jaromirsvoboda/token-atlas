@@ -268,9 +268,9 @@
     Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
     files
     (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog<span class="sr-only"> (opens in a new tab)</span></a>).
-    So on GPT-2 small, a search near the centroid would find two of these
-    glitch tokens and miss four whose failures are documented on the cards
-    above.
+    So on GPT-2 small, a search near the centroid would find two of the seven
+    and miss four whose failures are documented on the cards above. The
+    seventh is rawdownloadcloneembedreportprint.
   </p>
   {#if failed}
     <p class="muted" data-testid="cloud-missing">

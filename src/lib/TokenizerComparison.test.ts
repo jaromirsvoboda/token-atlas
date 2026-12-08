@@ -8,9 +8,10 @@ const PRESETS = ['Three languages', 'Python code', 'IDs and Base64', 'Emoji sequ
 afterEach(() => window.history.replaceState({}, '', '/'))
 
 describe('TokenizerComparison (§4)', () => {
-  // The §4 lede (App.svelte) quotes two figures from the presets as literals:
-  // GPT-2 needs 2.3 times GPT-4o's count on the default text, and almost twice
-  // (1.8 times) each other tokenizer's on the Python preset.
+  // The §4 lede (App.svelte) makes two claims from the presets: GPT-2 needs
+  // more than twice GPT-4o's count on the default text (the readout gives
+  // 2.3), and almost twice (1.8 times) each other tokenizer's on the Python
+  // preset.
   it('backs the figures the §4 lede quotes', async () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() =>
