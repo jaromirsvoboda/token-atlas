@@ -44,7 +44,7 @@ review findings applied, §8 full ledger, §6 linked selection, §4 presets, byl
 "Created by Jaromír Svoboda and Claude". Checks: svelte-check clean, 256 tests, base-path
 build, browser QA (1440/1150/390, light/dark: no overflow, no console errors, no failed
 requests, 0 axe violations), leak scan + gitleaks over all 95 commits clean. Waiting for
-the owner's read-through on the tailnet preview. Launch steps after the owner's go:
+the owner's read-through on the private preview. Launch steps after the owner's go:
 fast-forward `main` to `pass-10` and push; make the repo public; enable Pages
 (`build_type=workflow`); verify the live URL. No HN post for now (owner).
 
@@ -97,7 +97,7 @@ fast-forward `main` to `pass-10` and push; make the repo public; enable Pages
 - **Visual QA pass on the new features** — run the app, check AtlasNav
   positioning, the embedding cloud rendering (50K points, dark mode too),
   Field Guide styling, the details-disclosure. Screenshot before/after.
-  (User is reviewing via the Tailscale preview.)
+  (User is reviewing via the private preview.)
 - **Mobile / responsive pass, part 2** — overflow bugs fixed; still untested
   by a human on a real phone. Tap targets + the §7 canvas cloud on touch.
 - ~~Weekly pricing routine~~: the cloud routine "token-atlas weekly pricing

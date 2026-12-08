@@ -8,7 +8,7 @@ P3 items. Wave 3 has two lanes.
 ## Rules (both lanes)
 
 - Your worktree may start from an old commit: run `git merge --ff-only pass-10` first (clean tree).
-- `node_modules`: `cp -al /home/jsvoboda/Projects/token-atlas/node_modules node_modules`.
+- `node_modules`: `cp -al node_modules node_modules`.
 - Run `npm run check` and the tests of the files you touched (`npx vitest run <files>`); update
   tests that assert text you changed on purpose, never weaken an invariant.
 - Do not commit or stage. Report: every change (file:line, why), fact-bearing lines changed, items
@@ -18,8 +18,8 @@ P3 items. Wave 3 has two lanes.
 
 Read `regrade-1.md` (all of it), `facts-delta.md` (P2s, P3s, Addendum A1-A4),
 `voice-second-read.md` §4 (the binding 15-rule style sheet), `REWRITE-BRIEF.md` (decisions that
-still bind), the owner's rules `/home/jsvoboda/.config/agent-instructions/writing.md` and the
-TEXT section of `/tmp/claude-1001/s/084061628224/scratchpad/ai-tells-digest.md`. Then read the
+still bind), the owner's rules `the owner's writing rules (writing.md)` and the
+TEXT section of `<scratch>/ai-tells-digest.md`. Then read the
 whole essay in page order before changing anything, as one writer taking ownership of it.
 
 Apply:

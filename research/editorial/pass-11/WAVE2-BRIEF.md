@@ -14,14 +14,14 @@ Gemini price line; README/meta/OG tags; the closing epigram; Vietnamese/NFC; hea
 
 - Your worktree may start from an old commit. First run `git log --oneline -1`; if it is not
   `888ef1c` or later, run `git merge --ff-only pass-10` (the tree is clean, nothing is lost).
-- `node_modules`: use a hardlink copy, `cp -al /home/jsvoboda/Projects/token-atlas/node_modules node_modules`
+- `node_modules`: use a hardlink copy, `cp -al node_modules node_modules`
   (a symlink breaks vitest).
 - Keep the prose as wave 1 left it. You may add or change UI strings your fix needs (labels,
   legends, captions, aria text); keep them short, plain, sentence case, no em-dashes, and run
   them past the style sheet in `voice-second-read.md` §4.
 - Test first where the behaviour is testable; prove each fix with a test or a measurement
   (Playwright against your own `vite preview` of your worktree on a free port; Playwright lives in
-  `/home/jsvoboda/Projects/ai-tells/node_modules`). Do not use or rebuild the repo's `dist/`.
+  `<ai-tells repo>/node_modules`). Do not use or rebuild the repo's `dist/`.
 - Run `npm run check` and your files' tests (`npx vitest run <files> --dir src`). The host is
   loaded; a 5 s timeout in an untouched test is noise, say so rather than chase it.
 - Do not commit or stage. Report: each finding ID you fixed (file:line, how verified), each you

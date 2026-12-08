@@ -5,7 +5,7 @@ Reviewed: branch `pass-10` at `582328a` (source unchanged at `cdfa466`; only `TO
 Live build: `http://127.0.0.1:4173/token-atlas/` (its `dist/` has the same asset hashes as a fresh
 `VITE_BASE=/token-atlas/ vite build` of `582328a`, so the served page is this commit).
 
-Scratch dir with every script and raw output: `/tmp/claude-1001/s/084061628224/scratchpad/tech/`
+Scratch dir with every script and raw output: `<scratch>/tech/`
 (`dump.mjs`, `probe.mjs`, `edge.mjs`, `edge2.mjs`, `num.mjs`, `ml.mjs`, `pre.mjs`, `analyze2.py`, `t.py`, `out/`).
 
 ## How the ground truth was computed
@@ -89,15 +89,15 @@ ratio or cost on the page disagrees with tiktoken or the HF Llama 3 tokenizer.
   `pass-10` to `main`. `actions/deploy-pages` fails with "Ensure GitHub Pages has been enabled" if step 2 is skipped.
 - **What going public exposes (decide before flipping):**
   - `research/` (35+ tracked files, including this pass). `research/editorial/pass-11/BRIEF.md` and
-    `REWRITE-BRIEF.md` contain `/home/jsvoboda/...` paths (9 occurrences) and the local agent setup;
-    `TODO.md:100` and `pass-10/consistency.md:137` mention "the Tailscale preview".
+    `REWRITE-BRIEF.md` contain `~/...` paths (9 occurrences) and the local agent setup;
+    `TODO.md:100` and `pass-10/consistency.md:137` mention "the private preview".
   - `.claude/agents/*.md`, `CLAUDE.md`, `DESIGN.md`, `TODO.md`.
   - All 101 commits carry the author address `jaromirsvoboda@email.cz`.
   - Scan result for the tracked tree, the full history (`git log --all -p`) and `dist/`: no API keys, private-key
-    blocks, internal IPs (100.64/10, 172.16, 192.168, 10/8), tailnet or host names. The three `dist` hits
+    blocks, internal IPs (100.64/10, 172.16, 192.168, 10/8), private network or host names. The three `dist` hits
     (`pulsar`, `Golem`, `@gmail`) are vocabulary entries inside the tokenizer tables.
 - **Fix:** either drop `research/editorial/pass-11/*BRIEF.md` paths (replace with repo-relative paths) and the two
-  Tailscale mentions before publishing, or publish from a fresh public repo with a squashed history. No secret
+  private-preview mentions before publishing, or publish from a fresh public repo with a squashed history. No secret
   rotation is needed.
 
 ### P1-3. After 2026-12-01 the cost section disagrees with itself (cross-reference to `pricing.md` P1-1 / P2-3)
@@ -284,7 +284,7 @@ Pricing reviewer owns the rates. The technical side, measured today on the live 
   true; add that §8 fetches one public price file. The GitHub repo description contains an em dash; the page's own
   prose bans them.
 - **P3-13. `vite.config.ts:16` `preview.allowedHosts: true`** turns off the host check for `vite preview`. It does
-  not affect the static deploy; remove it once the tailnet preview is no longer needed.
+  not affect the static deploy; remove it once the private preview is no longer needed.
 - **P3-14. `WhatIsAToken.svelte:65`** "a common emoji such as 🙏 is a single token" is true only for the bare
   emoji (o200k `[110062]`); after a space it is two byte fragments (`[113592, 237]`), which is how it appears in the
   §4, §5 and §8 defaults. §5 already explains this (`TokenizerInternals.svelte:114`). Suggested text:

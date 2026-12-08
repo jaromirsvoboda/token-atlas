@@ -16,9 +16,9 @@ print and a defensive, over-qualified voice in §6 and §8.
 
 - Rendered text: `document.body.innerText` at 1280×900 after scrolling every section into view,
   then again with every `<details>` opened. Dumps:
-  `/tmp/claude-1001/s/084061628224/scratchpad/chief/page.txt` (599 lines) and
-  `/tmp/claude-1001/s/084061628224/scratchpad/chief/details.txt`; screen one:
-  `/tmp/claude-1001/s/084061628224/scratchpad/chief/screen1-1280.png`.
+  `<scratch>/chief/page.txt` (599 lines) and
+  `<scratch>/chief/details.txt`; screen one:
+  `<scratch>/chief/screen1-1280.png`.
 - **The shared preview on 127.0.0.1:4173 was serving a blank page** from about 13:20 (dist/ was
   rebuilt at 13:19-13:20; the server then answered every asset URL with the 1,436-byte
   index.html). I read from a static copy of `dist/` taken at 13:23, served on 127.0.0.1:4391 (since stopped).

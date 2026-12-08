@@ -1,7 +1,7 @@
 # Pass 11: prose voice, independent second read
 
 Reviewer: Claude Opus 5.5 (editor agent), 2026-12-08, `pass-10` at `582328a`. Read-only; scratch in
-`/tmp/claude-1001/s/084061628224/scratchpad/voice2/` (`prose.txt` = every rendered string in page order,
+`<scratch>/voice2/` (`prose.txt` = every rendered string in page order,
 `stats.py` = per-file sentence statistics, `nb.mjs` = embedding-cloud neighbour decode).
 
 Scope read in full, in page order: `src/App.svelte`, every `src/lib/*.svelte` rendered on the page,

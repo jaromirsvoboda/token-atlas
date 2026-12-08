@@ -15,8 +15,8 @@ independent reviewer after the merge; anything below A- goes round again.
 - `facts.md` and `pricing.md`: **content authority.** Where a rewrite conflicts with a fact or a
   price, the facts/pricing report wins. Never introduce a fact, number or source not already in
   the page or in those reports.
-- Owner's rules: `/home/jsvoboda/.config/agent-instructions/writing.md`; catalogue digest
-  `/tmp/claude-1001/s/084061628224/scratchpad/ai-tells-digest.md` (TEXT section).
+- Owner's rules: `the owner's writing rules (writing.md)`; catalogue digest
+  `<scratch>/ai-tells-digest.md` (TEXT section).
 
 The reviewers' rewrites are strong drafts, not final copy. Where two reviewers rewrote the same
 passage, write the version that best meets the style sheet; you may combine them or do better.
@@ -73,7 +73,7 @@ a11y, design and technical fixes land in wave 2 on the merged result.
 
 ## How to work
 
-- You are in a git worktree. Before running anything: `ln -s /home/jsvoboda/Projects/token-atlas/node_modules node_modules`.
+- You are in a git worktree. Before running anything: `ln -s node_modules node_modules`.
 - Tests assert some strings; update those tests in your lane when the text changes on purpose
   (never weaken an invariant test). Run `npm run check` and only your components' tests
   (`npx vitest run src/lib/X.test.ts ...`) plus `src/lib/editorial-invariants.test.ts` and

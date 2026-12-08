@@ -7,7 +7,7 @@ the future tense. `PRICING_VERIFIED` is 51 days old (the freshness agent's limit
 
 Sources were downloaded today as the providers' own markdown pages and read with grep, so every
 quote below is literal page text, not a summariser's output. Files are in
-`/tmp/claude-1001/s/084061628224/scratchpad/pricing/dl/`. The `curl` wrapper on this host refuses
+`<scratch>/pricing/dl/`. The `curl` wrapper on this host refuses
 `-o` downloads and names `/usr/bin/curl` as the logged route; I used that for 19 public GETs.
 
 Source URLs (abbreviations used in the tables):
@@ -50,7 +50,7 @@ Problems:
    model, built for complex software engineering, multimodal knowledge work, scientific reasoning,
    and cybersecurity defense."
 4. Observed on the live build today (Chromium 1280 px, `http://127.0.0.1:4173/token-atlas/`,
-   screenshot `/tmp/claude-1001/s/084061628224/scratchpad/pricing/argon-row-1280.png`): the
+   screenshot `<scratch>/pricing/argon-row-1280.png`): the
    LiteLLM overlay matched 15 of 15 ids and replaced Argon's rate with $4 / $20, so the row
    computes at the new price while its label still reads "rises to $4.00 / $20.00 per 1M tokens on
    2026-12-01" and its tooltip says "Introductory rate". The disclaimer under the table says
@@ -117,7 +117,7 @@ cl100k exhibit is fine, it is already `legacy: true`.
 `CostCalculator.svelte:63` applies the overlay only when every table id resolved
 (`refreshedModelIds(p).length === MODEL_PRICES.length`). LiteLLM has no bare `gemini-4-carbon`,
 `gemini-4-neon` or `gemini-4-hydrogen` key, only `gemini/gemini-4-carbon` and so on (checked with
-`/tmp/claude-1001/s/084061628224/scratchpad/pricing/scripts/overlay.mjs`). Each new Gemini 4 row
+`<scratch>/pricing/scripts/overlay.mjs`). Each new Gemini 4 row
 therefore needs an entry in `LITELLM_ALIASES` (patch below), or the overlay never applies and
 nothing tells the reader. `claude-fable-5-2`, `gpt-6.2-astra` and `gpt-6.2-sol` exist verbatim.
 
@@ -225,7 +225,7 @@ models.
 
 ## The live overlay against today's LiteLLM map
 
-Script: `/tmp/claude-1001/s/084061628224/scratchpad/pricing/scripts/overlay.mjs` (reimplements the
+Script: `<scratch>/pricing/scripts/overlay.mjs` (reimplements the
 alias lookup and per-1M conversion of `parseLiteLlm`), run against the map downloaded today.
 
 - All 15 current ids resolve. No zero, missing or out-of-range price, so the all-or-nothing gate

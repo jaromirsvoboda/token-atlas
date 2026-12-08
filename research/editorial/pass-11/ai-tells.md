@@ -16,9 +16,9 @@ of the owner's catalogue would notice.
 - Every user-visible string in `src/App.svelte`, all 26 `src/lib/*.svelte` files, the string
   fields of `src/lib/data/{glitchTokens,pricing,credits,udhr,livePricing}.ts`, `index.html`
   (title, description, OG) and `README.md`. Extraction by script
-  (`/tmp/claude-1001/s/084061628224/scratchpad/aitells/extract2.py`): about 5,760 words of
+  (`<scratch>/aitells/extract2.py`): about 5,760 words of
   template text and script strings; 4,630 words of running prose went into the statistics
-  (`/tmp/claude-1001/s/084061628224/scratchpad/aitells/stats.py`).
+  (`<scratch>/aitells/stats.py`).
 - Word and phrase lists (writing.md, editor.md Lens 4 B/D, catalogue `text-vocab-2023`,
   `text-vocab-sticky`, `text-vocab-2026`, `text-lets-unpack`, CHAT ids): grepped across all of
   the above. Four matches, all literal uses ("combining marks", "marks word boundaries",

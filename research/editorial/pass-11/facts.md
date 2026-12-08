@@ -2,7 +2,7 @@
 
 Reviewer lens: every factual claim in the user-visible text except per-model prices.
 Reviewed at `pass-10` `582328a` on 2026-12-08. Read-only; nothing in the repo was changed except this file.
-Scratch work: `/tmp/claude-1001/s/084061628224/scratchpad/facts/` (scripts `tok.py`, `n.mjs`, `n2.mjs`, `n3.mjs`, `n4.mjs`; downloads in `dl/`).
+Scratch work: `<scratch>/facts/` (scripts `tok.py`, `n.mjs`, `n2.mjs`, `n3.mjs`, `n4.mjs`; downloads in `dl/`).
 
 ## Verdict
 

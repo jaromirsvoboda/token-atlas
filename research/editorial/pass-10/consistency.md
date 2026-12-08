@@ -134,6 +134,6 @@ DESIGN.md (no "status" banner; presented as "the full build spec")
 
 ## 4. Blockers / not checked
 - No external verification (arXiv pages, provider pricing pages, OpenAI deprecation page): all "TRUE" verdicts of the ledger for external facts are the ledger's, not re-verified; I only re-computed the tokenizer outputs and re-read prose/data. Pricing values were compared ledger-vs-code only.
-- livePricing.ts lines 41-77 not read (code, no user prose). The weekly pricing routine and the Tailscale preview (TODO.md) cannot be checked from this repo.
+- livePricing.ts lines 41-77 not read (code, no user prose). The weekly pricing routine and the private preview (TODO.md) cannot be checked from this repo.
 - Not run: `npm run check` (svelte-check), `npm run build`.
 - Scratch scripts used: <scratch> and m2.mts (outside the repo; repo untouched).
