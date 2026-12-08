@@ -897,6 +897,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-18 · fix: a139ffe ("generally accepted")
   - 2026-12-08 pass-11 wave 1 addendum · MOSTLY_TRUE · caption now at App.svelte:153, still "the only historical map" for an object the same sentence calls a globe. Re-fetched: "It is notable as the only known example of an historical map actually using the phrase HC SVNT DRACONES" ; "The phrase HIC SVNT DRACONES appears just below the equator on the eastern coast of Asia." Ostrich Egg Globe article: map "an extremely close, if not identical, match to the Hunt–Lenox Globe" ; a research team "concluded that the globe is a synthetic replica, presumably made during a facsimile campaign of the Hunt-Lenox Globe in 1984-1985." Replacement caption in facts-delta A4
   - 2026-12-08 pass-11 wave 3 · fixed · App.svelte:170 "Of the early maps and globes generally accepted as authentic, it is the only one inscribed HC SVNT DRACONES, here on the eastern coast of Asia." TRUE against the quotes above (Wikipedia, MEDIUM)
+  - 2026-12-08 post-launch · TRUE · owner asked for the translation: caption and alt now say "(Latin for “here are dragons”)", the source's own gloss (quote above)
 
 ## C-072 · Llama 2 also splits numbers into individual digits
 - claim: Llama 1 and Llama 2 both split all numbers into individual digits.

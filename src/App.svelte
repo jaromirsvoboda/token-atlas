@@ -192,8 +192,8 @@
       <Plate
         mode="hero"
         src={asset('imagery/lenox-dragons.webp')}
-        alt="Detail of the Hunt-Lenox Globe (c. 1510) showing the inscription HC SVNT DRACONES (“here be dragons”) along the eastern coast of Asia."
-        caption="The Hunt-Lenox Globe (c. 1510). Of the early maps and globes generally accepted as authentic, it is the only one inscribed HC SVNT DRACONES, here on the eastern coast of Asia."
+        alt="Detail of the Hunt-Lenox Globe (c. 1510) showing the inscription HC SVNT DRACONES (Latin for “here are dragons”) along the eastern coast of Asia."
+        caption="The Hunt-Lenox Globe (c. 1510). Of the early maps and globes generally accepted as authentic, it is the only one inscribed HC SVNT DRACONES (Latin for “here are dragons”), on the eastern coast of Asia."
         credit="NYPL Rare Book Division. CC0."
         width={365}
         height={253}
