@@ -4,29 +4,33 @@
   // Specimen-label strip for the chip rows: a one-line caption slot that is
   // ALWAYS part of the layout (min-height reserves it), so hovering never
   // shifts the page and never covers the prose below. Idle, it shows a
-  // muted hint.
+  // muted hint. Only the readout sits in the live region: inside it, the
+  // hint would be announced again every time focus leaves a chip.
   let { token }: { token: Token | null } = $props()
 
   const toHex = (bytes: number[]) =>
     bytes.map((b) => b.toString(16).toUpperCase().padStart(2, '0')).join(' ')
 </script>
 
-<div class="inspector" aria-live="polite">
-  {#if token}
-    <span data-testid="token-tooltip" role="status">
-      <span class="f"><span class="k">ID</span> <strong>{token.id}</strong></span>
-      <span class="f"
-        ><span class="k">{token.bytes.length} byte{token.bytes.length === 1 ? '' : 's'}</span>
-        <code>{toHex(token.bytes)}</code></span
-      >
-      <span class="f"
-        ><span class="k">Text</span>
-        {#if token.text !== ''}<code>{JSON.stringify(token.text)}</code
-          >{:else}<span class="frag">partial UTF-8 byte sequence</span>{/if}</span
-      >
-    </span>
-  {:else}
-    <span class="hint">Hover over or tap a token to inspect its ID and bytes.</span>
+<div class="inspector" class:has-token={token !== null}>
+  <span aria-live="polite"
+    >{#if token}
+      <span data-testid="token-tooltip">
+        <span class="f"><span class="k">ID</span> <strong>{token.id}</strong></span>
+        <span class="f"
+          ><span class="k">{token.bytes.length} byte{token.bytes.length === 1 ? '' : 's'}</span>
+          <code>{toHex(token.bytes)}</code></span
+        >
+        <span class="f"
+          ><span class="k">Text</span>
+          {#if token.text !== ''}<code>{JSON.stringify(token.text)}</code
+            >{:else}<span class="frag">partial UTF-8 byte sequence</span>{/if}</span
+        >
+      </span>
+    {/if}</span
+  >
+  {#if !token}
+    <span class="hint">Hover, tap or use the arrow keys on a token to see its ID and bytes.</span>
   {/if}
 </div>
 
@@ -38,6 +42,21 @@
     line-height: 1.5;
     color: var(--ink, #3a3226);
     overflow-wrap: anywhere;
+  }
+  /* On a phone the strip often sits a screen below the chip you tapped.
+     While it shows a token, let it ride along the bottom of the viewport
+     (within its own widget). The padded frame is a box-shadow spread
+     rather than padding and a border, which would change the layout. */
+  @media (max-width: 640px) {
+    .inspector.has-token {
+      position: sticky;
+      bottom: 0.5rem;
+      z-index: 2;
+      background: var(--parchment-light);
+      box-shadow:
+        0 0 0 0.35rem var(--parchment-light),
+        0 0 0 calc(0.35rem + 1px) var(--line);
+    }
   }
   .inspector .hint {
     color: var(--ink-faded, #8a7d68);

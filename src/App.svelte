@@ -40,12 +40,7 @@
     />
     <h1>Token Atlas</h1>
     <p class="subtitle">How language models cut your text into tokens and what each cut costs you.</p>
-    <!-- Inline style until wave 2 moves it into app.css (shared file, out of lane A). -->
-    <p
-      class="byline"
-      data-testid="byline"
-      style="margin: 0.75rem 0 0; font-size: 0.9rem; letter-spacing: 0.04em; color: var(--ink-soft);"
-    >
+    <p class="byline" data-testid="byline">
       By Jaromír Svoboda and Claude · <time datetime="2026-12">December 2026</time>
     </p>
   </header>
@@ -99,6 +94,8 @@
         credit="Jost Amman, Der Buchdrucker (1568), from Das Ständebuch. Public domain."
         width={600}
         height={702}
+        maxWidth={420}
+        lineArt
       />
       <BpeAnimation />
       <details class="expedition" data-testid="algorithms-expedition">
