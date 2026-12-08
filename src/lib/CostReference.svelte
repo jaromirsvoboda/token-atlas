@@ -37,7 +37,7 @@
       </tbody>
     </table>
   </div>
-  <p class="after">After the call, every API response reports the tokens the request used.</p>
+  <p class="after">After the call, each API response reports the tokens the request used.</p>
   <p class="sources">Sources: <a href="https://developers.openai.com/api/docs/guides/token-counting">OpenAI token counting</a>, <a href="https://developers.openai.com/api/reference/resources/responses">OpenAI response usage</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://aistudio.google.com/docs/tokens">Gemini token counting</a>, <a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py">google-genai local tokenizer</a>.</p>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->

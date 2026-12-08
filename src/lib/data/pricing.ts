@@ -67,7 +67,7 @@ export const PRICING_VERIFIED = '2026-12-08'
 // freshness line (livePricing.ts `freshnessNote`), which renders just before
 // this; neither the disclaimer nor PRICING_SOURCES repeats them.
 export const PRICING_DISCLAIMER =
-  `Prices are in USD per 1M tokens, standard tier. Providers change rates and retire models often, so check again before you budget.`
+  `Rates quoted in the notes are USD per 1M tokens, input / output, standard tier. Providers change rates and retire models often, so check again before you budget.`
 
 export const PRICING_SOURCES =
   'OpenAI (developers.openai.com/api/docs/pricing, deprecations page, tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing, models overview), Google (aistudio.google.com/docs/pricing, deprecations page); cross-checked against the LiteLLM cost map and the OpenRouter models API.'

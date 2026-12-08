@@ -236,9 +236,9 @@
 
   <p class="takeaway" data-testid="cost-takeaway">
     Every model here charges {outputRatio.low} to {outputRatio.high} times as
-    much for an output token as for an input token. A 1,000-token reply costs
-    as much as {outputRatio.lowPrompt.toLocaleString('en-US')} to
-    {outputRatio.highPrompt.toLocaleString('en-US')} tokens of prompt, and a
+    much for an output token as for an input token, so a 1,000-token reply
+    costs as much as {outputRatio.lowPrompt.toLocaleString('en-US')} to
+    {outputRatio.highPrompt.toLocaleString('en-US')} tokens of prompt. A
     reasoning model’s thinking is billed as part of the reply. All three providers
     also sell a Batch API at half the standard rate, for requests that can
     wait for an asynchronous answer.

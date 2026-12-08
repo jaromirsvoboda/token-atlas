@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import StructuredTax from './StructuredTax.svelte'
+import { countTokens } from './tokenize'
 
 const n = (el: HTMLElement) => Number(el.textContent)
 
@@ -58,6 +59,18 @@ describe('StructuredTax', () => {
     for (const fact of ['34', '20', '41%', '36']) expect(note).toContain(fact)
     const intro = container.querySelector('h3 + p')?.textContent ?? ''
     expect(intro).not.toMatch(/41%|\b34\b/)
+  })
+
+  // Re-grade 4 P2-1: the note splits the 14 saved tokens into indentation (6)
+  // and line breaks plus separator spaces (8). Remove only the indentation
+  // from the shipped payload and count it.
+  it('backs the indentation share of the saving', async () => {
+    const { getByTestId } = render(StructuredTax)
+    const pretty = (getByTestId('struct-input') as HTMLTextAreaElement).value
+    const noIndent = pretty.split('\n').map((l) => l.trimStart()).join('\n')
+    expect(await countTokens(pretty, 'o200k')).toBe(34)
+    expect(await countTokens(noIndent, 'o200k')).toBe(28)
+    expect(getByTestId('struct-note').textContent?.replace(/\s+/g, ' ')).toContain('6 of the 14 tokens')
   })
 
   // a11y P3-4: the status region is mounted before it has anything to say,

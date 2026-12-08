@@ -80,12 +80,6 @@
     seven: Land &amp; Bartolo find undertrained tokens in newer models too,
     among them Llama 3, Mixtral and Command R.
   </p>
-  <p class="footnote">
-    o200k has an oddity of a different kind. Some of its tokens cannot be
-    reached by encoding their own text, yet the tokenizer still produces them
-    in context. <code>\n//</code> encodes as [198, 393] on its own, but as
-    the single token ID 3914 after <code>~</code>.
-  </p>
 </div>
 
 <style>

@@ -2,7 +2,7 @@
 
 **Read it: https://jaromirsvoboda.github.io/token-atlas/**
 
-An interactive essay on how language models cut text into tokens, and what that costs. You can type any text and see how GPT-2, GPT-4, GPT-4o and Llama 3 split it, compare the same passage in English and 39 other languages, and look at the glitch tokens, such as ` SolidGoldMagikarp`, that made earlier GPT models misbehave. A cost calculator prices a request across current OpenAI, Anthropic and Google models, with output, tool definitions and caching included. The Claude, Gemini and GPT-6 rows in the cost table are estimates counted with o200k, because no tokenizer for those models can be run locally.
+An interactive essay on how language models cut text into tokens, and what tokens cost. You can type any text and see how GPT-2, GPT-4, GPT-4o and Llama 3 split it, compare the same passage in English and 39 other languages, and look at the glitch tokens, such as ` SolidGoldMagikarp`, that made earlier GPT models misbehave. A cost calculator prices a request across current OpenAI, Anthropic and Google models, with output, tool definitions and caching included. The Claude, Gemini and GPT-6 rows in the cost table are estimates counted with o200k, because no tokenizer for those models can be run locally.
 
 ![Token Atlas title card: "How many R's are in the word strawberry?" cut into tokens](public/og-card.png)
 
@@ -32,7 +32,7 @@ The multilingual tax (§7) draws on:
 
 The merge animation in §3:
 
-- [minbpe issue #11](https://github.com/karpathy/minbpe/issues/11), "Steal token visualisation code" (open since February 2024), suggests that minbpe reuse the token-visualisation code in tiktoken's `_educational.py`, because showing people the intermediate steps helps them. The §3 animation shows those steps for a toy BPE.
+- [minbpe issue #11](https://github.com/karpathy/minbpe/issues/11), "Steal token visualisation code" (open since February 2024), suggests that minbpe reuse tiktoken's token-visualisation code (`_educational.py`). The §3 animation shows the same intermediate steps for a toy BPE.
 
 Further reading (not cited in the essay):
 

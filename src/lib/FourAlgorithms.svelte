@@ -30,7 +30,10 @@
   <p>
     BPE is one of three common recipes. Train all three on the same text
     (<em>Alice in Wonderland</em>) to the same vocabulary of 1,000 pieces, and
-    they still disagree on how to split a word:
+    they still split many words differently. On the default word, BPE and
+    WordPiece make the same cuts and Unigram cuts <em>ken</em> in two. All
+    three agree on <em>lowering</em> and <em>wonderland</em>, and no two agree
+    on <em>unbelievable</em>.
   </p>
 
   <div class="words">
@@ -51,7 +54,7 @@
         <div class="col-head">
           <span class="algo">{a.label}</span>
           <span class="how muted">{a.how}</span>
-          <span class="ct muted">{pieces[a.id].length} tokens</span>
+          <span class="ct muted">{pieces[a.id].length} token{pieces[a.id].length === 1 ? '' : 's'}</span>
         </div>
         <div class="pieces" data-testid={`algo-${a.id}`}>
           {#each pieces[a.id] as p, i (i)}

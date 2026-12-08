@@ -82,6 +82,15 @@ describe('TokenizerComparison (§4)', () => {
     )
   })
 
+  // Re-grade 4 P3-5: an empty box printed "All four tokenizers need 0 tokens".
+  it('prints no summary for empty text', async () => {
+    const { getByTestId, queryByTestId } = render(TokenizerComparison)
+    await waitFor(() => expect(getByTestId('compare-summary')).toBeInTheDocument())
+    await fireEvent.input(getByTestId('compare-input'), { target: { value: '' } })
+    await waitFor(() => expect(getByTestId('count-gpt2').textContent).toBe('0'))
+    expect(queryByTestId('compare-summary')).toBeNull()
+  })
+
   it('lets a text query parameter override the default preset', () => {
     window.history.replaceState({}, '', '/?text=custom%20sample')
     const { getByTestId } = render(TokenizerComparison)

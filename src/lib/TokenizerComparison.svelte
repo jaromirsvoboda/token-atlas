@@ -81,6 +81,8 @@
     const most = COLUMNS.filter((_, i) => nums[i] === max).map((c) => c.label)
     const fewest = COLUMNS.filter((_, i) => nums[i] === min).map((c) => c.label)
     const tok = (n: number) => `${n} token${n === 1 ? '' : 's'}`
+    // Empty input: "All four need 0 tokens" says nothing (re-grade 4, P3-5).
+    if (max === 0) return null
     if (max === min) return `All four tokenizers need ${tok(max)} for this text.`
     if (min === 0) return `${listNames(most)} ${most.length === 1 ? 'needs' : 'need'} ${tok(max)} for this text.`
     const ratio = (max / min).toFixed(1)

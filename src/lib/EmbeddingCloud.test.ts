@@ -124,6 +124,19 @@ describe('EmbeddingCloud (§6)', () => {
     expect(getByText(/GPT-2 XL/)).toBeInTheDocument()
   })
 
+  // Re-grade 4 P3-10: rank 1 read "0.0% of tokens are closer ... rank 1".
+  it('words the closest token without a zero percentage', async () => {
+    const meta = fixtureMeta()
+    meta.glitch_tokens[0].centroid_percentile = 0
+    vi.stubGlobal('fetch', vi.fn(async (url: string) =>
+      String(url).endsWith('cloud.meta.json')
+        ? new Response(JSON.stringify(meta), { status: 200 })
+        : new Response(new Float32Array(VOCAB * 2).buffer, { status: 200 })))
+    const reading = await render(EmbeddingCloud).findByTestId('cloud-reading')
+    expect(reading).toHaveTextContent('is the closest of all 50,257 tokens to the centroid in the original 768-dimensional space.')
+    expect(reading.textContent).not.toMatch(/0\.0%|rank 1 /)
+  })
+
   it('degrades to an explanatory note when artifacts are missing', async () => {
     vi.stubGlobal(
       'fetch',

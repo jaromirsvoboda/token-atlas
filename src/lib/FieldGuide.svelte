@@ -35,7 +35,7 @@
     },
     {
       rule: 'Keep your prompt prefix identical, and cache it.',
-      why: 'The cache matches the exact token sequence: one changed byte near the top of the prompt, such as a timestamp, breaks the match, and everything after it is billed at full price. Past each model’s minimum cacheable length, cache reads cost 10% or less of fresh input on every current model in §8, and 2.5% on Anthropic’s top tier.',
+      why: 'A cache hit needs the same tokens in the same order: one changed byte near the top of the prompt, such as a timestamp, breaks the match, and everything after it is billed at full price. Past each model’s minimum cacheable length, cache reads cost 10% or less of fresh input on all current models in §8, and 2.5% on Anthropic’s top tier.',
       ref: '§8',
     },
     {

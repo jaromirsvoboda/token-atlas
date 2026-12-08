@@ -27,4 +27,20 @@ describe('miniTokenizers vs HuggingFace ground truth', () => {
     })
     expect(disagree).toBe(true)
   })
+
+  // Re-grade 4 P1-2: the §3 side expedition said the three "still disagree"
+  // above a default where BPE and WordPiece make the same cuts. The prose now
+  // names which words agree; these are the cuts it describes (## stripped).
+  it('backs the agreements the §3 side expedition names', () => {
+    const cuts = (w: string) => {
+      const g = (data.groundTruth as Record<string, Record<string, string[]>>)[w]
+      return [g.bpe, g.wordpiece, g.unigram].map((a) => a.map((p) => p.replace(/^##/, '')).join('|'))
+    }
+    const [bpe, wp, uni] = cuts('tokenization')
+    expect(bpe).toBe(wp)
+    expect(uni).not.toBe(bpe)
+    expect(uni).toContain('|ke|n|')
+    for (const w of ['lowering', 'wonderland']) expect(new Set(cuts(w)).size, w).toBe(1)
+    expect(new Set(cuts('unbelievable')).size).toBe(3)
+  })
 })

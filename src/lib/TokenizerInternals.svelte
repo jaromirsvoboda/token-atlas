@@ -114,13 +114,13 @@
   <p data-testid="vocab-sizes">
     <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString()} tokens and
     <code>o200k_base</code> has {VOCAB.o200k.toLocaleString()}, roughly double.
-    With the extra ~100,000 slots, o200k learned whole tokens for Cyrillic
+    With about 100,000 more slots, o200k learned whole tokens for Cyrillic
     words, more CJK characters and common emoji that cl100k never formed.
     OpenAI has not published comparative statistics on the two training
     corpora, but the new vocabulary points to a more multilingual corpus.
   </p>
   <p>
-    The box shows what a missing token costs. <code>Спасибо</code> is
+    The box at the top of this section shows what a missing token costs. <code>Спасибо</code> is
     <strong>one o200k token and six cl100k tokens</strong>, and 約 is one o200k
     token but two byte fragments in cl100k. A whole-character token helps only
     when the text matches it exactly. 🙏 alone is a single o200k token, but the
@@ -134,8 +134,13 @@
     The regexes differ less. Both cap digit runs at three, which is where §4’s
     <code>123|456|7</code> comes from. o200k also splits a run of letters
     where the <em>case</em> or the Unicode letter category changes. CamelCase
-    becomes Camel and Case, and a combining mark stays in its word’s chunk,
-    where cl100k splits the word at the mark. The box above changes
+    becomes Camel and Case. A combining mark stays in its word’s chunk;
+    cl100k splits the word at the mark. o200k also lets a punctuation chunk
+    run on into line breaks and slashes, so the count for a string can
+    depend on what comes before it. <code>\n//</code> on its own is two chunks and two
+    tokens, [198, 393]. After <code>~</code> it joins the tilde’s chunk and
+    becomes the single token ID 3914, which encoding <code>\n//</code> alone
+    never produces. Counting a prompt piece by piece can get the total wrong. The box above changes
     vocabulary, merges and regex at once and cannot separate them. The byte
     fragments in non-Latin scripts are still the vocabulary’s doing, because
     the regex only decides where each chunk ends.

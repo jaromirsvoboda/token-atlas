@@ -79,8 +79,9 @@
     <em>embedding</em>, a row of numbers as long as the model is wide
     (<code>d_model</code>), and needs one more score per token in its output
     layer, so a bigger vocabulary also <strong>makes the model bigger</strong>.
-    The table measures compression as <em>fertility</em>, or tokens per word,
-    on a Russian sample by default; lower is cheaper.
+    The table measures compression as <em>fertility</em>, or tokens per word;
+    lower is cheaper. By default the sample is the first sentence of Article 1
+    of the Universal Declaration of Human Rights in Russian, 11 words long.
   </p>
 
   <div class="controls">
@@ -134,11 +135,12 @@
   <p data-testid="vocab-note">
     Because the four tokenizers also differ in training data and
     pre-tokenizer, the table shows the trade-off without isolating vocabulary
-    size. One scaling law for vocabulary size (Tao et al., NeurIPS 2024,
-    arXiv:2407.13623) predicts that Llama 2 70B should have had at least 216K
-    tokens, almost seven times the 32K it shipped with. The limit at the top end is training signal: in a
-    very large vocabulary many tokens are rare, the model sees few examples of
-    each, and some embeddings end up undertrained. §6 shows what such a token
+    size. Shipped vocabularies may still be too small: one scaling law for
+    vocabulary size (Tao et al., NeurIPS 2024, arXiv:2407.13623) predicts
+    that Llama 2 70B should have had at least 216K tokens, almost seven times
+    the 32K it shipped with. The limit, when it comes, is training signal. In
+    a very large vocabulary many tokens are rare, the model sees few examples
+    of each, and some embeddings end up undertrained. §6 shows what such a token
     can do.
   </p>
 </div>

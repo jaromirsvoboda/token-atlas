@@ -72,7 +72,7 @@
 
 <div class="ledger">
   <h3>What a request contains</h3>
-  <p>The table priced your message and its reply, nothing else. The ledger below takes one illustrative request, with figures you can edit, and sets the message beside a system prompt, the definitions of any tools (functions the model may call) and the conversation so far. Every one of those parts is sent, and billed, again on every call.</p>
+  <p>The table priced your message and its reply, nothing else. The ledger below takes one illustrative request, with figures you can edit, and sets the message beside a system prompt, the definitions of any tools (functions the model may call) and the conversation so far. All of those parts are sent, and billed, again on each call.</p>
   <div class="controls">
     <label>Model <select data-testid="ledger-model" bind:value={modelId}>{#each rows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>
     <label>Tool choice <select data-testid="ledger-tool-choice" bind:value={toolChoice}><option value="auto">auto / none</option><option value="any">any / tool</option></select></label>
@@ -80,7 +80,7 @@
   </div>
   <!-- The bar repeats the table below, which is its key (a swatch per row). -->
   <div class="stack" aria-hidden="true">
-    {#each parts as part, i}<div class="slice slice-{i}" title={`${part.label}: ${part.tokens.toLocaleString()} tokens`} style={`width: ${Math.max(0, part.tokens / Math.max(1, totalTokens) * 100)}%`}></div>{/each}
+    {#each parts as part, i}<div class="slice slice-{i}" title={`${part.label}: ${part.tokens.toLocaleString()} token${part.tokens === 1 ? '' : 's'}`} style={`width: ${Math.max(0, part.tokens / Math.max(1, totalTokens) * 100)}%`}></div>{/each}
   </div>
   <div class="capacity" role="progressbar" aria-labelledby="ledger-capacity-label" aria-valuenow={totalPending ? undefined : Math.min(totalTokens, windowSize)} aria-valuemin={0} aria-valuemax={windowSize} aria-valuetext={`${totalPending ?? totalTokens.toLocaleString('en-US')} of ${windowSize.toLocaleString('en-US')} tokens`}><div style={`width: ${totalPending ? 0 : Math.min(100, totalTokens / windowSize * 100)}%`}></div></div>
   <p class="capacity-label" id="ledger-capacity-label">Share of the context window</p>
@@ -98,7 +98,7 @@
   </tbody></table>
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalPending ?? totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd" data-usd={totalUsd} data-input-tokens={inputTokens}>{totalPending ?? formatUsd(totalUsd)}</strong> for one request</p>
   {#if !totalPending && totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
-  <p>Some of the tokens come from the provider. Role markers and special tokens add a few per message (the framing row approximates them), and each tool call and result in the conversation adds more. When a request includes tools, Anthropic also inserts its own tool-use system prompt: 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 with tool choice auto or none, and up to 589 on Sonnet 4.6 with any or tool. It publishes no figure for Fable 5.2, or for Opus and Sonnet 5.5 with any or tool. There we enter zero in that row, and the real total can be higher.</p>
+  <p>Some of the tokens come from the provider. Role markers and special tokens add a few per message (the framing row approximates them), and each tool call and result in the conversation adds more. When a request includes tools, Anthropic also inserts its own tool-use system prompt. With tool choice auto or none it is 286 tokens on Opus 5.5, Sonnet 5.5 and Haiku 5.5 and 497 on Sonnet 4.6; with any or tool, 406 on Haiku 5.5 and 589 on Sonnet 4.6. Anthropic publishes no figure for Fable 5.2, or for Opus and Sonnet 5.5 with any or tool. There we enter zero in that row, and the real total can be higher.</p>
   <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
   <aside class="cartouche"><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too; each provider sets the counts, often by resolution or page count. This page counts text only.</aside>
 </div>

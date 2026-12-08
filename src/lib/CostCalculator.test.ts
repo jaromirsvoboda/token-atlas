@@ -168,7 +168,7 @@ describe('CostCalculator (§8)', () => {
     // The prompt-equivalent of a 1,000-token reply follows the same extremes.
     const lowPrompt = (Math.round(Math.min(...ratios) * 10) * 100).toLocaleString('en-US')
     const highPrompt = (Math.round(Math.max(...ratios) * 10) * 100).toLocaleString('en-US')
-    expect(text).toContain(`A 1,000-token reply costs as much as ${lowPrompt} to ${highPrompt} tokens of prompt`)
+    expect(text).toContain(`so a 1,000-token reply costs as much as ${lowPrompt} to ${highPrompt} tokens of prompt`)
   })
 
   it('shows one freshness date and no live-refresh claim when nothing was refreshed', () => {

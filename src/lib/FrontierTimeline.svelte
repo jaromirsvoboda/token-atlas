@@ -49,14 +49,14 @@
     {
       year: '2023',
       title: 'MEGABYTE: million-byte sequences',
-      what: 'A multiscale transformer that reads bytes in patches handles sequences of over a million bytes and performs competitively with subword models.',
+      what: 'MEGABYTE is a multiscale transformer that reads bytes in patches. It handles sequences of over a million bytes and performs competitively with subword models.',
       cite: 'Yu et al., NeurIPS 2023 · arXiv:2305.07185',
       url: 'https://arxiv.org/abs/2305.07185',
     },
     {
       year: '2024',
       title: 'o200k and the Byte Latent Transformer',
-      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k that cuts non-English text into far fewer tokens (in §7, Hindi drops from 5.5 times the English to 1.6). The same year, Meta’s Byte Latent Transformer drops the fixed tokenizer and groups bytes into patches sized by entropy. It matches Llama 3 at equal training compute and uses up to 50% fewer FLOPs at inference.',
+      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k that cuts non-English text into far fewer tokens (in §7, Hindi drops from 5.5 times the English to 1.6). The same year, Meta’s Byte Latent Transformer drops the fixed tokenizer and groups bytes into patches sized by entropy. It matches Llama 3 at equal training compute and uses up to 50% less computation (FLOPs) at inference.',
       cite: 'BLT, Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',
     },
@@ -94,8 +94,9 @@
 
 <div class="timeline">
   <p>
-    Nine milestones from 1994 to 2025. Select a year; the tokenizer-free
-    entries start with pretrained models in 2021.
+    Nine milestones from 1994 to 2025; select a year to read one. The
+    tokenizer-free entries start in 2021 with the first pretrained models,
+    six years after the 2015 byte model named above.
   </p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">

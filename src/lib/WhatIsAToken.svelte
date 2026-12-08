@@ -87,9 +87,9 @@
   />
 
   <div class="counts">
-    <div class="stat"><strong data-testid="chars-count">{chars}</strong> characters</div>
-    <div class="stat"><strong data-testid="bytes-count">{bytes}</strong> UTF-8 bytes</div>
-    <div class="stat"><strong data-testid="tokens-count">{tokens ?? pending}</strong> tokens <span class="muted">(GPT-4o’s tokenizer, o200k)</span></div>
+    <div class="stat"><strong data-testid="chars-count">{chars}</strong> character{chars === 1 ? '' : 's'}</div>
+    <div class="stat"><strong data-testid="bytes-count">{bytes}</strong> UTF-8 byte{bytes === 1 ? '' : 's'}</div>
+    <div class="stat"><strong data-testid="tokens-count">{tokens ?? pending}</strong> token{tokens === 1 ? '' : 's'} <span class="muted">(GPT-4o’s tokenizer, o200k)</span></div>
     <div class="stat" data-testid="price-readout"><strong data-testid="price-usd">{perMillionSends}</strong> to send it a million times to {PRICED.name} <span class="muted">(input at {usd(PRICED.inputPerM)} per 1M tokens)</span></div>
   </div>
 

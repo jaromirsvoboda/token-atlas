@@ -397,6 +397,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-7: now "When commas forced right-to-left grouping, GPT-3.5 and GPT-4 did much better at arithmetic". arXiv API abstract re-fetched: "We consider left-to-right and right-to-left tokenization for GPT-3.5 and -4, finding that right-to-left tokenization (enforced by comma separating numbers at inference time) leads to largely improved performance." NumberTokens.svelte, second paragraph after the table
 
 ## C-039 · xVal (arXiv:2310.02989) encodes numbers as a single value-scaled token
 - claim: arXiv:2310.02989 is the xVal paper and proposes continuous numerical tokenization (value-scaled single-token encoding).
@@ -412,6 +413,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-7: now "xVal, a research scheme, uses one token for every number and scales that token’s embedding by the number’s value". v1 abstract (export.arxiv.org, id 2310.02989v1, fetched 2026-12-08): "We propose xVal, a numerical encoding scheme that represents any real number using just a single token. xVal represents a given real number by scaling a dedicated embedding vector by the number value."
 
 ## C-040 · Tao et al. NeurIPS 2024 (arXiv:2407.13623) — Llama2-70B "deserves" ≥216K vocab
 - claim: arXiv:2407.13623 (Tao et al., "Scaling Laws with Vocabulary") predicts Llama2-70B should have a vocabulary of at least 216K (7× larger than its shipped 32K).
@@ -446,6 +448,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-11 wave 1 · TRUE · re-fetched for the reworded sentence at SpellItOut.svelte:76-78 ("emerges late in training"): "we show that such capabilities emerge suddenly and only late in training." Authors Cosma, Ruseti, Radoi, Dascalu
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE (citation) · regrade-4 P2-8/P3-2: "Models learn spelling late in training" (same citation). The unsourced "Larger ones have likely absorbed more spelling…" is now labelled as the authors’ guess ("Why is less settled. Our guess is that…"). SpellItOut.svelte:122-130
 
 ## C-042 · arXiv:2412.18626 — counting letters in LLMs is its own difficulty
 - claim: arXiv:2412.18626 supports the claim that counting is a difficulty distinct from spelling/tokenization in LLMs.
@@ -1693,6 +1696,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 1 · TRUE · Fable 5.1 replaced by Fable 5.2 in prose and data; every figure re-read from the live pages
   - 2026-12-08 pass-11 wave 3 · Anthropic caching and counting facts moved into CostReference.svelte:26-30, 66-71; tool-use overhead stays at RequestLedger.svelte:98. Unchanged figures
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-18: RequestLedger.svelte:98 now names the gaps: no tool-use prompt figure is published for Fable 5.2, or for Opus and Sonnet 5.5 with any/tool (the table rows quoted above have no such entries); the row shows zero there
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P3-15: RequestLedger now gives every published figure: auto/none 286 (Opus 5.5, Sonnet 5.5, Haiku 5.5) and 497 (Sonnet 4.6); any/tool 406 (Haiku 5.5) and 589 (Sonnet 4.6); none for Fable 5.2, or for Opus and Sonnet 5.5 with any/tool. All from the table rows quoted above
 
 ## C-119 · OpenAI usage path and Google token counting (re-check of C-066, C-090, C-091)
 - claim: OpenAI reports cached reads at usage.input_tokens_details.cached_tokens. The Gemini API has a count_tokens call. google-genai's local tokenizer table has no key for Gemini 4, 3.8 Flash or 3.5 Flash-Lite.
@@ -1998,6 +2002,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "a diverse set of models" replaced by three models named in the paper's table
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-10: the oddity is its own paragraph and says "cannot be reached by encoding their own text, yet the tokenizer still produces them in context"; re-run: "\n//" -> [198,393], "~\n//" -> [93,3914]. GlitchTokens.svelte:84-89
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE, moved · regrade-4 P2-3: the oddity left §6 (it interrupted the centroid argument) for §5 "Difference 2", where the regex explains it: o200k pretokenize("\n//") = ["\n","//"] -> [198,393]; pretokenize("~\n//") = ["~\n//"] -> [93,3914] (the o200k punctuation branch takes [\r\n/]*). New consequence stated: a string’s count can depend on what comes before it. TokenizerInternals.svelte, Difference 2 paragraph
 
 ## C-137 · §3 BPE toy after normalising the sonnet's apostrophes
 - claim: The training text (Sonnet 18, lines 1 to 8, all apostrophes typographic) is 351 characters from 38 distinct characters; training stops after 57 merges with 95 pieces and 185 tokens, 47% shorter than the start.
@@ -2043,6 +2048,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: "handles CamelCase and combining marks more cleanly" replaced by the observed behaviour. Note: o200k does not split at every capital ("HTTPResponse" stays whole), so the prose names the CamelCase example only
   - 2026-12-08 pass-11 facts check · OVERSTATED → fixed · "starts a new chunk at every mark": stacked marks share a chunk in cl100k ("Việt" → ["Vie","̣̂","t"]). Now "splits the word at the mark"
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P3-6/P3-7: side expedition now names the on-screen example ("Under o200k, LotOfMoney breaks at each capital": o200k chunks " Lot","Of","Money") and adds "cl100k and o200k leave that space as a chunk of its own" before a number (both give " is"," ","123", GPT-2 gives " 1234567"). Difference 2 split into two sentences, facts unchanged
 
 ## C-140 · Credits: Gerland plate licensed as anonymous
 - claim: Commons tags the Berghaus atlas scan PD-anon-expired with the author given as unknown (it lists Georg Gerland, 1833-1919, among the editors; the page says only "as tagged on Commons, which gives the atlas’s author as unknown").
@@ -2058,6 +2064,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P3: the entry named Gerland as author above a licence quote for anonymous works; the licence line now says it is the Commons tag and why
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-23/24: licence line now "PD-anon (125 years from publication), as tagged on Commons, which treats the atlas as anonymous; the plate itself is Gerland’s"; trailing periods dropped from work and source so the meta line no longer prints ". ·". Wikidata Q124577: "German geographer (1833–1919)". No new legal claim added
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P3-22: licence quotes re-verified on the rendered Commons file pages for this entry and the Hunt-Lenox Globe (CC0 text present verbatim); both licenseVerified dates moved from 2026-05-24 to 2026-12-08. credits.ts:67, 81
 
 ## C-141 · §8 lede and ledger opener: what the table prices on load
 - claim: The §8 table loads with a short message (the default trilingual text), a 200-token reply and 1,000 requests; the request ledger under it prices one request.
@@ -2114,6 +2121,66 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     const scale = live.inputPerM / m.inputPerM ; cachedInputPerM: m.cachedInputPerM * scale ; cacheWritePerM: m.cacheWritePerM * scale
 - history:
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-17: "with cache rates scaled in proportion" now "cache rates keep their verified ratio to the input rate"
+
+## C-145 · §3 side expedition: which of the nine words the three algorithms agree on
+- claim: Trained on the same text to 1,000 pieces, BPE and WordPiece make the same cuts on "tokenization" and Unigram cuts "ken" in two; all three agree on "lowering" and "wonderland"; no two agree on "unbelievable".
+- locations:
+  - src/lib/FourAlgorithms.svelte:31-37
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (src/lib/data/mini-tokenizers.json); guarded by miniTokenizers.test.ts "backs the agreements the §3 side expedition names"
+- source: encode() over DEMO_WORDS, run locally 2026-12-08 (encoders match the HF ground truth per the same test file)
+- quote: |
+    tokenization bpe to|ken|i|z|ation ; wordpiece to|##ken|##i|##z|##ation ; unigram to|ke|n|i|z|ation
+    lowering low|er|ing (all three) ; wonderland wonder|l|and (all three)
+    unbelievable bpe un|belie|v|able ; wordpiece un|##b|##el|##i|##e|##v|##able ; unigram un|be|li|e|v|a|ble
+    (also: BPE=WordPiece on internationalization, rabbithole; BPE=Unigram on unhappiness; all differ on transformers, antidisestablishment)
+- history:
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P1-2: "they still disagree on how to split a word" sat above a default where two of the three agree
+
+## C-146 · §8 formatting tax: where the 14 tokens go
+- claim: The shipped pretty JSON is 34 o200k tokens; with only the indentation removed (line breaks kept) it is 28; compact it is 20. Indentation is 6 of the 14 tokens saved; line breaks and the spaces after colons and commas are the other 8.
+- locations:
+  - src/lib/StructuredTax.svelte:100-106
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable; guarded by StructuredTax.test.ts "backs the indentation share of the saving"
+- source: countTokens(o200k) on PRETTY and its variants, run locally 2026-12-08
+- quote: |
+    pretty 34 ; indentation removed 28 ; one line with ": " and ", " 25 ; compact 20 ; tabs 36
+- history:
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-1: "The indentation costs less than it looks" read as contradicting "41% fewer"; the editor's 28 is confirmed
+
+## C-147 · §6 cloud caption: distances used
+- claim: Nearest neighbours are measured by cosine similarity and centroid ranks by Euclidean distance, both on the original 768-dimensional GPT-2 small embeddings.
+- locations:
+  - src/lib/EmbeddingCloud.svelte (caption under the canvas)
+- type: computed (code behaviour)
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: precompute/build_embedding_cloud.py
+- quote: |
+    dist_to_centroid = np.linalg.norm(E - centroid, axis=1) ; nn = NearestNeighbors(n_neighbors=11, metric="cosine").fit(E)
+- history:
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P3-11: the caption named cosine only for UMAP
+
+## C-148 · §5 fertility sample
+- claim: The default fertility sample is one Russian sentence of 11 words, the first sentence of Article 1 of the UDHR (the shipped sample spells своём with ё; udhr.json has своем).
+- locations:
+  - src/lib/VocabTradeoff.svelte:19-21 (SAMPLES), first paragraph
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: VocabTradeoff.svelte SAMPLES.Russian; src/lib/data/udhr.json ru
+- quote: |
+    "Все люди рождаются свободными и равными в своём достоинстве и правах." (11 whitespace-separated words)
+    udhr.json ru: "Все люди рождаются свободными и равными в своем достоинстве и правах. Они наделены разумом…"
+- history:
+  - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-5: "on a Russian sample" left a specialist asking what the sample was. Table decimals unchanged (the payoff sentence in the script quotes two decimals)
 
 ## Archived
 

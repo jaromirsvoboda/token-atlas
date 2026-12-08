@@ -86,11 +86,11 @@
     <button type="button" data-testid="minify-btn" onclick={minify}>Compact JSON</button>
     <button type="button" onclick={reset}>Reset</button>
     <span class="count">
-      <strong data-testid="struct-tokens">{tokens ?? (failed ? '?' : '…')}</strong> tokens (o200k)
+      <strong data-testid="struct-tokens">{tokens ?? (failed ? '?' : '…')}</strong> token{tokens === 1 ? '' : 's'} (o200k)
     </span>
     {#if saved > 0}
       <span class="savings" data-testid="struct-savings">
-        −{saved} tokens ({savedPct}% fewer)
+        −{saved} token{saved === 1 ? '' : 's'} ({savedPct}% fewer)
       </span>
     {/if}
   </div>
@@ -98,11 +98,12 @@
   <p class="invalid" role="status" data-testid="struct-invalid">{invalidJson ? 'Not valid JSON; nothing to compact.' : ''}</p>
 
   <p class="note muted" data-testid="struct-note">
-    Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer. The
-    indentation costs less than it looks. A run of four spaces is a single
-    o200k token, and here the last space of each indent merges with the quote
-    after it, as the chips show. Indenting with tabs instead raises the count
-    to 36, so tabs save nothing.
+    Compacting cuts this payload from 34 o200k tokens to 20, 41% fewer.
+    Indentation is the smaller part of that saving, 6 of the 14 tokens. A run
+    of four spaces is a single o200k token, and here the last space of each
+    indent merges with the quote after it, as the chips show. The other 8
+    tokens are the line breaks and the spaces after colons and commas.
+    Indenting with tabs instead raises the count to 36, so tabs save nothing.
   </p>
 </div>
 

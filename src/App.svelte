@@ -80,8 +80,8 @@
     <section id="strawberry" data-testid="section-strawberry">
       <h2>1 · The strawberry</h2>
       <p class="lede">
-        Every API bill and every context limit is counted in tokens, a unit
-        most developers never see. Before a model reads your text, a tokenizer
+        API bills and context limits are counted in tokens, a unit most
+        developers never see. Before a model reads your text, a tokenizer
         cuts it into tokens (whole words, pieces of words, single characters)
         and hands the model a number for each. The question in the box below
         reaches GPT-4 as ten such numbers, and one of them helps explain why
@@ -90,9 +90,9 @@
       <StrawberryHook />
       <SpellItOut />
       <p data-testid="bridge">
-        How many tokens a text becomes depends on the tokenizer and on the
-        language. The same sentence can need several times as many tokens in
-        one language as in another, and every extra token uses up context
+        The strawberry is a curiosity; the count is what you pay for. How many
+        tokens a text becomes depends on the tokenizer and on the language. The same sentence can need several times as many tokens in
+        one language as in another, and each extra token uses up context
         window and adds to the bill. §2 to §7 explain where those
         differences come from. If you came only for the bill,
         <a href="#cost">§8</a> has the prices and
@@ -103,8 +103,10 @@
     <section id="what-is-a-token" data-testid="section-what">
       <h2>2 · What is a token?</h2>
       <p class="lede">
-        Any text can be measured three ways: in characters, in the UTF-8 bytes
-        a computer stores it as, and in tokens, the count you are billed for.
+        A token is one entry in a tokenizer’s vocabulary: a whole word, a piece
+        of a word, a single character or a fragment of one. So any text has
+        three sizes. It can be counted in characters, in the UTF-8 bytes a
+        computer stores it as, and in tokens, the count you are billed for.
       </p>
       <WhatIsAToken />
     </section>
@@ -147,7 +149,8 @@
       <p class="lede">
         GPT-2, GPT-4, GPT-4o and Llama 3 each learned a vocabulary of their
         own and cut the same text differently. The presets show where
-        they part ways most: text outside English, emoji sequences and code.
+        they part ways most: text outside English, emoji sequences and, for
+        GPT-2, code.
         GPT-2, the oldest of the four, needs more than twice as many tokens as
         GPT-4o for the default text in three languages, and almost twice as
         many as the others for the Python preset.

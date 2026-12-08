@@ -30,7 +30,7 @@
 
 <div class="cache">
   <h3>Prompt caching</h3>
-  <p>Reading from the cache costs 10% of the input price or less on every current model in the table (the legacy GPT-4o row pays half). The cache matches the exact token sequence of the prefix, the opening stretch that is identical on every call, so a timestamp or a reordered field near the top breaks the match from that point on. Put stable instructions and tool schemas first, and more of each request is billed at the cached rate.</p>
+  <p>When the start of a prompt repeats from call to call, providers can cache that prefix and bill the repeat at a discount. Reading from the cache costs 10% of the input price or less on every current model in the table (the legacy GPT-4o row pays half). The cache matches the exact token sequence of the prefix, so a timestamp or a reordered field near the top breaks the match from that point on. Put stable instructions and tool schemas first, and more of each request is billed at the cached rate.</p>
 
   <div class="controls">
     <label>Model <select data-testid="cache-model" bind:value={modelId}>{#each cacheRows as m}<option value={m.id}>{m.name}</option>{/each}</select></label>

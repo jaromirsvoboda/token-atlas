@@ -267,17 +267,17 @@
   </p>
   <p data-testid="cloud-result">
     We measured it on GPT-2 small. ␣externalToEVA is the closest of all 50,257
-    tokens to the centroid, and ␣RandomRedditor ranks 51st. The other five of
-    our specimens sit mid-cloud or beyond: between 29% and 50% of all tokens are closer than
-    ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan or ␣davidjl, and
-    rawdownloadcloneembedreportprint is farther out than 99.9% of them. That
+    tokens to the centroid, and ␣RandomRedditor ranks 51st. The other five sit
+    mid-cloud or beyond. ␣SolidGoldMagikarp, ␣petertodd, ␣TheNitromeFan and
+    ␣davidjl each have between 29% and 50% of all tokens closer to the
+    centroid than they are, and rawdownloadcloneembedreportprint is farther
+    out than 99.9% of them. That
     last one is probably not undertrained at all. It is common in
     Pastebin-scraped text, and Lao Mein found it in 4,398 of 20,610 OpenWebText
     files
     (<a href="https://www.lesswrong.com/posts/f4vmcJo226LP7ggmr/glitch-token-catalog-almost-a-full-clear" target="_blank" rel="noreferrer">Glitch Token Catalog<span class="sr-only"> (opens in a new tab)</span></a>).
-    So on GPT-2 small, a search near the centroid would find two of the seven
-    and miss four whose failures are documented on the cards above. The
-    seventh is rawdownloadcloneembedreportprint.
+    So on GPT-2 small, a search near the centroid finds two of the seven. Of
+    the five it misses, four have failures documented on the cards above.
   </p>
   {#if failed}
     <p class="muted" data-testid="cloud-missing">
@@ -310,18 +310,24 @@
     </div>
     <p class="layout-note muted">
       Each dot is one of GPT-2 small’s 50,257 token embeddings, laid out with
-      PCA from 768 to 50 dimensions, then UMAP (cosine) to two. Neighbors and
-      centroid ranks are measured on the original 768-dimensional vectors,
+      PCA from 768 to 50 dimensions, then UMAP (cosine) to two. Neighbors (by
+      cosine) and centroid ranks (by Euclidean distance) are measured on the
+      original 768-dimensional vectors,
       and distances on the drawing do not preserve them.
     </p>
 
     {#if selected && meta}
       <p class="reading cartouche" data-testid="cloud-reading" aria-live="polite">
         <strong>{selected.token.trim()}</strong> (ID {selected.id})
-        {band(selected.centroid_percentile)}.
-        In the original 768-dimensional space, {pct(selected.centroid_percentile)}%
-        of tokens are closer to the centroid than it is:
-        rank {rank(selected, meta.vocab_size).toLocaleString()} of {meta.vocab_size.toLocaleString()}, where 1 is closest.
+        {#if rank(selected, meta.vocab_size) === 1}
+          is the closest of all {meta.vocab_size.toLocaleString()} tokens to the
+          centroid in the original 768-dimensional space.
+        {:else}
+          {band(selected.centroid_percentile)}.
+          In the original 768-dimensional space, {pct(selected.centroid_percentile)}%
+          of tokens are closer to the centroid than it is:
+          rank {rank(selected, meta.vocab_size).toLocaleString()} of {meta.vocab_size.toLocaleString()}, where 1 is closest.
+        {/if}
       </p>
       <div class="neighbors" role="group" data-testid="cloud-neighbors" aria-label="Ten nearest neighbors in the original 768-dimensional space">
         <strong>Nearest neighbors:</strong>

@@ -71,6 +71,17 @@ describe('WhatIsAToken (§2)', () => {
     }
   })
 
+  // Re-grade 4 P1-1: the "the" example, which the prose calls a single
+  // token, printed "1 tokens".
+  it('labels counts of one in the singular', async () => {
+    const { getByTestId } = render(WhatIsAToken)
+    await fireEvent.input(getByTestId('what-input'), { target: { value: 'a' } })
+    const stat = (id: string) => getByTestId(id).parentElement!.textContent!.replace(/\s+/g, ' ').trim()
+    await waitFor(() => expect(stat('tokens-count')).toMatch(/^1 token \(/))
+    expect(stat('chars-count')).toBe('1 character')
+    expect(stat('bytes-count')).toBe('1 UTF-8 byte')
+  })
+
   it('re-counts when the text changes', async () => {
     const { getByTestId, findByTestId } = render(WhatIsAToken)
     await findByTestId('tokens-count')

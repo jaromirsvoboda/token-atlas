@@ -64,7 +64,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
     license: 'PD-anon (125 years from publication), as tagged on Commons, which treats the atlas as anonymous; the plate itself is Gerland’s',
     licenseQuote:
       'This work was published before January 1, 1901 and it is anonymous or pseudonymous due to unknown authorship. It is in the public domain in the United States as well as countries and areas where the copyright terms of anonymous or pseudonymous works are 125 years or fewer since publication.',
-    licenseVerified: '2026-05-24',
+    licenseVerified: '2026-12-08',
     courtesy:
       'Georg Gerland, “Die Sprachen der Erde bis um 1890”, in Berghaus’ Physikalischer Atlas (1892), Justus Perthes / Polona Digital Library. Public domain.',
   },
@@ -78,7 +78,7 @@ export const IMAGE_CREDITS: readonly ImageCredit[] = [
     license: 'CC0 1.0',
     licenseQuote:
       'This file is made available under the Creative Commons CC0 1.0 Universal Public Domain Dedication. The person who associated a work with this deed has dedicated the work to the public domain by waiving all of their rights to the work worldwide under copyright law, including all related and neighboring rights, to the extent allowed by law. You can copy, modify, distribute and perform the work, even for commercial purposes, all without asking permission.',
-    licenseVerified: '2026-05-24',
+    licenseVerified: '2026-12-08',
     courtesy:
       'Detail from the Hunt-Lenox Globe (c. 1510), Rare Book Division, The New York Public Library. CC0.',
   },
