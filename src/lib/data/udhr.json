@@ -1,9 +1,9 @@
 {
   "generatedBy": "scripts/genUdhr.ts (npm run gen:udhr)",
   "source": "Universal Declaration of Human Rights, Article 1",
-  "provenance": "Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced unaltered with credit to the UN, as the UDHR terms require.",
+  "provenance": "Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced unaltered with credit to the UN, as the UDHR terms require. Passages are normalized to Unicode NFC, and the Thai passage carries the correction its source marks in brackets.",
   "dataset": "https://github.com/unicode-org/udhr",
-  "retrieved": "2026-05-21",
+  "retrieved": "2026-12-08",
   "languages": [
     {
       "code": "en",
@@ -164,7 +164,7 @@
       "script": "Latin",
       "scriptCode": "Latn",
       "fileKey": "vie",
-      "text": "Tất cả mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và quyền. Mọi con người đều được tạo hoá ban cho lý trí và lương tâm và cần phải đối xử với nhau trong tình bằng hữu.",
+      "text": "Tất cả mọi người sinh ra đều được tự do và bình đẳng về nhân phẩm và quyền. Mọi con người đều được tạo hoá ban cho lý trí và lương tâm và cần phải đối xử với nhau trong tình bằng hữu.",
       "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_vie.xml"
     },
     {
@@ -272,7 +272,7 @@
       "script": "Han",
       "scriptCode": "Hans",
       "fileKey": "cmn_hans",
-      "text": "人人生而自由,在尊严和权利上一律平等。他们赋有理性和良心,并应以兄弟关系的精神相对待。",
+      "text": "人人生而自由，在尊严和权利上一律平等。他们赋有理性和良心，并应以兄弟关系的精神相对待。",
       "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_cmn_hans.xml"
     },
     {
@@ -308,7 +308,7 @@
       "script": "Bengali",
       "scriptCode": "Beng",
       "fileKey": "ben",
-      "text": "সমস্ত মানুষ স্বাধীনভাবে সমান মর্যাদা এবং অধিকার নিয়ে জন্মগ্রহণ করে। তাঁদের বিবেক এবং বুদ্ধি আছে; সুতরাং সকলেরই একে অপরের প্রতি ভ্রাতৃত্বসুলভ মনোভাব নিয়ে আচরণ করা উচিত।",
+      "text": "সমস্ত মানুষ স্বাধীনভাবে সমান মর্যাদা এবং অধিকার নিয়ে জন্মগ্রহণ করে। তাঁদের বিবেক এবং বুদ্ধি আছে; সুতরাং সকলেরই একে অপরের প্রতি ভ্রাতৃত্বসুলভ মনোভাব নিয়ে আচরণ করা উচিত।",
       "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_ben.xml"
     },
     {
@@ -326,7 +326,7 @@
       "script": "Thai",
       "scriptCode": "Thai",
       "fileKey": "tha",
-      "text": "มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักด[เกียรติศักดิ์]และสิทธิ ต่างมีเหตุผลและมโนธรรม และควรปฏิบัติต่อกันด้วยเจตนารมณ์แห่งภราดรภาพ",
+      "text": "มนุษย์ทั้งหลายเกิดมามีอิสระและเสมอภาคกันในเกียรติศักดิ์และสิทธิ ต่างมีเหตุผลและมโนธรรม และควรปฏิบัติต่อกันด้วยเจตนารมณ์แห่งภราดรภาพ",
       "fileUrl": "https://raw.githubusercontent.com/unicode-org/udhr/main/data/udhr/udhr_tha.xml"
     },
     {

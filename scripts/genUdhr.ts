@@ -1,8 +1,11 @@
-// Offline precompute for §5 (the multilingual "tokenization tax"): download a
+// Offline precompute for §7 (the multilingual "tokenization tax"): download a
 // verbatim parallel passage — UDHR Article 1 — for a curated set of languages
 // spanning every major writing system, and write it as static JSON. Nothing is
 // typed from memory: every passage comes straight from the authoritative
 // Unicode UDHR dataset, and each entry records the exact source file URL.
+// Two mechanical steps sit between the source and the JSON, both below:
+// Unicode NFC normalization of every passage, and the source's own bracketed
+// corrections applied (one, in Thai).
 //
 // Regenerate with:  npm run gen:udhr   (needs network access)
 //
@@ -113,6 +116,30 @@ function extractArticle1(xml: string): string {
   return text
 }
 
+// Editorial corrections the source marks inline as `typo[correction]`. Shipped
+// as-is, the brackets render in the token chips and add tokens (Thai: 72 o200k
+// tokens instead of 63). We keep the corrected word, as the source intends.
+// Keyed by dataset file; a bracket in any other passage fails the run, so a new
+// correction upstream is noticed rather than shipped.
+const CORRECTIONS: Record<string, [from: string, to: string][]> = {
+  tha: [['เกียรติศักด[เกียรติศักดิ์]', 'เกียรติศักดิ์']],
+}
+
+/** NFC-normalize a passage and apply its file's bracketed corrections. The
+ *  Vietnamese file stores tone marks as combining marks; o200k only has whole-word
+ *  tokens for the precomposed (NFC) form, so the decomposed passage costs 112
+ *  tokens instead of 50. NFC is canonically equivalent: no visible change. */
+function cleanPassage(f: string, raw: string): string {
+  let text = raw.normalize('NFC')
+  for (const [from, to] of CORRECTIONS[f] ?? []) {
+    const fromNfc = from.normalize('NFC')
+    if (!text.includes(fromNfc)) throw new Error(`${f}: correction ${from} not found`)
+    text = text.replace(fromNfc, to.normalize('NFC'))
+  }
+  if (/[[\]]/.test(text)) throw new Error(`${f}: unhandled bracketed correction in Article 1`)
+  return text
+}
+
 /** Read the dataset's script code (iso15924) from the <udhr> root element. */
 function extractScriptCode(xml: string): string {
   const m = xml.match(/iso15924=['"]([A-Za-z]+)['"]/)
@@ -126,7 +153,7 @@ for (const { code, f, name } of LANGUAGES) {
   const res = await fetch(fileUrl)
   if (!res.ok) throw new Error(`${f}: HTTP ${res.status} for ${fileUrl}`)
   const xml = await res.text()
-  const text = extractArticle1(xml)
+  const text = cleanPassage(f, extractArticle1(xml))
   const scriptCode = extractScriptCode(xml)
   const script = SCRIPT_NAMES[scriptCode] ?? scriptCode
   languages.push({ code, name, script, scriptCode, fileKey: f, text, fileUrl })
@@ -137,7 +164,7 @@ const out = {
   generatedBy: 'scripts/genUdhr.ts (npm run gen:udhr)',
   source: 'Universal Declaration of Human Rights, Article 1',
   provenance:
-    'Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced unaltered with credit to the UN, as the UDHR terms require.',
+    'Verbatim from the Unicode UDHR project (github.com/unicode-org/udhr), which mirrors the official OHCHR / United Nations translations. Reproduced unaltered with credit to the UN, as the UDHR terms require. Passages are normalized to Unicode NFC, and the Thai passage carries the correction its source marks in brackets.',
   dataset: 'https://github.com/unicode-org/udhr',
   retrieved: new Date().toISOString().slice(0, 10),
   languages,

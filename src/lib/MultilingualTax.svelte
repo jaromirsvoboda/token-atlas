@@ -74,13 +74,13 @@
 </script>
 
 <div class="tax">
-  <p>
-    Below is Article 1 of the Universal Declaration of Human Rights, one of the
-    most widely translated texts, in English and
-    {UDHR_ARTICLE1.length - 1} other languages, ranked by how many tokens each
-    translation costs compared with English. Pick a
-    language, then switch to the 2023 GPT-4 tokenizer to see how much the gap
-    has narrowed.
+  <p data-testid="tax-intro">
+    For the comparison we chose Article 1 of the Universal Declaration of Human
+    Rights, one of the most widely translated texts, in English and
+    {UDHR_ARTICLE1.length - 1} other languages. The buttons run from
+    cheapest to most expensive relative to the English and re-sort for each
+    tokenizer. Hindi, selected first, costs 1.6 times the English on GPT-4o,
+    5.5 times on GPT-4 (2023) and 9.0 times on GPT-2 (2019).
   </p>
   <div class="controls">
     <div class="encodings">
@@ -128,9 +128,9 @@
         English is the baseline:
         <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>.
       {:else}
-        For this passage, {stats.name} uses
+        For this passage, {stats.name} needs
         <strong data-testid="tax-ratio">{fmtRatio(stats.ratioVsEnglish)}</strong>
-        as many tokens as English, and its input cost scales by the same factor.
+        as many tokens as English, and the input bill grows by the same factor.
       {/if}
     </p>
 
@@ -138,17 +138,30 @@
       <p class="window" data-testid="tax-window">
         If that ratio held across a whole document, a 128K-token context window
         would hold only about <strong>{windowPct}%</strong> as much
-        {stats.name} text as English. Other texts can differ; this is one
-        translated passage. Across studies, more tokens per word means higher
-        cost, longer latency and less content per context window (Petrov 2023,
-        arXiv:2305.15425), and speakers of high-fertility languages also tend
-        to pay more for poorer results (Ahia 2023, arXiv:2305.13707; Lundin
-        2025, arXiv:2509.05486). Newer tokenizers narrow the gap, but the skew
-        persists for as long as tokenizer training data is dominated by
-        English.
+        {stats.name} text as English.
       </p>
     {/if}
   {/if}
+
+  <p data-testid="tax-studies">
+    One passage is a small sample, and other texts give other ratios. Larger
+    studies point the same way: languages that need more tokens per word cost
+    more to process, take longer and fit less into a context window (Petrov
+    2023, arXiv:2305.15425), and their speakers tend to pay more for poorer
+    results (Ahia 2023, arXiv:2305.13707; Lundin 2025, arXiv:2509.05486).
+    Newer tokenizers narrow the gap, but it is likely to persist while
+    tokenizer training text is dominated by a few languages.
+  </p>
+
+  <p data-testid="tax-nfc">
+    Even the way an accent is stored changes the count. Our source, the Unicode
+    UDHR project, stores Vietnamese tone marks as separate combining
+    characters: the ả in “cả” is the letter a followed by a combining hook. We
+    normalized every passage to Unicode NFC, the precomposed form that many
+    keyboards produce. Do the same with text from such a source before you
+    count it or send it. The Vietnamese passage takes 112 GPT-4o tokens as the
+    project stores it and 50 in NFC, with no visible difference.
+  </p>
 
   <p class="source muted">
     {UDHR_SOURCE} · ranked by token count with the selected tokenizer

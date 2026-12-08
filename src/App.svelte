@@ -146,13 +146,16 @@
       <h2>7 · The Multilingual Tax</h2>
       <p class="lede">
         The same sentence costs more tokens in some languages than in others, a
-        hidden surcharge on non-English text in both money and context.
+        hidden surcharge on non-English text in both money and context. On
+        GPT-4o’s tokenizer, 29 of the 39 translations below cost 1.2 to 2 times
+        as many tokens as the English. Khmer costs 3.5 times as many, and
+        Amharic 6.2.
       </p>
       <Plate
         mode="hero"
         src={asset('imagery/berghaus-sprachen-1892.webp')}
         alt="An 1892 thematic world map titled Die Sprachen der Erde bis um 1890, showing the global distribution of languages in colored regions across an elliptical world projection, surrounded by eight inset maps of language-dense regions."
-        caption="Die Sprachen der Erde bis um 1890. Georg Gerland’s language map, plate XIV of the ethnography section of Berghaus’ Physikalischer Atlas (1892), surveys the world’s languages on a single sheet. Note the lopsidedness: dense detail across Europe, sweeping unsegmented blocks for Africa and inner Asia. Today’s tokenizers show a similar unevenness, for a different reason: their training text is dominated by a few languages."
+        caption="Die Sprachen der Erde bis um 1890, Georg Gerland’s language map for Berghaus’ Physikalischer Atlas (1892), plate XIV of the ethnography section. Europe is drawn in dense detail, Africa and inner Asia in broad, unsegmented blocks. Tokenizers are uneven too, for a different reason: their training text is dominated by a few languages."
         credit="Polona / Biblioteka Jagiellońska. Public domain."
         width={1600}
         height={1121}

@@ -6,8 +6,11 @@
 // (github.com/unicode-org/udhr) — never typed from memory. Each entry records
 // its exact source-file URL. The UN permits free reproduction of UDHR text
 // provided it is unaltered and the UN is credited; these strings are verbatim
-// and must not be hand-edited (regenerate instead). The data carries its own
-// provenance; the surrounding code stays MIT. See research/week0/demo-data.md.
+// apart from Unicode NFC normalization (canonically equivalent, no visible
+// change) and the one bracketed correction the Thai source marks itself, both
+// applied by the generator. Never hand-edit them (regenerate instead). The
+// data carries its own provenance; the surrounding code stays MIT. See
+// research/week0/demo-data.md.
 import udhr from './udhr.json'
 
 export interface UdhrLanguage {
@@ -18,8 +21,8 @@ export interface UdhrLanguage {
   script: string
   /** ISO 15924 script code from the dataset (e.g. "Latn", "Cyrl", "Hans"). */
   scriptCode: string
-  /** The Article-1 body paragraph, verbatim. Title lines are excluded so the
-   *  comparison is apples-to-apples. */
+  /** The Article-1 body paragraph, verbatim, in Unicode NFC. Title lines are
+   *  excluded so the comparison is apples-to-apples. */
   text: string
   /** Exact source file the passage was extracted from. */
   fileUrl: string

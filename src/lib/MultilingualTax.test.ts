@@ -98,4 +98,29 @@ describe('MultilingualTax (§7)', () => {
     await fireEvent.click(getByTestId('lang-en'))
     expect(passage).toHaveAttribute('dir', 'ltr')
   })
+
+  // The intro quotes Hindi on all three tokenizers and tells the reader that
+  // GPT-4o is the one selected (pass-11: the old text sent readers "forward"
+  // to GPT-4 from a GPT-4o default). Each quoted figure must equal the
+  // widget's own readout for that tokenizer.
+  it('intro figures for Hindi match the widget on every tokenizer', async () => {
+    const { getByTestId, findByTestId } = render(MultilingualTax)
+    expect(getByTestId('enc-o200k')).toHaveAttribute('aria-pressed', 'true')
+    expect(getByTestId('lang-hi')).toHaveAttribute('aria-pressed', 'true')
+    await findByTestId('tax-ratio')
+    const intro = getByTestId('tax-intro').textContent!.replace(/\s+/g, ' ')
+    const quoted: [string, RegExp][] = [
+      ['o200k', /costs ([\d.]+) times the English on GPT-4o/],
+      ['cl100k', /([\d.]+) times on GPT-4 \(2023\)/],
+      ['gpt2', /([\d.]+) times on GPT-2 \(2019\)/],
+    ]
+    for (const [enc, re] of quoted) {
+      const m = intro.match(re)
+      expect(m, `intro does not quote Hindi on ${enc}`).not.toBeNull()
+      await fireEvent.click(getByTestId(`enc-${enc}`))
+      await waitFor(() =>
+        expect(getByTestId('tax-ratio').textContent).toBe(`${m![1]}×`),
+      )
+    }
+  })
 })

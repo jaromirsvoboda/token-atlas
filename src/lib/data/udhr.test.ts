@@ -38,6 +38,24 @@ describe('UDHR_ARTICLE1 dataset', () => {
     expect(new Set(codes).size).toBe(codes.length)
   })
 
+  // The Unicode UDHR file stores Vietnamese tone marks as combining marks. o200k
+  // has whole-word tokens only for the precomposed (NFC) form, so the decomposed
+  // passage cost 112 tokens instead of 50 and ranked Vietnamese 3.4x English
+  // (pass-11 facts F1). NFC is canonically equivalent: no visible change.
+  it('stores every passage in Unicode NFC', () => {
+    for (const l of UDHR_ARTICLE1) {
+      expect(l.text === l.text.normalize('NFC'), `${l.code} is not NFC`).toBe(true)
+    }
+  })
+
+  // The Thai source marks a typo with an editorial correction in square
+  // brackets; shipped as-is it showed the brackets and added 9 tokens (F5).
+  it('carries no bracketed editorial corrections', () => {
+    for (const l of UDHR_ARTICLE1) {
+      expect(l.text, `${l.code} has a bracketed correction`).not.toMatch(/[[\]]/)
+    }
+  })
+
   it('every entry has verbatim text, a name, a script and a source URL', () => {
     for (const l of UDHR_ARTICLE1) {
       expect(l.text.trim().length, `empty text for ${l.code}`).toBeGreaterThan(0)
