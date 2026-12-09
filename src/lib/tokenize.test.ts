@@ -166,3 +166,12 @@ describe('strawberry hook (§1) — verified token boundaries', () => {
     expect(tokens.filter((t) => t.text === ' strawberry')).toHaveLength(1)
   })
 })
+
+describe('agreement with tiktoken', () => {
+  // gpt-tokenizer 3.4.0 split a byte-order mark into two tokens ([5416, 123]);
+  // tiktoken's o200k_base gives one ([5574]). Fixed in gpt-tokenizer 4.x.
+  it('encodes a byte-order mark as tiktoken does', async () => {
+    const tokens = await tokenize('﻿Hello', 'o200k')
+    expect(tokens.map((t) => t.id)).toEqual([5574, 13225])
+  })
+})

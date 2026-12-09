@@ -43,7 +43,7 @@
     "@fontsource/cinzel": "^5.2.8",
     "@fontsource/eb-garamond": "^5.2.7",
     "@fontsource/im-fell-english": "^5.2.6",
-    "gpt-tokenizer": "^3.4.0",
+    "gpt-tokenizer": "^4.1.2",
     "llama3-tokenizer-js": "^1.2.0"
   }
 }
