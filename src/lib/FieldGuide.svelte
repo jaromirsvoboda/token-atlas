@@ -46,7 +46,7 @@
     },
     {
       rule: 'Measure numbers and whitespace; do not estimate them.',
-      why: 'GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut digit runs into groups of up to three with no regard for place value, and Gemma 4 and Qwen spend a token on every digit. Whitespace is no easier to guess: in the §8 example, indenting with tabs takes 36 tokens against 34 for four spaces. Run your own payloads through the tokenizer.',
+      why: 'Digit runs cost differently by tokenizer: GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut them into groups of up to three with no regard for place value, Gemma 4 and Qwen into single digits. Whitespace is just as hard to guess: in the §8 example, indenting with tabs takes 36 tokens against 34 for four spaces. Run your own payloads through the tokenizer.',
       ref: '§4, §8',
     },
     {

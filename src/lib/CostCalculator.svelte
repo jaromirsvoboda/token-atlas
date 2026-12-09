@@ -234,7 +234,7 @@
         PRICING_VERIFIED,
         keptAtPublishedRate(liveOverlay.prices).map((id) => rows.find((m) => m.id === id)?.name ?? id),
       )}</span>
-    {#if anyEstimated}<strong>≈ estimated:</strong> counts for the Claude and GPT-6 rows use o200k as a stand-in, and the Gemini rows the Gemma 4 tokenizer, because their tokenizers are not public; the reference panel at the end of this section gives each provider’s route to the exact number.{/if}
+    {#if anyEstimated}<strong>≈ estimated:</strong> counts for the Claude and GPT-6 rows use o200k as a stand-in and the Gemini rows use the Gemma 4 tokenizer, because their tokenizers are not public; the reference panel at the end of this section gives each provider’s route to the exact number.{/if}
     {PRICING_DISCLAIMER}
     <br />Sources: {PRICING_SOURCES}
   </p>

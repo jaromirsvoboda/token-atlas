@@ -216,7 +216,7 @@ describe('MultilingualTax (§7)', () => {
     await findByTestId('tax-ratio')
     await fireEvent.click(getByTestId('lang-cs'))
     await waitFor(
-      () => expect(getByRole('status').textContent).toMatch(/^Czech, GPT-4o\/GPT-5 \(2024\): \d+ tokens, [\d.]+ times as many as English$/),
+      () => expect(getByRole('status').textContent).toMatch(/^Czech, GPT-4o\/GPT-5 \(since 2024\): \d+ tokens, [\d.]+ times as many as English$/),
       { timeout: 4000 },
     )
   })
@@ -228,7 +228,7 @@ describe('MultilingualTax (§7)', () => {
     await fireEvent.click(getByTestId('lang-cs'))
     await waitFor(() => {
       const n = getByTestId('tax-tokens').textContent
-      expect(getByRole('group', { name: `Czech, GPT-4o/GPT-5 (2024): ${n} tokens` })).toContainElement(
+      expect(getByRole('group', { name: `Czech, GPT-4o/GPT-5 (since 2024): ${n} tokens` })).toContainElement(
         container.querySelector('.passage') as HTMLElement,
       )
     })
@@ -290,7 +290,7 @@ describe('MultilingualTax chart (§7)', () => {
     const { container, getByTestId } = render(MultilingualTax)
     const group = getByTestId('enc-gpt2').closest('[role="group"]')!
     expect([...group.querySelectorAll('button')].map((b) => b.textContent!.trim())).toEqual([
-      'GPT-2 (2019)', 'GPT-4 (2023)', 'GPT-4o/GPT-5 (2024)', 'Gemma 4 (2026)', 'Qwen 3.5+ (2026)', 'DeepSeek V4 (2026)',
+      'GPT-2 (2019)', 'GPT-4 (2023)', 'GPT-4o/GPT-5 (since 2024)', 'Gemma 4 (2026)', 'Qwen 3.5+ (2026)', 'DeepSeek V4 (2026)',
     ])
     await fireEvent.click(getByTestId('enc-gemma4'))
     await waitFor(() => {
@@ -305,7 +305,7 @@ describe('MultilingualTax chart (§7)', () => {
     const { container, getByRole } = render(MultilingualTax)
     await waitFor(() => expect(row(container, 'hi').querySelectorAll('.mark')).toHaveLength(2))
     const radio = getByRole('radio', {
-      name: /^Hindi, script family Indic, Thai, Khmer; GPT-4o\/GPT-5 \(2024\): 1\.6×/,
+      name: /^Hindi, script family Indic, Thai, Khmer; GPT-4o\/GPT-5 \(since 2024\): 1\.6×/,
     })
     expect(radio).toBe(row(container, 'hi'))
     const name = radio.textContent!.replace(/\s+/g, ' ')
@@ -400,7 +400,7 @@ describe('MultilingualTax prose (§7)', () => {
     const text = caption.textContent!.replace(/\s+/g, ' ')
     expect(text).toMatch(/GPT-4o narrows GPT-4’s gap for every language\./)
     expect(text).toMatch(/Gemma 4 has the smallest worst case: no passage costs it three times as many tokens as English\./)
-    expect(text).toMatch(/Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for the Chinese passage than for the English one\./)
+    expect(text).toMatch(/Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for the Chinese passage than for the English one; pick them with the buttons above\./)
 
     const ENCS = ['gpt2', 'cl100k', 'o200k', 'gemma4', 'qwen35', 'deepseek4'] as const
     const [g, c, o, gemma, qwen, deepseek] = await Promise.all(ENCS.map((e) => allStats(e)))

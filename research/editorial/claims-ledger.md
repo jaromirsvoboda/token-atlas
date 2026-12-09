@@ -2630,6 +2630,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-09 pass-12 recent tokenizers · TRUE · added; qwen refute-check of the tooltip: NOT REFUTED
   - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · §4 lede now "Gemma 4’s, which some earlier Gemini models also use" (was "the one Google’s open Gemma 4 models share with Gemini", which read as current Gemini); tooltip now "Google publishes no tokenizer for this model. We count with Gemma 4’s, which some earlier Gemini models use, as a stand-in." TRUE against the SDK map (gemini-3.1/3.5 only)
+  - 2026-12-09 pass-12 recent tokenizers, editor round 2 · §4 lede no longer mentions Gemini (each fact once: the Gemini link stays in §8's tooltip and CostReference). Evidence note: the Gemma 4 report says "We use the same tokenizer as Gemini Team (2025)", which cites the Gemini 2.5 report, yet the SDK maps gemini-2.5 to gemma3; the page relies only on the SDK map (3.1 and 3.5 → gemma4).
 
 ## C-168 · §4 lede: today's four within two tokens on the default text; GPT-2 more than twice
 - claim: On the default three-language text, the four tokenizers in use today are within two tokens of each other, and GPT-2 needs more than twice as many; the presets part ways on emoji sequences, IDs full of digits and, for GPT-2, code.
@@ -2646,6 +2647,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-09 pass-12 recent tokenizers · TRUE · replaces the "GPT-2 needs more than twice GPT-4o" sentence; guarded by TokenizerComparison.test.ts
   - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · lede: "today’s four land within two tokens of each other"; "first group"/"second" instead of "top row"/"bottom row" (the grid wraps on phones). Numbers unchanged. qwen refute-check NOT REFUTED
+  - 2026-12-09 pass-12 recent tokenizers, editor round 2 · lede now "The presets show where today’s four part ways: emoji sequences and IDs full of digits." Dropped "for GPT-2, code": GPT-2 trails by less on Python (36 vs 20–24) than on the default text (52 vs 22–24).
 
 ## C-169 · How the new tokenizers cut digits
 - claim: DeepSeek V4, like GPT-4, GPT-4o and Llama 3, cuts a digit run into groups of up to three from the left; Gemma 4 and Qwen give each digit its own token.
@@ -2681,6 +2683,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-09 pass-12 recent tokenizers · TRUE · replaces "none of the three tokenizers closes it"; the axis now starts at 0.5× so ratios below 1 draw a bar
   - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · "GPT-4o narrows GPT-4’s gap for every language"; "for the Chinese passage than for the English one" (one passage; Gemma 4 is also below 1× at 0.97). qwen refute-check NOT REFUTED
+  - 2026-12-09 pass-12 recent tokenizers, editor round 2 · button label "GPT-4o/GPT-5 (since 2024)" (GPT-5 is not from 2024); caption adds "pick them with the buttons above".
 
 ## C-171 · §8 DeepSeek V4.1 Flash row
 - claim: DeepSeek V4.1 Flash (API model deepseek-flash, serving DeepSeek-V4.1-Flash-1017) costs $0.30 input, $1.20 output, $0.006 cached input per 1M tokens at peak rate (01:00–04:00 and 06:00–10:00 UTC on weekdays other than Chinese public holidays); other hours cost half. Its count is exact with the open DeepSeek V4 tokenizer.
@@ -2699,6 +2702,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-09 pass-12 recent tokenizers · TRUE · added; pricing-freshness audit OK; qwen refute-check NOT REFUTED
   - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · CostReference: "the tokenizer is open, so this page counts your text exactly; DeepSeek also offers it as a download, and the API’s usage field adds the chat-format tokens". token_usage page: "The actual number of tokens processed each time is based on the model's return". TRUE
+  - 2026-12-09 pass-12 recent tokenizers, editor round 2 · FACT narrowed · "the API’s usage field adds the chat-format tokens" went beyond the source; now "reports the billed count, which also includes the chat-format tokens" (chat_template in DeepSeek's own tokenizer_config.json). Editor confirmed DeepSeek's download deepseek_v4_tokenizer.zip equals the shipped vocab, merges and pre-tokenizer.
 
 ## C-172 · §8 DeepSeek caching rules
 - claim: DeepSeek bills a cache hit at 2% of input, caching is on by default, writes cost nothing extra, no minimum prefix is listed, and an unused cache is cleared usually within a few hours to a few days.
@@ -2715,6 +2719,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-09 pass-12 recent tokenizers · TRUE · added; qwen refute-check NOT REFUTED
   - 2026-12-09 pass-12 recent tokenizers, editor round · extended · minimum cell "None listed; a request hits only a whole cached prefix"; kv_cache page: "A subsequent request can only hit the cache if it fully matches a cache prefix unit." TRUE
+  - 2026-12-09 pass-12 recent tokenizers, editor round 2 · pricing note adds "35 hours a week" (3 h + 4 h on 5 weekdays).
 
 ## C-173 · Every tokenizer on the page has a token for each of the 256 byte values
 - claim: All seven tokenizers give each of the 256 byte values a token, so any text can be spelled out byte by byte.

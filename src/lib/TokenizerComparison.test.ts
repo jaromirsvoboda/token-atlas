@@ -12,8 +12,8 @@ afterEach(() => window.history.replaceState({}, '', '/'))
 describe('TokenizerComparison (§4)', () => {
   // The §4 lede (App.svelte) says that on the default text "today's four are
   // within two tokens of each other, and GPT-2, the oldest, needs more than
-  // twice as many" (22 to 24 against 52), and that the presets part ways on
-  // emoji sequences, IDs full of digits and, for GPT-2, code.
+  // twice as many" (22 to 24 against 52), and that today's four part ways on
+  // emoji sequences and IDs full of digits.
   it('backs the figures the §4 lede quotes', async () => {
     const { getByTestId } = render(TokenizerComparison)
     const count = (id: string) => Number(getByTestId(`count-${id}`).textContent)
@@ -23,18 +23,6 @@ describe('TokenizerComparison (§4)', () => {
     const today = TODAY.map(count)
     expect(Math.max(...today) - Math.min(...today)).toBeLessThanOrEqual(2)
     for (const n of today) expect(count('gpt2')).toBeGreaterThan(2 * n)
-
-    // Python code: GPT-2 needs almost twice as many as the tokenizers that
-    // hold code together (1.8 times), and more than any of today's four.
-    await fireEvent.click(getByTestId('preset-Python code'))
-    await waitFor(() => {
-      for (const e of ['cl100k', 'o200k', 'llama3']) {
-        const r = count('gpt2') / count(e)
-        expect(r).toBeGreaterThanOrEqual(1.7)
-        expect(r).toBeLessThan(2)
-      }
-      for (const e of TODAY) expect(count('gpt2')).toBeGreaterThan(count(e))
-    }, { timeout: 25000 })
 
     // Emoji sequences and IDs full of digits spread today's four apart.
     for (const [preset, atLeast] of [['Emoji sequences', 1.5], ['IDs and Base64', 1.4]] as const) {

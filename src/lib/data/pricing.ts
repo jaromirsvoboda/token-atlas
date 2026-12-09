@@ -115,7 +115,7 @@ export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
   { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 0.3, outputPerM: 2.5, cachedInputPerM: 0.03, estimated: true },
 
   // DeepSeek: EXACT (open tokenizer). Peak rates; off-peak hours cost half.
-  { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', encoding: 'deepseek4', tokenizerLabel: 'DeepSeek V4', inputPerM: 0.3, outputPerM: 1.2, cachedInputPerM: 0.006, note: 'Peak rate, charged 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays other than Chinese public holidays; all other hours cost half.' },
+  { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', encoding: 'deepseek4', tokenizerLabel: 'DeepSeek V4', inputPerM: 0.3, outputPerM: 1.2, cachedInputPerM: 0.006, note: 'Peak rate, charged 35 hours a week: 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays other than Chinese public holidays. All other hours cost half.' },
 ]
 
 /** The viewer's local calendar date as YYYY-MM-DD. */

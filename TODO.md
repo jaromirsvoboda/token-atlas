@@ -19,7 +19,7 @@ Owner: readers should see tokenizers they use day to day. Research and decisions
       o200k labelled GPT-4o/GPT-5.
 - [x] §8: DeepSeek V4.1 Flash row (exact); Gemini rows estimated with Gemma 4 instead of o200k.
 - [x] Editor round 1 on the new prose (B− to C+; two fact errors fixed); qwen refute-checks.
-- [ ] Editor re-grade of the new prose to confirm A.
+- [x] Editor round 2 (no fact errors; one overreach narrowed; style fixes applied).
 - [ ] Optional: Claude counts for §7 precomputed offline with ctok (not exact; see research note).
 - [ ] Watch: §4 now downloads ~9.5 MB more (lazy, in a worker); o200k/Llama 3 setup still has a
       ~1.5 s main-thread task (pre-existing).

@@ -38,7 +38,7 @@
   const ENCODINGS: { id: EncodingName; label: string; mark: boolean }[] = [
     { id: 'gpt2', label: 'GPT-2 (2019)', mark: true },
     { id: 'cl100k', label: 'GPT-4 (2023)', mark: true },
-    { id: 'o200k', label: 'GPT-4o/GPT-5 (2024)', mark: true },
+    { id: 'o200k', label: 'GPT-4o/GPT-5 (since 2024)', mark: true },
     { id: 'gemma4', label: 'Gemma 4 (2026)', mark: false },
     { id: 'qwen35', label: 'Qwen 3.5+ (2026)', mark: false },
     { id: 'deepseek4', label: 'DeepSeek V4 (2026)', mark: false },
@@ -304,7 +304,8 @@
       GPT-4o narrows GPT-4’s gap for every language. Gemma 4 has the smallest
       worst case: no passage costs it three times as many tokens as English.
       Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer
-      tokens for the Chinese passage than for the English one.
+      tokens for the Chinese passage than for the English one; pick them with
+      the buttons above.
     </figcaption>
   </figure>
 
