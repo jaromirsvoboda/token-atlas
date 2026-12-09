@@ -43,6 +43,34 @@ Checked first-hand: 3.4.0 o200k encodes U+FEFF as [5416, 123]; tiktoken gives [5
 agent found 3/205 fixture strings differ for cl100k and o200k; gpt-tokenizer 4.1.2 matched 205/205.
 Upgrading to 4.x fixes it (API changes in 4.x not yet checked against the site).
 
-## Recommendation
+## Decision (owner, 2026-12-09) and what shipped
 
-See the session report of 2026-12-09; open decision for the owner.
+All four recommendations approved. Shipped: Gemma 4, Qwen 3.5+ and DeepSeek V4 in §4 (two
+groups: in use today / earlier generations), §4 NumberTokens and §7 (bars only; marks stay
+the GPT lineage); o200k labelled "GPT-4o/GPT-5"; gpt-tokenizer 4.1.2. §8: a DeepSeek V4.1
+Flash row counted exactly; Gemini rows stay ESTIMATES but use the Gemma 4 tokenizer as the
+proxy, because Google's SDK maps only gemini-3.1/3.5 to it (3.5 Flash is deprecated and routes
+to 3.6 Flash) and no priced Gemini model. Qwen has no §8 row: nothing official says the paid
+qwen3.x-plus/max API models use the open tokenizer.
+
+Loading: the three vocabularies (~9.5 MB gzipped) are fetched and the tokenizers built in a
+Web Worker; building takes 1.5–3 s each on pulsar and would otherwise freeze the page.
+
+## Claude (researched 2026-12-09): no exact open tokenizer
+
+- Anthropic: the archived `anthropic-tokenizer-typescript` says "As of the Claude 3 models,
+  this algorithm is no longer accurate"; the token-counting docs call `count_tokens` "an
+  estimate" and say Claude 4.7 and later use a newer tokenizer producing "approximately 30
+  percent more tokens".
+- Best reconstruction: github.com/sanderland/ctok (MIT, Python). Vocabularies for Claude 3 to
+  Opus 4.6 and for Opus 4.7+/Sonnet 5/Fable 5, built by probing `count_tokens`. Claims exact
+  COUNTS on its corpora (only ~272 held-out texts), "one valid minimum-cost tiling, not a claim
+  about Anthropic's exact segmentation"; the author reports errors up to 10% on scripts with
+  many marks (Devanagari); Opus 5.5's +2-token offset "not yet modeled"; Sonnet/Haiku 5.5 not
+  covered. No JS port. Redistribution under Anthropic's terms unresolved.
+- Others (ctoc ~96%, ah-ah-ah, Xenova 68%) are worse.
+- Options if wanted later: (a) precompute Claude counts offline with ctok for the page's fixed
+  texts (§7 passages) and ship numbers, labelled "reconstructed, not Anthropic-verified";
+  (b) calibrate the §8 o200k proxy with third-party ratios (PlayCode, Sept 2026: Claude/o200k
+  1.36–1.73× by content type on Sonnet 5 era models). Neither is exact; the CLAUDE.md rule
+  keeps Claude out of the exact tokenizers.

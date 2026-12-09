@@ -4,6 +4,7 @@ import {
   allStats,
   O200K_BAND,
   TAX_AXIS_MAX,
+  TAX_AXIS_MIN,
   taxAxisPosition,
   SCRIPT_FAMILIES,
   SCRIPT_FAMILY_OF,
@@ -132,26 +133,26 @@ describe('figures quoted in the §7 prose', () => {
   })
 })
 
-// Pass 12: the §7 chart draws every ratio on one doubling axis from 1× (the
-// English baseline) to TAX_AXIS_MAX, and colours each row by script family.
+// Pass 12: the §7 chart draws every ratio on one doubling axis from
+// TAX_AXIS_MIN to TAX_AXIS_MAX, and colours each row by script family.
 describe('§7 chart scale and script families', () => {
-  it('fits every ratio on every tokenizer between 1× and the axis end', async () => {
-    for (const enc of ['gpt2', 'cl100k', 'o200k'] as const) {
+  it('fits every ratio on every tokenizer between the axis ends', async () => {
+    for (const enc of ['gpt2', 'cl100k', 'o200k', 'gemma4', 'qwen35', 'deepseek4'] as const) {
       for (const s of await allStats(enc)) {
-        expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeGreaterThanOrEqual(1)
+        expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeGreaterThan(TAX_AXIS_MIN)
         expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeLessThan(TAX_AXIS_MAX)
       }
     }
   })
 
-  it('places ratios on a doubling scale: 1× at the start, each doubling one equal step', () => {
-    expect(taxAxisPosition(1)).toBe(0)
+  it('places ratios on a doubling scale: TAX_AXIS_MIN at the start, each doubling one equal step', () => {
+    expect(taxAxisPosition(TAX_AXIS_MIN)).toBe(0)
     expect(taxAxisPosition(TAX_AXIS_MAX)).toBeCloseTo(100)
-    const step = taxAxisPosition(2)
-    expect(taxAxisPosition(4)).toBeCloseTo(2 * step)
-    expect(taxAxisPosition(16)).toBeCloseTo(4 * step)
+    const step = taxAxisPosition(1)
+    expect(taxAxisPosition(2)).toBeCloseTo(2 * step)
+    expect(taxAxisPosition(16)).toBeCloseTo(5 * step)
     // Off-scale values stay inside the track.
-    expect(taxAxisPosition(0.5)).toBe(0)
+    expect(taxAxisPosition(0.25)).toBe(0)
     expect(taxAxisPosition(1000)).toBe(100)
   })
 

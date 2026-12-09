@@ -22,8 +22,8 @@ const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 const snapshotRow = (id: string) => PRICE_SNAPSHOT.find((m) => m.id === id)!
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-12-08', () => {
-    expect(PRICING_VERIFIED).toBe('2026-12-08')
+  it('was re-verified on 2026-12-09', () => {
+    expect(PRICING_VERIFIED).toBe('2026-12-09')
   })
 
   // Regression guard: a 2026-06 edit bumped PRICING_VERIFIED without touching
@@ -34,7 +34,7 @@ describe('MODEL_PRICES dataset', () => {
   it('states the verification date only in the freshness line', () => {
     expect(PRICING_SOURCES).not.toMatch(/\d{4}-\d{2}-\d{2}/)
     expect(PRICING_DISCLAIMER).not.toMatch(/\d{4}-\d{2}-\d{2}/)
-    expect(freshnessNote(null, 17, PRICING_VERIFIED)).toContain(PRICING_VERIFIED)
+    expect(freshnessNote(null, 18, PRICING_VERIFIED)).toContain(PRICING_VERIFIED)
   })
 
   it('spans the three providers people ask about', () => {
@@ -44,10 +44,11 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  // The 17-row lineup from research/editorial/pass-11/pricing.md, standard
-  // tier, as published on 2026-12-08: [input, output, cache read, cache write].
+  // The 18-row lineup (the 17 of research/editorial/pass-11/pricing.md as
+  // published on 2026-12-08, plus DeepSeek V4.1 Flash), standard tier:
+  // [input, output, cache read, cache write].
   // Pinned so a transcription slip in pricing.ts cannot pass silently.
-  it('carries the published 2026-12-08 rates for all 17 rows', () => {
+  it('carries the published rates for all 18 rows', () => {
     const published: Record<string, [number, number, number?, number?]> = {
       'gpt-6.2-astra': [8, 40, 0.4, 10],
       'gpt-6.2-sol': [2, 10, 0.1, 2.5],
@@ -66,6 +67,7 @@ describe('MODEL_PRICES dataset', () => {
       'gemini-4-hydrogen': [1.5, 7.5, 0.075],
       'gemini-3.8-flash': [0.75, 3.75, 0.075],
       'gemini-3.5-flash-lite': [0.3, 2.5, 0.03],
+      'deepseek-flash': [0.3, 1.2, 0.006],
     }
     expect(PRICE_SNAPSHOT.map((m) => m.id).sort()).toEqual(Object.keys(published).sort())
     for (const [id, [input, output, read, write]] of Object.entries(published)) {
@@ -97,10 +99,21 @@ describe('MODEL_PRICES dataset', () => {
     }
   })
 
-  it('counts estimated models with a real shipped encoding (o200k proxy)', () => {
+  it('counts estimated models with a real shipped encoding (o200k proxy; Gemma 4 for Gemini)', () => {
     for (const m of MODEL_PRICES.filter((m) => m.estimated)) {
-      expect(['gpt2', 'cl100k', 'o200k', 'llama3']).toContain(m.encoding)
+      expect(['gpt2', 'cl100k', 'o200k', 'llama3', 'gemma4', 'qwen35', 'deepseek4']).toContain(m.encoding)
+      // Gemini rows use the Gemma 4 tokenizer; Claude and GPT-6 rows keep o200k.
+      expect(m.encoding, m.id).toBe(m.provider === 'Google' ? 'gemma4' : 'o200k')
     }
+  })
+
+  // DeepSeek serves an open-weight model whose tokenizer ships here, so its
+  // row is counted exactly, not by proxy.
+  it('prices DeepSeek V4.1 Flash as an exact row on the DeepSeek V4 tokenizer', () => {
+    const m = byId('deepseek-flash')!
+    expect(m.provider).toBe('DeepSeek')
+    expect(m.encoding).toBe('deepseek4')
+    expect(m.estimated ?? false).toBe(false)
   })
 
   it('treats OpenAI models with a published tokenizer as EXACT', () => {

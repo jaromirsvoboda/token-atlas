@@ -6,13 +6,13 @@ describe('NumberTokens (§ arithmetic)', () => {
   const boundaries = (row: Element) =>
     [...row.querySelectorAll('.token')].map((c) => c.textContent).join('|')
 
-  it('renders a digit-grouping row for all four tokenizers', async () => {
+  it('renders a digit-grouping row for all seven tokenizers', async () => {
     const { findByTestId } = render(NumberTokens)
-    for (const e of ['gpt2', 'cl100k', 'o200k', 'llama3']) {
+    for (const e of ['o200k', 'gemma4', 'qwen35', 'deepseek4', 'gpt2', 'cl100k', 'llama3']) {
       const row = await findByTestId(`groups-${e}`)
-      await waitFor(() => expect(row.querySelectorAll('.token').length).toBeGreaterThan(0))
+      await waitFor(() => expect(row.querySelectorAll('.token').length).toBeGreaterThan(0), { timeout: 25000 })
     }
-  })
+  }, 30000)
 
   it('shows GPT-2 grouping the default number differently from o200k', async () => {
     const { findByTestId, getByTestId } = render(NumberTokens)
@@ -61,6 +61,20 @@ describe('NumberTokens (§ arithmetic)', () => {
     await fireEvent.click(getByTestId('commas-toggle'))
     for (const e of ['cl100k', 'o200k', 'llama3'])
       await waitFor(() => expect(boundaries(getByTestId(`groups-${e}`))).toBe('1|,|234|,|567'))
+  })
+
+  // The intro says GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut digits into
+  // threes and Gemma 4 and Qwen give each digit a token of its own.
+  it('backs the intro: threes for GPT-4, GPT-4o, DeepSeek and Llama 3, one token per digit for Gemma 4 and Qwen', async () => {
+    const { container, getByTestId, findByTestId } = render(NumberTokens)
+    const intro = (container.querySelector('.numbers > p')!.textContent ?? '').replace(/\s+/g, ' ')
+    expect(intro).toMatch(/GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut a run of digits into groups of up to three/)
+    expect(intro).toMatch(/Gemma 4 and Qwen give each digit a token of its own: a long number costs more tokens, but the cuts always follow place value/)
+    await findByTestId('groups-o200k')
+    for (const e of ['o200k', 'cl100k', 'llama3', 'deepseek4'])
+      await waitFor(() => expect(boundaries(getByTestId(`groups-${e}`)), e).toBe('123|456|7'))
+    for (const e of ['gemma4', 'qwen35'])
+      await waitFor(() => expect(boundaries(getByTestId(`groups-${e}`)), e).toBe('1|2|3|4|5|6|7'))
   })
 
   it('labels the input and shows discarded non-digits', async () => {

@@ -82,7 +82,12 @@ describe('§8 states each counting caveat once', () => {
       .join('\n')
     const count = (re: RegExp) => text.match(re)?.length ?? 0
     expect(count(/approximately 30% more/g)).toBe(1)
-    expect(count(/Gemma/g)).toBe(1)
+    // The Gemma caveat (the open tokenizers do not cover priced Gemini models)
+    // sits once, in the reference panel; the footer names the Gemma 4 stand-in
+    // once, as the proxy's name, not as a caveat. No other prose says Gemma.
+    expect(count(/open Gemma tokenizers/g)).toBe(1)
+    expect(count(/Gemma 4 tokenizer/g)).toBe(1)
+    expect(count(/Gemma/g)).toBe(2)
     expect(count(/\/v1\/messages\/count_tokens/g)).toBe(1)
     expect(count(/\/v1\/responses\/input_tokens/g)).toBe(1)
     // Let the calculator's debounced URL sync (300 ms) fire before teardown.

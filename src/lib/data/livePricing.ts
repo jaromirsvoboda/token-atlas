@@ -24,7 +24,7 @@ export const LIVE_PRICE_DEADLINE_MS = 8_000
 export const MAX_PRICE_BYTES = 8_000_000
 
 /** Our model id → LiteLLM key, where they differ. Every other id matches a
- *  LiteLLM key verbatim (verified 2026-12-08 for all 17 table models). A
+ *  LiteLLM key verbatim (verified 2026-12-09 for all 18 table models). A
  *  missing alias does not fail loudly: the id goes unresolved and
  *  `completeOverlay` then withholds the whole refresh. */
 export const LITELLM_ALIASES: Record<string, string> = {

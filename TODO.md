@@ -8,6 +8,22 @@ once the remaining fixes pass their checks.
 
 ---
 
+## Recent tokenizers (2026-12-09)
+
+Owner: readers should see tokenizers they use day to day. Research and decisions:
+`research/recent-tokenizers-2026-12.md`; ledger C-166 to C-174.
+
+- [x] gpt-tokenizer 4.1.2 (3.4.0 split a byte-order mark where tiktoken does not).
+- [x] Gemma 4, Qwen 3.5+, DeepSeek V4 shipped (pinned HF files, `scripts/fetchVocabs.py`,
+      Web Worker); §4 seven columns in two groups, NumberTokens, §7 buttons (axis from 0.5×),
+      o200k labelled GPT-4o/GPT-5.
+- [x] §8: DeepSeek V4.1 Flash row (exact); Gemini rows estimated with Gemma 4 instead of o200k.
+- [x] Editor round 1 on the new prose (B− to C+; two fact errors fixed); qwen refute-checks.
+- [ ] Editor re-grade of the new prose to confirm A.
+- [ ] Optional: Claude counts for §7 precomputed offline with ctok (not exact; see research note).
+- [ ] Watch: §4 now downloads ~9.5 MB more (lazy, in a worker); o200k/Llama 3 setup still has a
+      ~1.5 s main-thread task (pre-existing).
+
 ## Pass 12 (2026-12-08): fewer technicalities, more figures (deployed)
 
 Owner: keep technical asides only where they make a point, show them as figures,

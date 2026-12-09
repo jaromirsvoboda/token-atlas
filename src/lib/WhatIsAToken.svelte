@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SectionRef from './SectionRef.svelte'
   import Announce from './Announce.svelte'
   import TokenizedText from './TokenizedText.svelte'
   import { countTokens } from './tokenize'
@@ -101,8 +102,8 @@
   <p class="byte-floor muted" data-testid="byte-floor">
     Computers store text as bytes. UTF-8, the usual encoding, writes each
     character as one to four bytes, and a byte can take only
-    <strong>256 values</strong>. The tokenizers on this page (GPT-2, GPT-4,
-    GPT-4o and Llama 3) give each of those 256 values a token, so any text
+    <strong>256 values</strong>. The seven tokenizers compared in <SectionRef n={4} /> give each
+    of those 256 values a token, so any text
     can be spelled out byte by byte, even a character absent from the
     tokenizer’s training text. Older tokenizers, BERT’s for one, worked from a
     fixed list of words and characters. Anything not on the list became a

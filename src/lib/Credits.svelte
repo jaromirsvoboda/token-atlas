@@ -30,7 +30,10 @@
     (2023).
   </p>
   <p class="muted" data-testid="data-credits">
-    Tokenizers: gpt-tokenizer 4.1.2 and llama3-tokenizer-js 1.2.0 (MIT).
+    Tokenizers: gpt-tokenizer 4.1.2 and llama3-tokenizer-js 1.2.0 (MIT);
+    @huggingface/tokenizers 0.2.0 (Apache-2.0) running the published tokenizer
+    files of Google’s Gemma 4 and Alibaba’s Qwen3.6 (Apache-2.0) and of
+    DeepSeek V4.1 (MIT), as listed in the repository’s vocabulary licence notes.
     Type: EB Garamond, Cinzel and IM Fell English (SIL Open Font License 1.1,
     via Fontsource). Translations of Article 1 of the Universal Declaration of
     Human Rights: United Nations, via the Unicode UDHR project. Training texts

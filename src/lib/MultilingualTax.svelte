@@ -32,15 +32,22 @@
   let selected = $state('hi')
   let encoding = $state<EncodingName>('o200k')
 
-  const ENCODINGS: { id: EncodingName; label: string }[] = [
-    { id: 'gpt2', label: 'GPT-2 (2019)' },
-    { id: 'cl100k', label: 'GPT-4 (2023)' },
-    { id: 'o200k', label: 'GPT-4o (2024)' },
+  // The three GPT generations, then three tokenizers of models in use today
+  // from other labs. Only the GPT generations become marks: they carry the
+  // section's story of a shrinking gap, and six glyphs a row would bury it.
+  const ENCODINGS: { id: EncodingName; label: string; mark: boolean }[] = [
+    { id: 'gpt2', label: 'GPT-2 (2019)', mark: true },
+    { id: 'cl100k', label: 'GPT-4 (2023)', mark: true },
+    { id: 'o200k', label: 'GPT-4o/GPT-5 (2024)', mark: true },
+    { id: 'gemma4', label: 'Gemma 4 (2026)', mark: false },
+    { id: 'qwen35', label: 'Qwen 3.5+ (2026)', mark: false },
+    { id: 'deepseek4', label: 'DeepSeek V4 (2026)', mark: false },
   ]
 
   // Each language's ratio vs English, per tokenizer. The selected tokenizer
-  // loads first (its ratios rank the rows and size the bars); the other two
-  // follow and become the marks that show how the cost shrank. A tokenizer
+  // loads first (its ratios rank the rows and size the bars); the other GPT
+  // generations follow and become the marks that show how the cost shrank.
+  // The other labs' tokenizers load only when chosen (Gemma 4's is large). A tokenizer
   // that never arrives leaves no entry: rows stay in source order without
   // bars, and the passage below says it could not load.
   let ratios = $state<Partial<Record<EncodingName, Record<string, number>>>>({})
@@ -48,7 +55,7 @@
     if (!visible) return
     const first = encoding
     let cancelled = false
-    const queue = [first, ...ENCODINGS.map((e) => e.id).filter((id) => id !== first)]
+    const queue = [first, ...ENCODINGS.filter((e) => e.mark && e.id !== first).map((e) => e.id)]
     ;(async () => {
       for (const enc of queue) {
         if (untrack(() => ratios[enc])) continue
@@ -79,7 +86,7 @@
       // The first letter of the passage, so the script shows without colour.
       letter: l.text.match(/\p{L}\p{M}*/u)?.[0] ?? '',
       ratio: current?.[l.code] ?? null,
-      marks: ENCODINGS.filter((e) => e.id !== encoding && ratios[e.id]).map((e) => ({
+      marks: ENCODINGS.filter((e) => e.mark && e.id !== encoding && ratios[e.id]).map((e) => ({
         enc: e.id,
         label: e.label,
         ratio: ratios[e.id]![l.code],
@@ -88,7 +95,8 @@
     return current ? rows.sort((a, b) => a.ratio! - b.ratio!) : rows
   })
 
-  // Gridlines at each doubling; the axis starts at 1×, the English baseline.
+  // Gridlines at each doubling from 1×, the English baseline; the axis starts
+  // at TAX_AXIS_MIN so a passage cheaper than English still shows a bar.
   const GRID = [1, 2, 4, 8, 16].map((v) => ({ v, x: taxAxisPosition(v) }))
 
   const lang = $derived(UDHR_ARTICLE1.find((l) => l.code === selected)!)
@@ -183,7 +191,10 @@
   )
 
   const encLabel = $derived(ENCODINGS.find((e) => e.id === encoding)!.label)
-  const otherEncodings = $derived(ENCODINGS.filter((e) => e.id !== encoding))
+  const otherEncodings = $derived(ENCODINGS.filter((e) => e.mark && e.id !== encoding))
+  const marksLabel = $derived(
+    otherEncodings.length === 2 ? 'the other two GPT tokenizers' : 'the three GPT tokenizers',
+  )
   const fresh = $derived(stats && stats.code === selected && statsEncoding === encoding)
   const rowName = $derived(
     fresh ? `${lang.name}, ${encLabel}: ${stats!.tokens} tokens` : `${lang.name}, ${encLabel}`,
@@ -289,9 +300,11 @@
 
     <figcaption>
       Tokens for the passage relative to English, cheapest first: bars for
-      {encLabel}, marks for the other two. Each gridline doubles the count.
-      GPT-4o narrows the gap for every language; none of the three tokenizers
-      closes it.
+      {encLabel}, marks for {marksLabel}. Each gridline doubles the count.
+      GPT-4o narrows GPT-4’s gap for every language. Gemma 4 has the smallest
+      worst case: no passage costs it three times as many tokens as English.
+      Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer
+      tokens for the Chinese passage than for the English one.
     </figcaption>
   </figure>
 

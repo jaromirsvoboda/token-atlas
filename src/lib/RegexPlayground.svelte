@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { pretokenize } from './pretokenize'
-  import type { EncodingName } from './tokenize'
+  import { pretokenize, type RegexEncoding } from './pretokenize'
 
   // The pre-tokenization stage, made visible: the regex chops text into chunks
   // BEFORE any BPE merging, and merges never cross these boundaries.
   let text = $state("The price is 1234567, isn't that a LotOfMoney?\n  indented")
 
-  const ENCODINGS: { id: EncodingName; label: string }[] = [
+  const ENCODINGS: { id: RegexEncoding; label: string }[] = [
     { id: 'gpt2', label: 'GPT-2 · r50k' },
     { id: 'cl100k', label: 'GPT-4 · cl100k' },
     { id: 'o200k', label: 'GPT-4o · o200k' },

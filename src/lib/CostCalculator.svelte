@@ -46,7 +46,7 @@
   const rows = pricesOn(todayIso())
 
   // Group rows by provider, preserving the dataset's order within each group.
-  const PROVIDER_ORDER: Provider[] = ['OpenAI', 'Anthropic', 'Google', 'Meta']
+  const PROVIDER_ORDER: Provider[] = ['OpenAI', 'Anthropic', 'Google', 'DeepSeek', 'Meta']
   const groups = PROVIDER_ORDER.map((provider) => ({
     provider,
     models: rows.filter((m) => m.provider === provider),
@@ -63,7 +63,7 @@
   function estimateTooltip(m: ModelPrice) {
     if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. We count with o200k as a stand-in.'
     if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models. We count with o200k as a stand-in.'
-    if (m.provider === 'Google') return 'Google’s offline Gemma tokenizers do not cover this model. We count with o200k as a stand-in.'
+    if (m.provider === 'Google') return 'Google publishes no tokenizer for this model. We count with Gemma 4’s, which some earlier Gemini models use, as a stand-in.'
     return 'Counted with o200k as a stand-in.'
   }
 
@@ -234,7 +234,7 @@
         PRICING_VERIFIED,
         keptAtPublishedRate(liveOverlay.prices).map((id) => rows.find((m) => m.id === id)?.name ?? id),
       )}</span>
-    {#if anyEstimated}<strong>≈ estimated:</strong> counts for the Claude, Gemini and GPT-6 rows use o200k as a stand-in, because their tokenizers are not public; the reference panel at the end of this section gives each provider’s route to the exact number.{/if}
+    {#if anyEstimated}<strong>≈ estimated:</strong> counts for the Claude and GPT-6 rows use o200k as a stand-in, and the Gemini rows the Gemma 4 tokenizer, because their tokenizers are not public; the reference panel at the end of this section gives each provider’s route to the exact number.{/if}
     {PRICING_DISCLAIMER}
     <br />Sources: {PRICING_SOURCES}
   </p>

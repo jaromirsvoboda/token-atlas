@@ -2596,6 +2596,157 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-09 pass-12 re-grade round · TRUE · added on the §9 re-grade's advice (the timeline ended a year before the essay's date)
   - 2026-12-09 pass-12 re-grade 3 · reworded · HAT card: "The converted models beat the original Llama 3.1 on most benchmarks" (was "beat ... at"). Wording only. TRUE
 
+
+## C-166 · o200k is the tokenizer of GPT-4o and GPT-5
+- claim: OpenAI's o200k tokenizer was introduced with GPT-4o and GPT-5 still uses it; the page labels it "GPT-4o/GPT-5".
+- locations:
+  - src/App.svelte §4 lede ("OpenAI’s, which GPT-4o introduced and GPT-5 still uses")
+  - src/lib/TokenizerComparison.svelte, NumberTokens.svelte, MultilingualTax.svelte (labels "GPT-4o/GPT-5")
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (library source)
+- volatility: volatile (a later OpenAI model may change tokenizer)
+- source: https://github.com/openai/tiktoken/blob/main/tiktoken/model.py (fetched 2026-12-09)
+- quote: |
+    MODEL_PREFIX_TO_ENCODING: "gpt-5": "o200k_base" ; "gpt-4o-": "o200k_base" ; MODEL_TO_ENCODING: "gpt-5": "o200k_base", "gpt-4o": "o200k_base". No gpt-6 entry; "gpt-oss-": "o200k_harmony" (o200k_base ranks plus special tokens).
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · added with the new §4 rows
+
+## C-167 · Gemma 4 shares its tokenizer with Gemini
+- claim: Google's open Gemma 4 models use the same tokenizer as Gemini; Google's SDK counts some earlier Gemini models (3.1, 3.5) with it, and no priced Gemini model.
+- locations:
+  - src/App.svelte §4 lede ("the one Google’s open Gemma 4 models share with Gemini")
+  - src/lib/CostCalculator.svelte estimate tooltip ("the Gemma 4 tokenizer, which Gemma shares with earlier Gemini models")
+  - src/lib/data/pricing.ts header comment; src/lib/TokenizerComparison.svelte comment
+- type: attribution
+- verdict: TRUE (for "Gemini" without a version; the report cites "Gemini Team (2025)")
+- confidence: HIGH
+- volatility: volatile (the SDK map grows)
+- source: https://arxiv.org/abs/2607.02770 (Gemma 4 Technical Report §2.4) ; https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py (fetched 2026-12-09)
+- quote: |
+    "We use the same tokenizer as Gemini Team (2025) that is, a SentencePiece tokenizer (Kudo and Richardson, 2018) with split digits, preserved whitespace, and byte-level encodings. The vocabulary has 262k entries."
+    _GEMINI_MODELS_TO_HUGGINGFACE_TOKENIZER_NAMES = {"gemini-3.5-flash": "gemma4", "gemini-3.1-flash-lite": "gemma4", "gemini-3.1-pro-preview": "gemma4"}; "gemma4": "google/gemma-4-E4B-it". No gemini-4-* or gemini-3.8-* key in any map.
+    gemini-3.5-flash is deprecated and routes to gemini-3.6-flash (aistudio.google.com/docs/deprecations), so the §4 column is named "Gemma 4", not a Gemini version.
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · added; qwen refute-check of the tooltip: NOT REFUTED
+  - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · §4 lede now "Gemma 4’s, which some earlier Gemini models also use" (was "the one Google’s open Gemma 4 models share with Gemini", which read as current Gemini); tooltip now "Google publishes no tokenizer for this model. We count with Gemma 4’s, which some earlier Gemini models use, as a stand-in." TRUE against the SDK map (gemini-3.1/3.5 only)
+
+## C-168 · §4 lede: today's four within two tokens on the default text; GPT-2 more than twice
+- claim: On the default three-language text, the four tokenizers in use today are within two tokens of each other, and GPT-2 needs more than twice as many; the presets part ways on emoji sequences, IDs full of digits and, for GPT-2, code.
+- locations:
+  - src/App.svelte §4 lede
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable (pinned vocabularies)
+- source: computed locally 2026-12-09 (tokenize.ts, gpt-tokenizer 4.1.2, pinned HF vocabularies)
+- quote: |
+    three-language: o200k 23, gemma4 22, qwen35 22, deepseek4 24, gpt2 52, cl100k 29, llama3 27
+    emoji: 23 / 18 / 31 / 24 (today's four); IDs: 36 / 54 / 52 / 35; Python: today's 20–24, gpt2 36
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · replaces the "GPT-2 needs more than twice GPT-4o" sentence; guarded by TokenizerComparison.test.ts
+  - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · lede: "today’s four land within two tokens of each other"; "first group"/"second" instead of "top row"/"bottom row" (the grid wraps on phones). Numbers unchanged. qwen refute-check NOT REFUTED
+
+## C-169 · How the new tokenizers cut digits
+- claim: DeepSeek V4, like GPT-4, GPT-4o and Llama 3, cuts a digit run into groups of up to three from the left; Gemma 4 and Qwen give each digit its own token.
+- locations:
+  - src/lib/NumberTokens.svelte (lead paragraph and the thousands-separator note)
+  - src/lib/FieldGuide.svelte ("Measure numbers and whitespace" row)
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally 2026-12-09
+- quote: |
+    1234567 → o200k/cl100k/llama3/deepseek4 123|456|7 ; gemma4/qwen35 1|2|3|4|5|6|7 ; gpt2 123|45|67
+    1,234,567 → deepseek4 1|,|234|,|567 ; gemma4/qwen35 1|,|2|3|4|,|5|6|7
+    Gemma 4 report: "a SentencePiece tokenizer ... with split digits"
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · added
+  - 2026-12-09 pass-12 recent tokenizers, editor round · FACT fix · "no token’s value depends on the digits after it" was FALSE (the digit 1 is worth 1,000,000 in 1234567); now "a long number costs more tokens, but the cuts always follow place value" (qwen flagged "one decimal place" as ambiguous). "DeepSeek" narrowed to "DeepSeek V4": the DeepSeek LLM paper (arXiv:2401.02954) says "We also chose to split numbers into individual digits." qwen refute-check NOT REFUTED
+
+## C-170 · §7 caption: Gemma 4's worst case; Chinese on Qwen and DeepSeek
+- claim: Gemma 4 has the smallest worst case of the six tokenizers (no passage costs it three times as many tokens as English); Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for Chinese than for English. GPT-4o narrows the gap for every language (unchanged).
+- locations:
+  - src/lib/MultilingualTax.svelte figcaption
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally 2026-12-09 (taxStats.allStats on the UDHR Article 1 passages)
+- quote: |
+    largest ratio: gemma4 2.78 (Khmer), qwen35 5.70, o200k 6.24, deepseek4 7.06, cl100k 10.00, gpt2 20.12
+    zh-Hans: qwen35 0.82, deepseek4 0.82 (gemma4 0.97); Amharic o200k 6.24 → gemma4 2.59
+    Qwen is Alibaba's model family; DeepSeek is a Hangzhou-based lab.
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · replaces "none of the three tokenizers closes it"; the axis now starts at 0.5× so ratios below 1 draw a bar
+  - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · "GPT-4o narrows GPT-4’s gap for every language"; "for the Chinese passage than for the English one" (one passage; Gemma 4 is also below 1× at 0.97). qwen refute-check NOT REFUTED
+
+## C-171 · §8 DeepSeek V4.1 Flash row
+- claim: DeepSeek V4.1 Flash (API model deepseek-flash, serving DeepSeek-V4.1-Flash-1017) costs $0.30 input, $1.20 output, $0.006 cached input per 1M tokens at peak rate (01:00–04:00 and 06:00–10:00 UTC on weekdays other than Chinese public holidays); other hours cost half. Its count is exact with the open DeepSeek V4 tokenizer.
+- locations:
+  - src/lib/data/pricing.ts (deepseek-flash row and note)
+  - src/lib/CostReference.svelte ("DeepSeek: the model’s open tokenizer counts exactly ...; DeepSeek also offers it as a download")
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: volatile
+- source: https://api-docs.deepseek.com/quick_start/pricing (fetched 2026-12-09) ; https://api-docs.deepseek.com/quick_start/token_usage ; tokenizer: huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash @ 314113f8 (see src/lib/data/vocab/LICENSES.md)
+- quote: |
+    "MODEL VERSION | DeepSeek-V4.1-Flash-1017" ; "1M INPUT TOKENS (CACHE HIT) | OFF-PEAK $0.003 | PEAK $0.006" ; "(CACHE MISS) | OFF-PEAK $0.15 | PEAK $0.3" ; "1M OUTPUT TOKENS | OFF-PEAK $0.6 | PEAK $1.2" ; "Off-peak rates are half of the peak rates. Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday through Friday, excluding Chinese public holidays."
+    "You can run the demo tokenizer code in the following zip package to calculate the token usage for your input/output."
+    LiteLLM deepseek-flash: 3e-07 / 1.2e-06 / 6e-09 per token (matches peak).
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · added; pricing-freshness audit OK; qwen refute-check NOT REFUTED
+  - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · CostReference: "the tokenizer is open, so this page counts your text exactly; DeepSeek also offers it as a download, and the API’s usage field adds the chat-format tokens". token_usage page: "The actual number of tokens processed each time is based on the model's return". TRUE
+
+## C-172 · §8 DeepSeek caching rules
+- claim: DeepSeek bills a cache hit at 2% of input, caching is on by default, writes cost nothing extra, no minimum prefix is listed, and an unused cache is cleared usually within a few hours to a few days.
+- locations:
+  - src/lib/CostReference.svelte (caching table row; lifetime list)
+  - src/lib/cost.ts minimumCacheTokens (0 for DeepSeek)
+- type: factual
+- verdict: TRUE ("no extra charge" is by absence: the price table has no write line, as for OpenAI)
+- confidence: HIGH
+- volatility: volatile
+- source: https://api-docs.deepseek.com/guides/kv_cache ; https://api-docs.deepseek.com/quick_start/pricing (fetched 2026-12-09)
+- quote: |
+    "The DeepSeek API Context Caching on Disk Technology is enabled by default for all users" ; "Once the cache is no longer in use, it will be automatically cleared, usually within a few hours to a few days." ; 0.006 / 0.30 = 2%.
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · added; qwen refute-check NOT REFUTED
+  - 2026-12-09 pass-12 recent tokenizers, editor round · extended · minimum cell "None listed; a request hits only a whole cached prefix"; kv_cache page: "A subsequent request can only hit the cache if it fully matches a cache prefix unit." TRUE
+
+## C-173 · Every tokenizer on the page has a token for each of the 256 byte values
+- claim: All seven tokenizers give each of the 256 byte values a token, so any text can be spelled out byte by byte.
+- locations:
+  - src/lib/WhatIsAToken.svelte byte-floor paragraph ("The seven tokenizers compared in §4")
+- type: computed
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: computed locally 2026-12-09 from the shipped vocabularies
+- quote: |
+    gemma4: 256 byte-fallback tokens <0x00>..<0xFF> (byte_fallback: true) ; qwen35, deepseek4: all 256 GPT-2 byte-to-unicode single-byte tokens present ; gpt2/cl100k/o200k/llama3 as before
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · the sentence no longer lists four tokenizers by name
+  - 2026-12-09 pass-12 recent tokenizers, editor round · FACT fix · "Every tokenizer on this page" was FALSE (§3's toy character-level BPE, WordPiece and Unigram have no byte tokens); now "The seven tokenizers compared in §4". TRUE
+
+## C-174 · The shipped tokenizers are exact
+- claim: Gemma 4, Qwen 3.5+ and DeepSeek V4 tokenizers run in the browser with @huggingface/tokenizers 0.2.0 and reproduce the Python reference ids; gpt-tokenizer 4.1.2 reproduces tiktoken (3.4.0 did not on a byte-order mark).
+- locations:
+  - src/lib/tokenize.ts ; src/lib/data/vocab/ (LICENSES.md, reference-ids.json) ; src/lib/tokenize.newEncodings.test.ts ; src/lib/tokenize.test.ts
+- type: computed
+- verdict: TRUE (on the tested samples)
+- confidence: HIGH
+- volatility: stable (pinned revisions and sha256)
+- source: computed 2026-12-09; research/recent-tokenizers-2026-12.md
+- quote: |
+    90 samples per tokenizer, ids equal to Python `tokenizers` on the pinned files; earlier 205-string fixture 205/205 each.
+    gpt-tokenizer 3.4.0 o200k("﻿") = [5416, 123]; tiktoken = [5574]; 4.1.2 = [5574].
+    Gemma 4 E4B vs 12B tokenizer.json differ only in 48 merge entries; encodings equal on 205 strings; E4B shipped (the one Google's SDK maps).
+- history:
+  - 2026-12-09 pass-12 recent tokenizers · TRUE · added
+  - 2026-12-09 pass-12 recent tokenizers, editor round · extended · the editor compared DeepSeek V4 and V4.1 tokenizer.json: only added_tokens differ (vocab, merges, pre-tokenizer identical), so the label "DeepSeek V4" covers V4.1. Browser path verified in Chromium (vite preview): counts equal the vitest ones; the vocab is fetched and built in a Web Worker; a server that sends the .gz with Content-Encoding: gzip is handled (gunzipIfNeeded).
 ## C-004 · gpt-4.1-nano scheduled to retire 2026-10-23
 - claim: The OpenAI deprecations page lists `gpt-4.1-nano` (and snapshot `gpt-4.1-nano-2025-04-14`) with shutdown date 2026-10-23 and recommended replacement `gpt-5.4-nano`.
 - locations:

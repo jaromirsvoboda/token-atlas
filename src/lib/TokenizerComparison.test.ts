@@ -2,34 +2,51 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import TokenizerComparison from './TokenizerComparison.svelte'
 
-const IDS = ['gpt2', 'cl100k', 'o200k', 'llama3'] as const
+const IDS = ['o200k', 'gemma4', 'qwen35', 'deepseek4', 'gpt2', 'cl100k', 'llama3'] as const
+const TODAY = ['o200k', 'gemma4', 'qwen35', 'deepseek4'] as const
+const LABELS = ['GPT-4o/GPT-5', 'Gemma 4', 'Qwen 3.5+', 'DeepSeek V4', 'GPT-2', 'GPT-4', 'Llama 3']
 const PRESETS = ['Three languages', 'Python code', 'IDs and Base64', 'Emoji sequences', 'Strawberry', 'JSON']
 
 afterEach(() => window.history.replaceState({}, '', '/'))
 
 describe('TokenizerComparison (§4)', () => {
-  // The §4 lede (App.svelte) says GPT-2 needs more than twice GPT-4o's count
-  // on the default text (52 against 23; the readout gives 2.3). The Python
-  // preset's gap (almost twice, 1.8 times each other tokenizer's) is left to
-  // the bars since the final editor's pass; it is still pinned here.
+  // The §4 lede (App.svelte) says that on the default text "today's four are
+  // within two tokens of each other, and GPT-2, the oldest, needs more than
+  // twice as many" (22 to 24 against 52), and that the presets part ways on
+  // emoji sequences, IDs full of digits and, for GPT-2, code.
   it('backs the figures the §4 lede quotes', async () => {
     const { getByTestId } = render(TokenizerComparison)
-    await waitFor(() =>
-      expect(getByTestId('compare-summary').textContent).toMatch(/^GPT-2 needs 2\.3 times as many tokens as GPT-4o for this text\./),
-    )
-    await fireEvent.click(getByTestId('preset-Python code'))
     const count = (id: string) => Number(getByTestId(`count-${id}`).textContent)
-    // Counts update per column; retry until all four belong to the preset.
+    await waitFor(() => {
+      for (const id of IDS) expect(count(id)).toBeGreaterThan(0)
+    }, { timeout: 25000 })
+    const today = TODAY.map(count)
+    expect(Math.max(...today) - Math.min(...today)).toBeLessThanOrEqual(2)
+    for (const n of today) expect(count('gpt2')).toBeGreaterThan(2 * n)
+
+    // Python code: GPT-2 needs almost twice as many as the tokenizers that
+    // hold code together (1.8 times), and more than any of today's four.
+    await fireEvent.click(getByTestId('preset-Python code'))
     await waitFor(() => {
       for (const e of ['cl100k', 'o200k', 'llama3']) {
         const r = count('gpt2') / count(e)
         expect(r).toBeGreaterThanOrEqual(1.7)
         expect(r).toBeLessThan(2)
       }
-    })
-  })
+      for (const e of TODAY) expect(count('gpt2')).toBeGreaterThan(count(e))
+    }, { timeout: 25000 })
 
-  it('renders a column for each of the four tokenizers', () => {
+    // Emoji sequences and IDs full of digits spread today's four apart.
+    for (const [preset, atLeast] of [['Emoji sequences', 1.5], ['IDs and Base64', 1.4]] as const) {
+      await fireEvent.click(getByTestId(`preset-${preset}`))
+      await waitFor(() => {
+        const t = TODAY.map(count)
+        expect(Math.max(...t) / Math.min(...t)).toBeGreaterThanOrEqual(atLeast)
+      }, { timeout: 25000 })
+    }
+}, 30000)
+
+  it('renders a column for each of the seven tokenizers', () => {
     const { getByTestId } = render(TokenizerComparison)
     for (const id of IDS) expect(getByTestId(`col-${id}`)).toBeInTheDocument()
   })
@@ -43,13 +60,16 @@ describe('TokenizerComparison (§4)', () => {
     })
   })
 
-  it('uses a mixed default that strongly separates the four counts', async () => {
+  it('uses a mixed default that strongly separates the seven counts', async () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() => {
       expect(getByTestId('count-gpt2')).toHaveTextContent('52')
       expect(getByTestId('count-cl100k')).toHaveTextContent('29')
       expect(getByTestId('count-o200k')).toHaveTextContent('23')
       expect(getByTestId('count-llama3')).toHaveTextContent('27')
+      expect(getByTestId('count-gemma4')).toHaveTextContent('22')
+      expect(getByTestId('count-qwen35')).toHaveTextContent('22')
+      expect(getByTestId('count-deepseek4')).toHaveTextContent('24')
     })
     expect(getByTestId('preset-Three languages')).toHaveAttribute('aria-pressed', 'true')
   })
@@ -60,7 +80,7 @@ describe('TokenizerComparison (§4)', () => {
     expect(getByTestId('bar-gpt2').style.width).toBe('100%')
     expect(parseFloat(getByTestId('bar-o200k').style.width)).toBeCloseTo((23 / 52) * 100, 3)
     expect(getByTestId('compare-bars').querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(
-      /GPT-2 52 tokens, GPT-4 29 tokens, GPT-4o 23 tokens, Llama 3 27 tokens/,
+      /GPT-4o\/GPT-5 23 tokens, Gemma 4 22 tokens, Qwen 3\.5\+ 22 tokens, DeepSeek V4 24 tokens, GPT-2 52 tokens, GPT-4 29 tokens, Llama 3 27 tokens/,
     )
   })
 
@@ -74,7 +94,7 @@ describe('TokenizerComparison (§4)', () => {
     expect(getByTestId('compare-bars').contains(getByTestId('compare-summary'))).toBe(true)
     expect(getByTestId('compare-summary').textContent).not.toMatch(/52|23/)
     const visible = getByTestId('compare-bars').querySelector('[role="img"]')!.textContent ?? ''
-    expect(visible.replace(/\s+/g, ' ').trim()).toBe('GPT-2 GPT-4 GPT-4o Llama 3')
+    expect(visible.replace(/\s+/g, ' ').trim()).toBe(LABELS.join(' '))
   })
 
   it('offers six presets and updates the input and pressed state', async () => {
@@ -90,13 +110,13 @@ describe('TokenizerComparison (§4)', () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() =>
       expect(getByTestId('compare-summary')).toHaveTextContent(
-        'GPT-2 needs 2.3 times as many tokens as GPT-4o for this text.',
+        'GPT-2 needs 2.4 times as many tokens as Gemma 4 and Qwen 3.5+ for this text.',
       ),
     )
     await fireEvent.click(getByTestId('preset-Python code'))
     await waitFor(() =>
       expect(getByTestId('compare-summary')).toHaveTextContent(
-        'GPT-2 needs 1.8 times as many tokens as GPT-4, GPT-4o and Llama 3 for this text.',
+        'GPT-2 needs 1.8 times as many tokens as GPT-4o/GPT-5, GPT-4 and Llama 3 for this text.',
       ),
     )
     // Re-grade 5 P3-17: the preset now matches §1's question, curly
@@ -104,12 +124,12 @@ describe('TokenizerComparison (§4)', () => {
     await fireEvent.click(getByTestId('preset-Strawberry'))
     await waitFor(() =>
       expect(getByTestId('compare-summary')).toHaveTextContent(
-        'GPT-2 needs 1.2 times as many tokens as GPT-4, GPT-4o and Llama 3 for this text.',
+        'GPT-2 needs 1.2 times as many tokens as GPT-4o/GPT-5, Qwen 3.5+, GPT-4 and Llama 3 for this text.',
       ),
     )
     await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hello world' } })
     await waitFor(() =>
-      expect(getByTestId('compare-summary')).toHaveTextContent('All four tokenizers need the same number of tokens for this text.'),
+      expect(getByTestId('compare-summary')).toHaveTextContent('All seven tokenizers need the same number of tokens for this text.'),
     )
   })
 
@@ -145,7 +165,7 @@ describe('TokenizerComparison (§4)', () => {
     const { getByTestId, getByRole } = render(TokenizerComparison)
     await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi' } })
     await waitFor(() => {
-      for (const label of ['GPT-2', 'GPT-4', 'GPT-4o', 'Llama 3']) {
+      for (const label of LABELS) {
         expect(getByRole('listbox', { name: `${label}: 1 token` })).toBeInTheDocument()
       }
     })
@@ -157,7 +177,7 @@ describe('TokenizerComparison (§4)', () => {
     await waitFor(() => expect(Number(getByTestId('count-llama3').textContent)).toBeGreaterThan(0))
     await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi' } })
     await waitFor(
-      () => expect(getByRole('status').textContent).toBe('GPT-2 1 token, GPT-4 1 token, GPT-4o 1 token, Llama 3 1 token'),
+      () => expect(getByRole('status').textContent).toBe(LABELS.map((l) => `${l} 1 token`).join(', ')),
       { timeout: 4000 },
     )
   })
@@ -168,7 +188,7 @@ describe('TokenizerComparison (§4)', () => {
     await waitFor(() => expect(Number(getByTestId('count-llama3').textContent)).toBeGreaterThan(0))
     await fireEvent.input(getByTestId('compare-input'), { target: { value: 'hi there' } })
     await waitFor(
-      () => expect(getByRole('status').textContent).toBe('GPT-2 2 tokens, GPT-4 2 tokens, GPT-4o 2 tokens, Llama 3 2 tokens'),
+      () => expect(getByRole('status').textContent).toBe(LABELS.map((l) => `${l} 2 tokens`).join(', ')),
       { timeout: 4000 },
     )
   })

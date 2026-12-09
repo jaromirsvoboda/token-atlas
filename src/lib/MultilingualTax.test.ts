@@ -3,7 +3,7 @@ import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import MultilingualTax from './MultilingualTax.svelte'
 import { countTokens } from './tokenize'
 import { UDHR_ARTICLE1 } from './data/udhr'
-import { allStats, taxAxisPosition, scriptFamily, SCRIPT_FAMILIES } from './taxStats'
+import { allStats, taxAxisPosition, TAX_AXIS_MIN, scriptFamily, SCRIPT_FAMILIES } from './taxStats'
 
 const zhText = UDHR_ARTICLE1.find((l) => l.code === 'zh-Hans')!.text
 
@@ -216,7 +216,7 @@ describe('MultilingualTax (§7)', () => {
     await findByTestId('tax-ratio')
     await fireEvent.click(getByTestId('lang-cs'))
     await waitFor(
-      () => expect(getByRole('status').textContent).toMatch(/^Czech, GPT-4o \(2024\): \d+ tokens, [\d.]+ times as many as English$/),
+      () => expect(getByRole('status').textContent).toMatch(/^Czech, GPT-4o\/GPT-5 \(2024\): \d+ tokens, [\d.]+ times as many as English$/),
       { timeout: 4000 },
     )
   })
@@ -228,7 +228,7 @@ describe('MultilingualTax (§7)', () => {
     await fireEvent.click(getByTestId('lang-cs'))
     await waitFor(() => {
       const n = getByTestId('tax-tokens').textContent
-      expect(getByRole('group', { name: `Czech, GPT-4o (2024): ${n} tokens` })).toContainElement(
+      expect(getByRole('group', { name: `Czech, GPT-4o/GPT-5 (2024): ${n} tokens` })).toContainElement(
         container.querySelector('.passage') as HTMLElement,
       )
     })
@@ -286,12 +286,26 @@ describe('MultilingualTax chart (§7)', () => {
     })
   })
 
+  it('offers six tokenizer buttons and marks only the GPT tokenizers other than the selected one', async () => {
+    const { container, getByTestId } = render(MultilingualTax)
+    const group = getByTestId('enc-gpt2').closest('[role="group"]')!
+    expect([...group.querySelectorAll('button')].map((b) => b.textContent!.trim())).toEqual([
+      'GPT-2 (2019)', 'GPT-4 (2023)', 'GPT-4o/GPT-5 (2024)', 'Gemma 4 (2026)', 'Qwen 3.5+ (2026)', 'DeepSeek V4 (2026)',
+    ])
+    await fireEvent.click(getByTestId('enc-gemma4'))
+    await waitFor(() => {
+      const encs = [...row(container, 'hi').querySelectorAll('.mark')].map((m) => m.getAttribute('data-enc')).sort()
+      expect(encs).toEqual(['cl100k', 'gpt2', 'o200k'])
+    })
+    expect(taxAxisPosition(TAX_AXIS_MIN)).toBe(0)
+  })
+
   // Review P2-1: the family is in the name, not only in the colour.
   it('names each row with its script family and its ratio on all three tokenizers', async () => {
     const { container, getByRole } = render(MultilingualTax)
     await waitFor(() => expect(row(container, 'hi').querySelectorAll('.mark')).toHaveLength(2))
     const radio = getByRole('radio', {
-      name: /^Hindi, script family Indic, Thai, Khmer; GPT-4o \(2024\): 1\.6×/,
+      name: /^Hindi, script family Indic, Thai, Khmer; GPT-4o\/GPT-5 \(2024\): 1\.6×/,
     })
     expect(radio).toBe(row(container, 'hi'))
     const name = radio.textContent!.replace(/\s+/g, ' ')
@@ -377,26 +391,36 @@ describe('MultilingualTax prose (§7)', () => {
     ])
   })
 
-  // Review P2-4: "none of the three here closes it" holds while every
-  // translation costs more than the English; the figure caption makes the
-  // same claim for all three tokenizers, GPT-2 included.
-  it('says no tokenizer closes the gap, and none does', async () => {
+  // The chart caption makes four claims; each is checked against the data.
+  it('backs the chart caption: GPT-4o narrows the gap, Gemma 4 has the smallest worst case, Qwen and DeepSeek save on Chinese', async () => {
     const { getByTestId, getByRole } = render(MultilingualTax)
     // The essay's own finding sits in the chart caption, not after the citations.
     expect(getByTestId('tax-studies').textContent).not.toMatch(/Newer tokenizers/)
     const caption = getByRole('radiogroup', { name: 'Language' }).closest('figure')!.querySelector('figcaption')!
-    expect(caption.textContent!.replace(/\s+/g, ' ')).toMatch(/GPT-4o narrows the gap for every language; none of the three tokenizers closes it\.$/)
-    for (const enc of ['gpt2', 'cl100k', 'o200k'] as const) {
-      const others = (await allStats(enc)).filter((s) => s.code !== 'en')
-      expect(others).toHaveLength(39)
-      for (const s of others) expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeGreaterThan(1)
-    }
-    // "GPT-4o narrows the gap for every language": o200k beats both older ones.
-    const [g, c, o] = await Promise.all((['gpt2', 'cl100k', 'o200k'] as const).map((e) => allStats(e)))
+    const text = caption.textContent!.replace(/\s+/g, ' ')
+    expect(text).toMatch(/GPT-4o narrows GPT-4’s gap for every language\./)
+    expect(text).toMatch(/Gemma 4 has the smallest worst case: no passage costs it three times as many tokens as English\./)
+    expect(text).toMatch(/Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for the Chinese passage than for the English one\./)
+
+    const ENCS = ['gpt2', 'cl100k', 'o200k', 'gemma4', 'qwen35', 'deepseek4'] as const
+    const [g, c, o, gemma, qwen, deepseek] = await Promise.all(ENCS.map((e) => allStats(e)))
+    // Every tokenizer is measured on English plus 39 other passages.
+    for (const stats of [g, c, o, gemma, qwen, deepseek]) expect(stats.filter((x) => x.code !== 'en')).toHaveLength(39)
+    // (a) GPT-4o's ratio is at or below GPT-4's for every language.
     for (const s of o) {
-      if (s.code === 'en') continue
-      expect(s.tokens, `${s.name} o200k vs cl100k`).toBeLessThan(c.find((x) => x.code === s.code)!.tokens)
-      expect(s.tokens, `${s.name} o200k vs gpt2`).toBeLessThan(g.find((x) => x.code === s.code)!.tokens)
+      expect(s.ratioVsEnglish, `${s.name} o200k vs cl100k`).toBeLessThanOrEqual(c.find((x) => x.code === s.code)!.ratioVsEnglish)
+    }
+    // (b) Gemma 4's largest ratio is under 3 and the smallest maximum of the six.
+    const maxRatio = (stats: typeof o) => Math.max(...stats.map((s) => s.ratioVsEnglish))
+    expect(maxRatio(gemma)).toBeLessThan(3)
+    for (const [name, stats] of [['gpt2', g], ['cl100k', c], ['o200k', o], ['qwen35', qwen], ['deepseek4', deepseek]] as const) {
+      expect(maxRatio(gemma), `Gemma 4 against ${name}`).toBeLessThan(maxRatio(stats))
+    }
+    // (c) Chinese costs Qwen and DeepSeek between 0.75 and 0.85 of the English count.
+    for (const [name, stats] of [['qwen35', qwen], ['deepseek4', deepseek]] as const) {
+      const zh = stats.find((s) => s.code === 'zh-Hans')!.ratioVsEnglish
+      expect(zh, `${name} zh-Hans`).toBeGreaterThan(0.75)
+      expect(zh, `${name} zh-Hans`).toBeLessThan(0.85)
     }
   })
 

@@ -114,6 +114,11 @@ describe('full request and cache math', () => {
     expect(minimumCacheTokens(find('gemini-3.5-flash-lite'))).toBe(0)
   })
 
+  // DeepSeek context caching page: on by default, no minimum prefix listed.
+  it('lists no minimum cache prefix for DeepSeek', () => {
+    expect(minimumCacheTokens(MODEL_PRICES.find((m) => m.id === 'deepseek-flash')!)).toBe(0)
+  })
+
   // Anthropic prompt-caching page: 1,024 tokens for Sonnet 4.6.
   it('keeps the 1,024 token minimum for Claude Sonnet 4.6', () => {
     expect(minimumCacheTokens(MODEL_PRICES.find((m) => m.id === 'claude-sonnet-4-6')!)).toBe(1024)

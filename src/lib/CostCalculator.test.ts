@@ -251,8 +251,8 @@ describe('CostCalculator (§8)', () => {
     }) as typeof fetch
     const { findByTestId } = render(CostCalculator, { props: { fetchFn } })
     const note = await findByTestId('live-prices-note')
-    // The fixture lists all 17; the dated-change row is held back, not refreshed.
-    expect(note.textContent).toMatch(/Rates for 16 of our 17 models were refreshed/)
+    // The fixture lists all 18; the dated-change row is held back, not refreshed.
+    expect(note.textContent).toMatch(/Rates for 17 of our 18 models were refreshed/)
     // Codex review P3-4: the dated-change row the overlay skips is named.
     expect(note.textContent).toContain('Gemini 3.8 Flash keeps its verified rate')
     expect(urls).toEqual([LITELLM_URL])

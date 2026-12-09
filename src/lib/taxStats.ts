@@ -69,14 +69,17 @@ export async function allStats(encoding: EncodingName): Promise<LangStats[]> {
   return Promise.all(UDHR_ARTICLE1.map((l) => tokenStats(l.code, encoding)))
 }
 
-// The §7 chart puts every ratio, on all three tokenizers, on one doubling
-// axis: 1× (English) at the left edge, TAX_AXIS_MAX at the right. GPT-2's
-// Tamil (about 20×) is the widest; taxStats.test.ts checks that all fit.
+// The §7 chart puts every ratio, on every tokenizer, on one doubling axis
+// from TAX_AXIS_MIN at the left edge to TAX_AXIS_MAX at the right. It starts
+// below 1× (English) because Qwen and DeepSeek spend fewer tokens on Chinese
+// than on English (about 0.8×). GPT-2's Tamil (about 20×) is the widest;
+// taxStats.test.ts checks that all fit.
+export const TAX_AXIS_MIN = 0.5
 export const TAX_AXIS_MAX = 24
 
 /** Position of a ratio along the chart's doubling axis, 0–100 (percent). */
 export function taxAxisPosition(ratio: number): number {
-  const p = (Math.log2(ratio) / Math.log2(TAX_AXIS_MAX)) * 100
+  const p = (Math.log2(ratio / TAX_AXIS_MIN) / Math.log2(TAX_AXIS_MAX / TAX_AXIS_MIN)) * 100
   return Math.min(100, Math.max(0, p))
 }
 

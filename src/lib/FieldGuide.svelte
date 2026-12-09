@@ -46,7 +46,7 @@
     },
     {
       rule: 'Measure numbers and whitespace; do not estimate them.',
-      why: 'GPT-4, GPT-4o and Llama 3 cut digit runs into groups of up to three with no regard for place value. Whitespace is no easier to guess: in the §8 example, indenting with tabs takes 36 tokens against 34 for four spaces. Run your own payloads through the tokenizer.',
+      why: 'GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut digit runs into groups of up to three with no regard for place value, and Gemma 4 and Qwen spend a token on every digit. Whitespace is no easier to guess: in the §8 example, indenting with tabs takes 36 tokens against 34 for four spaces. Run your own payloads through the tokenizer.',
       ref: '§4, §8',
     },
     {
@@ -61,7 +61,7 @@
   // checks both against App.svelte's sections and headings.
   const SECTIONS: Record<string, { id: string; title: string }> = {
     '§2': { id: 'what-is-a-token', title: 'What is a token?' },
-    '§4': { id: 'comparison', title: 'The same text, four mapmakers' },
+    '§4': { id: 'comparison', title: 'The same text, seven mapmakers' },
     '§6': { id: 'anomalous', title: 'Terra incognita: glitch tokens' },
     '§7': { id: 'multilingual', title: 'The multilingual tax' },
     '§8': { id: 'cost', title: 'What it costs you' },

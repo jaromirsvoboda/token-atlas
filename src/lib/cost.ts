@@ -36,6 +36,9 @@ export function minimumCacheTokens(model: ModelPrice): number {
   // Gemini context caching page (2026-12-08): 4,096 for every Gemini 4 model
   // and 3.8 Flash; none listed for 3.5 Flash-Lite.
   if (model.provider === 'Google') return /Gemini 4 |Gemini 3\.8 Flash/.test(model.name) ? 4096 : 0
+  // DeepSeek context caching page (2026-12-09): on by default, no minimum
+  // stated; prefixes are cached in units ("cache prefix units").
+  if (model.provider === 'DeepSeek') return 0
   return 1024
 }
 

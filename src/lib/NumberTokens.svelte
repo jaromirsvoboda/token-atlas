@@ -24,14 +24,18 @@
     commas ? digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : digits,
   )
 
+  // The §4 order: tokenizers in use today, then earlier generations.
   const ENCODINGS: { id: EncodingName; label: string }[] = [
+    { id: 'o200k', label: 'GPT-4o/GPT-5' },
+    { id: 'gemma4', label: 'Gemma 4' },
+    { id: 'qwen35', label: 'Qwen 3.5+' },
+    { id: 'deepseek4', label: 'DeepSeek V4' },
     { id: 'gpt2', label: 'GPT-2' },
     { id: 'cl100k', label: 'GPT-4' },
-    { id: 'o200k', label: 'GPT-4o' },
     { id: 'llama3', label: 'Llama 3' },
   ]
 
-  // Empty until the four tokenizers answer: the counts say "…" meanwhile,
+  // Empty until the tokenizers answer: the counts say "…" meanwhile,
   // and "?" if a tokenizer never arrives (never a made-up 0).
   let groups = $state<Record<string, Token[]>>({})
   let failed = $state<Record<string, boolean>>({})
@@ -39,19 +43,23 @@
     if (!visible) return
     const t = shown
     let cancelled = false
-    // Settled per tokenizer: one blocked chunk leaves the other rows intact.
-    Promise.allSettled(ENCODINGS.map((e) => tokenize(t, e.id))).then((results) => {
-      if (cancelled) return
-      const next: Record<string, Token[]> = {}
-      const lost: Record<string, boolean> = {}
-      ENCODINGS.forEach((e, i) => {
-        const r = results[i]
-        if (r.status === 'fulfilled') next[e.id] = r.value
-        else lost[e.id] = true
-      })
-      groups = next
-      failed = lost
-    })
+    // Each row fills in as soon as its own tokenizer answers (Gemma 4's takes
+    // seconds to load), and one blocked chunk leaves the other rows intact.
+    for (const e of ENCODINGS) {
+      tokenize(t, e.id).then(
+        (tokens) => {
+          if (cancelled) return
+          groups = { ...groups, [e.id]: tokens }
+          failed = { ...failed, [e.id]: false }
+        },
+        () => {
+          if (cancelled) return
+          const { [e.id]: _stale, ...rest } = groups
+          groups = rest
+          failed = { ...failed, [e.id]: true }
+        },
+      )
+    }
     return () => {
       cancelled = true
     }
@@ -66,10 +74,12 @@
 <div class="numbers">
   <h3>How numbers are cut</h3>
   <p>
-    GPT-4, GPT-4o and Llama 3 do not read a number digit by digit. They cut a
-    run of digits into groups of <strong>up to three</strong>, counting from the
-    left, so what a token is worth depends on how many digits follow it: the
-    token <code>123</code> is worth 123 in 123 but 1,230,000 in 1234567.
+    GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut a run of digits into groups of
+    <strong>up to three</strong>, counting from the left, so what a token is
+    worth depends on how many digits follow it: the token <code>123</code> is
+    worth 123 in 123 but 1,230,000 in 1234567. Gemma 4 and Qwen give each
+    digit a token of its own: a long number costs more tokens, but the cuts
+    always follow place value.
   </p>
 
   <div class="controls">
@@ -100,7 +110,7 @@
   {#if visible}<PlaceValueFigure {digits} />{/if}
 
   <p data-testid="number-note">
-    With thousands separators, GPT-4, GPT-4o and Llama 3 cut
+    With thousands separators, GPT-4, GPT-4o, DeepSeek V4 and Llama 3 cut
     <code>1|,|234|,|567</code>, in step with place value, at the price of two
     extra tokens for the commas.
   </p>

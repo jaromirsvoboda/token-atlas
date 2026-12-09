@@ -150,14 +150,16 @@
     </section>
 
     <section id="comparison" data-testid="section-comparison">
-      <h2>4 · The same text, four mapmakers</h2>
+      <h2>4 · The same text, seven mapmakers</h2>
       <p class="lede">
-        GPT-2, GPT-4, GPT-4o and Llama 3 each learned a vocabulary of their
-        own and cut the same text differently. The presets show where
-        they part ways most: text outside English, emoji sequences and, for
+        Seven tokenizers cut the same text differently. The first group belongs
+        to models in use today: OpenAI’s, which GPT-4o introduced and GPT-5
+        still uses; Gemma 4’s, which some earlier Gemini models also use; Qwen’s;
+        and DeepSeek’s. The second holds earlier generations. On the default
+        three-language text, today’s four land within two tokens of each other,
+        and GPT-2, the oldest, needs more than twice as many. The presets show
+        where they part ways: emoji sequences, IDs full of digits and, for
         GPT-2, code.
-        On the default three-language text, GPT-2, the oldest, needs more than
-        twice as many tokens as GPT-4o.
       </p>
       <TokenizerComparison />
       <NumberTokens />

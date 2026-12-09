@@ -10,28 +10,31 @@
 // becomes the price and only upcoming changes stay pending.
 //
 // TOKEN COUNTS: two honesty tiers.
-//  • EXACT: OpenAI models whose tokenizer is published (GPT-5 family and
-//    GPT-4o use o200k_base, GPT-3.5 uses cl100k_base). This project ships
-//    those tokenizers, so counts are computed exactly.
-//  • ESTIMATED: everything else, counted with o200k as a labeled PROXY.
+//  • EXACT: models whose tokenizer is published and shipped here: GPT-5
+//    family and GPT-4o (o200k_base), GPT-3.5 (cl100k_base), DeepSeek V4.1
+//    Flash (the open DeepSeek V4 tokenizer.json; deepseek-flash serves
+//    DeepSeek-V4.1-Flash-1017, an open-weight model).
+//  • ESTIMATED: everything else, counted with a labeled PROXY.
 //    Anthropic publishes no tokenizer for current Claude models, and its docs
 //    say Claude 4.7 and later use a newer tokenizer that produces about 30%
-//    more tokens for the same text than earlier Claude models. Google's SDK
-//    can count Gemini tokens offline with the open Gemma tokenizers, but this
-//    page does not ship them. OpenAI has not published GPT-6's tokenizer
-//    (tiktoken maps only gpt-5* to o200k_base), so GPT-6 rows assume o200k.
-//    Exact counts for those come from each provider's token-count API, which
-//    our $0 / no-backend rule forbids.
+//    more tokens for the same text than earlier Claude models; Claude rows use
+//    o200k. Gemini rows use the Gemma 4 tokenizer: Gemma 4 uses "the same
+//    tokenizer as Gemini Team (2025)" and Google's SDK counts Gemini 3.1 and
+//    3.5 tokens with it, but no priced Gemini model is documented as using it.
+//    OpenAI has not published GPT-6's tokenizer (tiktoken maps only gpt-5* to
+//    o200k_base), so GPT-6 rows assume o200k. Exact counts for those come
+//    from each provider's token-count API, which our $0 / no-backend rule
+//    forbids.
 import type { EncodingName } from '../tokenize'
 
-export type Provider = 'OpenAI' | 'Anthropic' | 'Google' | 'Meta'
+export type Provider = 'OpenAI' | 'Anthropic' | 'Google' | 'DeepSeek' | 'Meta'
 
 export interface ModelPrice {
   id: string
   name: string
   provider: Provider
   /** Tokenizer used to COUNT tokens — the model's real one when exact, or the
-   *  o200k proxy when `estimated`. */
+   *  proxy (o200k, or Gemma 4 for Gemini) when `estimated`. */
   encoding: EncodingName
   /** Human label for the model's REAL tokenizer (what the count column groups
    *  by). For estimated models this names the unshipped tokenizer (e.g.
@@ -44,7 +47,7 @@ export interface ModelPrice {
   /** Hosting provider (relevant for open-weights models with many hosts). */
   host?: string
   /** True when the provider ships no client-side tokenizer, so the token count
-   *  (and therefore the cost) is an o200k-proxy ESTIMATE, not exact. */
+   *  (and therefore the cost) is a proxy ESTIMATE, not exact. */
   estimated?: boolean
   /** Retired / superseded model, kept to show an older tokenizer generation. */
   legacy?: boolean
@@ -61,7 +64,7 @@ export interface ModelPrice {
   note?: string
 }
 
-export const PRICING_VERIFIED = '2026-12-08'
+export const PRICING_VERIFIED = '2026-12-09'
 
 // The verification date and "each provider’s pricing page" are in the
 // freshness line (livePricing.ts `freshnessNote`), which renders just before
@@ -70,7 +73,7 @@ export const PRICING_DISCLAIMER =
   `Rates quoted in the notes are USD per 1M tokens, input / output, standard tier. Providers change rates and retire models often, so check again before you budget.`
 
 export const PRICING_SOURCES =
-  'OpenAI (developers.openai.com/api/docs/pricing, deprecations page, tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing, models overview), Google (aistudio.google.com/docs/pricing, deprecations page); cross-checked against the LiteLLM cost map and the OpenRouter models API.'
+  'OpenAI (developers.openai.com/api/docs/pricing, deprecations page, tiktoken model.py), Anthropic (platform.claude.com/docs/en/about-claude/pricing, models overview), Google (aistudio.google.com/docs/pricing, deprecations page), DeepSeek (api-docs.deepseek.com/quick_start/pricing); cross-checked against the LiteLLM cost map and the OpenRouter models API.'
 
 // Grouped by provider; within a provider, flagship first then cheaper/older
 // tiers. `tokenizerLabel` is the model's REAL tokenizer: the count column
@@ -103,13 +106,16 @@ export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
   { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 0.1, outputPerM: 0.5, cachedInputPerM: 0.01, cacheWritePerM: 0.125, estimated: true, note: 'Rate for prompts up to 100K tokens; longer prompts cost $0.50 / $2.50.' },
   { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 3, outputPerM: 15, cachedInputPerM: 0.3, cacheWritePerM: 3.75, estimated: true, legacy: true, note: 'Kept for comparison as the last Claude generation on the previous tokenizer.' },
 
-  // Google: ESTIMATED (Gemma tokenizers not shipped here; o200k proxy)
-  { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 4, outputPerM: 20, cachedInputPerM: 0.2, estimated: true, note: 'Google’s strongest reasoning model as of 2026-12-08. Cache reads cost 5% of the input rate.' },
-  { id: 'gemini-4-neon', name: 'Gemini 4 Neon', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 3, outputPerM: 15, cachedInputPerM: 0.15, estimated: true },
-  { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 1.5, outputPerM: 7.5, cachedInputPerM: 0.075, estimated: true },
+  // Google: ESTIMATED (counted with the Gemma 4 tokenizer as a proxy)
+  { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 4, outputPerM: 20, cachedInputPerM: 0.2, estimated: true, note: 'Google’s strongest reasoning model as of 2026-12-08. Cache reads cost 5% of the input rate.' },
+  { id: 'gemini-4-neon', name: 'Gemini 4 Neon', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 3, outputPerM: 15, cachedInputPerM: 0.15, estimated: true },
+  { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 1.5, outputPerM: 7.5, cachedInputPerM: 0.075, estimated: true },
   // Introductory rate through 2026-12-31 (the row shows the change while it is pending).
-  { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 0.75, outputPerM: 3.75, cachedInputPerM: 0.075, priceChange: { from: '2027-01-01', inputPerM: 1.5, outputPerM: 7.5, cachedInputPerM: 0.15 }, estimated: true },
-  { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', provider: 'Google', encoding: 'o200k', tokenizerLabel: 'SentencePiece', inputPerM: 0.3, outputPerM: 2.5, cachedInputPerM: 0.03, estimated: true },
+  { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 0.75, outputPerM: 3.75, cachedInputPerM: 0.075, priceChange: { from: '2027-01-01', inputPerM: 1.5, outputPerM: 7.5, cachedInputPerM: 0.15 }, estimated: true },
+  { id: 'gemini-3.5-flash-lite', name: 'Gemini 3.5 Flash-Lite', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 0.3, outputPerM: 2.5, cachedInputPerM: 0.03, estimated: true },
+
+  // DeepSeek: EXACT (open tokenizer). Peak rates; off-peak hours cost half.
+  { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', encoding: 'deepseek4', tokenizerLabel: 'DeepSeek V4', inputPerM: 0.3, outputPerM: 1.2, cachedInputPerM: 0.006, note: 'Peak rate, charged 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays other than Chinese public holidays; all other hours cost half.' },
 ]
 
 /** The viewer's local calendar date as YYYY-MM-DD. */

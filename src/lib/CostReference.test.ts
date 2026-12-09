@@ -18,7 +18,7 @@ describe('CostReference (§8 reference panel)', () => {
     expect(panel.classList.contains('cartouche')).toBe(true)
     // Counting: one item per provider, no table.
     const items = [...getByTestId('count-reference').querySelectorAll('li')].map((li) => li.querySelector('strong')?.textContent)
-    expect(items).toEqual(['OpenAI:', 'Anthropic:', 'Google:'])
+    expect(items).toEqual(['OpenAI:', 'Anthropic:', 'Google:', 'DeepSeek:'])
     // Pass 12: one sentence per provider (a version number's dot is not an end).
     for (const li of getByTestId('count-reference').querySelectorAll('li')) {
       expect(li.textContent!.trim().split(/(?<!\d)\.(?!\d)\s*/).filter(Boolean), li.textContent!).toHaveLength(1)
@@ -26,8 +26,8 @@ describe('CostReference (§8 reference panel)', () => {
     expect(getByTestId('cache-reference').querySelector('caption')?.textContent).toBe('Prompt caching rules')
     // Only what changes a decision: models, reading, writing, minimum prefix.
     expect([...getByTestId('cache-reference').querySelectorAll('thead th')].map((th) => th.textContent)).toEqual(['Models', 'Reading', 'Writing', 'Minimum prefix'])
-    // One row header per provider (OpenAI has two caching rows).
-    expect(getByTestId('cache-reference').querySelectorAll('tbody th[scope="row"]')).toHaveLength(4)
+    // One row header per provider (OpenAI has two caching rows; DeepSeek has one).
+    expect(getByTestId('cache-reference').querySelectorAll('tbody th[scope="row"]')).toHaveLength(5)
     // Lifetimes sit behind a disclosure, closed by default.
     const details = getByTestId('cache-lifetimes') as HTMLDetailsElement
     expect(details.tagName).toBe('DETAILS')
@@ -92,6 +92,8 @@ describe('CostReference (§8 reference panel)', () => {
     expect(new Set(gemini4)).toEqual(new Set([5]))
     expect([pct('gemini-3.8-flash'), pct('gemini-3.5-flash-lite')]).toEqual([10, 10])
     expect(text).toContain('5% of input on the Gemini 4 models, 10% on 3.8 Flash and 3.5 Flash-Lite')
+    expect(pct('deepseek-flash')).toBe(2)
+    expect(text).toContain('2% of input, on by default')
   })
 
   it('keeps every source link of the paragraphs it replaced', () => {
@@ -101,12 +103,15 @@ describe('CostReference (§8 reference panel)', () => {
       'https://platform.claude.com/docs/en/build-with-claude/token-counting',
       'https://aistudio.google.com/docs/tokens',
       'https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py',
+      'https://api-docs.deepseek.com/quick_start/token_usage',
       'https://developers.openai.com/api/docs/guides/prompt-caching',
       // Pass 12: moved with the cached_tokens sentence it backs.
       'https://developers.openai.com/api/reference/resources/responses',
       'https://platform.claude.com/docs/en/build-with-claude/prompt-caching',
       'https://aistudio.google.com/docs/caching',
       'https://aistudio.google.com/docs/pricing',
+      'https://api-docs.deepseek.com/guides/kv_cache',
+      'https://api-docs.deepseek.com/quick_start/pricing',
     ])
   })
 })

@@ -7,7 +7,7 @@
     { id: 'strawberry', title: 'The strawberry' },
     { id: 'what-is-a-token', title: 'What is a token?' },
     { id: 'bpe', title: 'Where tokens come from' },
-    { id: 'comparison', title: 'The same text, four mapmakers' },
+    { id: 'comparison', title: 'The same text, seven mapmakers' },
     { id: 'internals', title: 'Why the counts differ' },
     { id: 'anomalous', title: 'Terra incognita: glitch tokens' },
     { id: 'multilingual', title: 'The multilingual tax' },

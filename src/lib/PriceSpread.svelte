@@ -6,7 +6,7 @@
 
   const rows = $derived(livePriceRows())
   const groups = $derived(
-    (['OpenAI', 'Anthropic', 'Google', 'Meta'] as Provider[])
+    (['OpenAI', 'Anthropic', 'Google', 'DeepSeek', 'Meta'] as Provider[])
       .map((provider) => ({ provider, models: rows.filter((m) => m.provider === provider) }))
       .filter((g) => g.models.length > 0),
   )

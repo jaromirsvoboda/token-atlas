@@ -13,8 +13,9 @@
     <li><strong>OpenAI:</strong> tiktoken or gpt-tokenizer with o200k_base counts GPT-5 and GPT-4o on your machine, and <code>POST /v1/responses/input_tokens</code> returns the exact count for GPT-6, whose tokenizer is unpublished, and for any request with tools or images.</li>
     <li><strong>Anthropic:</strong> with no published tokenizer, <code>POST /v1/messages/count_tokens</code> gives a free, rate-limited count that Anthropic calls an estimate; Anthropic says Claude 4.7 and later produce approximately 30% more tokens for the same text than earlier Claude models, a comparison with Claude rather than with o200k, so our counts do not add it.</li>
     <li><strong>Google:</strong> use the Gemini API’s count_tokens call, since the open Gemma tokenizers cover only some earlier Gemini models, none of them priced here.</li>
+    <li><strong>DeepSeek:</strong> the tokenizer is open, so this page counts your text exactly; DeepSeek also offers it as a download, and the API’s usage field adds the chat-format tokens.</li>
   </ul>
-  <p class="sources">Sources: <a href="https://developers.openai.com/api/docs/guides/token-counting">OpenAI token counting</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://aistudio.google.com/docs/tokens">Gemini token counting</a>, <a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py">google-genai local tokenizer</a>.</p>
+  <p class="sources">Sources: <a href="https://developers.openai.com/api/docs/guides/token-counting">OpenAI token counting</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/token-counting">Anthropic token counting</a>, <a href="https://aistudio.google.com/docs/tokens">Gemini token counting</a>, <a href="https://github.com/googleapis/python-genai/blob/main/google/genai/_local_tokenizer_loader.py">google-genai local tokenizer</a>, <a href="https://api-docs.deepseek.com/quick_start/token_usage">DeepSeek token usage</a>.</p>
 
   <!-- svelte-ignore a11y_no_noninteractive_tabindex --><!-- The region must receive focus when its table overflows. -->
   <div class="table-scroll" tabindex="0" role="region" aria-label="Prompt caching rules">
@@ -48,6 +49,12 @@
           <td>Implicit caching only on the Gemini 4 models; explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate</td>
           <td>4,096 tokens on the Gemini 4 models and 3.8 Flash; none listed for 3.5 Flash-Lite</td>
         </tr>
+        <tr>
+          <th scope="row">DeepSeek</th>
+          <td>2% of input, on by default</td>
+          <td>No extra charge</td>
+          <td>None listed; a request hits only a whole cached prefix</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -58,9 +65,10 @@
       <li><strong>OpenAI GPT-6:</strong> at least 30 minutes; 12 hours on request in the Responses API.</li>
       <li><strong>OpenAI, earlier models:</strong> GPT-5.5 typically about 30 minutes, at most 24 hours. Older models: 5 to 10 minutes of inactivity in memory, or up to 24 hours with extended retention.</li>
       <li><strong>Anthropic:</strong> 5 minutes by default, refreshed each time the cache is used; one hour optional.</li>
+      <li><strong>DeepSeek:</strong> cleared once unused, usually within a few hours to a few days.</li>
     </ul>
   </details>
-  <p class="sources">Sources: <a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI prompt caching</a>, <a href="https://developers.openai.com/api/reference/resources/responses">OpenAI response usage</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic prompt caching</a>, <a href="https://aistudio.google.com/docs/caching">Gemini context caching</a>, <a href="https://aistudio.google.com/docs/pricing">Gemini pricing</a>.</p>
+  <p class="sources">Sources: <a href="https://developers.openai.com/api/docs/guides/prompt-caching">OpenAI prompt caching</a>, <a href="https://developers.openai.com/api/reference/resources/responses">OpenAI response usage</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">Anthropic prompt caching</a>, <a href="https://aistudio.google.com/docs/caching">Gemini context caching</a>, <a href="https://aistudio.google.com/docs/pricing">Gemini pricing</a>, <a href="https://api-docs.deepseek.com/guides/kv_cache">DeepSeek context caching</a>, <a href="https://api-docs.deepseek.com/quick_start/pricing">DeepSeek pricing</a>.</p>
 </aside>
 
 <style>

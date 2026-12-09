@@ -28,16 +28,29 @@
   let text = $state(readTextParam('text') ?? DEFAULT)
   $effect(() => syncTextParam('text', text, DEFAULT))
 
-  // One shared inspector strip under all four columns (see TokenizedText),
+  // One shared inspector strip under all the columns (see TokenizedText),
   // and so one pin across them.
   let active = $state<Token | null>(null)
   const pin = sharedPin()
 
-  const COLUMNS: { id: EncodingName; label: string }[] = [
-    { id: 'gpt2', label: 'GPT-2' },
-    { id: 'cl100k', label: 'GPT-4' },
-    { id: 'o200k', label: 'GPT-4o' },
-    { id: 'llama3', label: 'Llama 3' },
+  // Two rows: the tokenizers behind models in use today, then earlier
+  // generations. o200k is GPT-4o's tokenizer, which GPT-5 still uses. Gemma 4
+  // uses "the same tokenizer as Gemini Team (2025)" (Gemma 4 report), and
+  // Google's SDK counts Gemini 3.1 and 3.5 tokens with it; no current Gemini
+  // model is documented as using it, so the column is named for Gemma.
+  type Group = 'today' | 'earlier'
+  const COLUMNS: { id: EncodingName; label: string; group: Group }[] = [
+    { id: 'o200k', label: 'GPT-4o/GPT-5', group: 'today' },
+    { id: 'gemma4', label: 'Gemma 4', group: 'today' },
+    { id: 'qwen35', label: 'Qwen 3.5+', group: 'today' },
+    { id: 'deepseek4', label: 'DeepSeek V4', group: 'today' },
+    { id: 'gpt2', label: 'GPT-2', group: 'earlier' },
+    { id: 'cl100k', label: 'GPT-4', group: 'earlier' },
+    { id: 'llama3', label: 'Llama 3', group: 'earlier' },
+  ]
+  const GROUPS: { id: Group; label: string }[] = [
+    { id: 'today', label: 'In use today' },
+    { id: 'earlier', label: 'Earlier generations' },
   ]
 
   // Token count per column (each encoding lazy-loads independently). A
@@ -70,7 +83,7 @@
 
   // The bars' caption: which tokenizer needs the most tokens for this text,
   // which the fewest, and the ratio. The counts themselves are printed once,
-  // in the column headers. Computed only once all four counts are in, so it
+  // in the column headers. Computed only once every count is in, so it
   // never compares a stale column with a fresh one.
   const listNames = (names: string[]) =>
     names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
@@ -82,9 +95,9 @@
     const min = Math.min(...nums)
     const most = COLUMNS.filter((_, i) => nums[i] === max).map((c) => c.label)
     const fewest = COLUMNS.filter((_, i) => nums[i] === min).map((c) => c.label)
-    // Empty input: "All four need 0 tokens" says nothing (re-grade 4, P3-5).
+    // Empty input: "All need 0 tokens" says nothing (re-grade 4, P3-5).
     if (max === 0) return null
-    if (max === min) return 'All four tokenizers need the same number of tokens for this text.'
+    if (max === min) return 'All seven tokenizers need the same number of tokens for this text.'
     const need = most.length === 1 ? 'needs' : 'need'
     if (min === 0) return `${listNames(most)} ${need} the most tokens for this text; ${listNames(fewest)} none.`
     const ratio = (max / min).toFixed(1)
@@ -99,7 +112,7 @@
     COLUMNS.map((c) => `${c.label} ${counts[c.id] ?? '?'} token${counts[c.id] === 1 ? '' : 's'}`).join(', '),
   )
 
-  // Spoken after an edit: the four counts in column order, once all are in.
+  // Spoken after an edit: the counts in column order, once all are in.
   const spoken = $derived(
     COLUMNS.every((c) => counts[c.id] !== undefined)
       ? COLUMNS.map((c) => `${c.label} ${counts[c.id]} token${counts[c.id] === 1 ? '' : 's'}`).join(', ')
@@ -114,12 +127,14 @@
     {/each}
   </div>
   <label class="field">
-    <span class="label">Type some text to compare how the four tokenizers split it.</span>
+    <span class="label">Type some text to compare how the tokenizers split it.</span>
     <textarea data-testid="compare-input" rows="2" bind:value={text}></textarea>
   </label>
 
-  <div class="columns">
-    {#each COLUMNS as col (col.id)}
+  {#each GROUPS as g (g.id)}
+  <h3 class="group-label" data-testid={`group-${g.id}`}>{g.label}</h3>
+  <div class="columns" class:earlier={g.id === 'earlier'}>
+    {#each COLUMNS.filter((c) => c.group === g.id) as col (col.id)}
       <div class="column" data-testid={`col-${col.id}`}>
         <header class="col-head">
           <span class="model">{col.label}</span>
@@ -139,6 +154,7 @@
       </div>
     {/each}
   </div>
+  {/each}
   <TokenInspector token={active} />
   <Announce text={spoken} />
   {#if barsReady}
@@ -198,11 +214,19 @@
     padding: 0.5rem;
     box-sizing: border-box;
   }
+  .group-label {
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    margin: 1rem 0 0;
+  }
   .columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem;
-    margin-top: 1rem;
+    margin-top: 0.4rem;
   }
   @media (min-width: 900px) {
     .columns {
@@ -236,7 +260,7 @@
   }
   .bar-row {
     display: grid;
-    grid-template-columns: 4.5rem 1fr;
+    grid-template-columns: 7rem 1fr;
     gap: 0.5rem;
     align-items: center;
     font-size: 0.85rem;

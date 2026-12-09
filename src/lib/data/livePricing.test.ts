@@ -19,6 +19,8 @@ import { liveOverlay, priced } from './livePrices.svelte'
 // Verbatim entries for every table model, copied from the real LiteLLM map
 // downloaded on 2026-12-08 (research/editorial/pass-11/pricing.md). The
 // Gemini 4 models exist there only under a `gemini/` prefix.
+// The `deepseek-flash` entry was added later, verbatim from the map downloaded
+// on 2026-12-09, when the DeepSeek row joined the table; the rest is unchanged.
 const REAL_MAP: Record<string, unknown> = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'litellm-2026-12-08.fixture.json'), 'utf8'),
 )

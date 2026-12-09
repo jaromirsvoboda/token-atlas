@@ -6,7 +6,13 @@
 // Correctness invariant (see pretokenize.test.ts): because merges never cross
 // boundaries, tokenizing each chunk in isolation and summing the counts equals
 // tokenizing the whole string. That ties this module to the real tokenizer.
-import type { EncodingName } from './tokenize'
+
+/**
+ * The encodings whose pre-tokenization is one regex split (so it can be shown
+ * as chunks). The newer encodings (Gemma 4, Qwen 3.5, DeepSeek V4) split with
+ * rule sets the library applies internally and are not reproduced here.
+ */
+export type RegexEncoding = 'gpt2' | 'cl100k' | 'o200k' | 'llama3'
 
 // (?i:'s|'t|…) rendered case-insensitively without inline flags.
 const CONTRACTION = String.raw`'(?:[sS]|[dD]|[mM]|[tT]|[lL][lL]|[vV][eE]|[rR][eE])`
@@ -27,7 +33,7 @@ export const PRETOKENIZE_REGEX: Record<string, RegExp> = {
 }
 
 /** Split text into pre-token chunks (before BPE) for the given encoding. */
-export function pretokenize(text: string, encoding: EncodingName): string[] {
+export function pretokenize(text: string, encoding: RegexEncoding): string[] {
   const re = PRETOKENIZE_REGEX[encoding] ?? PRETOKENIZE_REGEX.o200k
   return text.match(re) ?? []
 }
