@@ -7,6 +7,7 @@ import CachingSimulator from './CachingSimulator.svelte'
 import CostReference from './CostReference.svelte'
 import { liveOverlay } from './data/livePrices.svelte'
 import { MODEL_PRICES } from './data/pricing'
+import { formatUsd } from './cost'
 
 describe('RequestLedger', () => {
   afterEach(() => {
@@ -122,7 +123,13 @@ describe('§8 states each counting caveat once', () => {
     const width = parseFloat((getByTestId('ledger-usd-out') as HTMLElement).style.width)
     expect(width).toBeCloseTo((outUsd / total) * 100, 3)
     expect(width).toBeGreaterThan((1500 / (input + 1500)) * 100)
-    expect(getByTestId('ledger-dollars').querySelector('figcaption')?.textContent).toMatch(/Output is \d+% of the tokens and \d+% of the cost/)
+    // Ledger C-161: every number in the caption comes from the totals line's rates.
+    const caption = getByTestId('ledger-dollars').querySelector('figcaption')?.textContent ?? ''
+    const inUsd = (input * opus.inputPerM) / 1e6
+    expect(inUsd + outUsd).toBeCloseTo(total, 9)
+    expect(caption).toContain(`input ${formatUsd(inUsd)} (solid)`)
+    expect(caption).toContain(`reserved output ${formatUsd(outUsd)} (hatched)`)
+    expect(caption).toContain(`Output is ${((1500 / (input + 1500)) * 100).toFixed(0)}% of the tokens and ${((outUsd / total) * 100).toFixed(0)}% of the cost`)
     expect(getByTestId('ledger-dollars').querySelector('[aria-hidden="true"]')).not.toBeNull()
   })
 

@@ -109,9 +109,10 @@
   </p>
 
   <p data-testid="bvs-note">
-    Byte-level architectures that avoid that cost, the timeline’s last cards,
-    are only a few years old. Switching would also mean recounting everything
-    priced and limited in tokens: bills, context windows, prompt caches.
+    Byte-level architectures that avoid paying for every byte, the timeline’s
+    last cards, are only a few years old. Switching would also mean recounting
+    everything priced and limited in tokens: bills, context windows, prompt
+    caches.
   </p>
 </div>
 

@@ -1883,6 +1883,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 · REMOVED from the page · the "MEGABYTE, BLT and H-Net (2023 to 2025 in the timeline) group bytes into patches" sentence is cut from ByteVsSubword.svelte (timeline cards state it); "only a few years old" unchanged; the three counts are now bars, computed live, no new numbers
   - 2026-12-08 pass-12 round 2 · reworded · ByteVsSubword.svelte:109-111 now "...the byte-level architectures that avoid that cost, the last cards of the timeline above, are only a few years old"
   - 2026-12-08 pass-12 round 3 (final editor) · reworded · ByteVsSubword caption "Characters, o200k tokens and UTF-8 bytes for this text, to scale; a byte-level model reads the longest bar." Note: byte-level architectures "the timeline's last cards, are only a few years old"; switching means recounting bills, context windows, prompt caches
+  - 2026-12-09 pass-12 follow-up · reworded · bvs-note now "Byte-level architectures that avoid paying for every byte, the timeline’s last cards, are only a few years old." "That cost" pointed at the multiplier line, which is hidden when the input is empty or the tokenizer fails; the note now stands alone. Fact unchanged
 
 ## C-126 · Regex playground: the contraction rule on a straight apostrophe
 - claim: With a straight apostrophe (isn't), "the contraction rule splits off 't".
@@ -2211,6 +2212,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-17: "with cache rates scaled in proportion" now "cache rates keep their verified ratio to the input rate"
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE, scoped · final fixes #2: "Each cache rate is the refreshed input rate multiplied by the ratio we verified" also covered unmatched rows and Gemini 3.8 Flash, which keep snapshot cache rates (livePrices.svelte.ts priced(): `if (!live || DATED_CHANGE.has(m.id)) return m`). Now "a refreshed row’s cache rates are its new input rate multiplied by the ratio we verified"
   - 2026-12-08 pass-12 round 2 · reworded · livePricing.ts freshnessNote reworded in round 2 (cache-rate ratio claim unchanged); not re-read word by word here
+  - 2026-12-09 pass-12 follow-up · TRUE · freshnessNote re-read word by word (livePricing.ts:88-105): "Rates for all N of our models were refreshed just now from the community-maintained LiteLLM cost map, with cache rates estimated from the ratios we verified on <PRICING_VERIFIED>"; kept rows get their own sentence. Matches priced() (scale = live input / snapshot input, applied to both cache rates; DATED_CHANGE rows untouched). completeOverlay() applies the refresh only when every table id is matched, so the "N of our M models" and "map does not list" branches only fire for kept rows or not at all
 
 ## C-145 · §3 side expedition: which of the nine words the three algorithms agree on
 - claim: Trained on the same text to 1,000 pieces, BPE and WordPiece make the same cuts on "tokenization" and Unigram cuts "ken" in two; all three agree on "lowering" and "wonderland"; no two agree on "unbelievable".
@@ -2446,14 +2448,15 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 · TRUE (a), (b) per tests; (c) UNVERIFIED here · new figures from lane B; no new numbers in prose
   - 2026-12-08 pass-12 round 2 · TRUE · PatternFigure caption now "Digits go in threes from the left: 2024 becomes 202|4 and 12345 becomes 123|45. A word keeps the space in front of it (␣don), and a full stop takes the line break after it." Re-run 2026-12-08 through pretokenize(cl100k): 2024 -> 202|4; 12345 -> 123|45; " don" one chunk; "end.\n\n" -> end | .\n\n | Next (the full stop takes the line breaks). Place-value sentence "the token 123 is worth 123 in 123 but 1,230,000 in 1234567" is arithmetic (123 x 10^4), not run through the figure code
   - 2026-12-08 pass-12 round 3 (final editor) · moved · PatternFigure now under "How both work"; caption no longer repeats the line-break rule
+  - 2026-12-09 pass-12 follow-up · TRUE (c) · PlaceValueFigure worth() = BigInt(group) × 10^(digits after it); NumberTokens.test.ts "draws tokenizer groups against place-value groups" asserts 123=1,230,000, 456=4,560, 7=7 and 1=1,000,000, 234=234,000, 567=567 for 1234567; both rows sum to 1,234,567 (checked by hand)
 
 ## C-160 · §8 RequestLedger tool-prompt row: figures shown, gap worded "No published figure for this model"
 - claim: The "Provider tool-use system prompt" row shows "497 tokens with tool choice auto or none; 589 with any or tool" for Sonnet 4.6 (from the TOOL_PROMPT table, Anthropic's pricing page). Where the table has none it reads "No published figure for this model; the row is zero and the real total can be higher", and "no published figure for any or tool, entered as zero" for the any/tool column of Fable 5.2 and Opus/Sonnet 5.5.
 - locations:
   - src/lib/RequestLedger.svelte
 - type: factual
-- verdict: UNVERIFIED
-- confidence: MEDIUM
+- verdict: TRUE
+- confidence: HIGH
 - volatility: volatile (Anthropic may publish figures)
 - source: lane D pass-12 notes: figures unchanged from C-118 (verified in pass-11 against Anthropic's pricing page); RequestLedger.test.ts checks the Sonnet 4.6 title (497 / 589) and the row's token count. The "no published figure" wording applies to any row without a table entry; not re-fetched in pass-12
 - quote: |
@@ -2461,20 +2464,22 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-12 · UNVERIFIED · new visible wording replaces the paragraph that listed all figures; re-check against the live Anthropic pricing page before deploy
   - 2026-12-08 pass-12 round 2 · reworded · RequestLedger.svelte:123 now "Anthropic publishes the size of the tool-use prompt it adds when tools are present; the row shows it where Anthropic gives a figure." Supersedes the "No published figure for this model" wording; claim now rests on C-118 (Anthropic publishes figures for some models); the gap itself is no longer asserted in prose
+  - 2026-12-09 pass-12 follow-up · TRUE · re-fetched https://platform.claude.com/docs/en/about-claude/pricing: "| Claude Opus 5.5 | 286 tokens |  |" ; "| Claude Sonnet 5.5 | 286 tokens |  |" ; "| Claude Sonnet 4.6 | 497 tokens | 589 tokens |" ; "| Claude Haiku 5.5 | 286 tokens | 406 tokens |"; no Fable 5.2 row. TOOL_PROMPT matches; the row notes ("No published figure for this model" for Fable 5.2, "no published figure for any or tool, entered as zero" for Opus/Sonnet 5.5) match the empty cells. Zero with no tools matches "If you provide no `tools`, a tool choice of `none` uses 0 additional system prompt tokens"
 
 ## C-161 · §8 RequestLedger dollar bar: "Output is N% of the tokens and M% of the cost"
 - claim: The dollar figure caption "The same request in dollars: input $X (solid), reserved output $Y (hatched), if the reply uses all of it. Output is N% of the tokens and M% of the cost" computes X, Y, N and M from the same rates as the totals line.
 - locations:
   - src/lib/RequestLedger.svelte
 - type: computed
-- verdict: UNVERIFIED
-- confidence: MEDIUM
+- verdict: TRUE
+- confidence: HIGH
 - volatility: volatile (rates)
 - source: lane D pass-12 notes say it is computed from the totals line's rates; RequestLedger.test.ts only checks the caption format (/Output is \d+%/) and the hatching, not the numbers
 - quote: |
     none (derived live)
 - history:
   - 2026-12-08 pass-12 · UNVERIFIED · new figure; numbers are computed, not typed, but not cross-checked by a test
+  - 2026-12-09 pass-12 follow-up · TRUE · code read: inputUsd = inputTokens × inputPerM, outputUsd = output × outputPerM, from the same priced() model as totalUsd (their sum); caption shown only once the message is counted. RequestLedger.test.ts "sizes the dollar bar by tokens times rate" now checks X, Y, N and M against values computed from the table rate
 
 ## C-162 · §8 CachingSimulator break-even request in the new cost chart
 - claim: The cumulative-cost chart marks as the break-even request the first request at which caching costs no more than not caching, equal to the estimator's (cacheEstimate) answer; an exact tie counts as break-even.

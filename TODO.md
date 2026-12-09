@@ -15,10 +15,11 @@ put controls next to their visuals (`research/editorial/pass-12/worklist.md`).
 Deployed as 5b4d3d2 + 5185ce8. Every section was reviewed and editor-graded
 (final A to B+, no factual errors); ledger has pass-12 history and C-157..C-162.
 Open:
-- [ ] Ledger entries C-160/C-161 are UNVERIFIED (tool-prompt wording, dollar-bar
-      caption numbers); C-144 freshnessNote wording not re-read.
-- [ ] ByteVsSubword note: with an empty input box, "that cost" points at a
-      multiplier line that isn't shown.
+- [x] Ledger C-160/C-161 verified TRUE (Anthropic pricing page re-fetched
+      2026-12-09; caption numbers now tested); C-144 freshnessNote re-read, TRUE;
+      C-159(c) place-value worths TRUE.
+- [x] ByteVsSubword note no longer says "that cost" (it now stands alone when
+      the multiplier line is hidden).
 - [ ] §5, §7, §9 graded B+: another editor pass could lift them to A.
 
 ---

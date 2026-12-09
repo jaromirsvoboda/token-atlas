@@ -85,7 +85,7 @@ describe('ByteVsSubword', () => {
   it('says which byte-level architectures are only a few years old', () => {
     const { getByTestId } = render(ByteVsSubword)
     expect(getByTestId('bvs-note').textContent!.replace(/\s+/g, ' ')).toContain(
-      'Byte-level architectures that avoid that cost, the timeline’s last cards, are only a few years old.',
+      'Byte-level architectures that avoid paying for every byte, the timeline’s last cards, are only a few years old.',
     )
   })
 
