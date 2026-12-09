@@ -35,8 +35,10 @@ describe('CostCalculator (§8)', () => {
         expect(getByTestId(`cost-${m.id}`)).toBeInTheDocument()
         expect(totalUsd(getByTestId(`cost-${m.id}`))).toBeGreaterThan(0)
       }
-    })
-  })
+      // The Gemini and DeepSeek rows wait for their vocabularies to be built
+      // (seconds, not milliseconds), so the default 1 s wait is too short.
+    }, { timeout: 15000 })
+  }, 30000)
 
   it('a cheaper model shows a lower total than a pricier one', async () => {
     const { getByTestId } = render(CostCalculator)
@@ -149,13 +151,17 @@ describe('CostCalculator (§8)', () => {
     expect(cell.textContent).toContain('o200k stand-in')
     expect(cell.getAttribute('title')).toContain('proprietary')
     expect(getByTestId('tokenizer-gpt-5.5').textContent).toContain('o200k_base')
+    // Gemini rows are counted with Gemma 4, and the cell says so.
+    const gemini = getByTestId('tokenizer-gemini-4-carbon')
+    expect(gemini.textContent).toContain('Gemma 4 stand-in')
+    expect(gemini.textContent).not.toContain('o200k')
   })
 
   // The output-to-input multiple moved to the ledger's dollar bar; the
   // takeaway keeps the thinking and Batch facts only.
   it('keeps the takeaway to thinking and Batch, without a price-ratio range', () => {
     const text = (render(CostCalculator).getByTestId('cost-takeaway').textContent ?? '').replace(/\s+/g, ' ').trim()
-    expect(text).toBe('A reasoning model’s thinking is billed as part of the reply. All three providers halve the rate in a Batch API, for requests that can wait.')
+    expect(text).toBe('A reasoning model’s thinking is billed as part of the reply. OpenAI, Anthropic and Google halve the rate in a Batch API, for requests that can wait.')
   })
 
   it('shows one freshness date and no live-refresh claim when nothing was refreshed', () => {

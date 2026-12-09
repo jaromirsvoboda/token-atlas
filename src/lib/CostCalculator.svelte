@@ -60,6 +60,11 @@
   const noteNumber = new Map(notedRows.map((m, i) => [m.id, i + 1]))
 
 
+  // An estimated row names the tokenizer it is actually counted with.
+  function standInLabel(m: ModelPrice) {
+    return m.encoding === 'gemma4' ? 'Gemma 4 stand-in' : 'o200k stand-in'
+  }
+
   function estimateTooltip(m: ModelPrice) {
     if (m.tokenizerLabel === 'unpublished') return 'GPT-6’s tokenizer is unpublished. We count with o200k as a stand-in.'
     if (m.provider === 'Anthropic') return 'Anthropic publishes no tokenizer for current Claude models. We count with o200k as a stand-in.'
@@ -185,13 +190,13 @@
                 >{/if}
               {#if m.priceChange}<small class="price-change">rises to {formatUsd(m.priceChange.inputPerM)} / {formatUsd(m.priceChange.outputPerM)} per 1M tokens on {m.priceChange.from}</small>{/if}
               {#if m.legacy}<span class="badge">legacy</span>{/if}
-              <span class="tokenizer-mobile" class:est={m.estimated}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</span>
+              <span class="tokenizer-mobile" class:est={m.estimated}>{m.estimated ? standInLabel(m) : m.tokenizerLabel}</span>
             </th>
             <td
               class="tokenizer"
               class:est={m.estimated}
               data-testid={`tokenizer-${m.id}`}
-              title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : undefined}>{m.estimated ? 'o200k stand-in' : m.tokenizerLabel}</td
+              title={m.estimated ? `Real tokenizer: ${m.tokenizerLabel}. ${estimateTooltip(m)}` : undefined}>{m.estimated ? standInLabel(m) : m.tokenizerLabel}</td
             >
             <td data-testid={`tokens-${m.id}`} class:est={m.estimated}>
               {#if est}{m.estimated ? APPROX : ''}{est.tokens.toLocaleString('en-US')}{:else}{pending}{/if}
@@ -222,7 +227,7 @@
 
   <p class="takeaway" data-testid="cost-takeaway">
     A
-    reasoning model’s thinking is billed as part of the reply. All three providers
+    reasoning model’s thinking is billed as part of the reply. OpenAI, Anthropic and Google
     halve the rate in a Batch API, for requests that can wait.
   </p>
 

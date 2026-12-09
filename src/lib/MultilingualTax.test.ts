@@ -400,7 +400,7 @@ describe('MultilingualTax prose (§7)', () => {
     const text = caption.textContent!.replace(/\s+/g, ' ')
     expect(text).toMatch(/GPT-4o narrows GPT-4’s gap for every language\./)
     expect(text).toMatch(/Gemma 4 has the smallest worst case: no passage costs it three times as many tokens as English\./)
-    expect(text).toMatch(/Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for the Chinese passage than for the English one; pick them with the buttons above\./)
+    expect(text).toMatch(/Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for the Chinese passage than for the English one\./)
 
     const ENCS = ['gpt2', 'cl100k', 'o200k', 'gemma4', 'qwen35', 'deepseek4'] as const
     const [g, c, o, gemma, qwen, deepseek] = await Promise.all(ENCS.map((e) => allStats(e)))

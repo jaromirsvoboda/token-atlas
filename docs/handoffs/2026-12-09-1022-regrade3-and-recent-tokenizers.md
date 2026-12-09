@@ -1,5 +1,14 @@
 # Handoff: token-atlas third re-grade fixes + recent-tokenizer research (2026-12-09 10:22)
 
+> **Status: DONE (2026-12-09, afternoon).** Everything below is complete and deployed:
+> - Re-grade-3 fixes: commit 6e7e4d8.
+> - gpt-tokenizer 4.1.2: d0a531f.
+> - Gemma 4 / Qwen 3.5+ / DeepSeek V4 across §4, §7, §8: 63158c5.
+> - Editor round 2: c20369a.
+> - Editor round 3: fixes in the commit after c20369a.
+>
+> Decisions and the Claude-tokenizer findings (no exact open tokenizer; ctok is the best unofficial reconstruction) are in `research/recent-tokenizers-2026-12.md`. Open items: `TODO.md` § "Recent tokenizers (2026-12-09)". Do not resume from the steps below; they are kept as a record.
+
 ## Objective and scope
 1. Finish the **third editor re-grade round** of §5, §7, §9: the fixes are applied in the working tree but **unchecked, unledgered, uncommitted**. Then run checks, update the ledger, commit, and deploy.
 2. **New owner request (2026-12-09, verbatim intent):** "please have some sonnets and qwens investigate whether there might be some recent tokenizers we could add to our analysis/text. it would help if people could read about something they actually use day to day, not something they used years ago". Delegate the research to Sonnet subagents and qwen (`qwen_research` / `qwen-scout`), then report findings and a recommendation. Don't build anything until the findings are in.

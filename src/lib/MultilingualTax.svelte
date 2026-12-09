@@ -301,11 +301,11 @@
     <figcaption>
       Tokens for the passage relative to English, cheapest first: bars for
       {encLabel}, marks for {marksLabel}. Each gridline doubles the count.
-      GPT-4o narrows GPT-4’s gap for every language. Gemma 4 has the smallest
-      worst case: no passage costs it three times as many tokens as English.
-      Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer
-      tokens for the Chinese passage than for the English one; pick them with
-      the buttons above.
+      GPT-4o narrows GPT-4’s gap for every language. The buttons above switch
+      the bars to the other labs’ tokenizers. Gemma 4 has the smallest worst
+      case: no passage costs it three times as many tokens as English. Qwen and
+      DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for
+      the Chinese passage than for the English one.
     </figcaption>
   </figure>
 

@@ -152,9 +152,9 @@
     <section id="comparison" data-testid="section-comparison">
       <h2>4 · The same text, seven mapmakers</h2>
       <p class="lede">
-        Seven tokenizers cut the same text differently. The first group belongs
-        to models in use today: OpenAI’s (GPT-4o and GPT-5), Google’s Gemma 4,
-        Alibaba’s Qwen and DeepSeek’s. The second holds earlier generations. On
+        The first group holds the tokenizers of models in use today: OpenAI’s
+        (GPT-4o and GPT-5), Google’s Gemma 4, Alibaba’s Qwen and DeepSeek’s; the
+        second, earlier generations. On
         the default three-language text, today’s four land within two tokens of
         each other, and GPT-2, the oldest, needs more than twice as many. The
         presets show where today’s four part ways: emoji sequences and IDs full

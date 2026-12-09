@@ -2631,6 +2631,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-09 pass-12 recent tokenizers · TRUE · added; qwen refute-check of the tooltip: NOT REFUTED
   - 2026-12-09 pass-12 recent tokenizers, editor round · reworded · §4 lede now "Gemma 4’s, which some earlier Gemini models also use" (was "the one Google’s open Gemma 4 models share with Gemini", which read as current Gemini); tooltip now "Google publishes no tokenizer for this model. We count with Gemma 4’s, which some earlier Gemini models use, as a stand-in." TRUE against the SDK map (gemini-3.1/3.5 only)
   - 2026-12-09 pass-12 recent tokenizers, editor round 2 · §4 lede no longer mentions Gemini (each fact once: the Gemini link stays in §8's tooltip and CostReference). Evidence note: the Gemma 4 report says "We use the same tokenizer as Gemini Team (2025)", which cites the Gemini 2.5 report, yet the SDK maps gemini-2.5 to gemma3; the page relies only on the SDK map (3.1 and 3.5 → gemma4).
+  - 2026-12-09 pass-12 recent tokenizers, editor round 3 · FACT fix · the §8 tokenizer cell still read "o200k stand-in" for Gemini rows counted with Gemma 4; now "Gemma 4 stand-in" (test added). Also FACT fix nearby: "All three providers halve the rate in a Batch API" became wrong once DeepSeek joined the table (its pricing page lists no batch API); now "OpenAI, Anthropic and Google".
 
 ## C-168 · §4 lede: today's four within two tokens on the default text; GPT-2 more than twice
 - claim: On the default three-language text, the four tokenizers in use today are within two tokens of each other, and GPT-2 needs more than twice as many; the presets part ways on emoji sequences, IDs full of digits and, for GPT-2, code.
@@ -2666,6 +2667,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-09 pass-12 recent tokenizers · TRUE · added
   - 2026-12-09 pass-12 recent tokenizers, editor round · FACT fix · "no token’s value depends on the digits after it" was FALSE (the digit 1 is worth 1,000,000 in 1234567); now "a long number costs more tokens, but the cuts always follow place value" (qwen flagged "one decimal place" as ambiguous). "DeepSeek" narrowed to "DeepSeek V4": the DeepSeek LLM paper (arXiv:2401.02954) says "We also chose to split numbers into individual digits." qwen refute-check NOT REFUTED
+  - 2026-12-09 pass-12 recent tokenizers, editor round 3 · FieldGuide row now gives the counts: "1234567 is three tokens for GPT-4, GPT-4o, DeepSeek V4 and Llama 3 and seven for Gemma 4 and Qwen". Re-derived by the editor. TRUE
 
 ## C-170 · §7 caption: Gemma 4's worst case; Chinese on Qwen and DeepSeek
 - claim: Gemma 4 has the smallest worst case of the six tokenizers (no passage costs it three times as many tokens as English); Qwen and DeepSeek, both from Chinese labs, need almost a fifth fewer tokens for Chinese than for English. GPT-4o narrows the gap for every language (unchanged).
