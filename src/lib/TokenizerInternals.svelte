@@ -105,40 +105,34 @@
     vocabulary.
   </p>
   {#if visible}<PatternFigure />{/if}
+  <p>
+    Because punctuation takes the line breaks after it, even a cut at a line
+    break changes the count: the pieces can add up to more than the whole.
+  </p>
+  {#if visible}<WholeVsPieces />{/if}
 
   <h3>Difference 1: where the vocabulary budget went</h3>
   <p data-testid="vocab-sizes">
-    <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString()} tokens and
-    <code>o200k_base</code> has {VOCAB.o200k.toLocaleString()}, roughly double.
+    <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString('en-US')} tokens and
+    <code>o200k_base</code> has {VOCAB.o200k.toLocaleString('en-US')}, roughly double.
     With about 100,000 more slots, o200k learned whole tokens for Cyrillic
     words, more CJK (Chinese, Japanese and Korean) characters and common emoji
     that cl100k never formed, so its unpublished training corpus was
     probably more multilingual.
   </p>
   <p>
-    Without a token for the whole word or character, cl100k falls back on
-    smaller pieces, and a whole-character token helps only when the text
-    matches it exactly. Plain English barely
-    differs between the two, because both vocabularies cover Latin text
-    densely.
+    Plain English barely differs between the two, because both vocabularies
+    cover Latin text densely.
   </p>
   {#if visible}<MissingTokens />{/if}
 
   <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
-    The regexes differ less. Both cap digit runs at three, which is where <SectionRef n={4} />’s
-    <code>123|456|7</code> comes from. They part ways on letters. o200k splits
-    a run of letters where the <em>case</em> or the Unicode letter category
-    changes, so CamelCase becomes Camel and Case.
-  </p>
-  <p>
-    A punctuation run reaches into the line breaks after it, so counting a
-    text in pieces can give a different total than counting it whole.
-  </p>
-  {#if visible}<WholeVsPieces />{/if}
-  <p>
-    The byte fragments in non-Latin text are the vocabulary’s doing: the
-    regex only decides where a chunk ends.
+    The regexes differ less, and they cause none of the byte fragments: a
+    regex only decides where a chunk ends. Both cap digit runs at three, which
+    is where <SectionRef n={4} />’s <code>123|456|7</code> comes from. They
+    part ways on letters: o200k starts a new chunk at a capital that follows a
+    lowercase letter, so CamelCase becomes Camel and Case.
   </p>
 </div>
 

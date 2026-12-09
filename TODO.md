@@ -20,7 +20,12 @@ Open:
       C-159(c) place-value worths TRUE.
 - [x] ByteVsSubword note no longer says "that cost" (it now stands alone when
       the multiplier line is hidden).
-- [ ] §5, §7, §9 graded B+: another editor pass could lift them to A.
+- [x] §5, §7, §9 editor round (2026-12-09, three Claude editors, all B+ before):
+      fixes applied (§5 mechanism and case rule, WholeVsPieces moved; §7 map
+      caption, studies wording, NFC figure; §9 ByT5/MEGABYTE/H-Net/Bolmo card
+      accuracy, 2018 card cut, o200k/BLT split, short tab names). Ledger
+      C-163/C-164 new.
+- [ ] Re-grade §5, §7, §9 after the editor round (target A).
 
 ---
 

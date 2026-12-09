@@ -168,12 +168,13 @@
       <p class="lede">
         The counts in <SectionRef n={4} /> differ even between two tokenizers from the same lab,
         GPT-4’s and GPT-4o’s. The two share an algorithm and differ mostly in
-        vocabulary: a character one of them never learned falls back to bytes
-        and costs two or more tokens instead of one.
+        vocabulary: a word or character one of them never learned falls back to
+        smaller pieces, down to single bytes, and costs two or more tokens
+        instead of one.
       </p>
       <TokenizerInternals />
       <details class="expedition" data-testid="regex-expedition">
-        <summary>Side expedition: the pre-tokenizer regex</summary>
+        <summary>Side expedition: the pre-tokenization regex</summary>
         <RegexPlayground />
       </details>
       <VocabTradeoff />
@@ -205,9 +206,9 @@
     <section id="multilingual" data-testid="section-multilingual">
       <h2>7 · The multilingual tax</h2>
       <p class="lede">
-        The same sentence needs more tokens in some languages than in others,
+        The same text needs more tokens in some languages than in others,
         a hidden surcharge on non-English text in both money and context. On
-        GPT-4o’s tokenizer, every one of the 39 translations below needs more
+        GPT-4o’s tokenizer, every one of the 39 translations of the passage below needs more
         tokens than the English: {O200K_BAND.count} of them {O200K_BAND.low}
         to {O200K_BAND.high} times as many, Khmer 3.5 times and Amharic 6.2.
       </p>
@@ -215,7 +216,7 @@
         mode="hero"
         src={asset('imagery/berghaus-sprachen-1892.webp')}
         alt="An 1892 thematic world map titled Die Sprachen der Erde bis um 1890, showing the global distribution of languages in colored regions across an elliptical world projection, surrounded by eight inset maps of language-dense regions."
-        caption="Die Sprachen der Erde bis um 1890, Georg Gerland’s language map for Berghaus’ Physikalischer Atlas (1892), plate XIV of the ethnography section. Europe is drawn in dense detail, Africa and inner Asia in broad, unsegmented blocks. Tokenizers are uneven too, for a different reason: their training text is dominated by a few languages."
+        caption="Die Sprachen der Erde bis um 1890, Georg Gerland’s language map for Berghaus’ Physikalischer Atlas (1892), plate XIV of the ethnography section. The cartographer spent detail where languages crowd together: eight insets enlarge such regions, from the Bering Strait to Melanesia. A tokenizer spends its detail where its training text is, and that text is dominated by a few languages."
         credit="Polona / Biblioteka Jagiellońska. Public domain."
         width={1600}
         height={1121}
@@ -247,8 +248,11 @@
       <p class="lede">
         Not for the models you pay for. Every model priced in <SectionRef n={8} /> still reads
         its input as tokens and bills by them. Research models have read raw
-        bytes, with no tokenizer at all, since at least 2015 (Gillick et al.,
-        arXiv:1512.00103). The newest, such as H-Net, learn for themselves
+        bytes, with no tokenizer at all, since at least 2015 (<a
+          href="https://arxiv.org/abs/1512.00103"
+          target="_blank"
+          rel="noreferrer">Gillick et al.<span class="sr-only"> (opens in a new tab)</span></a
+        >). The newest, such as H-Net, learn for themselves
         where to cut the bytes into chunks.
       </p>
       <FrontierTimeline />

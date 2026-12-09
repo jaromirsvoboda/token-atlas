@@ -18,7 +18,7 @@
 
   const SAMPLES: Record<string, string> = {
     English: 'The quick brown fox jumps over the lazy dog and then writes a tokenizer.',
-    Russian: 'Все люди рождаются свободными и равными в своём достоинстве и правах.',
+    Russian: 'Все люди рождаются свободными и равными в своем достоинстве и правах.',
   }
   let sampleKey = $state('Russian') // non-English shows the effect most clearly
   const sample = $derived(SAMPLES[sampleKey])
@@ -74,7 +74,7 @@
     }
   })
 
-  const fmtTotal = (p: number) => (p >= 1e9 ? `${(p / 1e9).toPrecision(3)} B` : `${(p / 1e6).toFixed(0)} M`)
+  const fmtTotal = (p: number) => (p >= 1e11 ? `${(p / 1e9).toFixed(1)} B` : p >= 1e9 ? `${(p / 1e9).toPrecision(3)} B` : `${(p / 1e6).toFixed(0)} M`)
   const fmtParams = (p: number) =>
     p >= 1e9 ? `${(p / 1e9).toFixed(2)} B` : `${(p / 1e6).toFixed(0)} M`
 
@@ -89,7 +89,7 @@
     const ratio = Math.round(large.vocab / small.vocab)
     const tiny = ARCHS[0]
     const huge = ARCHS[ARCHS.length - 1]
-    return `On the ${sampleKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. The bigger vocabulary costs about ${ratio} times as many vocabulary parameters. In ${tiny.label}, o200k’s vocabulary would be ${pct(share(tiny, large.vocab))} of the model; in ${huge.label}, ${pct(share(huge, large.vocab))}.`
+    return `On the ${sampleKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. The bigger vocabulary costs about ${ratio} times as many vocabulary parameters. In ${tiny.label}, o200k’s vocabulary would be ${pct(share(tiny, large.vocab))} of the model; in ${huge.label}, just ${pct(share(huge, large.vocab))}. A big vocabulary is expensive only in a small model.`
   })
 </script>
 
@@ -101,8 +101,8 @@
     <em>embedding</em>, a row of numbers as long as the model is wide, and its output layer must compute a score for
     every token, so a bigger vocabulary also <strong>makes the model bigger</strong>.
     The table measures compression as <em>fertility</em>, or tokens per word;
-    lower is cheaper. By default the sample is the first sentence of Article 1
-    of the Universal Declaration of Human Rights in Russian, 11 words long.
+    lower is cheaper. The default sample is the first sentence of Article 1 of
+    the Universal Declaration of Human Rights, in Russian (11 words).
     Pick a real model to see how large a share of it each vocabulary would be.
   </p>
 
@@ -131,7 +131,7 @@
       {#each MODELS as m (m.id)}
         <tr data-testid={`vrow-${m.id}`} data-fertility={fertility[m.id] ?? 0}>
           <th scope="row">{m.label}{#if m.id === arch.own}<span class="own" title="the vocabulary this model shipped with">&nbsp;●</span><span class="sr-only"> (the vocabulary {arch.label} shipped with)</span>{/if}<span class="vsize" aria-hidden="true">{m.vocab.toLocaleString('en-US')} tokens</span></th>
-          <td class="vcol">{m.vocab.toLocaleString()}</td>
+          <td class="vcol">{m.vocab.toLocaleString('en-US')}</td>
           <td data-testid={`fertility-${m.id}`}>{fertility[m.id]?.toFixed(2) ?? (failed[m.id] ? '?' : '…')}</td>
           <td data-testid={`params-${m.id}`}>{fmtParams(vocabParams(arch, m.vocab))}</td>
           <td data-testid={`share-${m.id}`}>{pct(share(arch, m.vocab))}</td>
@@ -155,10 +155,11 @@
   <p data-testid="vocab-note">
     Because the four tokenizers also differ in training data and
     pre-tokenizer, the table shows the trade-off without isolating vocabulary
-    size. Shipped vocabularies may still be too small: one scaling law for
-    vocabulary size (Tao et al., NeurIPS 2024, arXiv:2407.13623) predicts
-    that Llama 2 70B should have had at least 216K tokens, almost seven times
-    the 32K it shipped with. The limit, when it comes, is training signal. In
+    size. In a large model the extra parameters hardly matter, and
+    vocabularies may even be too small: one scaling law for vocabulary size
+    (Tao et al., NeurIPS 2024, arXiv:2407.13623) predicts that Llama 2 70B
+    should have had at least 216K tokens, almost seven times the 32K it
+    shipped with. What limits a very large vocabulary is training data. In
     a very large vocabulary many tokens are rare, the model sees few examples
     of each, and some embeddings end up undertrained. <SectionRef n={6} /> shows what such a token
     can do.

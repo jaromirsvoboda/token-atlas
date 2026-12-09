@@ -40,13 +40,15 @@ describe('RegexPlayground', () => {
     expect(chunks('cl100k')).toEqual(['isn', "'t", ' that'])
   })
 
-  it('keeps the note to its three points: digit cap, CamelCase, chunk count as a floor', () => {
+  // The digit cap and CamelCase are stated once each in §5's body; the note
+  // adds only what this widget shows on its own (editor, 2026-12-09).
+  it('keeps the note to GPT-2’s digit runs and chunk count as a floor', () => {
     const { getByTestId } = render(RegexPlayground)
     const note = getByTestId('regex-note').textContent ?? ''
-    expect(note).toMatch(/cap digits at three/)
-    expect(note).toMatch(/LotOfMoney/)
+    expect(note).toMatch(/GPT-2 keeps a run of digits whole/)
     expect(note).toMatch(/floor/)
-    expect(note.split(/[.?!]\s/).length).toBeLessThanOrEqual(3)
+    expect(note).not.toMatch(/LotOfMoney|cap digits/)
+    expect(note.split(/[.?!]\s/).length).toBeLessThanOrEqual(2)
   })
 
   it('explains that merges never cross these boundaries', () => {

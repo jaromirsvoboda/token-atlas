@@ -90,13 +90,14 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
   // Final editor: the §5 lede says the two differ mostly in vocabulary, so the
   // close no longer says a comparison cannot tell the causes apart; the
   // samples' numbers live in the MissingTokens caption, not the prose.
-  it('names the fallback once in prose and blames byte fragments on the vocabulary', () => {
+  // The fallback is named once, in the §5 lede (App.svelte); the body only
+  // clears the regex of the byte fragments.
+  it('blames byte fragments on the vocabulary, not the regex', () => {
     const { container } = render(TokenizerInternals)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
-    expect(text).toContain(
-      'Without a token for the whole word or character, cl100k falls back on smaller pieces, and a whole-character token helps only when the text matches it exactly.',
-    )
-    expect(text).toContain('The byte fragments in non-Latin text are the vocabulary’s doing: the regex only decides where a chunk ends.')
+    expect(text).not.toMatch(/falls back/)
+    expect(text).toContain('The regexes differ less, and they cause none of the byte fragments: a regex only decides where a chunk ends.')
+    expect(text).toContain('o200k starts a new chunk at a capital that follows a lowercase letter, so CamelCase becomes Camel and Case.')
     expect(text).not.toMatch(/cannot show which one caused/)
     expect(text).not.toMatch(/combining mark/)
   })
@@ -105,22 +106,22 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     const { findByTestId } = render(TokenizerInternals)
     const fig = await findByTestId('missing-tokens')
     expect((fig.querySelector('figcaption')!.textContent ?? '').replace(/\s+/g, ' ').trim()).toBe(
-      'Where o200k has one token, cl100k needs six pieces for Спасибо and two byte fragments for 約; a leading space breaks o200k’s 🙏 apart again. Hatched chips are byte fragments.',
+      'Where o200k has one token, cl100k needs six pieces for Спасибо and two byte fragments for 約. A space before 🙏 joins the emoji’s chunk, and o200k has no token for the pair, so it breaks into bytes again.',
     )
   })
 
   it('shows the same text counted whole and in pieces with different totals', async () => {
     const { getByTestId } = render(TokenizerInternals)
     await waitFor(() => {
-      expect(getByTestId('wvp-whole').textContent).toBe('2 tokens')
-      expect(getByTestId('wvp-sum').textContent).toBe('3 tokens')
+      expect(getByTestId('wvp-whole').textContent).toBe('3 tokens')
+      expect(getByTestId('wvp-sum').textContent).toBe('4 tokens')
     })
-    // cl100k: whole, the line break joins the tilde; cut apart, it cannot.
+    // cl100k: whole, the breaks join the full stop; cut apart, they cannot.
     const chips = (el: Element) => [...el.querySelectorAll('.token')].map((c) => c.textContent)
     const rows = [...getByTestId('whole-vs-pieces').querySelectorAll('.line')]
-    expect(chips(rows[0])).toEqual(['~⏎', '//'])
-    expect(chips(rows[1])).toEqual(['~'])
-    expect(chips(rows[2])).toEqual(['⏎', '//'])
+    expect(chips(rows[0])).toEqual(['Yes', '.⏎⏎', 'No'])
+    expect(chips(rows[1])).toEqual(['Yes', '.'])
+    expect(chips(rows[2])).toEqual(['⏎⏎', 'No'])
   })
 
   it('shows the missing-token samples as chips instead of pointing at a box above', async () => {

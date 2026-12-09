@@ -21,9 +21,8 @@
 
 <div class="rgx">
   <p>
-    Here is that first stage on its own. Every GPT tokenizer since GPT-2
-    starts with such a regex, and the three below put chunk boundaries in
-    different places.
+    Every GPT tokenizer since GPT-2 starts with such a regex. Edit the text to
+    see where GPT-2, GPT-4 and GPT-4o put their chunk boundaries.
   </p>
 
   <label class="field">
@@ -46,10 +45,8 @@
   {/each}
 
   <p class="note muted" data-testid="regex-note">
-    cl100k and o200k cap digits at three per chunk, while GPT-2 keeps the
-    whole run. o200k breaks LotOfMoney at each capital. Merges never cross a
-    chunk boundary, so each row’s chunk count is a floor on that
-    tokenizer’s token count.
+    GPT-2 keeps a run of digits whole. Merges never cross a chunk boundary,
+    so each row’s chunk count is a floor on that tokenizer’s token count.
   </p>
 </div>
 

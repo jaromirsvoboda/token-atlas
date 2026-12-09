@@ -57,8 +57,8 @@
   </table>
   <figcaption>
     Where o200k has one token, cl100k needs six pieces for Спасибо and two byte
-    fragments for 約; a leading space breaks o200k’s 🙏 apart again. Hatched
-    chips are byte fragments.
+    fragments for 約. A space before 🙏 joins the emoji’s chunk, and o200k has
+    no token for the pair, so it breaks into bytes again.
   </figcaption>
 </figure>
 

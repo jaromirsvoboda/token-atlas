@@ -4,6 +4,8 @@
   // sourced (see research/week0/expansion-research.md §3). arXiv IDs verified.
   interface Milestone {
     year: string
+    /** Shown under the year, so two tabs of one year stay apart. */
+    short: string
     title: string
     what: string
     cite: string
@@ -13,64 +15,73 @@
   const TIMELINE: Milestone[] = [
     {
       year: '1994',
+      short: 'BPE',
       title: 'BPE as data compression',
-      what: 'Philip Gage describes byte-pair encoding as a way to compress text: it repeatedly fuses the most frequent adjacent pair into a new symbol. Machine translation picks it up two decades later.',
+      what: 'Philip Gage describes byte-pair encoding as a way to compress text: it repeatedly fuses the most frequent adjacent pair into a new symbol.',
       cite: 'Gage, The C Users Journal, 1994 (summary on Wikipedia)',
       url: 'https://en.wikipedia.org/wiki/Byte_pair_encoding',
     },
     {
       year: '2016',
+      short: 'Sennrich',
       title: 'BPE repurposed for translation',
-      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies that let neural machine translation handle rare words. Google’s WordPiece, built for voice search in 2012, came earlier, but BPE becomes the most widely used subword method.',
+      what: 'Sennrich, Haddow & Birch use BPE to build subword vocabularies that let neural machine translation handle rare words.',
       cite: 'Sennrich et al., ACL 2016 · arXiv:1508.07909',
       url: 'https://arxiv.org/abs/1508.07909',
     },
     {
-      year: '2018',
-      title: 'Unigram LM + SentencePiece',
-      what: 'Kudo’s Unigram model gives every subword in its vocabulary a probability and splits a word into the most probable sequence of pieces; SentencePiece, from the same year, trains such a vocabulary directly on raw text.',
-      cite: 'Kudo 2018 (arXiv:1804.10959); Kudo & Richardson 2018 (arXiv:1808.06226)',
-      url: 'https://arxiv.org/abs/1804.10959',
-    },
-    {
       year: '2019',
+      short: 'GPT-2',
       title: 'Byte-level BPE in GPT-2',
       what: 'GPT-2 runs BPE over the 256 possible byte values instead of characters (§2). cl100k, o200k and Llama 3 are built the same way.',
-      cite: 'Radford et al., OpenAI',
+      cite: 'Radford et al., OpenAI 2019',
       url: 'https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf',
     },
     {
       year: '2021',
+      short: 'ByT5',
       title: 'Pretrained tokenizer-free models',
-      what: 'Six years after Gillick et al., CANINE reads characters and ByT5 reads bytes. Both are pretrained models with no vocabulary at all, which makes them language-agnostic, at the cost of much longer sequences.',
-      cite: 'ByT5 (arXiv:2105.13626); CANINE (arXiv:2103.06874)',
+      what: 'CANINE reads Unicode characters and ByT5 reads the 256 byte values. Neither learns a vocabulary of word pieces, so both handle any language out of the box, at the cost of much longer sequences.',
+      cite: 'Clark et al., TACL 2022 (arXiv:2103.06874); Xue et al., TACL 2022 (arXiv:2105.13626)',
       url: 'https://arxiv.org/abs/2105.13626',
     },
     {
       year: '2023',
+      short: 'MEGABYTE',
       title: 'MEGABYTE: million-byte sequences',
-      what: 'MEGABYTE is a multiscale transformer that reads bytes in patches. It handles sequences of over a million bytes and performs competitively with subword models.',
+      what: 'MEGABYTE cuts bytes into fixed-size patches: a small model reads inside each patch, a large one across patches. It handles sequences of over a million bytes and competes with subword models on long-context language modeling.',
       cite: 'Yu et al., NeurIPS 2023 · arXiv:2305.07185',
       url: 'https://arxiv.org/abs/2305.07185',
     },
     {
       year: '2024',
-      title: 'o200k and the Byte Latent Transformer',
-      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k that cuts non-English text into far fewer tokens (in §7, Hindi drops from 5.5 times the English to 1.6). The same year, Meta’s Byte Latent Transformer drops the fixed tokenizer and groups bytes into patches sized by entropy. It needs up to 50% less computation at inference than a tokenized model of similar quality.',
-      cite: 'BLT, Meta 2024 · arXiv:2412.09871',
+      short: 'o200k',
+      title: 'Bigger vocabularies: o200k',
+      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k. In §7, Hindi falls from 5.5 times as many tokens as English to 1.6. So far the labs have answered the tokenizer tax with a bigger tokenizer.',
+      cite: 'OpenAI, Hello GPT-4o, 2024',
+      url: 'https://openai.com/index/hello-gpt-4o/',
+    },
+    {
+      year: '2024',
+      short: 'BLT',
+      title: 'Byte Latent Transformer',
+      what: 'Meta’s BLT has no fixed vocabulary. It groups bytes into patches, longer where the next byte is easy to predict. It needs up to 50% less computation at inference than a tokenized model of similar quality.',
+      cite: 'Pagnoni et al., Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',
     },
     {
       year: '2025',
+      short: 'H-Net',
       title: 'H-Net: learned chunking',
-      what: 'H-Net learns where to split raw bytes into chunks as part of end-to-end training. Its lead over tokenized pipelines is widest where tokenization heuristics are weak: Chinese, code and DNA.',
+      what: 'H-Net learns where to split raw bytes into chunks as part of end-to-end training. Given the same data and compute, it beats a transformer reading BPE tokens, and its lead grows where tokenizers fit badly: Chinese, code and DNA.',
       cite: 'Hwang, Wang & Gu 2025 · arXiv:2507.07955',
       url: 'https://arxiv.org/abs/2507.07955',
     },
     {
       year: '2025',
+      short: 'Bolmo',
       title: 'Bolmo: byte-level models from subword ones',
-      what: 'Ai2 converts existing subword models into fully open byte-level models with little extra training, and the converted models approach the capabilities of the subword originals.',
+      what: 'Ai2 converts existing subword models into fully open byte-level models with minimal extra training. The converted models stay competitive on standard benchmarks and excel at character-level reasoning.',
       cite: 'Minixhofer et al. 2025 · arXiv:2512.15586',
       url: 'https://arxiv.org/abs/2512.15586',
     },
@@ -94,7 +105,8 @@
 
 <div class="timeline">
   <p>
-    Nine milestones from 1994 to 2025; select one to read it.
+    Nine milestones, from BPE as a compression trick in 1994 to byte-level
+    models that learn their own chunks in 2025. Select one to read it.
   </p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">
@@ -113,7 +125,7 @@
         onkeydown={(event) => onTabKeydown(event, i)}
       >
         <span class="dot" aria-hidden="true"></span>
-        <span class="yr">{m.year}</span><span class="sr-only">: {m.title}</span>
+        <span class="yr">{m.year}</span><span class="nm" aria-hidden="true">{m.short}</span><span class="sr-only">: {m.title}</span>
       </button>
     {/each}
   </div>
@@ -178,6 +190,13 @@
   .yr {
     font-family: var(--display, serif);
     font-size: 0.85rem;
+  }
+  .nm {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.72rem;
   }
   .node.active .yr {
     color: var(--ink);

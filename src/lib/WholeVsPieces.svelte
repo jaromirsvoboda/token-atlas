@@ -4,7 +4,7 @@
 
   // The same text counted whole and in two pieces, by the cl100k tokenizer.
   // The pieces are cut where the text is cut, not where the regex would cut.
-  let { whole = '~\n//', parts = ['~', '\n//'] }: { whole?: string; parts?: string[] } = $props()
+  let { whole = 'Yes.\n\nNo', parts = ['Yes.', '\n\nNo'] }: { whole?: string; parts?: string[] } = $props()
 
   let wholeCount = $state<number | null>(null)
   let partCounts = $state<number[] | null>(null)
@@ -45,7 +45,7 @@
     <span class="chips muted">added up</span>
     <span class="tot" data-testid="wvp-sum">{sum ?? '…'} tokens</span>
   </div>
-  <figcaption>The same text under cl100k, counted whole and in two pieces. Whole, the line break joins the tilde’s chunk; cut apart, it cannot.</figcaption>
+  <figcaption>Cut at the paragraph break, the text costs one token more under cl100k. Whole, the breaks join the full stop’s chunk; cut apart, they start a chunk of their own.</figcaption>
 </figure>
 
 <style>

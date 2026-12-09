@@ -30,13 +30,18 @@ describe('FrontierTimeline', () => {
 
   // Pass 12, item 7: the Unigram card says what Unigram is in one sentence;
   // the BLT card drops the training-compute comparison.
-  it('explains Unigram in one sentence and keeps the BLT card to its point', async () => {
+  // Editor 2026-12-09: Unigram is §3's story, not the frontier's; o200k and
+  // BLT are two events, so two cards, and each tab shows a short name.
+  it('leaves Unigram to §3, splits o200k from BLT and keeps the BLT card to its point', async () => {
     const { getByTestId, getAllByRole } = render(FrontierTimeline)
     const card = () => getByTestId('milestone-detail').querySelector('p')!.textContent!.trim()
     const tab = (title: RegExp) => getAllByRole('tab').find((t) => title.test(t.textContent!))!
-    await fireEvent.click(tab(/Unigram/))
-    expect(card()).toMatch(/Unigram/)
-    expect(card().split(/(?<=[.!?])\s/)).toHaveLength(1)
+    expect(getAllByRole('tab').some((t) => /Unigram/.test(t.textContent!))).toBe(false)
+    expect(getAllByRole('tab').map((t) => t.querySelector('.nm')!.textContent)).toEqual(
+      ['BPE', 'Sennrich', 'GPT-2', 'ByT5', 'MEGABYTE', 'o200k', 'BLT', 'H-Net', 'Bolmo'],
+    )
+    await fireEvent.click(tab(/Bigger vocabularies/))
+    expect(card()).not.toMatch(/Byte Latent|BLT/)
     await fireEvent.click(tab(/Byte Latent/))
     expect(card()).not.toMatch(/equal training compute/)
     expect(card()).not.toMatch(/FLOPs/)

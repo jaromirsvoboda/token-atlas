@@ -63,8 +63,9 @@
 
 <div class="bvs">
   <p>
-    Type any text to compare what each kind of model has to read: o200k tokens
-    for a subword model, UTF-8 bytes for a byte-level one.
+    Type any text to see how long it is for each kind of model: characters
+    for a character model like CANINE, o200k tokens for GPT-4o, UTF-8 bytes
+    for a byte model like ByT5.
   </p>
 
   <label class="field">
@@ -86,8 +87,8 @@
       </div>
     {/each}
     <figcaption>
-      Characters, o200k tokens and UTF-8 bytes for this text, to scale; a
-      byte-level model reads the longest bar.
+      Characters, o200k tokens and UTF-8 bytes for this text, drawn to scale.
+      The bytes bar, what a byte-level model reads, is never the shorter one.
     </figcaption>
   </figure>
 
@@ -103,16 +104,16 @@
     {:else if !failed}
       This text has
       <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)} times`}</strong>
-      as many UTF-8 bytes as o200k tokens. A plain byte-level transformer would
-      pay for every one of those extra positions.
+      as many UTF-8 bytes as o200k tokens. A plain byte-level transformer such
+      as ByT5 would take that many times as many steps to read it, and every
+      step costs computation and context.
     {/if}
   </p>
 
   <p data-testid="bvs-note">
-    Byte-level architectures that avoid paying for every byte, the timeline’s
-    last cards, are only a few years old. Switching would also mean recounting
-    everything priced and limited in tokens: bills, context windows, prompt
-    caches.
+    The byte-level designs on the timeline that avoid this cost date only from
+    2023. For a provider, switching would also mean recounting everything priced and
+    limited in tokens: bills, context windows, prompt caches.
   </p>
 </div>
 

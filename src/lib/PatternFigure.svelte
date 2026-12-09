@@ -11,7 +11,7 @@
     { kind: 'contraction', label: 'Contractions' },
     { kind: 'letters', label: 'Letters, with one space or symbol before them' },
     { kind: 'digits', label: 'Digits, at most three' },
-    { kind: 'punctuation', label: 'Punctuation, with the line breaks after it' },
+    { kind: 'punctuation', label: 'Punctuation and symbols, with one space before and line breaks after' },
     { kind: 'whitespace', label: 'Whitespace' },
   ]
 
@@ -20,8 +20,11 @@
   // kinds stay apart without colour.
   const numberOf = (kind: PartKind) => KINDS.findIndex((k) => k.kind === kind) + 1
   const vis = (c: string) => c.replaceAll(' ', '␣').replaceAll('\n', '⏎').replaceAll('\t', '⇥')
-  const alt = `The sentence ${JSON.stringify(SAMPLE)} cut into ${chunks.length} chunks: ${chunks
-    .map((c) => `${JSON.stringify(c.text)} (${c.kind})`)
+  // Spoken form for the label: a screen reader should say "line break",
+  // not read out an escaped "\n".
+  const say = (c: string) => `“${c.replaceAll('\n', ' [line break] ')}”`
+  const alt = `The sentence ${say(SAMPLE)} cut into ${chunks.length} chunks: ${chunks
+    .map((c) => `${say(c.text)} (${c.kind})`)
     .join(', ')}.`
 </script>
 
