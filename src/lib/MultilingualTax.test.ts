@@ -80,8 +80,10 @@ describe('MultilingualTax (§7)', () => {
       const p = getByTestId('tax-ratio').closest('p')!.textContent!.replace(/\s+/g, ' ')
       expect(p).toContain('Each Hindi token carries 3.5 characters on average; each English token, 5.2.')
     })
+    // Ethiopic writes a syllable per character: no comparison there either.
     await fireEvent.click(getByTestId('lang-am'))
-    await waitFor(() => expect(getByTestId('tax-cpt').textContent).toBe('0.5'))
+    await waitFor(() => expect(getByTestId('tax-ratio').closest('p')!.textContent).toMatch(/Amharic/))
+    expect(getByTestId('tax-ratio').closest('p')!.textContent).not.toMatch(/characters on average/)
     // A Han character carries a syllable or a word: no characters-per-token
     // comparison with English there (editor, 2026-12-09).
     await fireEvent.click(getByTestId('lang-zh-Hans'))
@@ -162,7 +164,7 @@ describe('MultilingualTax (§7)', () => {
     expect(getByTestId('lang-hi')).toHaveAttribute('aria-checked', 'true')
     await findByTestId('tax-ratio')
     const intro = getByTestId('tax-intro').textContent!.replace(/\s+/g, ' ').trim()
-    expect(intro).toMatch(/One short passage is a small sample; the studies cited below measured whole corpora\./)
+    expect(intro).toMatch(/One short passage is a small sample; larger studies, cited below the chart, find the same pattern\./)
     expect(intro).not.toMatch(/Hindi is selected first/)
     expect(intro).not.toMatch(/\d\.\d times/)
     const legend = getByTestId('tax-legend')
@@ -353,15 +355,15 @@ describe('MultilingualTax prose (§7)', () => {
     const [nfc, apart] = await Promise.all([countTokens(vi, 'o200k'), countTokens(tonesApart, 'o200k')])
     const { getByTestId } = render(MultilingualTax)
     const text = getByTestId('tax-nfc').textContent!.replace(/\s+/g, ' ')
-    expect(sentences(text).length).toBeLessThanOrEqual(2)
-    expect(text).toContain(`from ${apart} GPT-4o tokens to ${nfc} and looks identical`)
+    expect(text).toContain(`drops from ${apart} GPT-4o tokens to ${nfc}.`)
+    expect(text).toMatch(/come from the Unicode UDHR project/)
     expect(text).toMatch(/NFC/)
   })
 
-  it('sums up the studies in two sentences with three linked citations', () => {
+  it('sums up the studies in one sentence with three linked citations', () => {
     const { getByTestId } = render(MultilingualTax)
     const p = getByTestId('tax-studies')
-    expect(sentences(p.textContent!)).toHaveLength(2)
+    expect(sentences(p.textContent!)).toHaveLength(1)
     const links = [...p.querySelectorAll('a')]
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       'https://arxiv.org/abs/2305.15425',
@@ -383,11 +385,18 @@ describe('MultilingualTax prose (§7)', () => {
     // The essay's own finding sits in the chart caption, not after the citations.
     expect(getByTestId('tax-studies').textContent).not.toMatch(/Newer tokenizers/)
     const caption = getByRole('radiogroup', { name: 'Language' }).closest('figure')!.querySelector('figcaption')!
-    expect(caption.textContent!.replace(/\s+/g, ' ')).toMatch(/Newer tokenizers narrow the gap; none of the three closes it\.$/)
+    expect(caption.textContent!.replace(/\s+/g, ' ')).toMatch(/GPT-4o narrows the gap for every language; none of the three tokenizers closes it\.$/)
     for (const enc of ['gpt2', 'cl100k', 'o200k'] as const) {
       const others = (await allStats(enc)).filter((s) => s.code !== 'en')
       expect(others).toHaveLength(39)
       for (const s of others) expect(s.ratioVsEnglish, `${s.name} on ${enc}`).toBeGreaterThan(1)
+    }
+    // "GPT-4o narrows the gap for every language": o200k beats both older ones.
+    const [g, c, o] = await Promise.all((['gpt2', 'cl100k', 'o200k'] as const).map((e) => allStats(e)))
+    for (const s of o) {
+      if (s.code === 'en') continue
+      expect(s.tokens, `${s.name} o200k vs cl100k`).toBeLessThan(c.find((x) => x.code === s.code)!.tokens)
+      expect(s.tokens, `${s.name} o200k vs gpt2`).toBeLessThan(g.find((x) => x.code === s.code)!.tokens)
     }
   })
 

@@ -47,18 +47,17 @@
 <figure class="nfc" data-testid="nfc-figure">
   <div class="line">
     <span class="lab">As stored</span>
-    <span class="chips" lang="vi"><TokenizedText text={stored} encoding="o200k" inspector={false} label="Tone marks as separate characters, o200k" /></span>
+    <span class="chips" lang="vi"><TokenizedText text={stored} encoding="o200k" inspector={false} label="Tone marks as separate characters, GPT-4o tokenizer" /></span>
     <span class="tot" data-testid="nfc-stored">{counts[0]} tokens</span>
   </div>
   <div class="line">
     <span class="lab">NFC</span>
-    <span class="chips" lang="vi"><TokenizedText text={nfc} encoding="o200k" inspector={false} label="Normalized to NFC, o200k" /></span>
+    <span class="chips" lang="vi"><TokenizedText text={nfc} encoding="o200k" inspector={false} label="Normalized to NFC, GPT-4o tokenizer" /></span>
     <span class="tot" data-testid="nfc-nfc">{counts[1]} tokens</span>
   </div>
   <figcaption>
-    The opening words of the Vietnamese passage under GPT-4o’s tokenizer. Above,
-    each tone mark is a character of its own, as the Unicode UDHR project
-    stores it; below, the marks are merged into their letters.
+    The first ten words of the Vietnamese passage on GPT-4o’s tokenizer, as
+    stored (above) and in NFC (below).
   </figcaption>
 </figure>
 {/if}

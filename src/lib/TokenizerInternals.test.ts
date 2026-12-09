@@ -67,7 +67,7 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     const drawn = [...fig.querySelectorAll('.chunk')].map(vis)
     const cap = (fig.querySelector('figcaption')!.textContent ?? '').replace(/\s+/g, ' ')
     expect(cap).toMatch(/^How cl100k cuts/)
-    expect(cap).toContain('2024 becomes 202|4')
+    expect(cap).toMatch(/^How cl100k cuts a sentence; the small number on each chunk is the rule that cut it\./)
     expect(cap).toContain('12345 becomes 123|45')
     for (const c of ['202', '4', '123', '45', ' don']) expect(drawn).toContain(c)
     // Final editor: the legend and the whole-vs-pieces lead-in already say
@@ -92,12 +92,14 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
   // samples' numbers live in the MissingTokens caption, not the prose.
   // The fallback is named once, in the §5 lede (App.svelte); the body only
   // clears the regex of the byte fragments.
-  it('blames byte fragments on the vocabulary, not the regex', () => {
+  // Re-grade 2026-12-09: the regex can cause fragments (␣🙏 is one chunk
+  // with no o200k token), so the body no longer says it causes none.
+  it('states how the regexes differ without clearing them of byte fragments', () => {
     const { container } = render(TokenizerInternals)
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
-    expect(text).not.toMatch(/falls back/)
-    expect(text).toContain('The regexes differ less, and they cause none of the byte fragments: a regex only decides where a chunk ends.')
-    expect(text).toContain('o200k starts a new chunk at a capital that follows a lowercase letter, so CamelCase becomes Camel and Case.')
+    expect(text).not.toMatch(/cause none of the byte fragments/)
+    expect(text).toContain('Hatched ◌ chips are byte fragments: tokens that hold only part of a character')
+    expect(text).toContain('o200k starts a new chunk at a capital that follows a lowercase letter (CamelCase becomes Camel and Case) and keeps a contraction on its word (don’t stays one chunk).')
     expect(text).not.toMatch(/cannot show which one caused/)
     expect(text).not.toMatch(/combining mark/)
   })
@@ -106,7 +108,7 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     const { findByTestId } = render(TokenizerInternals)
     const fig = await findByTestId('missing-tokens')
     expect((fig.querySelector('figcaption')!.textContent ?? '').replace(/\s+/g, ' ').trim()).toBe(
-      'Where o200k has one token, cl100k needs six pieces for Спасибо and two byte fragments for 約. A space before 🙏 joins the emoji’s chunk, and o200k has no token for the pair, so it breaks into bytes again.',
+      'Where o200k has one token, cl100k needs six pieces for Спасибо, two byte fragments for 約 and three for 🙏. Put a space before 🙏 and the regex makes ␣🙏 one chunk; o200k has no token for that pair, so even it falls back to byte fragments.',
     )
   })
 

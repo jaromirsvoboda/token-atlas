@@ -9,9 +9,9 @@
 
   const KINDS: { kind: PartKind; label: string }[] = [
     { kind: 'contraction', label: 'Contractions' },
-    { kind: 'letters', label: 'Letters, with one space or symbol before them' },
+    { kind: 'letters', label: 'Letters, with at most one space or symbol before them' },
     { kind: 'digits', label: 'Digits, at most three' },
-    { kind: 'punctuation', label: 'Punctuation and symbols, with one space before and line breaks after' },
+    { kind: 'punctuation', label: 'Punctuation and symbols, with an optional space before and line breaks after' },
     { kind: 'whitespace', label: 'Whitespace' },
   ]
 
@@ -41,10 +41,9 @@
     {#each chunks as c, i (i)}<span class="chunk k-{c.kind}" data-kind={c.kind} aria-hidden="true">{vis(c.text)}<sup>{numberOf(c.kind)}</sup></span>{#if c.text.includes('\n')}<br />{/if}{/each}
   </div>
   <figcaption>
-    How cl100k cuts a sentence. Digits go in threes from the left: 2024
-    becomes 202|4 and 12345 becomes 123|45. A word keeps the space in front
-    of it (␣don). The small
-    number on each chunk is the rule that cut it.
+    How cl100k cuts a sentence; the small number on each chunk is the rule
+    that cut it. Digit runs are cut from the left (12345 becomes 123|45), and
+    a word keeps the space in front of it (␣don).
   </figcaption>
 </figure>
 

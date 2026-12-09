@@ -36,7 +36,7 @@ describe('ByteVsSubword', () => {
     const note = (getByTestId('bvs-note').textContent ?? '').replace(/\s+/g, ' ').trim()
     expect(note).not.toMatch(/narrows the gap/)
     expect(note).not.toMatch(/bills? by the token/)
-    expect(note).toMatch(/priced and limited in tokens: bills, context windows, prompt caches\.$/)
+    expect(note).toMatch(/re-pricing whatever is now counted in tokens: bills, context windows, prompt caches\.$/)
     // Final editor: the multiplier line above already says what bytes cost;
     // the note does not repeat it.
     expect(note).not.toMatch(/positions/)
@@ -65,7 +65,7 @@ describe('ByteVsSubword', () => {
     const { getByTestId, container } = render(ByteVsSubword)
     await waitFor(() => expect(n(getByTestId('bvs-tokens'))).toBeGreaterThan(0))
     const figure = container.querySelector('figure')!
-    expect(figure.querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ')).toMatch(/drawn to scale\. The bytes bar, what a byte-level model reads, is never the shorter one\./)
+    expect(figure.querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ')).toMatch(/drawn to scale\. The bytes bar, what a byte-level model reads, is always the longest or tied for it\./)
     const counts = ['chars', 'tokens', 'bytes'].map((k) => n(getByTestId(`bvs-${k}`)))
     const max = Math.max(...counts)
     const widths = [...figure.querySelectorAll<HTMLElement>('.bar')].map((b) => parseFloat(b.style.width))
@@ -85,7 +85,7 @@ describe('ByteVsSubword', () => {
   it('says which byte-level architectures are only a few years old', () => {
     const { getByTestId } = render(ByteVsSubword)
     expect(getByTestId('bvs-note').textContent!.replace(/\s+/g, ' ')).toContain(
-      'The byte-level designs on the timeline that avoid this cost date only from 2023.',
+      'Byte models that shrink this cost by reading bytes in patches date only from 2023 (the timeline above).',
     )
   })
 

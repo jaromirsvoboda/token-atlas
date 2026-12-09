@@ -45,7 +45,7 @@
     <span class="chips muted">added up</span>
     <span class="tot" data-testid="wvp-sum">{sum ?? '…'} tokens</span>
   </div>
-  <figcaption>Cut at the paragraph break, the text costs one token more under cl100k. Whole, the breaks join the full stop’s chunk; cut apart, they start a chunk of their own.</figcaption>
+  <figcaption>Under cl100k, whole, the full stop and both line breaks are one token (.⏎⏎); cut apart, the breaks become a token of their own.</figcaption>
 </figure>
 
 <style>

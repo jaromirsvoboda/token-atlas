@@ -56,9 +56,10 @@
     </tbody>
   </table>
   <figcaption>
-    Where o200k has one token, cl100k needs six pieces for Спасибо and two byte
-    fragments for 約. A space before 🙏 joins the emoji’s chunk, and o200k has
-    no token for the pair, so it breaks into bytes again.
+    Where o200k has one token, cl100k needs six pieces for Спасибо, two byte
+    fragments for 約 and three for 🙏. Put a space before 🙏 and the regex makes
+    ␣🙏 one chunk; o200k has no token for that pair, so even it falls back to
+    byte fragments.
   </figcaption>
 </figure>
 

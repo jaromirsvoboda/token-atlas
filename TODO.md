@@ -25,7 +25,13 @@ Open:
       caption, studies wording, NFC figure; §9 ByT5/MEGABYTE/H-Net/Bolmo card
       accuracy, 2018 card cut, o200k/BLT split, short tab names). Ledger
       C-163/C-164 new.
-- [ ] Re-grade §5, §7, §9 after the editor round (target A).
+- [x] Re-graded §5, §7, §9 (all still B+ on the first round's text) and applied
+      the re-grade: §5 byte-fragment legend and regex claim corrected; §7 lede
+      count, Ethiopic readout, NFC paragraph; §9 HAT 2026 card (C-165), CANINE
+      contradiction fixed, card titles unified.
+- [ ] Optional: a third re-grade of §5, §7, §9 to confirm A.
+- [ ] Gage 1994 card (ledger C-114): check the primary text of "A New
+      Algorithm for Data Compression" (drdobbs.com unreachable 2026-12-09).
 
 ---
 

@@ -38,11 +38,11 @@ describe('FrontierTimeline', () => {
     const tab = (title: RegExp) => getAllByRole('tab').find((t) => title.test(t.textContent!))!
     expect(getAllByRole('tab').some((t) => /Unigram/.test(t.textContent!))).toBe(false)
     expect(getAllByRole('tab').map((t) => t.querySelector('.nm')!.textContent)).toEqual(
-      ['BPE', 'Sennrich', 'GPT-2', 'ByT5', 'MEGABYTE', 'o200k', 'BLT', 'H-Net', 'Bolmo'],
+      ['BPE', 'Sennrich', 'GPT-2', 'ByT5', 'Megabyte', 'o200k', 'BLT', 'H-Net', 'Bolmo', 'HAT'],
     )
-    await fireEvent.click(tab(/Bigger vocabularies/))
+    await fireEvent.click(tab(/o200k: a bigger vocabulary/))
     expect(card()).not.toMatch(/Byte Latent|BLT/)
-    await fireEvent.click(tab(/Byte Latent/))
+    await fireEvent.click(tab(/BLT: patches/))
     expect(card()).not.toMatch(/equal training compute/)
     expect(card()).not.toMatch(/FLOPs/)
     expect(card()).toMatch(/50%/)

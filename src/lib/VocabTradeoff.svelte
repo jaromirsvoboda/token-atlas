@@ -86,10 +86,9 @@
     const fs = fertility[small.id]
     const fl = fertility[large.id]
     if (!fs || !fl) return null
-    const ratio = Math.round(large.vocab / small.vocab)
     const tiny = ARCHS[0]
     const huge = ARCHS[ARCHS.length - 1]
-    return `On the ${sampleKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. The bigger vocabulary costs about ${ratio} times as many vocabulary parameters. In ${tiny.label}, o200k’s vocabulary would be ${pct(share(tiny, large.vocab))} of the model; in ${huge.label}, just ${pct(share(huge, large.vocab))}. A big vocabulary is expensive only in a small model.`
+    return `On the ${sampleKey} sample, ${large.label} needs ${fl.toFixed(2)} tokens per word and ${small.label} needs ${fs.toFixed(2)}. In ${tiny.label}, o200k’s vocabulary would be ${pct(share(tiny, large.vocab))} of the model; in ${huge.label}, just ${pct(share(huge, large.vocab))}. A big vocabulary is expensive only in a small model.`
   })
 </script>
 
@@ -143,7 +142,7 @@
   <p class="note muted">
     {arch.label} represents each token as a row of
     {arch.width.toLocaleString('en-US')} numbers and has {fmtTotal(arch.total)}
-    parameters. Each row shows what share of the model a tokenizer’s
+    parameters. Each line of the table shows what share of the model a tokenizer’s
     vocabulary would be if it replaced the shipped one, with everything else
     unchanged. ● marks the vocabulary the model shipped with. {arch.ties
       ? 'GPT-2 uses one matrix for both the input and the output layer (vocab × width).'
@@ -155,13 +154,13 @@
   <p data-testid="vocab-note">
     Because the four tokenizers also differ in training data and
     pre-tokenizer, the table shows the trade-off without isolating vocabulary
-    size. In a large model the extra parameters hardly matter, and
-    vocabularies may even be too small: one scaling law for vocabulary size
+    size. Large models may even have too small a vocabulary: one scaling law
+    for vocabulary size
     (Tao et al., NeurIPS 2024, arXiv:2407.13623) predicts that Llama 2 70B
     should have had at least 216K tokens, almost seven times the 32K it
-    shipped with. What limits a very large vocabulary is training data. In
-    a very large vocabulary many tokens are rare, the model sees few examples
-    of each, and some embeddings end up undertrained. <SectionRef n={6} /> shows what such a token
+    shipped with. The harder limit there is training data: in a very large
+    vocabulary many tokens are rare, the model sees few examples of each, and
+    some embeddings end up undertrained. <SectionRef n={6} /> shows what such a token
     can do.
   </p>
 </div>

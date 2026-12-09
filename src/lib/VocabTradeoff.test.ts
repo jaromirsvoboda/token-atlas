@@ -41,7 +41,7 @@ describe('VocabTradeoff', () => {
     const { findByTestId } = render(VocabTradeoff)
     const line = await findByTestId('vocab-payoff')
     expect(line).toHaveTextContent(
-      'On the Russian sample, GPT-4o (o200k) needs 1.55 tokens per word and GPT-2 (r50k) needs 6.64. The bigger vocabulary costs about 4 times as many vocabulary parameters. In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model.',
+      'On the Russian sample, GPT-4o (o200k) needs 1.55 tokens per word and GPT-2 (r50k) needs 6.64. In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model.',
     )
   })
 

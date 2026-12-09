@@ -17,8 +17,8 @@
       year: '1994',
       short: 'BPE',
       title: 'BPE as data compression',
-      what: 'Philip Gage describes byte-pair encoding as a way to compress text: it repeatedly fuses the most frequent adjacent pair into a new symbol.',
-      cite: 'Gage, The C Users Journal, 1994 (summary on Wikipedia)',
+      what: 'Philip Gage publishes byte-pair encoding to compress files: it swaps the most frequent pair of bytes for a byte the file never uses. Machine translation picks it up 22 years later.',
+      cite: 'Gage, “A New Algorithm for Data Compression”, The C Users Journal, February 1994 (summary on Wikipedia)',
       url: 'https://en.wikipedia.org/wiki/Byte_pair_encoding',
     },
     {
@@ -33,21 +33,21 @@
       year: '2019',
       short: 'GPT-2',
       title: 'Byte-level BPE in GPT-2',
-      what: 'GPT-2 runs BPE over the 256 possible byte values instead of characters (§2). cl100k, o200k and Llama 3 are built the same way.',
+      what: 'GPT-2 starts BPE from bytes instead of characters (§2), the recipe cl100k, o200k and Llama 3 still follow.',
       cite: 'Radford et al., OpenAI 2019',
       url: 'https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf',
     },
     {
       year: '2021',
       short: 'ByT5',
-      title: 'Pretrained tokenizer-free models',
+      title: 'ByT5 and CANINE: no tokenizer',
       what: 'CANINE reads Unicode characters and ByT5 reads the 256 byte values. Neither learns a vocabulary of word pieces, so both handle any language out of the box, at the cost of much longer sequences.',
       cite: 'Clark et al., TACL 2022 (arXiv:2103.06874); Xue et al., TACL 2022 (arXiv:2105.13626)',
       url: 'https://arxiv.org/abs/2105.13626',
     },
     {
       year: '2023',
-      short: 'MEGABYTE',
+      short: 'Megabyte',
       title: 'MEGABYTE: million-byte sequences',
       what: 'MEGABYTE cuts bytes into fixed-size patches: a small model reads inside each patch, a large one across patches. It handles sequences of over a million bytes and competes with subword models on long-context language modeling.',
       cite: 'Yu et al., NeurIPS 2023 · arXiv:2305.07185',
@@ -56,15 +56,15 @@
     {
       year: '2024',
       short: 'o200k',
-      title: 'Bigger vocabularies: o200k',
-      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k. In §7, Hindi falls from 5.5 times as many tokens as English to 1.6. So far the labs have answered the tokenizer tax with a bigger tokenizer.',
+      title: 'o200k: a bigger vocabulary',
+      what: 'GPT-4o ships o200k, a vocabulary about twice the size of cl100k, and cuts Hindi’s cost relative to English by more than two thirds (§7). So far the labs’ answer to the multilingual tax has been a bigger vocabulary.',
       cite: 'OpenAI, Hello GPT-4o, 2024',
       url: 'https://openai.com/index/hello-gpt-4o/',
     },
     {
       year: '2024',
       short: 'BLT',
-      title: 'Byte Latent Transformer',
+      title: 'BLT: patches sized by predictability',
       what: 'Meta’s BLT has no fixed vocabulary. It groups bytes into patches, longer where the next byte is easy to predict. It needs up to 50% less computation at inference than a tokenized model of similar quality.',
       cite: 'Pagnoni et al., Meta 2024 · arXiv:2412.09871',
       url: 'https://arxiv.org/abs/2412.09871',
@@ -84,6 +84,14 @@
       what: 'Ai2 converts existing subword models into fully open byte-level models with minimal extra training. The converted models stay competitive on standard benchmarks and excel at character-level reasoning.',
       cite: 'Minixhofer et al. 2025 · arXiv:2512.15586',
       url: 'https://arxiv.org/abs/2512.15586',
+    },
+    {
+      year: '2026',
+      short: 'HAT',
+      title: 'HAT: a byte-level Llama at 70B',
+      what: 'Aleph Alpha converts Llama 3.1 8B and 70B into byte-level models: an encoder packs the bytes of each word into one vector for the Llama backbone. The converted models improve on the original Llama 3.1 in most benchmarks.',
+      cite: 'Aleph Alpha 2026 · arXiv:2603.15953',
+      url: 'https://arxiv.org/abs/2603.15953',
     },
   ]
 
@@ -105,8 +113,7 @@
 
 <div class="timeline">
   <p>
-    Nine milestones, from BPE as a compression trick in 1994 to byte-level
-    models that learn their own chunks in 2025. Select one to read it.
+    Ten milestones, 1994 to 2026. Select one to read it.
   </p>
 
   <div class="track" role="tablist" aria-label="Tokenizer milestones" style="--n: {TIMELINE.length}">

@@ -2,6 +2,7 @@
   import { countTokens } from './tokenize'
   import { whenSectionNear } from './inView'
   import Announce from './Announce.svelte'
+  import SectionRef from './SectionRef.svelte'
 
   let visible = $state(false)
   $effect(() => whenSectionNear('frontier', () => (visible = true)))
@@ -9,7 +10,7 @@
   // Frontier framing: what tokenization buys you. A subword model processes the
   // text as tokens; a byte- or char-level model processes it as raw bytes,
   // many more steps through a quadratic-cost transformer.
-  let text = $state('नमस्ते दुनिया, tokenization tax 🌍')
+  let text = $state('नमस्ते दुनिया, multilingual tax 🌍')
 
   const chars = $derived([...text].length)
   const bytes = $derived(new TextEncoder().encode(text).length)
@@ -63,9 +64,9 @@
 
 <div class="bvs">
   <p>
-    Type any text to see how long it is for each kind of model: characters
-    for a character model like CANINE, o200k tokens for GPT-4o, UTF-8 bytes
-    for a byte model like ByT5.
+    <SectionRef n={2} /> counted any text three ways. Here the counts are drawn
+    to scale and named for the model that reads them: characters for CANINE,
+    o200k tokens for GPT-4o, UTF-8 bytes for ByT5.
   </p>
 
   <label class="field">
@@ -88,7 +89,7 @@
     {/each}
     <figcaption>
       Characters, o200k tokens and UTF-8 bytes for this text, drawn to scale.
-      The bytes bar, what a byte-level model reads, is never the shorter one.
+      The bytes bar, what a byte-level model reads, is always the longest or tied for it.
     </figcaption>
   </figure>
 
@@ -105,15 +106,15 @@
       This text has
       <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)} times`}</strong>
       as many UTF-8 bytes as o200k tokens. A plain byte-level transformer such
-      as ByT5 would take that many times as many steps to read it, and every
-      step costs computation and context.
+      as ByT5 must read that many times as many positions, and each position
+      costs computation and a place in the context window.
     {/if}
   </p>
 
   <p data-testid="bvs-note">
-    The byte-level designs on the timeline that avoid this cost date only from
-    2023. For a provider, switching would also mean recounting everything priced and
-    limited in tokens: bills, context windows, prompt caches.
+    Byte models that shrink this cost by reading bytes in patches date only
+    from 2023 (the timeline above). For a provider, switching would also mean re-pricing
+    whatever is now counted in tokens: bills, context windows, prompt caches.
   </p>
 </div>
 

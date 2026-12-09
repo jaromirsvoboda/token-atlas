@@ -14,8 +14,9 @@
   } from './taxStats'
   import { UDHR_ARTICLE1 } from './data/udhr'
   import NfcFigure from './NfcFigure.svelte'
-  // Scripts where one character is a syllable or a word (Han, kana, Hangul).
-  const DENSE_SCRIPTS = new Set(['Hans', 'Hant', 'Jpan', 'Hang'])
+  // Scripts where one character is a syllable or a word (Han, kana, Hangul,
+  // Ethiopic): characters per token would not compare with English there.
+  const DENSE_SCRIPTS = new Set(['Hans', 'Hant', 'Jpan', 'Hang', 'Ethi'])
   import type { EncodingName, Token } from './tokenize'
 
   let visible = $state(false)
@@ -199,7 +200,8 @@
     The passage is Article 1 of the Universal Declaration of Human Rights, one
     of the most widely translated texts, in English and
     {UDHR_ARTICLE1.length - 1} other languages. One short passage is a small
-    sample; the studies cited below measured whole corpora. Select a row to
+    sample; larger studies, cited below the chart, find the same pattern.
+    Select a row to
     see that passage cut into tokens, or a button to switch tokenizer.
   </p>
 
@@ -289,7 +291,8 @@
     <figcaption>
       Tokens for the passage relative to English, cheapest first: bars for
       {encLabel}, marks for the other two. Each gridline doubles the count.
-      Newer tokenizers narrow the gap; none of the three closes it.
+      GPT-4o narrows the gap for every language; none of the three tokenizers
+      closes it.
     </figcaption>
   </figure>
 
@@ -320,10 +323,8 @@
         English’s {Math.round(stats.tokens / stats.ratioVsEnglish)},
         <strong data-testid="tax-ratio">{stats.ratioVsEnglish.toFixed(1)} times</strong>
         as many:{#if encoding !== 'gpt2'} the input bill grows by that factor, and{/if}
-        <span data-testid="tax-window">a context window of any size holds {windowPct < 90 ? 'only ' : ''}about
-        <strong>{windowPct}%</strong> as much {stats.name} text as English.</span>
-        <!-- A Han, kana or Hangul character carries a syllable or a word, so
-             characters per token would not compare with English there. -->
+        <span data-testid="tax-window">any context window holds {windowPct < 90 ? 'only ' : ''}about
+        <strong>{windowPct}%</strong> as much text in {stats.name} as in English.</span>
         {#if !DENSE_SCRIPTS.has(lang.scriptCode)}Each {stats.name} token carries
         <span data-testid="tax-cpt">{(stats.chars / stats.tokens).toFixed(1)}</span> characters
         on average; each English token, {englishCpt}.{/if}
@@ -332,8 +333,7 @@
   {/if}
 
   <p data-testid="tax-studies">
-    Studies over whole corpora agree. Text in a language that needs more
-    tokens costs more to process and fills a context window sooner (<a
+    Text in a language that needs more tokens costs more to process and fills a context window sooner (<a
       href="https://arxiv.org/abs/2305.15425"
       target="_blank"
       rel="noreferrer">Petrov et al. 2023<span class="sr-only"> (opens in a new tab)</span></a
@@ -350,11 +350,12 @@
   </p>
 
   <p data-testid="tax-nfc">
-    The Unicode UDHR project stores each Vietnamese tone mark as a separate
-    character; merging the marks into their letters (Unicode NFC) cuts the
-    passage from 112 GPT-4o tokens to 50 and looks identical on screen. Every
-    passage here is normalized to NFC; normalize yours before you count or
-    send it.
+    Part of a language’s cost can come from how its text is encoded. The
+    passages here come from the Unicode UDHR project, which stores each
+    Vietnamese tone mark as a character of its own. Merged into their letters
+    (Unicode NFC), the marks look the same on screen, and the Vietnamese
+    passage drops from 112 GPT-4o tokens to 50. Every passage here is
+    normalized to NFC; normalize yours before you count or send it.
   </p>
   <!-- Loads o200k, so it waits for the section like the chart does. -->
   {#if visible}<NfcFigure />{/if}

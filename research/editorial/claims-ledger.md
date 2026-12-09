@@ -378,6 +378,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · TRUE · arXiv API metadata re-fetched; title/authors match
   - 2026-12-08 pass-12 · reworded · studies paragraph: "their speakers tend to pay more for poorer results (Ahia et al. 2023)"; link https://arxiv.org/abs/2305.13707; claim unchanged
   - 2026-12-09 pass-12 editor round · reworded · "speakers of many such languages pay more for poorer results (Ahia et al. 2023)"; abstract: "speakers of a large number of the supported languages are overcharged while obtaining poorer results". "Larger studies" dropped: Ahia covers 22 languages, fewer than our 40. TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded with C-035/C-037 · "Studies over whole corpora agree" dropped (Lundin used AfriMMLU, a benchmark); the intro now says "larger studies, cited below the chart, find the same pattern". Citations and wording otherwise unchanged. TRUE
 
 ## C-037 · Lundin 2025 (arXiv:2509.05486) — fertility predicts accuracy across languages
 - claim: arXiv:2509.05486 is "The Token Tax: Systematic Bias in Multilingual Tokenization" (Lundin et al.) and supports that fertility (tokens/word) predicts both cost and accuracy.
@@ -451,6 +452,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 1 · unchanged claim, reworded sentence at VocabTradeoff.svelte:122-124 ("at least 216K tokens, seven times the 32K it shipped with"); matches the stored quote, not re-fetched
   - 2026-12-08 pass-11 wave 3 · reworded at VocabTradeoff.svelte:127-128: "almost seven times the 32K it shipped with". 216/32 = 6.75; the paper says "7 times larger". TRUE
   - 2026-12-09 pass-12 editor round · reworded · VocabTradeoff closing: "In a large model the extra parameters hardly matter, and vocabularies may even be too small: one scaling law ... predicts that Llama 2 70B should have had at least 216K tokens, almost seven times the 32K it shipped with. What limits a very large vocabulary is training data." Tao figures and quote unchanged. TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · "Large models may even have too small a vocabulary: one scaling law ... The harder limit there is training data: in a very large vocabulary many tokens are rare ...". Tao figures unchanged. TRUE
 
 ## C-041 · arXiv:2505.14172 — "Strawberry Problem" paper supports late-emergence character understanding
 - claim: arXiv:2505.14172 is "The Strawberry Problem: Emergence of Character-level Understanding in Tokenized Language Models" and supports the claim that character/spelling understanding emerges late in training.
@@ -1451,6 +1453,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 · reworded · MultilingualTax.svelte NFC paragraph now "The Vietnamese passage costs 112 GPT-4o tokens as the Unicode UDHR project stores it, with each tone mark a separate character, and 50 once the marks are merged into their letters (Unicode NFC)..."; the cả example and "many keyboards produce" are gone (see C-121). Re-verified 2026-12-08 from git show 7f04dd8^:src/lib/data/udhr.json: stored o200k 112, isNFC false; NFC(upstream)==shipped; 50 shipped; rebuilt split form byte-identical (112); component test checks both live
   - 2026-12-08 pass-12 round 2 · reworded · NFC paragraph now "The same Vietnamese passage can cost 112 GPT-4o tokens or 50 and look identical on screen: the Unicode UDHR project stores each tone mark as a separate character, and merging marks into their letters (Unicode NFC) more than halves the count. We normalized every passage to NFC; do the same before you count or send text."; 112 / 50 unchanged ("passage", Article 1 is two sentences)
   - 2026-12-09 pass-12 editor round · reworded + figure · prose "merging the marks into their letters (Unicode NFC) cuts the passage from 112 GPT-4o tokens to 50 and looks identical on screen". New NfcFigure.svelte draws the passage's first ten words both ways: 26 vs 11 o200k tokens. Its splitTones() rebuilds the upstream text byte for byte from the shipped NFC text (checked against udhr.json at 7f04dd8^: 32 marks, all U+0300/0301/0303/0309/0323); NfcFigure.test.ts asserts 112 / 50 / 32 and 26 / 11. TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · "Part of a language’s cost can come from how its text is encoded. The passages here come from the Unicode UDHR project, which stores each Vietnamese tone mark as a character of its own. Merged into their letters (Unicode NFC), the marks look the same on screen, and the Vietnamese passage drops from 112 GPT-4o tokens to 50." NfcFigure caption "The first ten words ... as stored (above) and in NFC (below)". TRUE
 
 ## C-103 · UDHR Article 1 ratios vs English after NFC and the Thai fix (supersedes C-082)
 - claim: On o200k, 29 of the 39 translations cost 1.2 to 2.0 times the English (33 tokens); 5 are below 1.2; 5 are above 2 (Greek 2.15, Japanese 2.18, Tamil 2.30, Khmer 3.52, Amharic 6.24). Hindi is 1.6x on o200k, 5.5x on cl100k and 9.0x on GPT-2. Vietnamese is 1.5x (50 tokens).
@@ -1667,6 +1670,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 wave 3 · recomputed on 669025b: Three languages 52/29/23/27 (GPT-2 / GPT-4o = 52/23 = 2.26, prose "2.3 times", App.svelte:132); Python 36/20/20/20 ("almost twice")
   - 2026-12-08 pass-12 round 2 · reworded · TokenizerComparison.svelte shows token counts only in the column headers; the ratio summary is the caption; counts are computed live, no typed numbers
   - 2026-12-09 pass-12 editor round · reworded · §5 lede (App.svelte) now "a word or character one of them never learned falls back to smaller pieces, down to single bytes": cl100k cuts Спасибо into whole Cyrillic pieces С|п|ас|и|б|о, only 約 and 🙏 fall to bytes (re-run 2026-12-09). MissingTokens caption: "A space before 🙏 joins the emoji’s chunk, and o200k has no token for the pair, so it breaks into bytes again" (o200k " 🙏" = 2 tokens, byte fragments; re-run). TRUE
+  - 2026-12-09 pass-12 re-grade round · corrected · legend now "Hatched ◌ chips are byte fragments: tokens that hold only part of a character"; the old "of a character the tokenizer has no token for" was wrong for the default text, where o200k's four fragments belong to 🙏 and 購 (both one o200k token alone) and come from the chunks ␣🙏 and ␣購読を解約. Intro: "On the sample below cl100k needs almost twice as many tokens" (18 vs 10). MissingTokens caption: "... two byte fragments for 約 and three for 🙏. Put a space before 🙏 and the regex makes ␣🙏 one chunk; o200k has no token for that pair, so even it falls back to byte fragments." (cl100k 🙏 = 3, o200k ␣🙏 = 2; run 2026-12-09). TRUE
 
 ## C-114 · Timeline, further reading and credits not previously in the ledger
 - claim: (a) BPE was first described by Philip Gage in 1994, as a compression method; (b) Karpathy's "Let's build the GPT Tokenizer" was published 2024-02-20; (c) Willison's "Understanding GPT tokenizers" is dated 2023-06-08; (d) the page ships gpt-tokenizer 3.4.0 and llama3-tokenizer-js 1.2.0, both MIT; (e) the compass rose is Lordoftheloch's 2010 drawing in the style of Norden's 1607 maps, CC0; (f) Der Buchdrucker is from Amman's Ständebuch, 1568.
@@ -1684,6 +1688,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 · TRUE · first ledger entry (evidence gathered by the pass-11 facts review; entered here unchanged)
   - 2026-12-08 pass-11 wave 1 · (a) re-fetched: "first described in 1994 by Philip Gage, for encoding strings of text into smaller strings"; Wikipedia cites Gage, "A New Algorithm for Data Compression", which it spells "The C User Journal" (the card says "The C Users Journal", the journal's own title). (b) to (f) not re-fetched this pass.
+  - 2026-12-09 pass-12 re-grade round · reworded · 1994 card "Philip Gage publishes byte-pair encoding to compress files: it swaps the most frequent pair of bytes for a byte the file never uses. Machine translation picks it up 22 years later." Wikipedia (Byte-pair encoding): "replaces the highest-frequency pair of bytes with a new byte that was not contained in the initial dataset"; cite now names the article, "A New Algorithm for Data Compression", The C Users Journal, February 1994 (primary text not reached). MOSTLY_TRUE pending a primary-source check
 
 ## C-115 · Licence quotes in credits.ts are verbatim, with skips marked
 - claim: Each licenceQuote is word for word from its Commons file page; the Amman quote marks its one skipped sentence with "…".
@@ -1861,7 +1866,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 pass-11 wave 1 · TRUE · re-check of C-045, C-046, C-047, C-075 after rewording. Bolmo authors as listed on arXiv: Minixhofer, Murray, Limisiewicz, Korhonen, Zettlemoyer, Smith, Ponti, Soldaini, Hofmann (v1 2025-12-17).
   - 2026-12-08 pass-12 · reworded · (d) BLT sentence on the 2024 card now "It needs up to 50% less computation (FLOPs) at inference than a tokenized model of similar quality" (see C-046); (c)/(e) unchanged; the 2018 card changed (see C-048)
-  - 2026-12-09 pass-12 editor round · reworded · timeline intro "Nine milestones, from BPE as a compression trick in 1994 to byte-level models that learn their own chunks in 2025." Still 9 cards (2018 cut, 2024 split into o200k and BLT); each tab now shows a short name under its year (BPE, Sennrich, GPT-2, ByT5, MEGABYTE, o200k, BLT, H-Net, Bolmo) so the two 2024 and two 2025 tabs differ. 1994 card drops "Machine translation picks it up two decades later" (the next card says so). TRUE
+  - 2026-12-09 pass-12 editor round · reworded · timeline intro "Nine milestones, from BPE as a compression trick in 1994 to byte-level models that learn their own chunks in 2025." Still 9 cards (2018 cut, 2024 split into o200k and BLT); each tab now shows a short name under its year (BPE, Sennrich, GPT-2, ByT5, Megabyte, o200k, BLT, H-Net, Bolmo; HAT added later; "Megabyte" as the abstract spells it, so the label fits a 10-column track) so the two 2024 and two 2025 tabs differ. 1994 card drops "Machine translation picks it up two decades later" (the next card says so). TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · intro "Ten milestones, 1994 to 2026." (HAT added, C-165). Titles "ByT5 and CANINE: no tokenizer", "o200k: a bigger vocabulary", "BLT: patches sized by predictability". 2019 card "GPT-2 starts BPE from bytes instead of characters (§2), the recipe cl100k, o200k and Llama 3 still follow." TRUE
 
 ## C-124 · "Research models have read raw bytes with no tokenizer since 2021"
 - claim: Byte-reading research models with no tokenizer date from 2021.
@@ -1902,6 +1908,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 round 3 (final editor) · reworded · ByteVsSubword caption "Characters, o200k tokens and UTF-8 bytes for this text, to scale; a byte-level model reads the longest bar." Note: byte-level architectures "the timeline's last cards, are only a few years old"; switching means recounting bills, context windows, prompt caches
   - 2026-12-09 pass-12 follow-up · reworded · bvs-note now "Byte-level architectures that avoid paying for every byte, the timeline’s last cards, are only a few years old." "That cost" pointed at the multiplier line, which is hidden when the input is empty or the tokenizer fails; the note now stands alone. Fact unchanged
   - 2026-12-09 pass-12 editor round · reworded · note now "The byte-level designs on the timeline that avoid this cost date only from 2023. For a provider, switching would also mean recounting everything priced and limited in tokens". Cards: MEGABYTE 2023, BLT 2024, H-Net 2025, Bolmo 2025. TRUE
+  - 2026-12-09 pass-12 re-grade round · corrected · "date only from 2023" for designs that avoid the cost was false against the 2021 card: CANINE "combines downsampling, which reduces the input sequence length" (arXiv:2103.06874). Now "Byte models that shrink this cost by reading bytes in patches date only from 2023 (the timeline above). For a provider, switching would also mean re-pricing whatever is now counted in tokens: bills, context windows, prompt caches." TRUE
 
 ## C-126 · Regex playground: the contraction rule on a straight apostrophe
 - claim: With a straight apostrophe (isn't), "the contraction rule splits off 't".
@@ -2047,6 +2054,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 round 2 · TRUE · MultilingualTax.svelte:350 "Newer tokenizers narrow the gap; none closes it." (replaces "...likely to last as long as the imbalance in their training text"); all 39 translations cost more than English on cl100k and o200k (min o200k ratio Chinese 1.06); pinned by MultilingualTax.test.ts "says no tokenizer closes the gap, and none does"
   - 2026-12-08 pass-12 round 3 (final editor) · reworded · §7 studies paragraph: "more tokens" (not "tokens per word"); "none of the three here closes it"; caption adds "No language is cheaper than English on any of the three." (lowest ratios 1.48/1.33/1.06, pinned in a test)
   - 2026-12-09 pass-12 editor round · reworded · lede "The same text ..." and "every one of the 39 translations of the passage below". Chart caption now ends "Newer tokenizers narrow the gap; none of the three closes it" (moved from after the citations, where it read as the studies' finding); allStats test: all 39 > 1 on gpt2, cl100k, o200k. TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · lede "The same passage needs more tokens in some languages than in others, and every extra token is paid for in money and in context window. On GPT-4o’s tokenizer, all 39 translations of the passage below need more tokens than the English. Most (31) need 1.2 to 1.9 times as many; the costliest, Khmer and Amharic, need 3.5 and 6.2 times." Caption: "GPT-4o narrows the gap for every language; none of the three tokenizers closes it." ("Newer tokenizers narrow" was false for Armenian, 289 tokens on both GPT-2 and cl100k.) New guard in MultilingualTax.test.ts: o200k has fewer tokens than cl100k and GPT-2 for each of the 39. TRUE
 
 ## C-134 · §9: byte-level research models since at least 2015; pretrained tokenizer-free models from 2021; H-Net's widest gains
 - claim: Gillick et al. (2015) read text as bytes with no tokenization; CANINE (characters) and ByT5 (bytes) are pretrained tokenizer-free models (2021), six years later; H-Net's lead over tokenized pipelines grows where tokenization heuristics are weaker: Chinese, code and DNA.
@@ -2067,6 +2075,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 3 · TRUE · regrade-2 P1: lede said 2015, timeline intro said tokenizer-free entries begin in 2021; now "since at least 2015" and the 2021 entry is "Pretrained tokenizer-free models", "Six years after Gillick et al."
   - 2026-12-08 pass-11 prose round 6 (regrade-5, facts r3) · fixed · facts r3 #4 / regrade-5 P3-14: the timeline hint "the tokenizer-free entries start in 2021 with the first pretrained models" is cut ("first" was unsupported: Al-Rfou 2018, Choe 2019); the hint is now only "Nine milestones from 1994 to 2025; select a year to read one." FrontierTimeline.svelte:97
   - 2026-12-09 pass-12 editor round · reworded · §9 lede cites "(Gillick et al.)" as a link to arXiv:1512.00103, without the ID in the text; the 2021 card no longer says "Six years after Gillick et al.". 2015 date unchanged. TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · lede drops "The newest, such as H-Net, learn for themselves where to cut the bytes into chunks" (stated again on the card; Bolmo and HAT are newer). TRUE
 
 ## C-135 · §6 specimen cards: petertodd and RandomRedditor "What it did"
 - claim: (a) Prompts about ␣petertodd in GPT-3 models read as if about "antagonist", "tyrant", "despot"; asked for a poem about ␣petertodd, text-davinci-003 often brought in the glitch token ␣Leilan, a goddess figure. (b) ␣RandomRedditor is on Rumbelow & Watkins's list of 141 candidate "weird tokens" (those that made ChatGPT stall or hallucinate or drew insulting, sinister or bizarre completions from davinci-instruct-beta); asked to repeat ␣RandomRedditorWithNo, davinci-instruct-beta answered "S-A-N-M-A-K-E-R-E".
@@ -2156,6 +2165,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 · TRUE · RegexPlayground.svelte note kept the LotOfMoney sentence among its three; the leading-space trivia was cut
   - 2026-12-08 pass-12 round 2 · REMOVED from the page · the combining-mark clause ("o200k keeps a combining mark in its word chunk; cl100k starts a new chunk at the mark") was cut from the §5 prose; CamelCase/LotOfMoney remains
   - 2026-12-09 pass-12 editor round · corrected · TokenizerInternals now "o200k starts a new chunk at a capital that follows a lowercase letter, so CamelCase becomes Camel and Case". Old "where the case or the Unicode letter category changes" overstated: pretokenize(o200k) leaves HELLOworld whole and gives camel|CASE, XMLHttp|Request, Camel|Case (run 2026-12-09). TRUE
+  - 2026-12-09 pass-12 re-grade round · extended · Difference 2 adds "and keeps a contraction on its word (don’t stays one chunk)": pretokenize(o200k, "don't") = [don't], cl100k = [don, 't] (run 2026-12-09). The sentence "they cause none of the byte fragments: a regex only decides where a chunk ends" is REMOVED: false, the regex's ␣🙏 chunk is what o200k cannot cover. TRUE
 
 ## C-140 · Credits: Gerland plate licensed as anonymous
 - claim: Commons tags the Berghaus atlas scan PD-anon-expired with the author given as unknown (it lists Georg Gerland, 1833-1919, among the editors; the page says only "as tagged on Commons, which gives the atlas’s author as unknown").
@@ -2203,6 +2213,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P1-2: replaces "The rule of thumb of roughly 4 characters per token breaks badly on non-English text and code", which no section measured
   - 2026-12-08 pass-12 round 2 · reworded · MultilingualTax.svelte ratio sentence now ends "That is {cpt} characters per token, against {enCpt} for English" (English baseline: "33 tokens, 1.0x, 5.2 characters per token"), so the §7 source for FieldGuide.svelte:19 is back on the page; recomputed per notes: en 170/33 = 5.15, hi 189/54 = 3.50, am 103/206 = 0.50; pinned by MultilingualTax.test.ts
   - 2026-12-09 pass-12 editor round · reworded · §7 readout "Each Hindi token carries 3.5 characters on average; each English token, 5.2." Hidden for Han, kana and Hangul (zh-Hans, ja, ko), where a character is a syllable or word and the comparison misleads (Chinese read 1.2 against 5.2 beside a 1.1x cost). English baseline drops the "1.0x". Figures unchanged. TRUE
+  - 2026-12-09 pass-12 re-grade round · narrowed · characters-per-token sentence also hidden for Ethiopic (am), which writes a syllable per character (Amharic 0.5 vs 5.2 suggested a 10x gap against a 6.2x token gap). TRUE
 
 ## C-143 · §3 side expedition: where the spaces go
 - claim: Byte-level BPE (Ġ) and SentencePiece (▁) keep a word's leading space and fold it into the word's first token, each with its own marker; WordPiece drops the space and marks continuation pieces (## in BERT).
@@ -2378,6 +2389,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-11 prose round 7 (regrade-6, final fixes) · TRUE · regrade-6 P3-3 ("only about 94%") and P3-4 (61% beside 1.6 times)
   - 2026-12-08 pass-12 · reworded · ratio sentence now "54 tokens to English's 33, 1.6 times as many" (MultilingualTax.test.ts); the window line is now "At that ratio, a 128K-token context window holds only about 61% as much Hindi text as English" (the "54 tokens here for every 33" parenthesis is gone); numbers unchanged, computed live
   - 2026-12-09 pass-12 editor round · reworded · readout merged into the ratio sentence: "... 1.6 times as many: the input bill grows by that factor, and a context window of any size holds only about 61% as much Hindi text as English". "128K" dropped (the share is 1/ratio for any size); the bill clause is hidden for GPT-2, which had no paid API. TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · "any context window holds only about 61% as much text in Hindi as in English". TRUE
 
 ## C-154 · §2: characters are Unicode code points; a flag counts as two
 - claim: The §2 widget counts characters as Unicode code points ([...text].length), so 🇺🇦 (two regional-indicator code points) counts as 2. An entry in the vocabulary can be smaller than a character (🍓 is two byte fragments in o200k, per the default readout).
@@ -2427,6 +2439,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-08 post-launch · TRUE · owner asked what the d_model slider was for (width is fixed per model); replaced by four real models and a share-of-the-model column
   - 2026-12-09 pass-12 editor round · reworded · payoff ends "in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model." Totals of 100 B and more print one decimal (405.9 B, was "406 B"). TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · payoff drops "The bigger vocabulary costs about 4 times as many vocabulary parameters" (follows by definition); table note "Each line of the table shows ...". TRUE
 
 ## C-157 · §6 figures: the map's construction and the centroid histogram
 - claim: (a) For each specimen the figure shows its real 768 GPT-2 small input-embedding values, the 50 values from PCA(n_components=50, random_state=42) over all 50,257 rows, and its map coordinates. (b) Those 50 PCA directions keep about 22% of the variation (explained-variance ratio sum 0.2165). (c) The histogram is the Euclidean distance of every token to the mean embedding in 768 dimensions (range 1.53 to 5.57); externalToEVA is rank 1 and RandomRedditor rank 51.
@@ -2475,6 +2488,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 round 3 (final editor) · moved · PatternFigure now under "How both work"; caption no longer repeats the line-break rule
   - 2026-12-09 pass-12 follow-up · TRUE (c) · PlaceValueFigure worth() = BigInt(group) × 10^(digits after it); NumberTokens.test.ts "draws tokenizer groups against place-value groups" asserts 123=1,230,000, 456=4,560, 7=7 and 1=1,000,000, 234=234,000, 567=567 for 1234567; both rows sum to 1,234,567 (checked by hand)
   - 2026-12-09 pass-12 editor round · updated (b) · WholeVsPieces now uses "Yes.\n\nNo": cl100k whole 3 tokens (Yes|.⏎⏎|No), pieces "Yes." + "\n\nNo" 2 + 2 = 4 (o200k the same); figure moved beside PatternFigure under "How both work"; guard TokenizerInternals.test.ts. PatternFigure legend now "Punctuation and symbols, with one space before and line breaks after", matching cl100k's ` ?[^\s\p{L}\p{N}]+[\r\n]*` (the sample's ␣$ chunk). TRUE
+  - 2026-12-09 pass-12 re-grade round · reworded · PatternFigure caption "How cl100k cuts a sentence; the small number on each chunk is the rule that cut it. Digit runs are cut from the left (12345 becomes 123|45), and a word keeps the space in front of it (␣don)." Legend: "Letters, with at most one space or symbol before them"; "Punctuation and symbols, with an optional space before and line breaks after". WholeVsPieces caption "Under cl100k, whole, the full stop and both line breaks are one token (.⏎⏎); cut apart, the breaks become a token of their own"; lead-in "a document split into pieces, as retrieval systems split it, can cost more than the same document counted whole". TRUE
 
 ## C-160 · §8 RequestLedger tool-prompt row: figures shown, gap worded "No published figure for this model"
 - claim: The "Provider tool-use system prompt" row shows "497 tokens with tool choice auto or none; 589 with any or tool" for Sonnet 4.6 (from the TOOL_PROMPT table, Anthropic's pricing page). Where the table has none it reads "No published figure for this model; the row is zero and the real total can be higher", and "no published figure for any or tool, entered as zero" for the any/tool column of Fable 5.2 and Opus/Sonnet 5.5.
@@ -2539,6 +2553,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     Insets on the plate: I Beringstrasse, II Californische Sprachen, III Centralamerika, IV Östliches Centraleuropa, V Die Sprachen des oberen Nil, VI Central-Asien, VII Pamirsprachen, VIII Melanesien
 - history:
   - 2026-12-09 pass-12 editor round · TRUE · replaces "Europe is drawn in dense detail, Africa and inner Asia in broad, unsegmented blocks", which the plate contradicts (Africa is subdivided and labelled on the main map; Central Asia, the Pamirs and the upper Nile have insets of their own)
+  - 2026-12-09 pass-12 re-grade round · reworded · last clause "and most of that text is in a few languages". TRUE
 
 ## C-164 · §9 timeline 2024 card: o200k
 - claim: GPT-4o ships o200k, a vocabulary about twice the size of cl100k; in §7, Hindi falls from 5.5 times as many tokens as English to 1.6.
@@ -2554,6 +2569,21 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
     (OpenAI's own Hindi example is "Hindi 2.9x fewer tokens (from 90 to 31)", a different sentence; the card quotes §7's UDHR figures)
 - history:
   - 2026-12-09 pass-12 editor round · TRUE · split from the old "o200k and the Byte Latent Transformer" card; new cite links the GPT-4o announcement
+  - 2026-12-09 pass-12 re-grade round · reworded · card now "... and cuts Hindi’s cost relative to English by more than two thirds (§7). So far the labs’ answer to the multilingual tax has been a bigger vocabulary." 1.64 / 5.52 = 0.30 (C-103). Title "o200k: a bigger vocabulary". TRUE
+
+## C-165 · §9 timeline 2026 card: HAT
+- claim: Aleph Alpha converts Llama 3.1 8B and 70B into byte-level models: an encoder packs the bytes of each word into one vector for the Llama backbone. The converted models improve on the original Llama 3.1 in most benchmarks.
+- locations:
+  - src/lib/FrontierTimeline.svelte (2026 "HAT: a byte-level Llama at 70B")
+- type: factual
+- verdict: TRUE
+- confidence: HIGH (abstract)
+- volatility: stable
+- source: https://arxiv.org/abs/2603.15953 "A Family of LLMs Liberated from Static Vocabularies", Aleph Alpha, submitted 16 Mar 2026 (fetched 2026-12-09)
+- quote: |
+    "converting the Llama 3.1 8B and 70B models into the HAT architecture" ; "an encoder transformer aggregates bytes into word embeddings" ; "improving on the original Llama 3.1 in most benchmarks"
+- history:
+  - 2026-12-09 pass-12 re-grade round · TRUE · added on the §9 re-grade's advice (the timeline ended a year before the essay's date)
 
 ## C-004 · gpt-4.1-nano scheduled to retire 2026-10-23
 - claim: The OpenAI deprecations page lists `gpt-4.1-nano` (and snapshot `gpt-4.1-nano-2025-04-14`) with shutdown date 2026-10-23 and recommended replacement `gpt-5.4-nano`.

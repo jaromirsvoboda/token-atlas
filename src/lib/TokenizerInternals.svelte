@@ -57,7 +57,9 @@
 <div class="internals">
   <p>
     GPT-3.5 and GPT-4 use <code>cl100k_base</code>; GPT-4o and the GPT-5
-    family use <code>o200k_base</code>. Edit the text to compare their splits.
+    family use <code>o200k_base</code>. On the sample below cl100k needs almost
+    twice as many tokens, and the hatched chips show where each ran out of
+    whole tokens. Edit the text to compare.
   </p>
 
   <label class="field">
@@ -90,8 +92,8 @@
   <TokenInspector token={active} />
 
   <p class="legend muted">
-    Hatched <span class="chip-demo">◌</span> chips are byte fragments of a
-    character the tokenizer has no token for (see <SectionRef n={2} />).
+    Hatched <span class="chip-demo">◌</span> chips are byte fragments: tokens
+    that hold only part of a character (see <SectionRef n={2} />).
   </p>
 
   <h3>How both work: a regex, then merges</h3>
@@ -106,33 +108,31 @@
   </p>
   {#if visible}<PatternFigure />{/if}
   <p>
-    Because punctuation takes the line breaks after it, even a cut at a line
-    break changes the count: the pieces can add up to more than the whole.
+    Because punctuation takes the line breaks after it, a document split into
+    pieces, as retrieval systems split it, can cost more than the same
+    document counted whole.
   </p>
   {#if visible}<WholeVsPieces />{/if}
 
   <h3>Difference 1: where the vocabulary budget went</h3>
   <p data-testid="vocab-sizes">
     <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString('en-US')} tokens and
-    <code>o200k_base</code> has {VOCAB.o200k.toLocaleString('en-US')}, roughly double.
-    With about 100,000 more slots, o200k learned whole tokens for Cyrillic
-    words, more CJK (Chinese, Japanese and Korean) characters and common emoji
-    that cl100k never formed, so its unpublished training corpus was
-    probably more multilingual.
-  </p>
-  <p>
-    Plain English barely differs between the two, because both vocabularies
-    cover Latin text densely.
+    <code>o200k_base</code> has {VOCAB.o200k.toLocaleString('en-US')}. o200k
+    spent its extra 100,000 slots on whole tokens cl100k never formed: Cyrillic
+    words, more CJK (Chinese, Japanese and Korean) characters and common emoji.
+    Its unpublished training corpus was probably more multilingual. Plain
+    English barely differs between the two, because both vocabularies cover
+    Latin text densely.
   </p>
   {#if visible}<MissingTokens />{/if}
 
   <h3>Difference 2: the pre-tokenization regex</h3>
   <p>
-    The regexes differ less, and they cause none of the byte fragments: a
-    regex only decides where a chunk ends. Both cap digit runs at three, which
-    is where <SectionRef n={4} />’s <code>123|456|7</code> comes from. They
-    part ways on letters: o200k starts a new chunk at a capital that follows a
-    lowercase letter, so CamelCase becomes Camel and Case.
+    The regexes differ less. Both cap digit runs at three, which is where
+    <SectionRef n={4} />’s <code>123|456|7</code> comes from. They part ways on
+    letters: o200k starts a new chunk at a capital that follows a lowercase
+    letter (CamelCase becomes Camel and Case) and keeps a contraction on its
+    word (don’t stays one chunk).
   </p>
 </div>
 
