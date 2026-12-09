@@ -108,9 +108,9 @@
   </p>
   {#if visible}<PatternFigure />{/if}
   <p>
-    Because punctuation takes the line breaks after it, a document split into
-    pieces, as retrieval systems split it, can cost more than the same
-    document counted whole.
+    One side effect: token counts do not add up. Punctuation takes the line
+    breaks after it, so a document cut into pieces, as retrieval systems cut
+    it, can cost more than the same document counted whole.
   </p>
   {#if visible}<WholeVsPieces />{/if}
 
@@ -118,8 +118,9 @@
   <p data-testid="vocab-sizes">
     <code>cl100k_base</code> has {VOCAB.cl100k.toLocaleString('en-US')} tokens and
     <code>o200k_base</code> has {VOCAB.o200k.toLocaleString('en-US')}. o200k
-    spent its extra 100,000 slots on whole tokens cl100k never formed: Cyrillic
-    words, more CJK (Chinese, Japanese and Korean) characters and common emoji.
+    spent its nearly 100,000 extra slots on whole tokens cl100k never formed,
+    among them Cyrillic words, more CJK (Chinese, Japanese and Korean)
+    characters and common emoji.
     Its unpublished training corpus was probably more multilingual. Plain
     English barely differs between the two, because both vocabularies cover
     Latin text densely.
@@ -132,7 +133,7 @@
     <SectionRef n={4} />’s <code>123|456|7</code> comes from. They part ways on
     letters: o200k starts a new chunk at a capital that follows a lowercase
     letter (CamelCase becomes Camel and Case) and keeps a contraction on its
-    word (don’t stays one chunk).
+    word (<code>don't</code> stays one chunk).
   </p>
 </div>
 

@@ -29,7 +29,10 @@ Open:
       the re-grade: §5 byte-fragment legend and regex claim corrected; §7 lede
       count, Ethiopic readout, NFC paragraph; §9 HAT 2026 card (C-165), CANINE
       contradiction fixed, card titles unified.
-- [ ] Optional: a third re-grade of §5, §7, §9 to confirm A.
+- [x] Third re-grade (2026-12-09): §5 B+, §7 A−, §9 A−. All findings applied, among them
+      three fact fixes: o200k splits a curly don’t, so the page shows a straight one;
+      Charformer (2021) disproves "byte models date from 2023"; CANINE shortens its input.
+- [ ] Optional: a fourth re-grade of §5, §7, §9 to confirm A (each round so far found a fact error).
 - [ ] Gage 1994 card (ledger C-114): check the primary text of "A New
       Algorithm for Data Compression" (drdobbs.com unreachable 2026-12-09).
 

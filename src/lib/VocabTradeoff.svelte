@@ -97,8 +97,8 @@
   <p>
     A bigger vocabulary compresses text into fewer tokens, which cost less to
     send and take less of the context window. But the model stores every token as an
-    <em>embedding</em>, a row of numbers as long as the model is wide, and its output layer must compute a score for
-    every token, so a bigger vocabulary also <strong>makes the model bigger</strong>.
+    <em>embedding</em>, a row of numbers as long as the model is wide, and its output layer scores every token at
+    every step. A bigger vocabulary therefore makes the model bigger.
     The table measures compression as <em>fertility</em>, or tokens per word;
     lower is cheaper. The default sample is the first sentence of Article 1 of
     the Universal Declaration of Human Rights, in Russian (11 words).
@@ -142,9 +142,8 @@
   <p class="note muted">
     {arch.label} represents each token as a row of
     {arch.width.toLocaleString('en-US')} numbers and has {fmtTotal(arch.total)}
-    parameters. Each line of the table shows what share of the model a tokenizer’s
-    vocabulary would be if it replaced the shipped one, with everything else
-    unchanged. ● marks the vocabulary the model shipped with. {arch.ties
+    parameters. ● marks the vocabulary it shipped with; the other rows swap in
+    a different vocabulary and keep everything else. {arch.ties
       ? 'GPT-2 uses one matrix for both the input and the output layer (vocab × width).'
       : 'Llama 3 keeps separate input and output matrices (2 × vocab × width).'}
   </p>

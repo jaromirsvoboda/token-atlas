@@ -206,8 +206,7 @@
     <section id="multilingual" data-testid="section-multilingual">
       <h2>7 · The multilingual tax</h2>
       <p class="lede">
-        The same passage needs more tokens in some languages than in others,
-        and every extra token is paid for in money and in context window. On
+        The same passage needs more tokens in some languages than in others. On
         GPT-4o’s tokenizer, all 39 translations of the passage below need more
         tokens than the English. Most ({O200K_BAND.count}) need {O200K_BAND.low}
         to {O200K_BAND.high} times as many; the costliest, Khmer and Amharic,
@@ -217,7 +216,7 @@
         mode="hero"
         src={asset('imagery/berghaus-sprachen-1892.webp')}
         alt="An 1892 thematic world map titled Die Sprachen der Erde bis um 1890, showing the global distribution of languages in colored regions across an elliptical world projection, surrounded by eight inset maps of language-dense regions."
-        caption="Die Sprachen der Erde bis um 1890, Georg Gerland’s language map for Berghaus’ Physikalischer Atlas (1892), plate XIV of the ethnography section. The cartographer spent detail where languages crowd together: eight insets enlarge such regions, from the Bering Strait to Melanesia. A tokenizer spends its detail where its training text is, and most of that text is in a few languages."
+        caption="Die Sprachen der Erde bis um 1890, Georg Gerland’s language map for Berghaus’ Physikalischer Atlas (1892). The cartographer spent detail where languages crowd together: eight insets enlarge such regions, from the Bering Strait to Melanesia. A tokenizer spends its detail where its training text is, and most of that text is in a few languages."
         credit="Polona / Biblioteka Jagiellońska. Public domain."
         width={1600}
         height={1121}

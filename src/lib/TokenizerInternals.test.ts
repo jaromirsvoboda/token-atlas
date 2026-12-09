@@ -99,7 +99,7 @@ describe('TokenizerInternals (cl100k vs o200k deep-dive)', () => {
     const text = (container.textContent ?? '').replace(/\s+/g, ' ')
     expect(text).not.toMatch(/cause none of the byte fragments/)
     expect(text).toContain('Hatched ◌ chips are byte fragments: tokens that hold only part of a character')
-    expect(text).toContain('o200k starts a new chunk at a capital that follows a lowercase letter (CamelCase becomes Camel and Case) and keeps a contraction on its word (don’t stays one chunk).')
+    expect(text).toContain("o200k starts a new chunk at a capital that follows a lowercase letter (CamelCase becomes Camel and Case) and keeps a contraction on its word (don't stays one chunk).")
     expect(text).not.toMatch(/cannot show which one caused/)
     expect(text).not.toMatch(/combining mark/)
   })

@@ -45,7 +45,7 @@
     <span class="chips muted">added up</span>
     <span class="tot" data-testid="wvp-sum">{sum ?? '…'} tokens</span>
   </div>
-  <figcaption>Under cl100k, whole, the full stop and both line breaks are one token (.⏎⏎); cut apart, the breaks become a token of their own.</figcaption>
+  <figcaption>Counted whole, the full stop and both line breaks are one cl100k token (.⏎⏎); cut apart, the line breaks become a token of their own.</figcaption>
 </figure>
 
 <style>

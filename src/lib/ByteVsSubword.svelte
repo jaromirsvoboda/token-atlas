@@ -88,8 +88,8 @@
       </div>
     {/each}
     <figcaption>
-      Characters, o200k tokens and UTF-8 bytes for this text, drawn to scale.
-      The bytes bar, what a byte-level model reads, is always the longest or tied for it.
+      A byte-level model reads the bottom bar, which is never shorter than the
+      other two.
     </figcaption>
   </figure>
 
@@ -105,15 +105,15 @@
     {:else if !failed}
       This text has
       <strong data-testid="bvs-multiplier">{multiplier === null ? pending : `${multiplier.toFixed(1)} times`}</strong>
-      as many UTF-8 bytes as o200k tokens. A plain byte-level transformer such
-      as ByT5 must read that many times as many positions, and each position
-      costs computation and a place in the context window.
+      as many UTF-8 bytes as o200k tokens. ByT5, a plain byte-level
+      transformer, reads one position per byte, and every position costs
+      computation and a place in the context window.
     {/if}
   </p>
 
   <p data-testid="bvs-note">
-    Byte models that shrink this cost by reading bytes in patches date only
-    from 2023 (the timeline above). For a provider, switching would also mean re-pricing
+    The patch-based byte models on the timeline above shrink this cost by
+    reading bytes in groups. For a provider, switching would also mean re-pricing
     whatever is now counted in tokens: bills, context windows, prompt caches.
   </p>
 </div>

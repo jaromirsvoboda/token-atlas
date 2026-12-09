@@ -65,7 +65,7 @@ describe('ByteVsSubword', () => {
     const { getByTestId, container } = render(ByteVsSubword)
     await waitFor(() => expect(n(getByTestId('bvs-tokens'))).toBeGreaterThan(0))
     const figure = container.querySelector('figure')!
-    expect(figure.querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ')).toMatch(/drawn to scale\. The bytes bar, what a byte-level model reads, is always the longest or tied for it\./)
+    expect(figure.querySelector('figcaption')!.textContent!.replace(/\s+/g, ' ')).toMatch(/^A byte-level model reads the bottom bar, which is never shorter than the other two\.$/)
     const counts = ['chars', 'tokens', 'bytes'].map((k) => n(getByTestId(`bvs-${k}`)))
     const max = Math.max(...counts)
     const widths = [...figure.querySelectorAll<HTMLElement>('.bar')].map((b) => parseFloat(b.style.width))
@@ -85,7 +85,7 @@ describe('ByteVsSubword', () => {
   it('says which byte-level architectures are only a few years old', () => {
     const { getByTestId } = render(ByteVsSubword)
     expect(getByTestId('bvs-note').textContent!.replace(/\s+/g, ' ')).toContain(
-      'Byte models that shrink this cost by reading bytes in patches date only from 2023 (the timeline above).',
+      'The patch-based byte models on the timeline above shrink this cost by reading bytes in groups.',
     )
   })
 

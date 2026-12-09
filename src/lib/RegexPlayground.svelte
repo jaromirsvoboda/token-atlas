@@ -4,7 +4,7 @@
 
   // The pre-tokenization stage, made visible: the regex chops text into chunks
   // BEFORE any BPE merging, and merges never cross these boundaries.
-  let text = $state('The price is 1234567, isn’t that a LotOfMoney?\n  indented')
+  let text = $state("The price is 1234567, isn't that a LotOfMoney?\n  indented")
 
   const ENCODINGS: { id: EncodingName; label: string }[] = [
     { id: 'gpt2', label: 'GPT-2 · r50k' },
@@ -45,7 +45,7 @@
   {/each}
 
   <p class="note muted" data-testid="regex-note">
-    GPT-2 keeps a run of digits whole. Merges never cross a chunk boundary,
+    GPT-2 keeps a run of digits whole. Every chunk becomes at least one token,
     so each row’s chunk count is a floor on that tokenizer’s token count.
   </p>
 </div>

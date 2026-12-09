@@ -46,7 +46,7 @@
 {#if counts}
 <figure class="nfc" data-testid="nfc-figure">
   <div class="line">
-    <span class="lab">As stored</span>
+    <span class="lab">Source</span>
     <span class="chips" lang="vi"><TokenizedText text={stored} encoding="o200k" inspector={false} label="Tone marks as separate characters, GPT-4o tokenizer" /></span>
     <span class="tot" data-testid="nfc-stored">{counts[0]} tokens</span>
   </div>
@@ -57,7 +57,7 @@
   </div>
   <figcaption>
     The first ten words of the Vietnamese passage on GPT-4o’s tokenizer, as
-    stored (above) and in NFC (below).
+    the Unicode UDHR project stores them (above) and in NFC (below).
   </figcaption>
 </figure>
 {/if}

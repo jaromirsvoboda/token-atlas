@@ -51,8 +51,8 @@ describe('RegexPlayground', () => {
     expect(note.split(/[.?!]\s/).length).toBeLessThanOrEqual(2)
   })
 
-  it('explains that merges never cross these boundaries', () => {
+  it('explains that the chunk count is a floor on the token count', () => {
     const { getByTestId } = render(RegexPlayground)
-    expect(getByTestId('regex-note').textContent ?? '').toMatch(/never\s+cross|boundary|before/i)
+    expect(getByTestId('regex-note').textContent ?? '').toMatch(/at\s+least\s+one\s+token[\s\S]*floor/i)
   })
 })

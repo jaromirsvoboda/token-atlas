@@ -198,11 +198,10 @@
 <div class="tax">
   <p data-testid="tax-intro">
     The passage is Article 1 of the Universal Declaration of Human Rights, one
-    of the most widely translated texts, in English and
-    {UDHR_ARTICLE1.length - 1} other languages. One short passage is a small
-    sample; larger studies, cited below the chart, find the same pattern.
-    Select a row to
-    see that passage cut into tokens, or a button to switch tokenizer.
+    of the most widely translated texts. One short passage is a small sample;
+    larger studies, cited below the chart, find the same pattern. Switch
+    tokenizer with the buttons, and select a row to see its passage cut into
+    tokens.
   </p>
 
   <div class="encodings" role="group" aria-label="Tokenizer">
@@ -324,7 +323,7 @@
         <strong data-testid="tax-ratio">{stats.ratioVsEnglish.toFixed(1)} times</strong>
         as many:{#if encoding !== 'gpt2'} the input bill grows by that factor, and{/if}
         <span data-testid="tax-window">any context window holds {windowPct < 90 ? 'only ' : ''}about
-        <strong>{windowPct}%</strong> as much text in {stats.name} as in English.</span>
+        <strong>{windowPct}%</strong> as much content in {stats.name} as in English.</span>
         {#if !DENSE_SCRIPTS.has(lang.scriptCode)}Each {stats.name} token carries
         <span data-testid="tax-cpt">{(stats.chars / stats.tokens).toFixed(1)}</span> characters
         on average; each English token, {englishCpt}.{/if}
@@ -333,11 +332,12 @@
   {/if}
 
   <p data-testid="tax-studies">
-    Text in a language that needs more tokens costs more to process and fills a context window sooner (<a
+    The same text can need up to 15 times as many tokens in one language as
+    in another (<a
       href="https://arxiv.org/abs/2305.15425"
       target="_blank"
       rel="noreferrer">Petrov et al. 2023<span class="sr-only"> (opens in a new tab)</span></a
-    >); speakers of many such languages pay more for poorer results (<a
+    >); speakers of many of the costlier languages pay more for poorer results (<a
       href="https://arxiv.org/abs/2305.13707"
       target="_blank"
       rel="noreferrer">Ahia et al. 2023<span class="sr-only"> (opens in a new tab)</span></a
@@ -352,9 +352,9 @@
   <p data-testid="tax-nfc">
     Part of a language’s cost can come from how its text is encoded. The
     passages here come from the Unicode UDHR project, which stores each
-    Vietnamese tone mark as a character of its own. Merged into their letters
-    (Unicode NFC), the marks look the same on screen, and the Vietnamese
-    passage drops from 112 GPT-4o tokens to 50. Every passage here is
+    Vietnamese tone mark as a character of its own. Normalized to Unicode NFC,
+    which merges each mark into its letter, the text looks no different on
+    screen, and the Vietnamese passage drops from 112 GPT-4o tokens to 50. Every passage here is
     normalized to NFC; normalize yours before you count or send it.
   </p>
   <!-- Loads o200k, so it waits for the section like the chart does. -->
