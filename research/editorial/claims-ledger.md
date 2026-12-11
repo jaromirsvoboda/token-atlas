@@ -3196,3 +3196,19 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-11 owner request (everyday-user proposal 1) · added · TRUE
   - 2026-12-11 editor (B−) · "has billed 832,000 input tokens"; caching sentence folded into a reference to the figure above; first message after a pause now "pays to write the whole conversation into the cache again" (writes cost 1.25× on Anthropic and GPT-5.6+). Code review: closed form, warm model and price fallbacks checked; long-context tiers not modelled, note shown past 200,000 tokens per request. · TRUE
+
+## C-183 · §4 legend: the zero-width joiner glues neighboring emoji into one (👨 👩 👧 👦 → a family)
+- claim: Chips labelled ZWJ hold a zero-width joiner, an invisible character that glues neighboring emoji into one: it is what makes 👨 👩 👧 👦 a single family.
+- locations:
+  - src/lib/TokenizerComparison.svelte (legend, shown only when the text contains U+200D)
+  - src/lib/invisibles.ts (chip labels ZWJ, ZWNJ, ZWSP, WJ, VS15, VS16, BOM, SHY)
+- type: sourced
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://www.unicode.org/reports/tr51/ (UTS #51 Unicode Emoji, revision 31, fetched 2026-12-11)
+- quote: |
+    The U+200D ZERO WIDTH JOINER (ZWJ) can be used between the elements of a sequence of characters to indicate that a single glyph should be presented if available.
+- notes: the Emoji preset's family is MAN ZWJ WOMAN ZWJ GIRL ZWJ BOY (U+1F468 200D 1F469 200D 1F467 200D 1F466), checked by tokenizing the preset with o200k: the ZWJ tokens decode to U+200D alone. "if available" in the spec: a font without the family glyph shows the four people side by side; the essay's sentence describes what the joiner is for, not a rendering guarantee.
+- history:
+  - 2026-12-11 owner request (unexplained thin chips in §4) · added · TRUE

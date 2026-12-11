@@ -2,6 +2,7 @@
   import { untrack } from 'svelte'
   import type { Token } from './tokenize'
   import type { SharedPin } from './sharedPin.svelte'
+  import { speakInvisibles, splitInvisibles } from './invisibles'
 
   // The site-wide token chip row: flush chips (no inter-chip gap),
   // alternating parchment fills marking the boundaries. The parent supplies
@@ -123,6 +124,7 @@
     '\n': ['newline', 'newlines'],
     '\t': ['tab', 'tabs'],
     '\r': ['carriage return', 'carriage returns'],
+    '\ufeff': ['byte order mark', 'byte order marks'],
   }
   function speakWhitespace(run: string): string {
     const parts: string[] = []
@@ -140,7 +142,7 @@
     const trail = t.match(/\s+$/)?.[0]
     const before = lead ? `, leading ${speakWhitespace(lead)}` : ''
     const after = trail ? `, trailing ${speakWhitespace(trail)}` : ''
-    return `Token ${token.id}${before}: ${t.trim()}${after}`
+    return `Token ${token.id}${before}: ${speakInvisibles(t.trim())}${after}`
   }
 </script>
 
@@ -168,7 +170,7 @@
       onfocus={() => { focusIndex = i; setHovered(i) }}
       onblur={() => {
         if (hovered === i) setHovered(null)
-      }}>{vis(token.text)}</span>{#if token.text.includes('\n')}<br />{/if}{/each}</span>
+      }}>{#each splitInvisibles(token.text) as seg, j (j)}{#if seg.invisible}<span class="inv" aria-hidden="true">{seg.invisible.abbr}</span>{:else}{vis(seg.text)}{/if}{/each}</span>{#if token.text.includes('\n')}<br />{/if}{/each}</span>
 
 <style>
   .tokenized {
@@ -219,6 +221,15 @@
     content: '◌' / '';
     color: var(--rust);
     opacity: 0.7;
+  }
+  /* An invisible character (zero-width joiner, variation selector) as a
+     small label, so its chip is not an empty sliver. */
+  .inv {
+    font-family: var(--display, serif);
+    font-size: 0.62em;
+    letter-spacing: 0.03em;
+    color: var(--ink-soft);
+    vertical-align: 0.15em;
   }
   .token--hover {
     border-color: var(--rust);

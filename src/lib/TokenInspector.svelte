@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { escapeInvisibles } from './invisibles'
   // Strips currently on the page. The first one spells out how to inspect a
   // token; the rest show a short cue, so the sentence is not printed under
   // each of the page's nine chip rows (re-grade 3, P3-22).
@@ -34,7 +35,7 @@
         >
         <span class="f"
           ><span class="k">Text</span>
-          {#if token.text !== ''}<code>{JSON.stringify(token.text)}</code
+          {#if token.text !== ''}<code>{escapeInvisibles(JSON.stringify(token.text))}</code
             >{:else}<span class="frag">partial UTF-8 byte sequence</span>{/if}</span
         >
       </span>

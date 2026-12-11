@@ -124,3 +124,13 @@ describe('TokenChips', () => {
     expect(getAllByRole('option')[2]).toHaveAttribute('aria-selected', 'true')
   })
 })
+
+describe('TokenChips invisible characters', () => {
+  it('labels a zero-width joiner chip instead of leaving it empty', () => {
+    const zwj: Token[] = [{ id: 102470, text: '‍', bytes: [226, 128, 141] }]
+    const { getAllByRole } = render(TokenChips, { tokens: zwj })
+    const chip = getAllByRole('option')[0]
+    expect(chip.textContent).toBe('ZWJ')
+    expect(chip.getAttribute('aria-label')).toBe('Token 102470: zero-width joiner')
+  })
+})

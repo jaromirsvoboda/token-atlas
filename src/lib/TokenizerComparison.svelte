@@ -174,10 +174,18 @@
     A column that seems to drop letters has cut a character into byte
     fragments, the hatched <span class="chip-demo">◌</span> chips from <SectionRef n={2} />,
     which have no letter to show.
+    {#if text.includes('\u200d')}Chips labelled <span class="zwj-demo">ZWJ</span> hold a zero-width
+      joiner, an invisible character that glues neighboring emoji into one: it is what makes
+      👨 👩 👧 👦 a single family.{/if}
   </p>
 </div>
 
 <style>
+  .zwj-demo {
+    font-family: var(--display, serif);
+    font-size: 0.75em;
+    letter-spacing: 0.03em;
+  }
   .presets {
     display: flex;
     flex-wrap: wrap;
