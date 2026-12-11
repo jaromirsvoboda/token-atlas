@@ -17,6 +17,10 @@
   import StructuredTax from './lib/StructuredTax.svelte'
   import CachingSimulator from './lib/CachingSimulator.svelte'
   import CostReference from './lib/CostReference.svelte'
+  import ImageTokens from './lib/ImageTokens.svelte'
+  import FormatCost from './lib/FormatCost.svelte'
+  import ContextRot from './lib/ContextRot.svelte'
+  import ChatMeter from './lib/ChatMeter.svelte'
   import { O200K_BAND } from './lib/taxStats'
   import { priceSpread } from './lib/data/pricing'
   import { livePriceRows } from './lib/data/livePrices.svelte'
@@ -239,8 +243,12 @@
       <PriceSpread />
       <CostCalculator />
       <RequestLedger />
+      <ImageTokens />
       <StructuredTax />
+      <FormatCost />
       <CachingSimulator />
+      <ChatMeter />
+      <ContextRot />
       <CostReference />
     </section>
 
@@ -262,7 +270,7 @@
     <section id="field-guide" data-testid="section-field-guide">
       <h2>10 · The field guide</h2>
       <p class="lede">
-        Eight rules for the token bill, each with the section that backs it.
+        Nine rules for the token bill, each with the section that backs it.
       </p>
       <FieldGuide />
     </section>

@@ -254,17 +254,18 @@
     <p class="payoff" data-testid="vocab-payoff">{tradeoff}</p>
   {/if}
   <p data-testid="vocab-toksuite">
-    Because the four tokenizers also differ in training data and
-    pre-tokenizer, the table shows the trade-off without isolating vocabulary
-    size. TokSuite (Altıntaş et al., ICML 2026, arXiv:2512.20757) comes
-    closer: fourteen models identical except for the tokenizer, each with
-    about a billion parameters outside the vocabulary. On questions in five
-    languages with typos, wrong or extra accents, look-alike characters and
-    odd spacing, the model that lost the least accuracy used TokenMonster, a
-    32,000-token tokenizer trained only on English, though it was also the
-    weakest on clean text. The authors suspect the reason is how it cuts
-    words, not how many tokens it has: it gives each word fewer possible
-    splits.
+    The four tokenizers also differ in training data and pre-tokenizer, so
+    the table cannot isolate vocabulary size. Experiments that keep the model
+    fixed and swap only the tokenizer find that the swap moves the scores, but
+    that no single property of a tokenizer predicts which model does better,
+    not even how few tokens it produces (Schmidt et al., EMNLP 2024,
+    arXiv:2402.18376; Lopardo et al. 2026, arXiv:2610.21679, a reanalysis of
+    159 models that includes Schmidt’s and TokSuite’s). In TokSuite
+    (Altıntaş et al., ICML 2026, arXiv:2512.20757), fourteen otherwise
+    identical models with about a billion parameters each outside the
+    vocabulary, the one that lost least accuracy to typos, stray accents,
+    look-alike characters and odd spacing used TokenMonster, a 32,000-token
+    tokenizer trained only on English; it was also the weakest on clean text.
   </p>
   <p data-testid="vocab-note">
     Large models may have too small a vocabulary: one scaling law

@@ -3089,8 +3089,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-10 full verification pass · FALSE · the 'senal' string is not in any source; remove or substitute a documented example
   - 2026-12-11 verifier (full page text via the greaterwrong mirror) · TRUE · the 2026-12-10 FALSE verdict searched post III, which has no 'senal'; posts I and II have it verbatim. "GPT-3" is the essay's family name for davinci-instruct-beta. No change to the essay.
 
-## C-177 · §5 TokSuite: fourteen models differing only in tokenizer; TokenMonster most robust
-- claim: "TokSuite (Altıntaş et al., ICML 2026, arXiv:2512.20757) comes closer: fourteen models identical except for the tokenizer, each with about a billion parameters outside the vocabulary. On questions in five languages with typos, wrong or extra accents, look-alike characters and odd spacing, the model that lost the least accuracy used TokenMonster, a 32,000-token tokenizer trained only on English, though it was also the weakest on clean text. The authors suspect the reason is how it cuts words, not how many tokens it has: it gives each word fewer possible splits."
+## C-177 · §5 tokenizer-only experiments (Schmidt, Lopardo, TokSuite); TokenMonster lost least under noise
+- claim: "Because the four tokenizers also differ in training data and pre-tokenizer, the table shows the trade-off without isolating vocabulary size. Experiments that keep the model fixed and swap only the tokenizer find that the swap moves the scores, but that no single property of a tokenizer, fewer tokens included, predicts which model does better (Schmidt et al., EMNLP 2024, arXiv:2402.18376; Lopardo et al. 2026, arXiv:2610.21679, a reanalysis of 159 models that includes Schmidt’s and TokSuite’s). TokSuite (Altıntaş et al., ICML 2026, arXiv:2512.20757) shows the properties pulling apart: of fourteen models of about a billion parameters each, the one that lost the least accuracy to typos, stray accents, look-alike characters and odd spacing used TokenMonster, a 32,000-token tokenizer trained only on English, and it was also the weakest on clean text."
 - locations:
   - src/lib/VocabTradeoff.svelte (vocab-toksuite)
 - type: attribution
@@ -3109,3 +3109,90 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-11 owner request (addition proposal A2) · added · TRUE
   - 2026-12-11 editor (B−) · reworded · "about a billion parameters" → "outside the vocabulary" (the paper counts non-embedding parameters); perturbations described as typos, wrong or extra accents (the diacritics tests mostly add marks), look-alike characters and odd spacing; added the paper's own caveat (lowest clean-text accuracy); "credit" → "suspect" (the authors "speculate"); split from the scaling-law paragraph. TRUE
+  - 2026-12-11 owner asked whether TokSuite is valid or a one-off · reviewed (Opus researcher) · venue confirmed (PMLR v306 pp. 2134–2179, https://proceedings.mlr.press/v306/altintas26a.html; ICML oral https://icml.cc/virtual/2026/oral/71141); no critique, erratum or failed replication found; v1 and v2 agree. The general point is corroborated, the TokenMonster mechanism is the authors' speculation ("We speculate this is driven by TokenMonster's tokenization consistency") and runs against BPE-dropout / subword-regularization results, so the mechanism sentence was cut and the paragraph now leads with the corroborated finding: Schmidt et al. (arXiv:2402.18376, abstract: "We test the hypothesis that fewer tokens lead to better downstream performance … we find this hypothesis not to be the case") and Lopardo et al. (arXiv:2610.21679, abstract: "we analyze approximately 200 language models … we find that none consistently predicts downstream performance across model families, tasks, and languages"). Counter-evidence noted, not printed: Goldman et al. (arXiv:2403.06265) find "a correlation between tokenizers' compression and models' downstream performance". Abstracts fetched from export.arxiv.org 2026-12-11. · TRUE
+  - 2026-12-11 editor (B−) · reworded · Lopardo et al. body: "we analyze 159 language models in over 200 model-language evaluations"; its suites include "TokSuite models" and TIMTC (Schmidt et al.) models, so the studies are not independent: the paragraph now says "a reanalysis of 159 models that includes Schmidt’s and TokSuite’s" and ends on what TokSuite shows (properties pulling apart). arXiv HTML fetched raw 2026-12-11. · TRUE
+
+## C-181 · §8 thinking shares the output cap and can end a request with nothing visible
+- claim: "The last row matters most on a reasoning model, because its thinking is drawn from the same reserve as its answer. OpenAI bills reasoning tokens as output and says a model may use “anywhere from a few hundred to tens of thousands” of them on one request. If the reserve runs out first, the request can end “before any visible output tokens are produced”, with the thinking billed anyway. OpenAI recommends reserving at least 25,000 tokens while you learn what your tasks need; on Anthropic’s models, <code>max_tokens</code> likewise caps the thinking and the answer together."
+- locations:
+  - src/lib/RequestLedger.svelte (ledger-thinking)
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: medium (provider docs)
+- source: https://developers.openai.com/api/docs/guides/reasoning ; https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking (both fetched raw 2026-12-11)
+- quote: |
+    OpenAI: "they still occupy space in the model’s context window and are billed as output tokens" ; "the models may generate anywhere from a few hundred to tens of thousands of reasoning tokens" ; "This might occur before any visible output tokens are produced, meaning you could incur costs for input and reasoning tokens without receiving a visible response." ; "OpenAI recommends reserving at least 25,000 tokens for reasoning and outputs when you start experimenting with these models."
+    Anthropic: "max_tokens is a hard cap on total output for the request, thinking and response text combined. Claude never generates past it." ; "You are billed for the full thinking process, not the thinking content visible in the response."
+- history:
+  - 2026-12-11 owner request (everyday-user proposal 5) · added · TRUE
+  - 2026-12-11 editor (B+) · "If the reserve runs out first, the request can end “before any visible output tokens are produced”, with the thinking billed anyway." · TRUE
+
+## C-179 · §8 images are billed in tokens; four example images priced on Claude, GPT-6.2 Astra and Gemini 4
+- claim: "Claude and OpenAI shrink the image to fit a size cap, cut it into small squares (28 pixels a side for Claude, 32 for OpenAI) and charge for each square. Gemini 4 charges a flat 1,120 tokens per image at its default setting, whatever the size" ; "GPT-6.2 Astra’s default setting keeps an image at full size, so one photo costs 14,364 tokens, or $114.91 per thousand photos; asking for detail: "high" caps it at 2,942 tokens" ; "On Claude Opus 5.5 the same photo costs 4,740 tokens, and 1,036 if you shrink it to 1024 × 768" ; "A PDF sent to Claude is billed twice over: the text of each page, typically 1,500 to 3,000 tokens, and a picture of the page, up to 1,568 more." Figure values computed by src/lib/imageTokens.ts.
+- locations:
+  - src/lib/ImageTokens.svelte (image-intro, image-tokens, image-phone)
+  - src/lib/imageTokens.ts (ported rules; tests reproduce every worked example on the provider pages)
+- type: computed + attribution
+- verdict: TRUE (Claude tier for Sonnet 5.5 / Haiku 5.5 / Fable 5.2 inferred from "Claude 4.7 and later"; the figure uses Opus 5.5, which the page prices on the high-resolution tier by name)
+- confidence: HIGH
+- volatility: medium (provider docs)
+- source: https://platform.claude.com/docs/en/build-with-claude/vision ; https://platform.claude.com/docs/en/build-with-claude/vision-coordinates ; https://platform.claude.com/docs/en/build-with-claude/pdf-support ; https://developers.openai.com/api/docs/guides/images-vision ; https://aistudio.google.com/docs/media-resolution (all 2026-12-11; OpenAI, Anthropic PDF fetched raw). Rule port and validation: research/editorial/image-token-rules-2026-12-11/img_tokens.py
+- quote: |
+    Anthropic: "An image, therefore, costs ⌈width / 28⌉ × ⌈height / 28⌉ visual tokens." ; tier table "Claude 4.7 and later models" 2,576 px / 4,784 tokens; "Each page typically uses 1,500–3,000 tokens depending on content density." ; "Each page’s image uses at most 1,568 visual tokens on every model"
+    OpenAI (raw page): "gpt-6-astra … high allows up to 2,500 patches and a 65,535-pixel maximum dimension … original preserves the image’s dimensions … auto uses the same sizing behavior as original." ; "The billable image input is ceil(1024 × 1.2) = 1229 tokens." The page's code samples call the model gpt-6.2-astra; the sizing table names the gpt-6-astra family.
+    Google: media resolution table for "Gemini 4 and Gemini 3 models": low 280, medium 560, high 1,120, ultra_high 2,240; unspecified (default) = 1,120.
+- history:
+  - 2026-12-11 owner request (everyday-user proposal 2, "without the image picker … just some examples of sizes/tokens") · added · TRUE
+  - 2026-12-11 editor (B) · intro no longer says every image is shrunk ("after shrinking anything over their size cap; GPT-6.2 Astra’s default cap is so large that a phone photo goes through whole"); code review compared imageTokens.ts with img_tokens.py on 20,736 sizes, 0 mismatches. · TRUE
+
+## C-182 · §8 context rot: accuracy (match score) falls as the context fills, with numbers for current models
+- claim: "A long chat costs more, and past some length it also works worse. Anthropic’s documentation says so plainly: “As token count grows, accuracy and recall degrade, a phenomenon known as context rot.” The left panel runs one retrieval test at eight lengths: identical requests are hidden in a long conversation, and the model must repeat its answer to one of them, named by position. The score is how closely its reply matches the right one. At 8,000 tokens every model scores 98.7% or more; at 512,000, half its window, Claude Opus 5 scores 42.5%. … The current flagships hold up better and still lose ground. On GraphWalks, an OpenAI graph-search test that Google ran on all three, Claude Opus 5.5 scores 90.6% up to 128,000 tokens and 66.8% between 256,000 and a million, and GPT-6 Astra falls from 98.7% to 71.8%. OpenAI’s own run of its version of the retrieval test, at the highest effort, gives GPT-6 Astra 96.3% between 512,000 and a million tokens, so the drop is not universal. Send the part of a document the question needs, not the archive."
+- locations:
+  - src/lib/ContextRot.svelte (rot-intro, context-rot, rot-current)
+  - src/lib/data/longContext.ts
+- type: attribution + data
+- verdict: TRUE
+- confidence: HIGH (numbers); the essay states the general claim as "most models", with the GPT-6 Astra counterexample printed
+- volatility: high (leaderboards and model cards change)
+- source: https://platform.claude.com/docs/en/build-with-claude/context-windows ; Context Arena API https://contextarena.ai/api/needle-summary?needles=8 (snapshot of the plotted rows: research/editorial/contextarena-mrcr8-2026-12-11.json; n ≥ 80 per cell) ; https://deepmind.google/models/model-cards/gemini-4-argon/ (methodology PDF: "Graphwalks results for all models are self-computed.") ; https://openai.com/index/gpt-6-astra/ — all fetched raw 2026-12-11
+- quote: |
+    Anthropic: "more context isn’t automatically better. As token count grows, accuracy and recall degrade, a phenomenon known as context rot."
+    Context Arena MRCR v2 8-needle, Claude Opus 5 (max): 8K 98.7, 16K 99.9, 32K 99.3, 64K 99.9, 128K 91.3, 256K 65.6, 512K 42.5 (1M not run); max_context_length 1000000.
+    Gemini 4 Argon card: "GraphWalks Up to 128k, BFS (F1) 99.7% 98.7% 91.4% 90.6% 256k to 1M, BFS (F1) 84.2% 71.8% 65.0% 66.8%" (columns Gemini 4 Argon, GPT-6 Astra, Claude Fable 5.1, Claude Opus 5.5).
+    OpenAI: "OpenAI MRCR v2 8-needle 512K-1M 96.3% 73.8%" (GPT-6 Astra, GPT-5.6 Sol); "Evaluation scores are the maximum at any effort."
+- caveats: no maintained independent multi-length benchmark covers Opus 5.5, Fable 5.2, GPT-6.x or Gemini 4 yet (Context Arena lists Fable 5 with insufficient data); Google's run of rivals is a competitor's harness; Google's GraphWalks long bucket spans 256K–1M.
+- history:
+  - 2026-12-11 owner request (everyday-user proposal 4, "we have to have numbers for current models") · added · TRUE
+  - 2026-12-11 editor (C) · corrected three errors: (1) MRCR is scored by string similarity, not % correct (openai/mrcr card: "The measured metric is the SequenceMatcher ratio"; Context Arena field avg_score), prose now "The score is how closely its reply matches the right one"; the card says "identical asks", so "near-identical" → "identical"; (2) GraphWalks is OpenAI’s benchmark (huggingface.co/datasets/openai/graphwalks), Google only ran it; (3) the card’s buckets are "Up to 128k" and "256k to 1M", so no claim about crossing 256,000. OpenAI’s 96.3% is its own run of its version of MRCR at the highest effort ("the maximum at any effort"), stated as such. Heading changed from the negative parallelism to "Accuracy at the far edge of the window". · TRUE
+
+## C-180 · §8 the same table in six formats; HTML vs text; field-guide rule "Send the leanest form"
+- claim: "CSV names each field once, in its header. JSON and YAML repeat every field name in every row, and XML writes it twice" ; figure counts (o200k, computed live, asserted in src/lib/formats.test.ts): CSV 551, Markdown table 669, compact JSON 857, YAML 1,038, pretty JSON 1,336, XML 1,552 ("2.8× CSV") ; "Saved as HTML, the Wikipedia article on large language models is mostly markup; copy its text instead and the same words cost a twelfth as much" (363,302 vs 30,494 o200k tokens, 11.9×) ; Field Guide: "the same twenty-row table takes 551 tokens as CSV and 1,552 as XML … a saved Wikipedia article is almost twelve times as many tokens as its text."
+- locations:
+  - src/lib/FormatCost.svelte (format-intro, format-bars, format-html-intro, format-html)
+  - src/lib/formats.ts
+  - src/lib/FieldGuide.svelte (rule "Send the leanest form of the same data.")
+- type: measured
+- verdict: TRUE
+- confidence: HIGH
+- volatility: low (format counts are fixed by the tokenizer); the Wikipedia page changes with each edit, so the revision is pinned
+- source: research/editorial/format-measure-2026-12-11/measure.mjs (table) and count.mjs (page); page https://en.wikipedia.org/w/index.php?title=Large_language_model&oldid=1390750740 fetched 2026-12-11 (1,117,632 characters of HTML; script and style blocks are about 37,000 characters, so the bulk is tag markup and attributes); visible text = HTML with script/style/noscript removed, whitespace collapsed (120,164 characters).
+- history:
+  - 2026-12-11 owner request (everyday-user proposal 3) · added · TRUE
+  - 2026-12-11 editor · Field Guide no longer quotes 41% next to the twenty-row table (41% is StructuredTax’s 34→20 payload, C-128; this table gives 36%); rule now "Paste text, not HTML; send CSV or compact JSON; shrink photos first." · TRUE
+
+## C-178 · §8 chat meter: every message resends the conversation; billed input grows with the square of the turns
+- claim: "A chat model remembers nothing between messages. Each new message is sent together with the whole conversation so far, and all of it is billed as input again. … with the starting settings below, a 40-turn chat holds 41,000 tokens and has cost 832,000 input tokens to hold. … Anthropic keeps it for five minutes by default and OpenAI for 30 minutes on GPT-5.6 and later, so the first message after a long pause pays for the whole conversation again." Widget math: src/lib/chatCost.ts (billedInput = Σ prompt(t), prompt(t) = S + (t−1)(U+R) + U; S=1000, U=300, R=700, T=40 → 41,000 / 832,000, asserted in chatCost.test.ts). Field Guide rule "Start a new chat when the topic changes."
+- locations:
+  - src/lib/ChatMeter.svelte (chat-intro, chat-curve, chat-turn-line)
+  - src/lib/chatCost.ts
+  - src/lib/FieldGuide.svelte
+- type: computed + attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: medium (cache lifetimes)
+- source: https://platform.claude.com/docs/en/build-with-claude/context-windows ("Input phase: Contains all previous conversation history plus the current user message") ; https://developers.openai.com/api/docs/guides/conversation-state ("all previous input tokens for responses in the chain are billed as input tokens in the API") ; https://platform.claude.com/docs/en/build-with-claude/prompt-caching ("The cache's default minimum lifetime (TTL) is 5 minutes.") ; https://developers.openai.com/api/docs/guides/prompt-caching (raw 2026-12-11: "GPT-5.6 and later … "30m" (default) 30 minutes 1.25× the uncached input-token rate"; earlier models "around 5 to 10 minutes of inactivity").
+- notes: the widget is a model, not a provider formula: a warm turn reads the previous prompt from the cache and writes the new exchange; a prompt below the model's cache minimum is plain input. Built by qwen (worktree qwen/chat-meter), cache-minimum edge case fixed by Claude.
+- history:
+  - 2026-12-11 owner request (everyday-user proposal 1) · added · TRUE
+  - 2026-12-11 editor (B−) · "has billed 832,000 input tokens"; caching sentence folded into a reference to the figure above; first message after a pause now "pays to write the whole conversation into the cache again" (writes cost 1.25× on Anthropic and GPT-5.6+). Code review: closed form, warm model and price fallbacks checked; long-context tiers not modelled, note shown past 200,000 tokens per request. · TRUE

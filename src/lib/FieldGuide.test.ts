@@ -42,7 +42,7 @@ describe('FieldGuide (§10)', () => {
   it('covers the essay’s main practical levers', () => {
     const { getByTestId } = render(FieldGuide)
     const text = getByTestId('field-guide-list').textContent ?? ''
-    for (const lever of ['cache', 'Compact', 'non-English', 'output', 'token-count endpoint']) {
+    for (const lever of ['cache', 'compact JSON', 'non-English', 'output', 'token-count endpoint', 'new chat', 'HTML', 'thinking']) {
       expect(text).toContain(lever)
     }
   })
@@ -105,7 +105,7 @@ describe('FieldGuide (§10)', () => {
 
   // Re-grade 3 P2-1: rule 6 said "1.2 to 2" where §7 says 1.2 to 1.9.
   it('quotes the §7 band from the same constant as the §7 lede', () => {
-    expect(getByTestIdText('rule-5')).toContain(
+    expect(getByTestIdText('rule-6')).toContain(
       `most languages need ${O200K_BAND.low} to ${O200K_BAND.high} times as many o200k tokens as English`,
     )
   })

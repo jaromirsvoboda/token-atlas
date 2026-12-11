@@ -21,7 +21,7 @@
     },
     {
       rule: 'Price the whole request, output included.',
-      why: 'Output tokens cost several times as much as input on every model in §8, and reasoning models bill their thinking as output. System prompts, tool definitions and conversation history are billed again on every call.',
+      why: 'Output tokens cost several times as much as input on every model in §8, and reasoning models bill their thinking as output. System prompts, tool definitions and conversation history are billed again on every call. Leave room under the output limit for thinking: a request that runs out while thinking is billed and returns no answer.',
       ref: '§8',
     },
     {
@@ -30,8 +30,13 @@
       ref: '§4, §8',
     },
     {
-      rule: 'Compact machine-to-machine JSON.',
-      why: 'Indentation and newlines are billed like any other text. Runs of spaces often share a token, and the saving varies with the payload: in the §8 example, compact JSON uses 41% fewer tokens than the same data pretty-printed.',
+      rule: 'Send the leanest form of the same data.',
+      why: 'In §8 the same twenty-row table takes 551 tokens as CSV and 1,552 as XML, and a saved Wikipedia article costs almost twelve times as many tokens as its text. Paste text, not HTML; send CSV or compact JSON; shrink photos first.',
+      ref: '§8',
+    },
+    {
+      rule: 'Start a new chat when the topic changes.',
+      why: 'Every message resends the whole conversation: in §8, a 40-turn chat of 41,000 tokens has billed 832,000 input tokens, twenty times its length. The model also gets worse as the context fills: on one retrieval test Claude Opus 5 scores 98.7% at 8,000 tokens and 42.5% at 512,000.',
       ref: '§8',
     },
     {

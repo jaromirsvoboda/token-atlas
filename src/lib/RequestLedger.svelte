@@ -120,9 +120,9 @@
   </tbody></table>
   <p class="totals"><strong data-testid="ledger-total-tokens">{totalPending ?? totalTokens.toLocaleString()}</strong> / {windowSize.toLocaleString()} context tokens · <strong data-testid="ledger-total-usd" data-usd={totalUsd} data-input-tokens={inputTokens}>{totalPending ?? formatUsd(totalUsd)}</strong> for one request</p>
   {#if totalTokens > windowSize}<p role="alert">This request exceeds the selected context window.</p>{/if}
+  <p data-testid="ledger-thinking">The reserved-output row matters most on a reasoning model, whose thinking comes out of the same reserve as its answer; Anthropic’s <code>max_tokens</code> also caps both together. OpenAI says a model may use “anywhere from a few hundred to tens of thousands” of reasoning tokens on one request, and if the reserve runs out first the request can end “before any visible output tokens are produced”, with the thinking billed anyway. OpenAI recommends reserving at least 25,000 tokens while you learn what your tasks need.</p>
   <p>Providers also add a few tokens per message for role markers. Anthropic publishes the size of the tool-use prompt it adds when tools are present; the row shows it where Anthropic gives a figure.</p>
-  <p class="sources">Source: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a> and <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>.</p>
-  <aside class="cartouche"><strong>Beyond text.</strong> Images, PDFs and audio are billed as tokens too; this page counts text only.</aside>
+  <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">Anthropic tool use</a>, <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a>, <a href="https://developers.openai.com/api/docs/guides/reasoning">OpenAI reasoning</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking">Anthropic adaptive thinking</a>.</p>
 </div>
 
 <style>
@@ -158,5 +158,4 @@
   select { font: inherit; color: inherit; background: var(--parchment-light); border: 1px solid var(--line); padding: .25rem; }
   .totals { font-size: 1.1rem; }
   .sources { font-size: .8rem; color: var(--ink-soft); }
-  aside { margin-top: 1rem; }
 </style>

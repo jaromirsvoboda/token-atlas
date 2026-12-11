@@ -1,12 +1,30 @@
 # token-atlas — TODO
 
 The single source of truth for open work. (CLAUDE.md's "Current status" is the
-snapshot; this is the action list.) Last updated 2026-12-08.
+snapshot; this is the action list.) Last updated 2026-12-11.
 
 **State:** pass 11 nearly done (see below); launching to GitHub Pages is authorised
 once the remaining fixes pass their checks.
 
 ---
+
+## Everyday-user additions (2026-12-11, owner: "please do 1., 2. … 3., 4. … and 5.")
+
+From `research/editorial/everyday-user-proposals-2026-12-11.md`; ledger C-177…C-182.
+
+- [x] §8 chat meter (`ChatMeter.svelte`, `chatCost.ts`; built by qwen, cache-minimum fix by Claude).
+- [x] §8 image figure, four fixed example images, no picker (owner) (`ImageTokens.svelte`, `imageTokens.ts`;
+      rules ported from `research/editorial/image-token-rules-2026-12-11/`).
+- [x] §8 same table in six formats + HTML vs text (`FormatCost.svelte`, `formats.ts`; Wikipedia revision pinned).
+- [x] §8 long-context accuracy with current-model numbers (`ContextRot.svelte`, `data/longContext.ts`;
+      Context Arena snapshot `research/editorial/contextarena-mrcr8-2026-12-11.json`, Gemini 4 Argon card).
+- [x] §8 thinking shares the output cap (`RequestLedger.svelte` `ledger-thinking`).
+- [x] §5 TokSuite checked (ICML 2026 oral, PMLR v306, undisputed); paragraph now leads with the corroborated
+      finding and drops the authors' speculative mechanism.
+- [x] §10 Field Guide: nine rules (new "Start a new chat…", "Send the leanest form…" replaces "Compact JSON").
+- [ ] Re-check the long-context figure when Context Arena (or another independent board) covers Opus 5.5,
+      Fable 5.2, GPT-6.x or Gemini 4; numbers are volatile.
+- [ ] Deploy waits for the owner (push to main deploys Pages).
 
 ## Beta changes integrated (2026-12-11)
 

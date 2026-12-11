@@ -183,3 +183,14 @@ describe('§8 states each counting caveat once', () => {
     await waitFor(() => expect(bar.getAttribute('aria-valuetext')).toMatch(/^[\d,]+ of 200,000 tokens$/))
   })
 })
+
+// Ledger C-181: reasoning shares the output cap and can end a request empty.
+describe('RequestLedger thinking paragraph', () => {
+  it('quotes both providers on the shared output cap', () => {
+    const { getByTestId } = render(RequestLedger)
+    const text = getByTestId('ledger-thinking').textContent ?? ''
+    expect(text).toContain('before any visible output tokens are produced')
+    expect(text).toContain('25,000 tokens')
+    expect(text).toContain('max_tokens')
+  })
+})

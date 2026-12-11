@@ -57,10 +57,17 @@ describe('VocabTradeoff', () => {
     const { getByTestId } = render(VocabTradeoff)
     const note = getByTestId('vocab-toksuite').textContent ?? ''
     expect(note).toContain('arXiv:2512.20757')
-    expect(note).toMatch(/fourteen models/)
-    expect(note).toMatch(/32,000-token tokenizer/)
+    expect(note).toMatch(/fourteen otherwise\s+identical models/)
+    // The paper counts parameters outside the vocabulary (C-177 history).
+    expect(note).toMatch(/outside the\s+vocabulary/)
+    expect(note).toMatch(/32,000-token\s+tokenizer/)
     // The paper's caveat travels with the claim: weakest on clean text.
-    expect(note).toMatch(/weakest on clean text/)
+    expect(note).toMatch(/weakest on clean\s+text/)
+    // The general finding rests on more than one study (TokSuite review 2026-12-11).
+    expect(note).toContain('arXiv:2402.18376')
+    expect(note).toContain('arXiv:2610.21679')
+    // The mechanism is the authors' speculation only; it stays out.
+    expect(note).not.toMatch(/possible\s+splits/)
   })
 
   it('offers the four models as a named group of pressed-state buttons', async () => {
