@@ -64,6 +64,20 @@
     min-width: 0;
     padding: 0.15rem 0;
   }
+  /* On a phone the label column leaves the chips too little room and they
+     run into the count: put each label on its own row above its chips. */
+  @media (max-width: 420px) {
+    .line {
+      grid-template-columns: 1fr auto;
+      row-gap: 0.1rem;
+    }
+    .lab {
+      grid-column: 1 / -1;
+    }
+    .lab:empty {
+      display: none;
+    }
+  }
   .sumline {
     border-top: 1px solid var(--line);
     margin-top: 0.2rem;

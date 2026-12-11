@@ -239,16 +239,18 @@
     border-radius: 4px;
     padding: 0.55rem;
   }
+  /* Name above count: a four-across column is too narrow for
+     "GPT-4o/GPT-5 23 tokens" on one line, and stacking every header keeps
+     the chip rows of neighbouring columns level. */
   .col-head {
     display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+    flex-direction: column;
     margin-bottom: 0.5rem;
-    gap: 0.2rem;
+    gap: 0.05rem;
   }
   .model {
     font-weight: 600;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .count {
     font-size: 0.78rem;

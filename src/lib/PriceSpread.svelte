@@ -69,11 +69,13 @@
     {/each}
     <text class="tick" x={(L + W - R) / 2} y={layout.height - 6} text-anchor="middle">USD per million tokens (log scale)</text>
   </svg>
-  <table class="sr-only">
-    <caption>Price per million tokens, USD</caption>
-    <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
-    <tbody>{#each rows as m}<tr><th scope="row">{m.name} ({m.provider})</th><td>{fmt(m.inputPerM)}</td><td>{fmt(m.outputPerM)}</td></tr>{/each}</tbody>
-  </table>
+  <div class="sr-only">
+    <table>
+      <caption>Price per million tokens, USD</caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
+      <tbody>{#each rows as m}<tr><th scope="row">{m.name} ({m.provider})</th><td>{fmt(m.inputPerM)}</td><td>{fmt(m.outputPerM)}</td></tr>{/each}</tbody>
+    </table>
+  </div>
   <figcaption>
     <span class="key"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" class="in" /></svg> input</span>
     <span class="key"><svg width="10" height="10" aria-hidden="true"><circle cx="5" cy="5" r="3.5" class="out" /></svg> output</span>
