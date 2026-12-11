@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { render, fireEvent, waitFor } from '@testing-library/svelte'
+import { render, fireEvent, waitFor, within } from '@testing-library/svelte'
 import VocabTradeoff from './VocabTradeoff.svelte'
 
 const fert = (row: Element) => Number(row.getAttribute('data-fertility'))
@@ -41,7 +41,7 @@ describe('VocabTradeoff', () => {
     const { findByTestId } = render(VocabTradeoff)
     const line = await findByTestId('vocab-payoff')
     expect(line).toHaveTextContent(
-      'On the Russian sample, GPT-4o (o200k) needs 1.55 tokens per word and GPT-2 (r50k) needs 6.64. In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model.',
+      'On the Korean sample, GPT-4o (o200k) needs 2.40 tokens per word and GPT-2 (r50k) needs 8.80. In GPT-2 small, o200k’s vocabulary would be 64% of the model; in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model.',
     )
   })
 
@@ -72,6 +72,55 @@ describe('VocabTradeoff', () => {
     expect(region).toHaveAttribute('tabindex', '0')
     const table = region.querySelector('table')!
     expect(table.querySelector('caption')?.textContent).toMatch(/vocabulary/i)
-    expect(getByRole('group', { name: 'Sample text' }).querySelectorAll('button')).toHaveLength(2)
+    expect(getByRole('group', { name: 'Sample text' }).querySelectorAll('button')).toHaveLength(4)
+  })
+
+  it('draws a share-of-model bar for each tokenizer, sized by its share', async () => {
+    const { findByTestId } = render(VocabTradeoff)
+    // Default model is Llama 3 8B: o200k (200k vocab) is a bigger share than
+    // gpt2 (50k vocab), so its bar is wider.
+    const gpt2Bar = await findByTestId('sharebar-gpt2')
+    const o200kBar = await findByTestId('sharebar-o200k')
+    const w = (el: Element) => Number(el.getAttribute('width'))
+    expect(w(o200kBar)).toBeGreaterThan(w(gpt2Bar))
+    // The share figure is present and labelled.
+    expect((await findByTestId('share-fig')).textContent).toMatch(/Share of Llama 3 8B/)
+  })
+
+  it('draws one fertility dot per tokenizer on a fixed 0–10 scale, without a connecting line', async () => {
+    const { findByTestId, getByRole } = render(VocabTradeoff)
+    const o200k = await findByTestId('fertdot-o200k')
+    const fig = await findByTestId('fert-fig')
+    for (const e of ['gpt2', 'cl100k', 'llama3', 'o200k']) {
+      expect(fig.querySelector(`[data-testid="fertdot-${e}"]`)).not.toBeNull()
+    }
+    // Four different tokenizers, not one curve: no line joins the dots.
+    expect(fig.querySelector('path')).toBeNull()
+    // The ticks are the fixed scale, placed at their values (a 2026-12-10
+    // draft drew the tick labels at the data values used as pixels).
+    const ticks = [...fig.querySelectorAll('text.fig-tick')].map((t) => t.textContent)
+    expect(ticks).toEqual(expect.arrayContaining(['0', '5', '10']))
+    const cy = (el: Element) => Number(el.getAttribute('cy'))
+    // Korean: r50k (8.80) sits far above o200k (2.40).
+    const gpt2 = fig.querySelector('[data-testid="fertdot-gpt2"]')!
+    expect(cy(o200k) - cy(gpt2)).toBeGreaterThan(50)
+    // English sits at about one token per word on every tokenizer: a flat row.
+    await fireEvent.click(within(getByRole('group', { name: 'Sample text' })).getByText('English'))
+    await waitFor(() => expect(fig.textContent).toContain('English sample'))
+    const en = await findByTestId('fertdot-gpt2')
+    const enO = await findByTestId('fertdot-o200k')
+    await waitFor(() => expect(Math.abs(cy(en) - cy(enO))).toBeLessThan(1))
+  })
+
+  it('re-draws the share bars when the model changes', async () => {
+    const { getByTestId, findByTestId } = render(VocabTradeoff)
+    await findByTestId('sharebar-gpt2')
+    // In GPT-2 small (tied matrices, 768 wide) gpt2's own vocab is a large
+    // share; in Llama 3.1 405B it is a sliver. The bar width must shrink.
+    const before = Number((await findByTestId('sharebar-gpt2')).getAttribute('width'))
+    await fireEvent.click(getByTestId('arch-llama31-405b'))
+    const fig = await findByTestId('share-fig')
+    const after = Number(fig.querySelector('[data-testid="sharebar-gpt2"]')!.getAttribute('width'))
+    expect(after).toBeLessThan(before)
   })
 })

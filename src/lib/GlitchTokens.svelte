@@ -50,6 +50,13 @@
   </div>
 
   <div class="detail" data-testid="specimen-detail">
+    <!-- On phones the strip's tags carry no picture, so the selected
+         specimen's creature is shown here instead (hidden on wider screens,
+         where every card has its own). -->
+    <figure class="detail-monster" data-testid="detail-monster">
+      <img src={selected.monsterSrc} alt="" loading="lazy" decoding="async" />
+      <figcaption>{selected.monsterCaption}</figcaption>
+    </figure>
     <h3>{selected.display} <span class="muted">· GPT-2 ID {selected.gpt2Id}</span></h3>
     <p class="origin"><strong>Where it came from.</strong> {selected.origin}</p>
     <p class="failure"><strong>What it did.</strong> {selected.failure}</p>
@@ -126,7 +133,8 @@
    * white paper into the parchment field. In dark mode the colour vignettes
    * keep their colours, only dimmed: inverting them made photographic
    * negatives (design P1-2). */
-  .specimen-monster {
+  .specimen-monster,
+  .detail-monster img {
     display: block;
     width: 100%;
     height: 60px;
@@ -137,7 +145,8 @@
      * meaningful crop to frame. */
   }
   @media (prefers-color-scheme: dark) {
-    .specimen-monster {
+    .specimen-monster,
+    .detail-monster img {
       filter: var(--photo-filter, brightness(0.82) sepia(0.15));
       mix-blend-mode: normal;
     }
@@ -182,6 +191,68 @@
     font-size: 0.72rem;
     color: var(--ink-soft);
     font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  /* Only on phones (see the media query below). */
+  .detail-monster {
+    display: none;
+  }
+  /* Mobile: the cabinet becomes a compact, horizontally scrollable strip of
+   * specimen tags instead of seven full-width cards stacked down the page.
+   * The image and caption move out of the tags into the detail panel, which
+   * shows the selected specimen's creature. The tags are sized so the next
+   * one is cut off at the edge, which shows that the strip scrolls. */
+  @media (max-width: 639px) {
+    .grid {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 0.25rem;
+      gap: 0.4rem;
+      margin: 1rem 0;
+      /* Room for the focus ring and the selected tag's frame, which the
+         scroll box would otherwise clip. */
+      padding: 0.25rem;
+    }
+    .specimen {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      width: 8.2rem;
+      padding: 0.45rem 0.55rem 0.5rem;
+    }
+    .detail-monster {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      margin: 0 0 0.6rem;
+    }
+    .detail-monster img {
+      width: 96px;
+      height: 60px;
+      object-fit: contain;
+      margin: 0;
+    }
+    .detail-monster figcaption {
+      font-family: var(--hand, serif);
+      font-style: italic;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+    }
+    .specimen-monster,
+    .specimen-monster-caption {
+      display: none;
+    }
+    .specimen-tag {
+      position: static;
+      font-size: 0.66rem;
+    }
+    .specimen-name {
+      margin-right: 0;
+      font-size: 0.76rem;
+    }
+    .specimen-id {
+      font-size: 0.66rem;
+    }
   }
   .detail {
     min-width: 0;

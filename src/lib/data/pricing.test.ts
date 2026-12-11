@@ -22,8 +22,8 @@ const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 const snapshotRow = (id: string) => PRICE_SNAPSHOT.find((m) => m.id === id)!
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-12-09', () => {
-    expect(PRICING_VERIFIED).toBe('2026-12-09')
+  it('was re-verified on 2026-12-11', () => {
+    expect(PRICING_VERIFIED).toBe('2026-12-11')
   })
 
   // Regression guard: a 2026-06 edit bumped PRICING_VERIFIED without touching

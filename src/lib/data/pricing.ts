@@ -64,7 +64,7 @@ export interface ModelPrice {
   note?: string
 }
 
-export const PRICING_VERIFIED = '2026-12-09'
+export const PRICING_VERIFIED = '2026-12-11'
 
 // The verification date and "each provider’s pricing page" are in the
 // freshness line (livePricing.ts `freshnessNote`), which renders just before

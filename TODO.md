@@ -8,6 +8,18 @@ once the remaining fixes pass their checks.
 
 ---
 
+## Beta changes integrated (2026-12-11)
+
+- [x] §5 samples (English, German, Arabic, Korean) and two figures, §6 phone strip: drafted by
+      opencode (qwen) on 2026-12-09/10 and shown on the separate beta site
+      (`jaromirsvoboda/token-atlas-beta`); fixed after two Claude reviews (chart ticks, false
+      caption, missing creature on phones, illegible chart text) and merged.
+- [x] opencode's two FALSE flags (C-175 petertodd crypto poems, C-176 'senal') re-checked on
+      full page text: both SUPPORTED, essay unchanged.
+- [x] Pricing re-verified 2026-12-11 (all 18 rows match).
+- [ ] Open: `research/editorial/addition-proposals-2026-12-10.md` (qwen's proposals, unreviewed).
+- [ ] Decide whether to keep or delete the beta repo and the local orphan branch `beta-deploy`.
+
 ## Recent tokenizers (2026-12-09)
 
 Owner: readers should see tokenizers they use day to day. Research and decisions:

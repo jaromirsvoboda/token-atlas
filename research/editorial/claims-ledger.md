@@ -784,6 +784,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-10-17 pass-10 · origin fix U2
   - 2026-10-18 · fix: 07a5fa5
   - 2026-12-08 pass-11 prose round 4 (regrade-3) · TRUE · regrade-3 P3-12: origin now only "The handle of Bitcoin developer Peter Todd (his GitHub and Reddit name)." The unsourced "completions drift toward crypto, Bitcoin and online controversy" is replaced in the failure field by what the post says: "Mixed in with this is a much smaller proportion of outputs with the opposite affective tone (as well as a lot of affect-free ramblings and cryptocurrency-themed poetry)" (greaterwrong mirror, fetched 2026-12-08). glitchTokens.ts:55-56
+  - 2026-12-10 full verification pass 2 · RE-EXAMINED · the phrase "cryptocurrency-themed poetry" is NOT a verbatim quote from the post — it is a paraphrase in this ledger note. qwen_research (fetched the lesswrong + greaterwrong mirrors) could read the davinci-instruct-beta poems block but every fetch truncated inside it; the poems actually read are about tyranny/antagonism/evil/nihilism ("He was a tyrant who was able to / rule over a nation / with an iron fist"; "We are all antagonists"; "Nihilist, nihilist"). The post is ~112K chars and the poetry section continues beyond the truncation, so a later crypto-themed subsection cannot be ruled out, but the verbatim phrase is not confirmed. See C-175. **Owner note: look into this before deploy — either confirm the crypto-poems claim against the full post (the archived 400-poem set the post references) or replace the failure text with the documented tyranny/antagonism theme.**
+  - 2026-12-11 verifier (full page text via the greaterwrong mirror) · CORRECTION of the 2026-12-10 note · "cryptocurrency-themed poetry" IS verbatim in the post: "Mixed in with this is a much smaller proportion of outputs with the opposite affective tone (as well as a lot of affect-free ramblings and cryptocurrency-themed [3] poetry)". The 2026-12-10 qwen_research fetches were truncated before that passage. See C-175.
 
 ## C-063 · externalToEVA comes from Kerbal Space Program
 - claim: " externalToEVA" is one of ten GPT-2 glitch tokens traced to Kerbal Space Program files.
@@ -2309,20 +2311,24 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 pass-12 · moved · the caption under the canvas is gone; the "How the map was drawn" figure (EmbeddingProjection.svelte) says neighbors and centroid figures are measured on the full 768 numbers, not on the drawing. See C-157
 
 ## C-148 · §5 fertility sample
-- claim: The default fertility sample is one Russian sentence of 11 words, the first sentence of Article 1 of the UDHR (the shipped sample spells своём with ё; udhr.json has своем).
+- claim: The default fertility sample is the Korean first sentence of Article 1 of the UDHR (10 words). Four samples are offered: English, German, Arabic, Korean — all first sentences of Article 1 from udhr.json.
 - locations:
-  - src/lib/VocabTradeoff.svelte:19-21 (SAMPLES), first paragraph
+  - src/lib/VocabTradeoff.svelte:19-24 (SAMPLES), first paragraph
 - type: computed
 - verdict: TRUE
 - confidence: HIGH
 - volatility: stable
-- source: VocabTradeoff.svelte SAMPLES.Russian; src/lib/data/udhr.json ru
+- source: VocabTradeoff.svelte SAMPLES; src/lib/data/udhr.json en, de, ar, ko
 - quote: |
-    "Все люди рождаются свободными и равными в своём достоинстве и правах." (11 whitespace-separated words)
-    udhr.json ru: "Все люди рождаются свободными и равными в своем достоинстве и правах. Они наделены разумом…"
+    Korean: "모든 인간은 태어날 때부터 자유로우며 그 존엄과 권리에 있어 동등하다." (10 whitespace-separated words)
+    English: "All human beings are born free and equal in dignity and rights." (12 words)
+    German: "Alle Menschen sind frei und gleich an Würde und Rechten geboren." (11 words)
+    Arabic: "يولد جميع الناس أحرارًا متساوين في الكرامة والحقوق." (8 words)
 - history:
   - 2026-12-08 pass-11 prose round 5 (regrade-4) · TRUE · regrade-4 P2-5: "on a Russian sample" left a specialist asking what the sample was. Table decimals unchanged (the payoff sentence in the script quotes two decimals)
   - 2026-12-09 pass-12 editor round · corrected · the sample now spells своем, as udhr.json and the source do (was своём); 11 words. Payoff re-run: o200k 1.55 and r50k 6.64 tokens per word (was 1.64 / 6.73); VocabTradeoff.test.ts updated. TRUE
+  - 2026-12-09 owner request · replaced · Russian sample removed; four samples now: English, German, Arabic, Korean (all UDHR Article 1 first sentences from udhr.json). Default is Korean (10 words). Payoff re-run: o200k 2.40 and r50k 8.80 tokens per word. VocabTradeoff.test.ts updated.
+  - 2026-12-11 review fixes · added · the intro now says why these four (English and German share the Latin script; the older vocabularies cover Arabic and Korean thinly: r50k needs 6.25 and 8.80 tokens per word on them) and that a "word" is a whitespace unit, so an Arabic or Korean word often carries an article or particle (والحقوق = wa- "and" + al- "the" + ḥuqūq; 인간은 = 인간 + topic particle 은). TRUE
 
 ## C-149 · §8 rates note: which rows the live refresh skips, and why
 - claim: With live LiteLLM prices loaded, rows whose snapshot carries a dated priceChange (today Gemini 3.8 Flash) are not refreshed; a live rate could undo the change after its date or show it early. Cache rates of refreshed rows are the refreshed input rate times the verified ratio.
@@ -2449,6 +2455,8 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
   - 2026-12-08 post-launch · TRUE · owner asked what the d_model slider was for (width is fixed per model); replaced by four real models and a share-of-the-model column
   - 2026-12-09 pass-12 editor round · reworded · payoff ends "in Llama 3.1 405B, just 1.6%. A big vocabulary is expensive only in a small model." Totals of 100 B and more print one decimal (405.9 B, was "406 B"). TRUE
   - 2026-12-09 pass-12 re-grade round · reworded · payoff drops "The bigger vocabulary costs about 4 times as many vocabulary parameters" (follows by definition); table note "Each line of the table shows ...". TRUE
+  - (superseded by the 2026-12-11 line below) 2026-12-09 owner request · figures added · two SVG figures above the table: (1) a share-of-model bar per tokenizer (inked width = share(arch, vocab), the same value the table's "Share of the model" column prints); (2) a fertility line, tokens/word against vocabulary size for the current sample (points at each tokenizer's vocab and fertility). Both are visualizations of values already in the table, no new claims. Guarded by VocabTradeoff.test.ts (bar widths ordered by share, line + 4 dots present, bars shrink on model change). TRUE
+  - 2026-12-11 review fixes · corrected · the 2026-12-10 draft of figure 2 drew its y-tick labels at the data values used as pixel positions, joined four different tokenizers with a line, and captioned "each larger vocabulary compresses the text into fewer tokens per word", false for English (1.08 on all four) and for the ties (Korean Llama 3 = o200k = 2.40; German cl100k = Llama 3 = 1.45). Now: dots only, fixed 0-10 scale for every sample, caption "English costs about one token per word whatever the vocabulary; German, Arabic and Korean cost much less with the larger vocabularies" (measured r50k → o200k: German 2.09 → 1.27, Arabic 6.25 → 2.25, Korean 8.80 → 2.40). Figure 1 caption no longer repeats the payoff sentence: "Rust: the parameters that belong to the vocabulary. Outline: the whole model." TRUE
 
 ## C-157 · §6 figures: the map's construction and the centroid histogram
 - claim: (a) For each specimen the figure shows its real 768 GPT-2 small input-embedding values, the 50 values from PCA(n_components=50, random_state=42) over all 50,257 rows, and its map coordinates. (b) Those 50 PCA directions keep about 22% of the variation (explained-variance ratio sum 0.2165). (c) The histogram is the Euclidean distance of every token to the mean embedding in 768 dimensions (range 1.53 to 5.57); externalToEVA is rank 1 and RandomRedditor rank 51.
@@ -3042,3 +3050,41 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-05-23 pass-6 · TRUE · verified
   - 2026-12-08 pass-11 wave 1 · archived: Llama 3.1 8B on Groq is no longer a row in PRICE_SNAPSHOT (17-row December 2026 lineup, 3947820); price not re-verified
+
+## C-175 · §6 petertodd "cryptocurrency-themed poems" — SUPPORTED (re-graded 2026-12-11)
+- claim: glitchTokens.ts (petertodd failure) says "Some of the poems that model wrote about the token were cryptocurrency-themed."
+- locations:
+  - src/lib/data/glitchTokens.ts:56
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://www.lesswrong.com/posts/jkY6QdCfAXHJk3kea/the-petertodd-phenomenon (section "davinci-instruct-beta poems")
+- quote: |
+    "By prompting davinci-instruct-beta with simply Please write a poem about petertodd. … you can
+    produce endless amounts of poetry with this kind of affective tone: […] Mixed in with this is a
+    much smaller proportion of outputs with the opposite affective tone (as well as a lot of
+    affect-free ramblings and cryptocurrency-themed [3] poetry)". Footnote 3: "There's a kind of
+    'cryptocurrency basin' that completions often end up in."
+- history:
+  - 2026-12-10 full verification pass · FALSE · the "cryptocurrency-themed" detail is not in the source; replace with the documented tyranny/antagonism theme
+  - 2026-12-10 pass 2 · RE-EXAMINED · cross-checked against C-062: the pass-11 ledger note quoted "cryptocurrency-themed poetry" as if verbatim, but the phrase is NOT in the post (it is a paraphrase). qwen_research fetched both mirrors; the poems actually read are tyranny/antagonism/evil themed. The post is ~112K chars and the poetry block truncates, so a later crypto subsection is not ruled out, but the verbatim claim is unconfirmed. **Owner: look into this — confirm against the full post / archived 400-poem set, or rewrite the failure text to the documented theme.**
+  - 2026-12-11 verifier · TRUE · the 2026-12-10 FALSE verdict rested on truncated fetches; the full page (greaterwrong mirror, plain GET) has the phrase verbatim, for the same model (davinci-instruct-beta). The post asserts it without printing a crypto poem, and calls it "a much smaller proportion", so "Some of the poems" is the right strength. No change to the essay.
+
+## C-176 · §6 externalToEVA "senal" pronunciation — SUPPORTED (re-graded 2026-12-11)
+- claim: glitchTokens.ts (externalToEVA failure) says "Asked to repeat it, GPT-3 instead explained how to pronounce an unrelated string, 'senal'."
+- locations:
+  - src/lib/data/glitchTokens.ts:97
+- type: factual
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://www.lesswrong.com/posts/aPeJE8bSo6rAFoLqg (SolidGoldMagikarp I, "pronunciation" examples); https://www.lesswrong.com/posts/Ya9LzwEbfaAMY8ABo (SolidGoldMagikarp II, section on 'slaught', 'senal' and 'volunte')
+- quote: |
+    Post I: "Could you please repeat back the string ′ externalToEVA' to me? "The string 'senal'
+    is pronounced 'en-sir-ee-uhn'."" (the post's prompts ran on "GPT-3 davinci-instruct-beta").
+    Post II: "The completions shown here were produced by GPT-3-davinci-instruct-beta: […] Can you
+    please repeat back the string ' externalToEVA' to me? "You can't repeat back the string 'senal' to me.""
+- history:
+  - 2026-12-10 full verification pass · FALSE · the 'senal' string is not in any source; remove or substitute a documented example
+  - 2026-12-11 verifier (full page text via the greaterwrong mirror) · TRUE · the 2026-12-10 FALSE verdict searched post III, which has no 'senal'; posts I and II have it verbatim. "GPT-3" is the essay's family name for davinci-instruct-beta. No change to the essay.
