@@ -253,10 +253,21 @@
   {#if tradeoff}
     <p class="payoff" data-testid="vocab-payoff">{tradeoff}</p>
   {/if}
-  <p data-testid="vocab-note">
+  <p data-testid="vocab-toksuite">
     Because the four tokenizers also differ in training data and
     pre-tokenizer, the table shows the trade-off without isolating vocabulary
-    size. Large models may even have too small a vocabulary: one scaling law
+    size. TokSuite (Altıntaş et al., ICML 2026, arXiv:2512.20757) comes
+    closer: fourteen models identical except for the tokenizer, each with
+    about a billion parameters outside the vocabulary. On questions in five
+    languages with typos, wrong or extra accents, look-alike characters and
+    odd spacing, the model that lost the least accuracy used TokenMonster, a
+    32,000-token tokenizer trained only on English, though it was also the
+    weakest on clean text. The authors suspect the reason is how it cuts
+    words, not how many tokens it has: it gives each word fewer possible
+    splits.
+  </p>
+  <p data-testid="vocab-note">
+    Large models may have too small a vocabulary: one scaling law
     for vocabulary size
     (Tao et al., NeurIPS 2024, arXiv:2407.13623) predicts that Llama 2 70B
     should have had at least 216K tokens, almost seven times the 32K it

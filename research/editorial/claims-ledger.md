@@ -3088,3 +3088,24 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-10 full verification pass · FALSE · the 'senal' string is not in any source; remove or substitute a documented example
   - 2026-12-11 verifier (full page text via the greaterwrong mirror) · TRUE · the 2026-12-10 FALSE verdict searched post III, which has no 'senal'; posts I and II have it verbatim. "GPT-3" is the essay's family name for davinci-instruct-beta. No change to the essay.
+
+## C-177 · §5 TokSuite: fourteen models differing only in tokenizer; TokenMonster most robust
+- claim: "TokSuite (Altıntaş et al., ICML 2026, arXiv:2512.20757) comes closer: fourteen models identical except for the tokenizer, each with about a billion parameters outside the vocabulary. On questions in five languages with typos, wrong or extra accents, look-alike characters and odd spacing, the model that lost the least accuracy used TokenMonster, a 32,000-token tokenizer trained only on English, though it was also the weakest on clean text. The authors suspect the reason is how it cuts words, not how many tokens it has: it gives each word fewer possible splits."
+- locations:
+  - src/lib/VocabTradeoff.svelte (vocab-toksuite)
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: stable
+- source: https://arxiv.org/abs/2512.20757 (v2, 2026-07-06; arXiv comments "ICML 2026"); PDF read 2026-12-11
+- quote: |
+    "we release fourteen pre-trained models that use different off-the-shelf tokenizers but are otherwise identical, using the same architecture, dataset, training budget, and initialization" ;
+    "a multilingual robustness benchmark that measures model performance under real-world perturbations in English, Chinese, Farsi, Italian, and Turkish" ;
+    §3.3: "Lingua's Llama-3.2-1B with untied embeddings configuration with approximately one billion non-embedding parameters" ;
+    Table 1 perturbations include "Diacr.: optional diacritics" and "Noise: homoglyphs/OCR/typos/spacing" ;
+    §5: "Despite having a 32,000-token vocabulary trained exclusively on English text … it achieves the best average robustness score across all multilingual perturbations, with the lowest average relative performance drop of 17% … This effectiveness stems not from its vocabulary size, but from its unique "ungreedy" tokenization algorithm and consistency constraints, which limit the number of distinct token sequences representing the same word"
+    §7: "the best robustness is achieved by a tokenizer with one of the smallest vocabularies (32,000 tokens) trained exclusively on English text, albeit at the cost of lower canonical performance. We speculate this is driven by TokenMonster's tokenization consistency" ;
+    Table 6 (canonical accuracy): TokenMonster lowest of the 14 models
+- history:
+  - 2026-12-11 owner request (addition proposal A2) · added · TRUE
+  - 2026-12-11 editor (B−) · reworded · "about a billion parameters" → "outside the vocabulary" (the paper counts non-embedding parameters); perturbations described as typos, wrong or extra accents (the diacritics tests mostly add marks), look-alike characters and odd spacing; added the paper's own caveat (lowest clean-text accuracy); "credit" → "suspect" (the authors "speculate"); split from the scaling-law paragraph. TRUE

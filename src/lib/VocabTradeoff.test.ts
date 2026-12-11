@@ -52,6 +52,17 @@ describe('VocabTradeoff', () => {
     expect(note).toMatch(/glitch|undertrained|rare/i)
   })
 
+  // Ledger C-177: TokSuite is the controlled experiment the table cannot be.
+  it('cites TokSuite for a tokenizer-only comparison', () => {
+    const { getByTestId } = render(VocabTradeoff)
+    const note = getByTestId('vocab-toksuite').textContent ?? ''
+    expect(note).toContain('arXiv:2512.20757')
+    expect(note).toMatch(/fourteen models/)
+    expect(note).toMatch(/32,000-token tokenizer/)
+    // The paper's caveat travels with the claim: weakest on clean text.
+    expect(note).toMatch(/weakest on clean text/)
+  })
+
   it('offers the four models as a named group of pressed-state buttons', async () => {
     const { getByRole } = render(VocabTradeoff)
     const group = getByRole('group', { name: 'Model' })
