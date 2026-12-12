@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
-import { render, waitFor } from '@testing-library/svelte'
+import { render, waitFor, fireEvent } from '@testing-library/svelte'
 import PriceSpread from './PriceSpread.svelte'
 import { liveOverlay } from './data/livePrices.svelte'
 import { pricesOn, todayIso } from './data/pricing'
@@ -80,5 +80,30 @@ describe('PriceSpread (§8 figure)', () => {
     const before = container.querySelector('tbody tr td')?.textContent
     liveOverlay.prices = { [m.id]: { inputPerM: m.inputPerM * 3, outputPerM: m.outputPerM * 3 } }
     await waitFor(() => expect(container.querySelector('tbody tr td')?.textContent).not.toBe(before))
+  })
+
+  it('shows a model\'s exact prices while its row is hovered', async () => {
+    const m = MODEL_PRICES.find((p) => p.inputPerM >= 1) ?? MODEL_PRICES[0]
+    const { getByTestId, queryByTestId } = render(PriceSpread)
+    expect(queryByTestId('spread-tip')).toBeNull()
+    await fireEvent.pointerEnter(getByTestId(`spread-row-${m.name}`))
+    const tip = getByTestId('spread-tip')
+    expect(tip.textContent).toContain(m.name)
+    expect(tip.textContent).toContain(`$${m.inputPerM.toFixed(2)}`)
+    expect(tip.textContent).toContain(`$${m.outputPerM.toFixed(2)}`)
+    expect(tip.textContent).toContain('per million tokens')
+    await fireEvent.pointerLeave(getByTestId('price-spread'))
+    expect(queryByTestId('spread-tip')).toBeNull()
+  })
+
+  it('keeps the readout after a tap until the row is tapped again', async () => {
+    const m = MODEL_PRICES[0]
+    const { getByTestId, queryByTestId } = render(PriceSpread)
+    const row = getByTestId(`spread-row-${m.name}`)
+    await fireEvent.click(row)
+    await fireEvent.pointerLeave(getByTestId('price-spread'))
+    expect(getByTestId('spread-tip').textContent).toContain(m.name)
+    await fireEvent.click(row)
+    expect(queryByTestId('spread-tip')).toBeNull()
   })
 })

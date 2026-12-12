@@ -47,12 +47,38 @@
   const ratios = $derived(rows.filter((m) => m.inputPerM > 0).map((m) => m.outputPerM / m.inputPerM))
   const ratioLow = $derived(Math.round(Math.min(...ratios)))
   const ratioHigh = $derived(Math.round(Math.max(...ratios)))
+  // Hover (or tap, on a phone) anywhere on a model's row to read its exact
+  // prices; the 4 px dots are too small a target on their own. A tap pins the
+  // readout until the next tap; the hidden table below serves screen readers.
+  let hovered = $state<string | null>(null)
+  let pinned = $state<string | null>(null)
+  const shown = $derived.by(() => {
+    const name = hovered ?? pinned
+    for (const g of layout.placed) for (const r of g.models) if (r.m.name === name) return r
+    return null
+  })
+  // Exact, not rounded to two significant digits as the axis ticks are:
+  // cents always shown, and more places when a price has them ($0.075).
+  const exact = (usd: number) =>
+    `$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
+  let tipWidth = $state(0)
+  const tip = $derived.by(() => {
+    if (!shown) return null
+    const mid = (layout.x(shown.m.inputPerM) + layout.x(shown.m.outputPerM)) / 2
+    const half = tipWidth / 2
+    // The figure's own width, not W: W is rounded and never below 300 px.
+    const room = Math.min(W, width) - 1
+    const left = Math.min(Math.max(mid - half, 0), Math.max(room - tipWidth, 0))
+    // Above the row, or below it for the first rows where there is no room.
+    const above = shown.y - ROW / 2 > 46
+    return { left, top: above ? shown.y - ROW / 2 - 4 : shown.y + ROW / 2 + 4, above }
+  })
   const label = $derived(
     `Input and output price per million tokens for ${rows.length} models on a log axis, from ${fmt(Math.min(...rows.map((m) => m.inputPerM)))} to ${fmt(Math.max(...rows.map((m) => m.outputPerM)))}. A table follows with every figure.`,
   )
 </script>
 
-<figure class="spread" data-testid="price-spread" bind:this={figure}>
+<figure class="spread" data-testid="price-spread" bind:this={figure} onpointerleave={() => (hovered = null)}>
   <svg viewBox={`0 0 ${W} ${layout.height}`} width={W} height={layout.height} role="img" aria-label={label}>
     {#each layout.ticks as t}
       <line class="grid" x1={layout.x(t)} y1={TOP} x2={layout.x(t)} y2={layout.height - AXIS} />
@@ -61,19 +87,47 @@
     {#each layout.placed as g}
       <text class="group" x="2" y={g.head}>{g.provider}</text>
       {#each g.models as { m, y }}
-        <text class="name" x={L - 6} y={y + 4} text-anchor="end">{m.name}</text>
+        {@const on = shown?.m.name === m.name}
+        {#if on}<rect class="band" x="0" y={y - ROW / 2} width={W} height={ROW} />{/if}
+        <text class="name" class:on x={L - 6} y={y + 4} text-anchor="end">{m.name}</text>
         <line class="link" x1={layout.x(m.inputPerM)} y1={y} x2={layout.x(m.outputPerM)} y2={y} />
-        <circle class="in" cx={layout.x(m.inputPerM)} cy={y} r="4"><title>{m.name}: input {fmt(m.inputPerM)} per million tokens</title></circle>
-        <circle class="out" cx={layout.x(m.outputPerM)} cy={y} r="4"><title>{m.name}: output {fmt(m.outputPerM)} per million tokens</title></circle>
+        <circle class="in" cx={layout.x(m.inputPerM)} cy={y} r={on ? 5.5 : 4} />
+        <circle class="out" cx={layout.x(m.outputPerM)} cy={y} r={on ? 5.5 : 4} />
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <rect
+          class="hit"
+          data-testid={`spread-row-${m.name}`}
+          x="0"
+          y={y - ROW / 2}
+          width={W}
+          height={ROW}
+          onpointerenter={() => (hovered = m.name)}
+          onclick={() => (pinned = pinned === m.name ? null : m.name)}
+        />
       {/each}
     {/each}
     <text class="tick" x={(L + W - R) / 2} y={layout.height - 6} text-anchor="middle">USD per million tokens (log scale)</text>
   </svg>
+  {#if shown && tip}
+    <div
+      class="tip"
+      class:above={tip.above}
+      data-testid="spread-tip"
+      aria-hidden="true"
+      bind:offsetWidth={tipWidth}
+      style:left={`${tip.left}px`}
+      style:top={`${tip.top}px`}
+    >
+      <strong>{shown.m.name}</strong>
+      <span><span class="k">input</span> {exact(shown.m.inputPerM)} · <span class="k">output</span> {exact(shown.m.outputPerM)}</span>
+      <span class="unit">per million tokens</span>
+    </div>
+  {/if}
   <div class="sr-only">
     <table>
       <caption>Price per million tokens, USD</caption>
       <thead><tr><th scope="col">Model</th><th scope="col">Input</th><th scope="col">Output</th></tr></thead>
-      <tbody>{#each rows as m}<tr><th scope="row">{m.name} ({m.provider})</th><td>{fmt(m.inputPerM)}</td><td>{fmt(m.outputPerM)}</td></tr>{/each}</tbody>
+      <tbody>{#each rows as m}<tr><th scope="row">{m.name} ({m.provider})</th><td>{exact(m.inputPerM)}</td><td>{exact(m.outputPerM)}</td></tr>{/each}</tbody>
     </table>
   </div>
   <figcaption>
@@ -84,7 +138,7 @@
 </figure>
 
 <style>
-  .spread { margin: 1.5rem 0; }
+  .spread { margin: 1.5rem 0; position: relative; }
   .spread > svg { display: block; max-width: 100%; }
   .grid { stroke: var(--line); stroke-width: 1; }
   .link { stroke: var(--ink-soft); stroke-width: 1; }
@@ -93,6 +147,30 @@
   .group { font-family: var(--display, var(--serif)); font-size: 13px; fill: var(--rust); letter-spacing: 0.02em; }
   circle.in { fill: var(--ink); }
   circle.out { fill: var(--parchment-light); stroke: var(--rust); stroke-width: 1.8; }
+  .hit { fill: transparent; cursor: pointer; }
+  .band { fill: var(--parchment-dark); opacity: 0.6; }
+  .name.on { font-weight: 600; }
+  .tip {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--rust);
+    border-radius: 4px;
+    background: var(--parchment-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip.above { transform: translateY(-100%); }
+  .tip .k, .tip .unit { color: var(--ink-soft); }
+  .tip .unit { font-size: 0.72rem; }
   figcaption { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
   .key { display: inline-flex; align-items: center; gap: 0.25rem; margin-right: 0.6rem; white-space: nowrap; }
 </style>
