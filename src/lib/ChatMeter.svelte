@@ -75,12 +75,30 @@
     const lengthLine = `${x(0)},${y(S)} ${x(T)},${y(chatLen)}`
     // The billed input is a parabola: every turn when T ≤ 60, ~60 samples above.
     const n = Math.min(T, 60)
-    let billedLine = `${x(0)},${y(0)}`
-    for (let i = 1; i <= n; i++) {
-      const t = Math.round((i * T) / n)
-      billedLine += ` ${x(t)},${y(billedInput(shape, t))}`
-    }
-    return { top, x, y, lengthLine, billedLine }
+    const turns = Array.from({ length: n + 1 }, (_, i) => Math.round(i * T / n))
+    const billedLine = turns.map((t) => `${x(t)},${y(billedInput(shape, t))}`).join(' ')
+    return { top, x, y, lengthLine, billedLine, turns }
+  })
+
+  let hovered = $state<number | null>(null)
+  let pinned = $state<number | null>(null)
+  const active = $derived(hovered ?? pinned)
+  const shown = $derived(active !== null && chart.turns.includes(active) ? active : null)
+  const tokens = $derived(shown === null ? null : {
+    length: chatLength(shape, shown),
+    billed: billedInput(shape, shown),
+  })
+  let tipWidth = $state(0)
+  let tipHeight = $state(0)
+  const tip = $derived.by(() => {
+    if (shown === null || !tokens) return null
+    const room = Math.min(W, width)
+    const scale = room / W
+    const left = Math.min(Math.max(chart.x(shown) * scale - tipWidth / 2, 0), Math.max(width - tipWidth - 1, 0)) // 1 px: offsetWidth rounds
+    const upper = chart.y(Math.max(tokens.length, tokens.billed)) * scale
+    const lower = chart.y(Math.min(tokens.length, tokens.billed)) * scale
+    const above = upper >= tipHeight + 4
+    return { left, top: above ? upper - 4 : lower + 4, above }
   })
   const chartLabel = $derived(
     `Tokens by turn: the chat reaches ${chatLen.toLocaleString('en-US')} and input billed so far reaches ${billed.toLocaleString('en-US')} by turn ${T.toLocaleString('en-US')}.`,
@@ -118,7 +136,7 @@
     </div>
   </div>
 
-  <figure class="curve" data-testid="chat-curve" bind:this={figure}>
+  <figure class="curve" data-testid="chat-curve" bind:this={figure} onpointerleave={() => (hovered = null)}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={chartLabel}>
       <line class="axis" x1={PAD.l} y1={chart.y(0)} x2={W - PAD.r} y2={chart.y(0)} />
       <line class="axis" x1={PAD.l} y1={PAD.t} x2={PAD.l} y2={chart.y(0)} />
@@ -127,9 +145,47 @@
       <text class="tick" x={PAD.l} y={H - 26} text-anchor="middle">0</text>
       <text class="tick" x={W - PAD.r} y={H - 26} text-anchor="end">{T.toLocaleString('en-US')}</text>
       <text class="tick" x={(PAD.l + W - PAD.r) / 2} y={H - 8} text-anchor="middle">turns</text>
+      {#if shown !== null}
+        <line class="guide" x1={chart.x(shown)} x2={chart.x(shown)} y1={PAD.t} y2={chart.y(0)} />
+      {/if}
       <polyline class="length" points={chart.lengthLine} />
       <polyline class="billed" points={chart.billedLine} />
+      {#if shown !== null && tokens}
+        <circle class="point length" cx={chart.x(shown)} cy={chart.y(tokens.length)} r="3" />
+        <circle class="point billed" cx={chart.x(shown)} cy={chart.y(tokens.billed)} r="3" />
+      {/if}
+      {#each chart.turns as turn, i (turn)}
+        {@const start = chart.x((turn + (chart.turns[i - 1] ?? turn)) / 2)}
+        {@const end = chart.x((turn + (chart.turns[i + 1] ?? turn)) / 2)}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <rect
+          class="hit"
+          data-testid={`chatmeter-hit-${turn}`}
+          x={start}
+          y={PAD.t}
+          width={end - start}
+          height={chart.y(0) - PAD.t}
+          onpointerenter={(event) => { if (event.pointerType !== 'touch') hovered = turn }}
+          onclick={() => (pinned = pinned === turn ? null : turn)}
+        />
+      {/each}
     </svg>
+    {#if shown !== null && tokens && tip}
+      <div
+        class="tip"
+        class:above={tip.above}
+        data-testid="chatmeter-tip"
+        aria-hidden="true"
+        bind:offsetWidth={tipWidth}
+        bind:offsetHeight={tipHeight}
+        style:left={`${tip.left}px`}
+        style:top={`${tip.top}px`}
+      >
+        <strong>Turn {shown.toLocaleString('en-US')}</strong>
+        <span>Chat length: {tokens.length.toLocaleString('en-US')} tokens</span>
+        <span>Input billed so far: {tokens.billed.toLocaleString('en-US')} tokens</span>
+      </div>
+    {/if}
     <figcaption>
       <span class="k length-key">Dashed: tokens in the chat.</span>
       <span class="k billed-key">Solid: input tokens billed so far.</span>
@@ -221,10 +277,12 @@
   }
   .curve {
     margin: 1rem 0;
+    position: relative;
   }
   .curve svg {
     display: block;
     max-width: 100%;
+    height: auto;
   }
   .curve figcaption {
     font-size: 0.8rem;
@@ -251,6 +309,31 @@
     stroke: var(--rust);
     stroke-width: 2;
   }
+  .guide { stroke: var(--ink); stroke-width: 1; opacity: 0.6; }
+  .point { fill: var(--parchment-light); stroke-dasharray: none; }
+  .hit { fill: transparent; cursor: pointer; }
+  .tip {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--rust);
+    border-radius: 4px;
+    background: var(--parchment-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip.above { transform: translateY(-100%); }
   .k {
     white-space: nowrap;
   }

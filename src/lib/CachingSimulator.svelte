@@ -74,8 +74,44 @@
     } else if (first.eligible && noMore(1)) breakEven = 1
     const naiveLine = `${x(0)},${y(0)} ${x(calls)},${y(last.naiveUsd)}`
     const cachedLine = calls > 1 ? `${x(0)},${y(0)} ${x(1)},${y(first.cachedUsd)} ${x(calls)},${y(last.cachedUsd)}` : `${x(0)},${y(0)} ${x(1)},${y(first.cachedUsd)}`
-    return { top, x, y, breakEven, naiveLine, cachedLine, eligible: first.eligible }
+    return { at, top, x, y, breakEven, naiveLine, cachedLine, eligible: first.eligible }
   })
+
+  // A single hit target covers the plot even for millions of requests.
+  let hovered = $state<number | null>(null)
+  let pinned = $state<number | null>(null)
+  const active = $derived(hovered ?? pinned)
+  const shown = $derived(active !== null && active <= calls ? active : null)
+  function requestAt(event: MouseEvent) {
+    const bounds = (event.currentTarget as SVGRectElement).getBoundingClientRect()
+    const fraction = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width))
+    return Math.round(fraction * calls)
+  }
+  function hoverRequest(event: PointerEvent) {
+    if (event.pointerType !== 'touch') hovered = requestAt(event)
+  }
+  function pinRequest(event: MouseEvent) {
+    const request = requestAt(event)
+    pinned = pinned === request ? null : request
+  }
+  const costs = $derived(shown === null ? null : chart.at(shown))
+  // Cents and up to 4 decimals; below a cent, formatUsd's two significant
+  // figures, as in the result boxes ($0.00032, not $0.0003).
+  const exact = (usd: number) =>
+    usd > 0 && usd < 0.01 ? formatUsd(usd) : `$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`
+  let tipWidth = $state(0)
+  let tipHeight = $state(0)
+  const tip = $derived.by(() => {
+    if (shown === null || !costs) return null
+    const room = Math.min(W, width)
+    const scale = room / W
+    const left = Math.min(Math.max(chart.x(shown) * scale - tipWidth / 2, 0), Math.max(width - tipWidth - 1, 0)) // 1 px: offsetWidth rounds
+    const upper = chart.y(Math.max(costs.naiveUsd, costs.cachedUsd)) * scale
+    const lower = chart.y(Math.min(costs.naiveUsd, costs.cachedUsd)) * scale
+    const above = upper >= tipHeight + 4
+    return { left, top: above ? upper - 4 : lower + 4, above }
+  })
+
   // What the curve shows, in one sentence: the caption and the chart's label.
   const verdict = $derived(
     chart.breakEven !== null
@@ -109,7 +145,7 @@
     <div class="res res--win"><div class="lbl">With caching</div><div class="amt" data-testid="cache-cached" data-usd={result.cachedUsd}>{formatUsd(result.cachedUsd)}</div></div>
     <div class="res"><div class="lbl" data-testid="cache-saved-label">{savedLabel}</div><div class="amt" data-testid="cache-saved">{Math.abs(savedPct)}%</div></div>
   </div>
-  <figure class="curve" data-testid="cache-curve" bind:this={figure}>
+  <figure class="curve" data-testid="cache-curve" bind:this={figure} onpointerleave={() => (hovered = null)}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={chartLabel}>
       <line class="axis" x1={L} y1={chart.y(0)} x2={W - R} y2={chart.y(0)} />
       <line class="axis" x1={L} y1={T} x2={L} y2={chart.y(0)} />
@@ -118,13 +154,48 @@
       <text class="tick" x={L} y={H - 26} text-anchor="middle">0</text>
       <text class="tick" x={W - R} y={H - 26} text-anchor="end">{calls.toLocaleString('en-US')}</text>
       <text class="tick" x={(L + W - R) / 2} y={H - 8} text-anchor="middle">requests</text>
+      {#if shown !== null}
+        <line class="guide" x1={chart.x(shown)} x2={chart.x(shown)} y1={T} y2={chart.y(0)} />
+      {/if}
       <polyline class="naive" points={chart.naiveLine} />
       <polyline class="cached" points={chart.cachedLine} />
       {#if chart.breakEven !== null}
         <line class="even" x1={chart.x(chart.breakEven)} y1={T} x2={chart.x(chart.breakEven)} y2={chart.y(0)} />
         <text class="tick even-label" x={chart.x(chart.breakEven) + (chart.x(chart.breakEven) > (L + W) / 2 ? -4 : 4)} y={T + 12} text-anchor={chart.x(chart.breakEven) > (L + W) / 2 ? 'end' : 'start'}>break-even: {chart.breakEven.toLocaleString('en-US')}</text>
       {/if}
+      {#if shown !== null && costs}
+        <circle class="point naive" cx={chart.x(shown)} cy={chart.y(costs.naiveUsd)} r="3" />
+        <circle class="point cached" cx={chart.x(shown)} cy={chart.y(costs.cachedUsd)} r="3" />
+      {/if}
+      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+      <rect
+        class="hit"
+        data-testid="caching-hit-plot"
+        x={L}
+        y={T}
+        width={W - L - R}
+        height={chart.y(0) - T}
+        onpointerenter={hoverRequest}
+        onpointermove={hoverRequest}
+        onclick={pinRequest}
+      />
     </svg>
+    {#if shown !== null && costs && tip}
+      <div
+        class="tip"
+        class:above={tip.above}
+        data-testid="caching-tip"
+        aria-hidden="true"
+        bind:offsetWidth={tipWidth}
+        bind:offsetHeight={tipHeight}
+        style:left={`${tip.left}px`}
+        style:top={`${tip.top}px`}
+      >
+        <strong>After {shown.toLocaleString('en-US')} {shown === 1 ? 'request' : 'requests'}</strong>
+        <span>No caching: {exact(costs.naiveUsd)}</span>
+        <span>With caching: {exact(costs.cachedUsd)}</span>
+      </div>
+    {/if}
     <figcaption>Cumulative cost by request number. <span class="k naive-key">Dashed: no caching.</span> <span class="k cached-key">Solid: with caching.</span> {verdict}</figcaption>
   </figure>
   <Announce text={spoken} baseline={liveOverlay.prices} />
@@ -184,8 +255,8 @@
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  .curve { margin: 1rem 0; }
-  .curve svg { display: block; max-width: 100%; }
+  .curve { margin: 1rem 0; position: relative; }
+  .curve svg { display: block; max-width: 100%; height: auto; }
   .curve figcaption { font-size: 0.8rem; color: var(--ink-soft); line-height: 1.5; }
   .axis { stroke: var(--ink-soft); stroke-width: 1; }
   .tick { font-family: var(--serif); font-size: 12px; fill: var(--ink-soft); }
@@ -193,6 +264,31 @@
   .cached { fill: none; stroke: var(--rust); stroke-width: 2; }
   .even { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
   .even-label { fill: var(--ink); }
+  .guide { stroke: var(--ink); stroke-width: 1; opacity: 0.6; }
+  .point { fill: var(--parchment-light); stroke-dasharray: none; }
+  .hit { fill: transparent; cursor: pointer; }
+  .tip {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--rust);
+    border-radius: 4px;
+    background: var(--parchment-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip.above { transform: translateY(-100%); }
   .k { white-space: nowrap; }
   .note {
     font-size: 0.85rem;

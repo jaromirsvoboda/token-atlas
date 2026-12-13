@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import CachingSimulator from './CachingSimulator.svelte'
 import { MODEL_PRICES } from './data/pricing'
-import { cacheEstimate } from './cost'
+import { cacheEstimate, formatUsd } from './cost'
 import { liveOverlay } from './data/livePrices.svelte'
 
 const usd = (el: HTMLElement) => Number(el.getAttribute('data-usd'))
@@ -179,6 +179,36 @@ describe('CachingSimulator (§8 companion)', () => {
     expect(svg.getAttribute('aria-label')).toContain(`Caching pays for itself from request ${k}.`)
     expect(getByTestId('cache-curve').querySelector('figcaption')?.textContent).toContain(`Caching pays for itself from request ${k}.`)
     expect(container.querySelector('.even-label')?.textContent).toContain(`break-even: ${k}`)
+  })
+
+  it('snaps across a scaled plot and pins both cumulative costs at the chosen request', async () => {
+    const { getByTestId, queryByTestId } = render(CachingSimulator)
+    const plot = getByTestId('caching-hit-plot')
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 0, 156, 142))
+    const model = MODEL_PRICES.find((m) => m.cachedInputPerM != null)!
+    const { naiveUsd, cachedUsd } = cacheEstimate(model, 1500, 120, 40, 0.8)
+    const usd = (n: number) => (n > 0 && n < 0.01 ? formatUsd(n).slice(1) : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 }))
+    const figure = getByTestId('cache-curve')
+
+    await fireEvent.pointerEnter(plot, { clientX: 51 })
+    const tip = getByTestId('caching-tip')
+    expect(tip).toHaveTextContent('After 40 requests')
+    expect(tip).toHaveTextContent(`No caching: $${usd(naiveUsd)}`)
+    expect(tip).toHaveTextContent(`With caching: $${usd(cachedUsd)}`)
+    expect(figure.querySelector('.guide')).toBeInTheDocument()
+    await fireEvent.pointerMove(plot, { clientX: 20 })
+    expect(tip).toHaveTextContent('After 0 requests')
+    expect(tip).toHaveTextContent('No caching: $0.00')
+    expect(tip).toHaveTextContent('With caching: $0.00')
+    await fireEvent.pointerLeave(figure)
+    expect(queryByTestId('caching-tip')).toBeNull()
+
+    await fireEvent.click(plot, { clientX: 51 })
+    await fireEvent.pointerLeave(figure)
+    expect(getByTestId('caching-tip')).toHaveTextContent('After 40 requests')
+    await fireEvent.click(plot, { clientX: 51 })
+    expect(queryByTestId('caching-tip')).toBeNull()
+    expect(figure.querySelector('.guide')).toBeNull()
   })
 
   it('shows no break-even mark when nothing is cached', async () => {

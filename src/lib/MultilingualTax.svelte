@@ -154,6 +154,7 @@
       default: return
     }
     event.preventDefault()
+    pinned = null // a pinned readout would stay on the row the keys just left
     const code = ordered[next].code
     selected = code
     const group = (event.currentTarget as HTMLElement).parentElement
@@ -192,6 +193,50 @@
 
   const encLabel = $derived(ENCODINGS.find((e) => e.id === encoding)!.label)
   const otherEncodings = $derived(ENCODINGS.filter((e) => e.mark && e.id !== encoding))
+  let hovered = $state<string | null>(null)
+  let pinned = $state<string | null>(null)
+  const shown = $derived(ordered.find((l) => l.code === (hovered ?? pinned) && (l.ratio !== null || l.marks.length)))
+  const exactRatio = (ratio: number) => `${ratio.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}×`
+  let figure = $state<HTMLElement>()
+  let figureWidth = $state(0)
+  let scrollTop = $state(0)
+  let tipWidth = $state(0)
+  let tipHeight = $state(0)
+  let tip = $state<{ left: number; top: number; above: boolean } | null>(null)
+  $effect(() => {
+    const el = figure
+    if (!el) return
+    figureWidth = el.clientWidth
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(() => (figureWidth = el.clientWidth))
+    observer.observe(el)
+    return () => observer.disconnect()
+  })
+  $effect(() => {
+    // Measure after reordering the DOM and whenever the ledger scrolls.
+    void scrollTop
+    const room = figureWidth
+    const row = shown && box?.querySelector(`[data-testid="lang-${shown.code}"]`)
+    if (!row || !figure || !box) {
+      tip = null
+      return
+    }
+    const chart = figure.getBoundingClientRect()
+    const viewport = box.getBoundingClientRect()
+    const bounds = row.getBoundingClientRect()
+    const header = box.querySelector('.axis')?.getBoundingClientRect()
+    const top = Math.max(bounds.top, header?.bottom ?? viewport.top) - chart.top
+    const bottom = Math.min(bounds.bottom, viewport.bottom) - chart.top
+    if (viewport.height > 0 && bottom <= top) {
+      tip = null
+      return
+    }
+    const middle = bounds.left - chart.left + bounds.width / 2
+    const left = Math.min(Math.max(middle - tipWidth / 2, 0), Math.max(room - tipWidth - 1, 0)) // 1 px: offsetWidth rounds
+    const above = top >= tipHeight + 4
+    tip = { left, top: above ? top - 4 : bottom + 4, above }
+  })
+
   const marksLabel = $derived(
     otherEncodings.length === 2 ? 'the other two GPT tokenizers' : 'the three GPT tokenizers',
   )
@@ -226,7 +271,7 @@
     {/each}
   </div>
 
-  <figure class="chart">
+  <figure class="chart" bind:this={figure} onpointerleave={() => (hovered = null)}>
     <div class="legend" data-testid="tax-legend">
       <ul class="key">
         {#each SCRIPT_FAMILIES as f (f.id)}
@@ -245,7 +290,7 @@
       </ul>
     </div>
 
-    <div class="box" bind:this={box}>
+    <div class="box" bind:this={box} onscroll={(event) => (scrollTop = event.currentTarget.scrollTop)}>
       <div class="axis" aria-hidden="true">
         <span></span>
         <span></span>
@@ -264,11 +309,15 @@
             data-family={l.family}
             class="row"
             class:active={selected === l.code}
+            class:reading={shown?.code === l.code}
             role="radio"
             aria-checked={selected === l.code}
             tabindex={selected === l.code ? 0 : -1}
             onkeydown={onLangKeydown}
-            onclick={() => (selected = l.code)}
+            onclick={() => {
+              selected = l.code
+              pinned = pinned === l.code ? null : l.code
+            }}
           >
             <span class="letter" lang={l.code} aria-hidden="true">{l.letter}</span>
             <span class="name">{l.name}</span><span class="sr-only">, script family {l.familyLabel}; </span>
@@ -293,10 +342,35 @@
               >{/if}{#if l.marks.length}<span class="sr-only"
                 >{l.marks.map((m) => `, ${m.label}: ${fmtRatio(m.ratio)}`).join('')}</span
               >{/if}
+            <span
+              class="hit"
+              data-testid={`multilingual-hit-${l.code}`}
+              aria-hidden="true"
+              onpointerenter={(event) => { if (event.pointerType !== 'touch') hovered = l.code }}
+            ></span>
           </button>
         {/each}
       </div>
     </div>
+
+    {#if shown && tip}
+      <div
+        class="tip"
+        class:above={tip.above}
+        data-testid="multilingual-tip"
+        aria-hidden="true"
+        bind:offsetWidth={tipWidth}
+        bind:offsetHeight={tipHeight}
+        style:left={`${tip.left}px`}
+        style:top={`${tip.top}px`}
+      >
+        <strong>{shown.name} · tokens vs. English</strong>
+        {#if shown.ratio !== null}<span>{encLabel}: {exactRatio(shown.ratio)}</span>{/if}
+        {#each shown.marks as m (m.enc)}
+          <span>{m.label}: {exactRatio(m.ratio)}</span>
+        {/each}
+      </div>
+    {/if}
 
     <figcaption>
       Tokens for the passage relative to English, cheapest first: bars for
@@ -428,6 +502,7 @@
 
   .chart {
     margin: 0 0 1rem;
+    position: relative;
   }
   .legend {
     display: flex;
@@ -469,6 +544,7 @@
   }
   .axis,
   .row {
+    position: relative;
     display: grid;
     grid-template-columns: 1.3rem minmax(0, 7.5rem) minmax(0, 1fr) 2.6rem;
     column-gap: 0.4rem;
@@ -524,6 +600,37 @@
     background: var(--parchment-dark);
     font-weight: 700;
   }
+  .row.reading {
+    background: var(--parchment-dark);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .hit {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+  }
+  .tip {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 100%;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--rust);
+    border-radius: 4px;
+    background: var(--parchment-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip.above { transform: translateY(-100%); }
   .row:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: -2px;

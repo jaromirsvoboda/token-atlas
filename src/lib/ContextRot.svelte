@@ -65,6 +65,50 @@
       (s) => `${s.label} (${s.effort}): ` + s.points.map((p) => `${MRCR_TICKS.find((t) => t.tokens === p.tokens)?.label ?? p.tokens / 1024 + 'K'} ${p.score}`).join(', '),
     ).join('. ') + '.'
 
+  // Left-panel readout: hovering (or tapping) a length column shows that
+  // length and each series' exact score at it. One column per bin, split at
+  // the midpoints between neighbouring lengths; the outer columns stop at the
+  // first and last length.
+  const LENGTHS = [...new Set(MRCR_SERIES.flatMap((s) => s.points.map((p) => p.tokens)))].sort((a, b) => a - b)
+  const colLeft = (i: number) => (i === 0 ? ax(LENGTHS[0]) : (ax(LENGTHS[i - 1]) + ax(LENGTHS[i])) / 2)
+  const colRight = (i: number) =>
+    i === LENGTHS.length - 1 ? ax(LENGTHS[LENGTHS.length - 1]) : (ax(LENGTHS[i]) + ax(LENGTHS[i + 1])) / 2
+  let hovered = $state<number | null>(null)
+  let pinned = $state<number | null>(null)
+  const shown = $derived(hovered ?? pinned)
+  const shownCol = $derived.by(() => {
+    if (shown === null) return null
+    return { left: colLeft(shown), right: colRight(shown), tokens: LENGTHS[shown] }
+  })
+  const lengthLabel = (tokens: number) =>
+    MRCR_TICKS.find((t) => t.tokens === tokens)?.label ??
+    (tokens >= 1048576 ? `${tokens / 1048576}M` : `${Math.round(tokens / 1024)}K`) // as the ticks: 16K, not 16,384
+  const tipRows = $derived.by(() => {
+    if (shown === null) return []
+    const tokens = LENGTHS[shown]
+    return MRCR_SERIES.flatMap((s) => {
+      const p = s.points.find((q) => q.tokens === tokens)
+      return p ? [{ label: s.label, score: p.score }] : []
+    })
+  })
+  // Tip geometry in figure pixels. The svg may render narrower than its
+  // viewBox (max-width: 100%), so viewBox x is scaled to rendered pixels.
+  let figureEl = $state<HTMLElement>()
+  let svgA = $state<SVGSVGElement>()
+  let tipW = $state(0)
+  const tip = $derived.by(() => {
+    if (!shownCol || !figureEl || !svgA) return null
+    const svgRect = svgA.getBoundingClientRect()
+    const figRect = figureEl.getBoundingClientRect()
+    const scale = svgRect.width / WA
+    const mid = svgRect.left - figRect.left + ((shownCol.left + shownCol.right) / 2) * scale
+    const half = tipW / 2
+    const room = figureEl.clientWidth - 1
+    const left = Math.min(Math.max(mid - half, 0), Math.max(room - tipW, 0))
+    // Below the plot, so the readout never covers the dots it describes.
+    return { left, top: svgRect.bottom - figRect.top + 4, above: false }
+  })
+
   // Panel B: slope chart, two columns.
   const BL = 44, BR = 140
   const bx0 = $derived(BL), bx1 = $derived(WB - BR)
@@ -80,11 +124,14 @@
 <h3>Long contexts lose accuracy</h3>
 <p data-testid="rot-intro">A long chat costs more, and past some length it also works worse. Anthropic’s documentation says: “As token count grows, accuracy and recall degrade, a phenomenon known as context rot.” The left panel shows one retrieval test at up to eight lengths: identical requests are hidden in a long conversation, and the model must repeat the answer to one of them, named by position. The score is how closely its reply matches the right one. At 8,000 tokens every model scores 98.7% or more; Claude Opus 5 scores 42.5% at 512,000, half its window.</p>
 
-<figure class="rot" data-testid="context-rot">
+<figure class="rot" data-testid="context-rot" bind:this={figureEl} onpointerleave={() => (hovered = null)}>
   <div class="panels">
     <div class="panel" bind:this={elA}>
       <div class="cap">Same test at eight lengths</div>
-      <svg viewBox={`0 0 ${WA} ${H}`} width={WA} height={H} role="img" aria-label={labelA} data-testid="rot-panel-a">
+      <svg viewBox={`0 0 ${WA} ${H}`} width={WA} height={H} role="img" aria-label={labelA} data-testid="rot-panel-a" bind:this={svgA} onpointerleave={() => (hovered = null)}>
+        {#if shownCol}
+          <rect class="band" x={shownCol.left} y={0} width={shownCol.right - shownCol.left} height={H} />
+        {/if}
         <line class="ref" x1={AL} x2={WA - AR} y1={ay(50)} y2={ay(50)} />
         <text class="tick" x={AL - 5} y={ay(50) + 4} text-anchor="end">50%</text>
         <text class="tick" x={AL - 5} y={ay(100) + 4} text-anchor="end">100%</text>
@@ -105,6 +152,28 @@
             stroke-dasharray={DASH[s.id] || undefined}
           />
           <text class="lab" x={labels[s.id].x} y={labels[s.id].y + 4} fill={COLOR[s.id]}>{s.label}</text>
+        {/each}
+        {#if shownCol}
+          {#each MRCR_SERIES as s (s.id)}
+            {@const p = s.points.find((q) => q.tokens === shownCol.tokens)}
+            {#if p}
+              <circle class="pt" cx={ax(p.tokens)} cy={ay(p.score)} r="4" fill={COLOR[s.id]} />
+            {/if}
+          {/each}
+        {/if}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        {#each LENGTHS as tokens, i (tokens)}
+          <rect
+            class="hit"
+            data-testid={`contextrot-hit-${i}`}
+            data-tokens={tokens}
+            x={colLeft(i)}
+            y={0}
+            width={colRight(i) - colLeft(i)}
+            height={H}
+            onpointerenter={() => (hovered = i)}
+            onclick={() => (pinned = pinned === i ? null : i)}
+          />
         {/each}
       </svg>
     </div>
@@ -129,6 +198,23 @@
       </svg>
     </div>
   </div>
+  {#if shownCol && tip}
+    <div
+      class="tip"
+      class:above={tip.above}
+      data-testid="contextrot-tip"
+      aria-hidden="true"
+      bind:offsetWidth={tipW}
+      style:left={`${tip.left}px`}
+      style:top={`${tip.top}px`}
+    >
+      <strong>{lengthLabel(shownCol.tokens)} tokens</strong>
+      {#each tipRows as r (r.label)}
+        <span>{r.label}: {r.score}%</span>
+      {/each}
+      <span class="unit">accuracy on {MRCR_TEST}</span>
+    </div>
+  {/if}
   <figcaption data-testid="context-rot-caption">
     Left: how closely each reply matches the right one on the same retrieval test (MRCR v2, eight hidden requests) at each length, run independently by <a href="https://contextarena.ai/">Context Arena</a>; models one generation older than the price table, as the newest are not yet tested there. Right: OpenAI’s graph-search test GraphWalks on current models, run by Google on Gemini 4 Argon, GPT-6 Astra and Claude Opus 5.5 and published on the <a href="https://deepmind.google/models/model-cards/gemini-4-argon/">Gemini 4 Argon model card</a>.
   </figcaption>
@@ -137,7 +223,7 @@
 <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic context windows</a>, <a href="https://openai.com/index/gpt-6-astra/">OpenAI GPT-6 Astra</a> (“Evaluation scores are the maximum at any effort”).</p>
 
 <style>
-  .rot { margin: 1rem 0; }
+  .rot { margin: 1rem 0; position: relative; }
   .panels { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; }
   .panel { flex: 1 1 300px; min-width: 0; }
   .panel svg { display: block; max-width: 100%; }
@@ -161,4 +247,27 @@
     stroke: var(--parchment);
     stroke-width: 3px;
   }
+  .hit { fill: transparent; cursor: pointer; }
+  .band { fill: var(--parchment-dark); opacity: 0.6; }
+  .pt { stroke: var(--parchment); stroke-width: 1; }
+  .tip {
+    position: absolute;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--rust);
+    border-radius: 4px;
+    background: var(--parchment-light);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    font-family: var(--serif);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip.above { transform: translateY(-100%); }
+  .tip .unit { color: var(--ink-soft); font-size: 0.72rem; }
 </style>

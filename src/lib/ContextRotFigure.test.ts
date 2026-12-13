@@ -1,7 +1,9 @@
-import { describe, it, expect } from 'vitest'
-import { render } from '@testing-library/svelte'
+import { describe, it, expect, vi } from 'vitest'
+import { render, fireEvent } from '@testing-library/svelte'
+// jsdom has no ResizeObserver; Svelte's bind:offsetWidth uses one.
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
 import ContextRot from './ContextRot.svelte'
-import { MRCR_SERIES, GRAPHWALKS } from './data/longContext'
+import { MRCR_SERIES, MRCR_TEST, GRAPHWALKS } from './data/longContext'
 import snapshot from '../../research/editorial/contextarena-mrcr8-2026-12-11.json'
 
 describe('ContextRot figure', () => {
@@ -44,6 +46,64 @@ describe('ContextRot figure', () => {
     const pts = (id: string) => getByTestId(`rot-line-${id}`).getAttribute('points')!.split(' ').length
     expect(pts('opus5')).toBe(7)
     expect(pts('gemini37')).toBe(8)
+  })
+})
+
+describe('ContextRot readout', () => {
+  it('offers one full-height hit column per length in panel A', () => {
+    const { getByTestId } = render(ContextRot)
+    const svg = getByTestId('rot-panel-a')
+    for (let i = 0; i < 8; i++) {
+      const hit = getByTestId(`contextrot-hit-${i}`)
+      expect(svg.contains(hit)).toBe(true)
+      expect(hit.getAttribute('height')).toBe('230')
+      expect(Number(hit.getAttribute('width'))).toBeGreaterThan(0)
+    }
+  })
+
+  it('shows the exact scores while a length column is hovered', async () => {
+    const { getByTestId, queryByTestId } = render(ContextRot)
+    expect(queryByTestId('contextrot-tip')).toBeNull()
+    // Column 1 is 16K, which has no axis tick, so the tip spells the length out.
+    await fireEvent.pointerEnter(getByTestId('contextrot-hit-1'))
+    const tip = getByTestId('contextrot-tip')
+    expect(tip.textContent).toContain('16K tokens')
+    for (const s of MRCR_SERIES) {
+      const p = s.points.find((q) => q.tokens === 16384)!
+      expect(p).toBeTruthy()
+      expect(tip.textContent).toContain(`${s.label}: ${p.score}%`)
+    }
+    await fireEvent.pointerLeave(getByTestId('context-rot'))
+    expect(queryByTestId('contextrot-tip')).toBeNull()
+  })
+
+  it('uses the tick label for a length that has one', async () => {
+    const { getByTestId } = render(ContextRot)
+    await fireEvent.pointerEnter(getByTestId('contextrot-hit-0'))
+    expect(getByTestId('contextrot-tip').textContent).toContain('8K tokens')
+  })
+
+  it('lists only the series that were run at that length', async () => {
+    const { getByTestId } = render(ContextRot)
+    // Only Gemini 3.7 Flash was run at 1M.
+    await fireEvent.pointerEnter(getByTestId('contextrot-hit-7'))
+    const tip = getByTestId('contextrot-tip')
+    expect(tip.textContent).toContain('1M tokens')
+    expect(tip.textContent).toContain('Gemini 3.7 Flash: 63.5%')
+    expect(tip.textContent).not.toContain('Claude Opus 5')
+    expect(tip.textContent).toContain(`accuracy on ${MRCR_TEST}`)
+  })
+
+  it('keeps the readout after a tap until the column is tapped again', async () => {
+    const { getByTestId, queryByTestId } = render(ContextRot)
+    const col = getByTestId('contextrot-hit-6')
+    await fireEvent.click(col)
+    await fireEvent.pointerLeave(getByTestId('context-rot'))
+    const tip = getByTestId('contextrot-tip')
+    expect(tip.textContent).toContain('512K tokens')
+    expect(tip.textContent).toContain('Claude Opus 5: 42.5%')
+    await fireEvent.click(col)
+    expect(queryByTestId('contextrot-tip')).toBeNull()
   })
 })
 

@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, fireEvent, waitFor } from '@testing-library/svelte'
 import MultilingualTax from './MultilingualTax.svelte'
 import { countTokens } from './tokenize'
@@ -6,6 +6,7 @@ import { UDHR_ARTICLE1 } from './data/udhr'
 import { allStats, taxAxisPosition, TAX_AXIS_MIN, scriptFamily, SCRIPT_FAMILIES } from './taxStats'
 
 const zhText = UDHR_ARTICLE1.find((l) => l.code === 'zh-Hans')!.text
+vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
 
 describe('MultilingualTax (§7)', () => {
   it('renders the passage tokenized and shows a token count', async () => {
@@ -273,6 +274,35 @@ describe('MultilingualTax chart (§7)', () => {
     // The shrink: GPT-2 furthest right, then GPT-4, then the GPT-4o bar.
     expect(pct(mark('gpt2'), 'left')).toBeGreaterThan(pct(mark('cl100k'), 'left'))
     expect(pct(mark('cl100k'), 'left')).toBeGreaterThan(pct(hi.querySelector('.bar')!, 'width'))
+  })
+
+  it('shows and pins the ratios for every tokenizer plotted on a language row', async () => {
+    const { container, getByTestId, queryByTestId } = render(MultilingualTax)
+    const hit = getByTestId('multilingual-hit-hi')
+    const figure = hit.closest('figure')!
+    const language = row(container, 'hi')
+    await waitFor(() => {
+      expect(language).toHaveAttribute('data-ratio')
+      expect(language.querySelectorAll('.mark')).toHaveLength(2)
+    })
+    const ratio = (value: string | null) =>
+      Number(value).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 2 })
+
+    await fireEvent.pointerEnter(hit)
+    const tip = getByTestId('multilingual-tip')
+    expect(tip).toHaveTextContent('Hindi · tokens vs. English')
+    expect(tip).toHaveTextContent(`GPT-2 (2019): ${ratio(language.querySelector('[data-enc="gpt2"]')!.getAttribute('data-ratio'))}×`)
+    expect(tip).toHaveTextContent(`GPT-4 (2023): ${ratio(language.querySelector('[data-enc="cl100k"]')!.getAttribute('data-ratio'))}×`)
+    expect(tip).toHaveTextContent(`GPT-4o/GPT-5 (since 2024): ${ratio(language.getAttribute('data-ratio'))}×`)
+    await fireEvent.pointerLeave(figure)
+    expect(queryByTestId('multilingual-tip')).toBeNull()
+
+    await fireEvent.click(hit)
+    await fireEvent.pointerLeave(figure)
+    expect(getByTestId('multilingual-tip')).toHaveTextContent('Hindi')
+    expect(language).toHaveAttribute('aria-checked', 'true')
+    await fireEvent.click(hit)
+    expect(queryByTestId('multilingual-tip')).toBeNull()
   })
 
   it('moves the bar to the chosen tokenizer and marks the other two', async () => {

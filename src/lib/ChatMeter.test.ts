@@ -80,6 +80,62 @@ describe('ChatMeter (§8)', () => {
     expect(caption).toContain('By turn 40 you have paid for 20.3× the chat’s length.')
   })
 
+  it('shows and pins the exact token totals at a plotted turn', async () => {
+    const { getByTestId, queryByTestId } = render(ChatMeter)
+    const figure = getByTestId('chat-curve')
+    const column = getByTestId('chatmeter-hit-10')
+
+    await fireEvent.pointerEnter(column)
+    const tip = getByTestId('chatmeter-tip')
+    expect(tip).toHaveTextContent('Turn 10')
+    expect(tip).toHaveTextContent('Chat length: 11,000 tokens')
+    expect(tip).toHaveTextContent('Input billed so far: 58,000 tokens')
+    expect(figure.querySelector('.guide')).toBeInTheDocument()
+    await fireEvent.pointerLeave(figure)
+    expect(queryByTestId('chatmeter-tip')).toBeNull()
+
+    await fireEvent.pointerEnter(column, { pointerType: 'touch' })
+    expect(queryByTestId('chatmeter-tip')).toBeNull()
+    await fireEvent.click(column)
+    await fireEvent.pointerLeave(figure)
+    expect(getByTestId('chatmeter-tip')).toHaveTextContent('Turn 10')
+    await fireEvent.click(column)
+    expect(queryByTestId('chatmeter-tip')).toBeNull()
+    expect(figure.querySelector('.guide')).toBeNull()
+  })
+
+  it('uses the sampled turns for longer chats', async () => {
+    const { getByTestId, queryByTestId } = render(ChatMeter)
+    await fireEvent.input(getByTestId('chat-turns'), { target: { value: '200' } })
+    expect(queryByTestId('chatmeter-hit-6')).toBeNull()
+    await fireEvent.pointerEnter(getByTestId('chatmeter-hit-7'))
+    const tip = getByTestId('chatmeter-tip')
+    expect(tip).toHaveTextContent('Turn 7')
+    expect(tip).toHaveTextContent('Chat length: 8,000 tokens')
+    expect(tip).toHaveTextContent('Input billed so far: 30,100 tokens')
+  })
+
+  it('scales and clamps the readout inside a narrower figure', async () => {
+    const width = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(280)
+    const tipWidth = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(200)
+    const tipHeight = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(56)
+    try {
+      const { getByTestId } = render(ChatMeter)
+      await fireEvent.pointerEnter(getByTestId('chatmeter-hit-40'))
+      const tip = getByTestId('chatmeter-tip')
+      expect(tip.style.left).toBe('79px')
+      expect(tip).not.toHaveClass('above')
+      // The tip goes below the lower of the two marks, in rendered pixels.
+      const figure = getByTestId('chat-curve')
+      const cy = Number(figure.querySelector('circle.length')!.getAttribute('cy'))
+      expect(parseFloat(tip.style.top)).toBeCloseTo(cy * 280 / 300 + 4)
+    } finally {
+      width.mockRestore()
+      tipWidth.mockRestore()
+      tipHeight.mockRestore()
+    }
+  })
+
   it('shows the long-context note only when a prompt passes 200,000 tokens', async () => {
     const { getByTestId, queryByTestId } = render(ChatMeter)
     expect(queryByTestId('chat-long-note')).toBeNull()
