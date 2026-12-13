@@ -65,24 +65,37 @@ describe('TokenizerComparison (§4)', () => {
   it('draws a bar per tokenizer, sized against the largest count', async () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() => expect(getByTestId('compare-bars')).toBeInTheDocument())
-    expect(getByTestId('bar-gpt2').style.width).toBe('100%')
-    expect(parseFloat(getByTestId('bar-o200k').style.width)).toBeCloseTo((23 / 52) * 100, 3)
+    expect(getByTestId('bar-gpt2').style.getPropertyValue('--share')).toBe('1')
+    expect(parseFloat(getByTestId('bar-o200k').style.getPropertyValue('--share'))).toBeCloseTo(23 / 52, 5)
     expect(getByTestId('compare-bars').querySelector('[role="img"]')?.getAttribute('aria-label')).toMatch(
       /GPT-4o\/GPT-5 23 tokens, Gemma 4 22 tokens, Qwen 3\.5\+ 22 tokens, DeepSeek V4 24 tokens, GPT-2 52 tokens, GPT-4 29 tokens, Llama 3 27 tokens/,
     )
   })
 
-  // Pass 12 editor feedback: each count is printed once, in its column's
-  // header. The bars show proportions and the summary, as their caption,
-  // says what to notice (the ratio) without repeating the numbers.
-  it('prints each count once and captions the bars with the summary', async () => {
+  // Pass 12 editor feedback: the summary says what to notice (the ratio)
+  // without repeating the numbers. Pass 12 also kept the counts out of the
+  // bars; the owner reversed that on 2026-12-13 (the bars were unreadable
+  // without the headers), so each bar now ends in its count.
+  it('keeps the bars summary free of the counts', async () => {
     const { getByTestId } = render(TokenizerComparison)
     await waitFor(() => expect(getByTestId('compare-summary')).toBeInTheDocument())
     expect(getByTestId('compare-summary').tagName).toBe('FIGCAPTION')
     expect(getByTestId('compare-bars').contains(getByTestId('compare-summary'))).toBe(true)
     expect(getByTestId('compare-summary').textContent).not.toMatch(/52|23/)
-    const visible = getByTestId('compare-bars').querySelector('[role="img"]')!.textContent ?? ''
-    expect(visible.replace(/\s+/g, ' ').trim()).toBe(LABELS.join(' '))
+  })
+
+  it("prints each bar's token count as a label at the bar's end", async () => {
+    const { getByTestId } = render(TokenizerComparison)
+    await waitFor(() => expect(getByTestId('compare-bars')).toBeInTheDocument())
+    for (const id of IDS) {
+      const n = Number(getByTestId(`count-${id}`).textContent)
+      const label = getByTestId(`bar-count-${id}`)
+      expect(label.textContent).toBe(n.toLocaleString('en-US'))
+      expect(label.className).toContain('bar-count')
+      // The label sits in the bar's track: just past the bar, or
+      // right-aligned inside it when the bar is too long to leave room.
+      expect(getByTestId(`bar-${id}`).parentElement!.contains(label)).toBe(true)
+    }
   })
 
   it('offers six presets and updates the input and pressed state', async () => {

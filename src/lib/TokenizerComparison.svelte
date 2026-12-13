@@ -118,6 +118,12 @@
       ? COLUMNS.map((c) => `${c.label} ${counts[c.id]} token${counts[c.id] === 1 ? '' : 's'}`).join(', ')
       : '',
   )
+
+  // Bar count labels sit just past each bar's end. The bars scale to the
+  // track minus room for the longest label, so the longest bar still leaves
+  // space for its number on a 360 px phone (a 0.7 rem tabular digit is about
+  // 0.4 rem wide; overestimated).
+  const labelReserve = $derived(`${(Math.max(1, ...COLUMNS.map((c) => (counts[c.id] ?? 0).toLocaleString('en-US').length)) * 0.42 + 0.5).toFixed(2)}rem`)
 </script>
 
 <div class="compare">
@@ -161,9 +167,14 @@
     <figure class="bars" data-testid="compare-bars">
       <div class="bar-rows" role="img" aria-label={`Tokens for this text: ${barsLabel}`}>
         {#each COLUMNS as col (col.id)}
+          {@const n = counts[col.id] ?? 0}
+          {@const label = n.toLocaleString('en-US')}
           <div class="bar-row">
             <span class="bar-name">{col.label}</span>
-            <span class="bar-track"><span class="bar" data-testid={`bar-${col.id}`} style:width={`${((counts[col.id] ?? 0) / barMax) * 100}%`}></span></span>
+            <span class="bar-track">
+              <span class="bar" data-testid={`bar-${col.id}`} style:--share={n / barMax} style:--reserve={labelReserve}></span>
+              <span class="bar-count" data-testid={`bar-count-${col.id}`}>{label}</span>
+            </span>
           </div>
         {/each}
       </div>
@@ -277,16 +288,29 @@
     padding: 0.1rem 0;
   }
   .bar-track {
-    display: block;
+    display: flex;
+    align-items: center;
     min-width: 0;
   }
   .bar {
+    position: relative;
     display: block;
+    width: calc((100% - var(--reserve)) * var(--share));
     height: 0.7rem;
     background: var(--rust-soft, var(--rust));
     border: 1px solid var(--rust);
     border-radius: 2px;
     box-sizing: border-box;
+    flex-shrink: 0;
+  }
+  .bar-count {
+    font-family: var(--serif);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: 4px;
+    color: var(--ink-soft);
   }
   .bars figcaption {
     margin-top: 0.4rem;
