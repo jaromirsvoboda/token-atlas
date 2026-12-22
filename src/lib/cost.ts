@@ -30,12 +30,12 @@ export async function estimateCost(
 }
 
 export function minimumCacheTokens(model: ModelPrice): number {
-  // Anthropic prompt-caching page (2026-12-08): 512 for Fable 5.2 and 5.1,
-  // Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 for Sonnet 4.6.
-  if (model.provider === 'Anthropic' && /Fable 5\.[12]|Opus 5\.5|Sonnet 5\.5|Haiku 5\.5/.test(model.name)) return 512
-  // Gemini context caching page (2026-12-08): 4,096 for every Gemini 4 model
-  // and 3.8 Flash; none listed for 3.5 Flash-Lite.
-  if (model.provider === 'Google') return /Gemini 4 |Gemini 3\.8 Flash/.test(model.name) ? 4096 : 0
+  // Anthropic prompt-caching page (2026-12-22): 512 for Fable 5.2 and 5.1,
+  // Opus 5.6 and 5.5, Sonnet 5.6 and 5.5, and Haiku 5.5; 1,024 for Sonnet 4.6.
+  if (model.provider === 'Anthropic' && /Fable 5\.[12]|Opus 5\.6|Sonnet 5\.6|Haiku 5\.5/.test(model.name)) return 512
+  // Gemini context caching page (2026-12-22): 4,096 for every Gemini 4 model,
+  // Helium and 3.8 Flash; none listed for 3.5 Flash-Lite.
+  if (model.provider === 'Google') return /Gemini 4 |Gemini Helium|Gemini 3\.8 Flash/.test(model.name) ? 4096 : 0
   // DeepSeek context caching page (2026-12-09): on by default, no minimum
   // stated; prefixes are cached in units ("cache prefix units").
   if (model.provider === 'DeepSeek') return 0

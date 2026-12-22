@@ -27,7 +27,7 @@
       <tbody>
         <tr>
           <th scope="row">OpenAI GPT-6 models (rules from GPT-5.6 on)</th>
-          <td>5% of input on GPT-6.2 Astra and Sol, 10% on GPT-6 Luna</td>
+          <td>5% of input on GPT-6.3 Astra, 6.2 Sol and 6.1 Terra, 10% on GPT-6 Luna</td>
           <td>1.25× input; 2.5× for the 12-hour lifetime</td>
           <td>1,024 tokens</td>
         </tr>
@@ -39,15 +39,15 @@
         </tr>
         <tr>
           <th scope="row">Anthropic</th>
-          <td>10% of input; 5% on Opus 5.5 and Sonnet 5.5; 2.5% on Fable 5.2</td>
+          <td>10% of input; 5% on Opus 5.6 and Sonnet 5.6; 2.5% on Fable 5.2</td>
           <td>1.25× input (the rate we use); 2× for the one-hour cache</td>
-          <td>512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 on Sonnet 4.6</td>
+          <td>512 tokens on Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5; 1,024 on Sonnet 4.6</td>
         </tr>
         <tr>
           <th scope="row">Google</th>
-          <td>5% of input on the Gemini 4 models, 10% on 3.8 Flash and 3.5 Flash-Lite</td>
-          <td>Implicit caching only on the Gemini 4 models; explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate</td>
-          <td>4,096 tokens on the Gemini 4 models and 3.8 Flash; none listed for 3.5 Flash-Lite</td>
+          <td>5% of input on the Gemini 4 models and Helium, 10% on 3.8 Flash and 3.5 Flash-Lite</td>
+          <td>Implicit caching only on the Gemini 4 models and Helium; from 12 January 2027 cache writes on the Gemini 4 models cost 1.25× input (not in our estimate); explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate</td>
+          <td>4,096 tokens on the Gemini 4 models, Helium and 3.8 Flash; none listed for 3.5 Flash-Lite</td>
         </tr>
         <tr>
           <th scope="row">DeepSeek</th>

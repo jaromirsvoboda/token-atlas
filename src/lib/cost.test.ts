@@ -5,7 +5,7 @@ import { MODEL_PRICES } from './data/pricing'
 
 const gpt4o = MODEL_PRICES.find((m) => m.id === 'gpt-4o')!
 const luna = MODEL_PRICES.find((m) => m.id === 'gpt-6-luna')!
-const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
 
 describe('estimateCost', () => {
   it('tokens match the model encoding and input cost = tokens/1e6 × rate', async () => {
@@ -101,11 +101,20 @@ describe('full request and cache math', () => {
     expect(cacheEstimate(fable, 511, 0, 2, 1).eligible).toBe(false)
   })
 
+  // Anthropic prompt-caching page (2026-12-22): 512 for the current Claude models.
+  it('gates the current Claude models at 512 tokens and Sonnet 4.6 at 1,024', () => {
+    const min = (id: string) => minimumCacheTokens(MODEL_PRICES.find((m) => m.id === id)!)
+    for (const id of ['claude-fable-5-2', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5']) {
+      expect(min(id), id).toBe(512)
+    }
+    expect(min('claude-sonnet-4-6')).toBe(1024)
+  })
+
   // Gemini context caching page (2026-12-08): 4,096-token minimum for every
-  // Gemini 4 model and 3.8 Flash; Flash-Lite lists none.
+  // Gemini 4 model, Helium and 3.8 Flash; Flash-Lite lists none.
   it('gates the Gemini 4 models and 3.8 Flash at 4,096 tokens and leaves Flash-Lite ungated', () => {
     const find = (id: string) => MODEL_PRICES.find((m) => m.id === id)!
-    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen', 'gemini-3.8-flash']) {
+    for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium', 'gemini-4-hydrogen', 'gemini-3.8-flash']) {
       expect(minimumCacheTokens(find(id)), id).toBe(4096)
     }
     const carbon = find('gemini-4-carbon')

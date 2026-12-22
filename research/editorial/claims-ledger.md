@@ -3145,6 +3145,7 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - history:
   - 2026-12-11 owner request (everyday-user proposal 2, "without the image picker … just some examples of sizes/tokens") · added · TRUE
   - 2026-12-11 editor (B) · intro no longer says every image is shrunk ("after shrinking anything over their size cap; GPT-6.2 Astra’s default cap is so large that a phone photo goes through whole"); code review compared imageTokens.ts with img_tokens.py on 20,736 sizes, 0 mismatches. · TRUE
+  - 2026-12-22 model refresh · figure and prose now name Claude Opus 5.6 and GPT-6.3 Astra; counts unchanged. Anthropic's vision page names Opus 5.6 on the high-resolution tier. OpenAI's sizing table still names only the gpt-6-astra family (code samples now call gpt-6.3-astra), so applying it to 6.3 is an inference, as it was for 6.2. · TRUE
 
 ## C-182 · §8 context rot: accuracy (match score) falls as the context fills, with numbers for current models
 - claim: "A long chat costs more, and past some length it also works worse. Anthropic’s documentation says so plainly: “As token count grows, accuracy and recall degrade, a phenomenon known as context rot.” The left panel runs one retrieval test at eight lengths: identical requests are hidden in a long conversation, and the model must repeat its answer to one of them, named by position. The score is how closely its reply matches the right one. At 8,000 tokens every model scores 98.7% or more; at 512,000, half its window, Claude Opus 5 scores 42.5%. … The current flagships hold up better and still lose ground. On GraphWalks, an OpenAI graph-search test that Google ran on all three, Claude Opus 5.5 scores 90.6% up to 128,000 tokens and 66.8% between 256,000 and a million, and GPT-6 Astra falls from 98.7% to 71.8%. OpenAI’s own run of its version of the retrieval test, at the highest effort, gives GPT-6 Astra 96.3% between 512,000 and a million tokens, so the drop is not universal. Send the part of a document the question needs, not the archive."
@@ -3212,3 +3213,14 @@ Prior populate: 2026-05-23 (pass #6), `[CHANGED]` hunks from commit 7637476.
 - notes: the Emoji preset's family is MAN ZWJ WOMAN ZWJ GIRL ZWJ BOY (U+1F468 200D 1F469 200D 1F467 200D 1F466), checked by tokenizing the preset with o200k: the ZWJ tokens decode to U+200D alone. "if available" in the spec: a font without the family glyph shows the four people side by side; the essay's sentence describes what the joiner is for, not a rendering guarantee.
 - history:
   - 2026-12-11 owner request (unexplained thin chips in §4) · added · TRUE
+
+## C-184 · §8 lineup of 2026-12-22: Opus 5.6, Sonnet 5.6, GPT-6.3 Astra, GPT-6.1 Terra, Gemini Helium
+- claim: Per 1M tokens (input / output / cached / write): Claude Opus 5.6 $4 / $20 / $0.20 / $5; Sonnet 5.6 $2 / $10 / $0.10 / $2.50; GPT-6.3 Astra $8 / $40 / $0.40 / $10; GPT-6.1 Terra $1 / $5 / $0.05 / $1.25; Gemini Helium $1.50 / $7.50 / $0.075. Tool-use prompt 285 tokens on Opus 5.6 and Sonnet 5.6. Minimum cacheable prefix 512 (Claude 5.6), 4,096 (Helium). From 2027-01-12 cache writes on the Gemini 4 models cost 1.25x input. The long-context comparison is dated to October 2026 instead of "current flagships".
+- locations: src/lib/data/pricing.ts; src/lib/CostReference.svelte; src/lib/RequestLedger.svelte; src/lib/cost.ts; src/lib/ContextRot.svelte
+- type: attribution
+- verdict: TRUE
+- confidence: HIGH
+- volatility: high
+- source: https://platform.claude.com/docs/en/release-notes/overview ; https://platform.claude.com/docs/en/about-claude/pricing.md ; https://platform.claude.com/docs/en/build-with-claude/prompt-caching ; https://developers.openai.com/api/docs/pricing ; https://developers.openai.com/api/docs/models ; https://aistudio.google.com/docs/pricing ; https://aistudio.google.com/docs/caching ; https://aistudio.google.com/docs/changelog (all 2026-12-22, fetched through the qwen-gateway /v1/fetch extractor). All 20 price rows re-checked the same day; GPT-3.5 Turbo's last rate from https://developers.openai.com/api/docs/models/gpt-3.5-turbo.md.
+- history:
+  - 2026-12-22 model refresh · added · TRUE (not yet independently reviewed)

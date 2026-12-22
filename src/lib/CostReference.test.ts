@@ -45,9 +45,9 @@ describe('CostReference (§8 reference panel)', () => {
   it('names the current models and both OpenAI cache lifetimes', () => {
     const panel = render(CostReference)
     const text = (panel.getByTestId('cache-reference').textContent ?? '') + (panel.getByTestId('cache-lifetimes').textContent ?? '')
-    expect(text).toContain('512 tokens on Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5; 1,024 on Sonnet 4.6')
-    expect(text).toContain('4,096 tokens on the Gemini 4 models and 3.8 Flash')
-    expect(text).toContain('Implicit caching only on the Gemini 4 models')
+    expect(text).toContain('512 tokens on Fable 5.2, Opus 5.6, Sonnet 5.6 and Haiku 5.5; 1,024 on Sonnet 4.6')
+    expect(text).toContain('4,096 tokens on the Gemini 4 models, Helium and 3.8 Flash')
+    expect(text).toContain('Implicit caching only on the Gemini 4 models and Helium')
     expect(text).toContain('at least 30 minutes')
     expect(text).toContain('12-hour')
     expect(text).toContain('we assume 1,024 tokens')
@@ -61,7 +61,7 @@ describe('CostReference (§8 reference panel)', () => {
     const panel = render(CostReference)
     const google = [...panel.getByTestId('cache-reference').querySelectorAll('tbody tr')].find((tr) => tr.querySelector('th')?.textContent === 'Google')!
     const writing = google.querySelectorAll('td')[1].textContent!
-    expect(writing).toBe('Implicit caching only on the Gemini 4 models; explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate')
+    expect(writing).toBe('Implicit caching only on the Gemini 4 models and Helium; from 12 January 2027 cache writes on the Gemini 4 models cost 1.25× input (not in our estimate); explicit caches on 3.8 Flash and 3.5 Flash-Lite add an hourly storage fee, left out of our estimate')
     expect(panel.getByTestId('cache-lifetimes').textContent).not.toMatch(/Google|Gemini/)
   })
 
@@ -80,18 +80,18 @@ describe('CostReference (§8 reference panel)', () => {
       const m = PRICE_SNAPSHOT.find((r) => r.id === id)!
       return Math.round((m.cachedInputPerM! / m.inputPerM) * 1000) / 10
     }
-    expect([pct('gpt-6.2-astra'), pct('gpt-6.2-sol'), pct('gpt-6-luna')]).toEqual([5, 5, 10])
-    expect(text).toContain('5% of input on GPT-6.2 Astra and Sol, 10% on GPT-6 Luna')
+    expect([pct('gpt-6.3-astra'), pct('gpt-6.2-sol'), pct('gpt-6.1-terra'), pct('gpt-6-luna')]).toEqual([5, 5, 5, 10])
+    expect(text).toContain('5% of input on GPT-6.3 Astra, 6.2 Sol and 6.1 Terra, 10% on GPT-6 Luna')
     expect([pct('gpt-5.5'), pct('gpt-5.4-mini'), pct('gpt-4o')]).toEqual([10, 10, 50])
     expect(text).toContain('10% of input; 50% on GPT-4o (legacy)')
     expect([pct('claude-haiku-5-5'), pct('claude-sonnet-4-6')]).toEqual([10, 10])
-    expect([pct('claude-opus-5-5'), pct('claude-sonnet-5-5'), pct('claude-fable-5-2')]).toEqual([5, 5, 2.5])
-    expect(text).toContain('10% of input; 5% on Opus 5.5 and Sonnet 5.5; 2.5% on Fable 5.2')
+    expect([pct('claude-opus-5-6'), pct('claude-sonnet-5-6'), pct('claude-fable-5-2')]).toEqual([5, 5, 2.5])
+    expect(text).toContain('10% of input; 5% on Opus 5.6 and Sonnet 5.6; 2.5% on Fable 5.2')
     const gemini4 = PRICE_SNAPSHOT.filter((r) => r.name.startsWith('Gemini 4')).map((r) => pct(r.id))
     expect(gemini4.length).toBeGreaterThan(0)
     expect(new Set(gemini4)).toEqual(new Set([5]))
     expect([pct('gemini-3.8-flash'), pct('gemini-3.5-flash-lite')]).toEqual([10, 10])
-    expect(text).toContain('5% of input on the Gemini 4 models, 10% on 3.8 Flash and 3.5 Flash-Lite')
+    expect(text).toContain('5% of input on the Gemini 4 models and Helium, 10% on 3.8 Flash and 3.5 Flash-Lite')
     expect(pct('deepseek-flash')).toBe(2)
     expect(text).toContain('2% of input, on by default')
   })

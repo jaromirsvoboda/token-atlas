@@ -81,9 +81,9 @@ describe('CostCalculator (§8)', () => {
   it('flags Claude/Gemini token counts as estimated, but not the exact ones', () => {
     const { getByTestId, queryByTestId } = render(CostCalculator)
     // Claude has no client-side tokenizer → count is an o200k-proxy estimate.
-    expect(getByTestId('estimated-claude-opus-5-5')).toBeInTheDocument()
+    expect(getByTestId('estimated-claude-opus-5-6')).toBeInTheDocument()
     expect(getByTestId('estimated-gemini-4-carbon')).toBeInTheDocument()
-    expect(getByTestId('estimated-gpt-6.2-astra')).toBeInTheDocument()
+    expect(getByTestId('estimated-gpt-6.3-astra')).toBeInTheDocument()
     // OpenAI models with a published tokenizer are exact → no estimate badge.
     expect(queryByTestId('estimated-gpt-4o')).toBeNull()
     expect(queryByTestId('estimated-gpt-5.5')).toBeNull()
@@ -91,7 +91,7 @@ describe('CostCalculator (§8)', () => {
 
   it('marks the token cell of an estimated model with the ≈ sign', async () => {
     const { findByTestId } = render(CostCalculator)
-    const cell = await findByTestId('tokens-claude-opus-5-5')
+    const cell = await findByTestId('tokens-claude-opus-5-6')
     expect(cell.textContent).toContain('≈')
   })
 
@@ -125,9 +125,9 @@ describe('CostCalculator (§8)', () => {
   it('announces an upcoming price change and explains each estimate', () => {
     const { getByTestId, container } = renderOn(2026, 11, 8)
     expect(getByTestId('row-gemini-3.8-flash')).toHaveTextContent('rises to $1.50 / $7.50 per 1M tokens on 2027-01-01')
-    expect(getByTestId('tokenizer-gpt-6.2-astra').getAttribute('title')).toContain('unpublished')
+    expect(getByTestId('tokenizer-gpt-6.3-astra').getAttribute('title')).toContain('unpublished')
     expect(getByTestId('tokenizer-gemini-4-carbon').getAttribute('title')).toContain('Gemma')
-    expect(getByTestId('tokenizer-claude-opus-5-5').getAttribute('title')).toContain('Anthropic')
+    expect(getByTestId('tokenizer-claude-opus-5-6').getAttribute('title')).toContain('Anthropic')
     expect(getByTestId('cost-notes')).toHaveTextContent('longer prompts')
     expect(container.textContent).not.toContain('Meta')
   })
@@ -147,7 +147,7 @@ describe('CostCalculator (§8)', () => {
 
   it('labels estimated rows with the o200k stand-in and keeps the real tokenizer in the tooltip', () => {
     const { getByTestId } = render(CostCalculator)
-    const cell = getByTestId('tokenizer-claude-opus-5-5')
+    const cell = getByTestId('tokenizer-claude-opus-5-6')
     expect(cell.textContent).toContain('o200k stand-in')
     expect(cell.getAttribute('title')).toContain('proprietary')
     expect(getByTestId('tokenizer-gpt-5.5').textContent).toContain('o200k_base')
@@ -231,9 +231,9 @@ describe('CostCalculator (§8)', () => {
   it('keeps the ≈ on the same line as the estimated number', async () => {
     // U+202F: a narrow space that does not break (it replaced a thin space).
     const { findByTestId } = render(CostCalculator)
-    const cost = await findByTestId('cost-claude-opus-5-5')
+    const cost = await findByTestId('cost-claude-opus-5-6')
     await waitFor(() => expect(cost.textContent).toMatch(/≈\u202f\$/))
-    expect((await findByTestId('tokens-claude-opus-5-5')).textContent).toMatch(/≈\u202f\d/)
+    expect((await findByTestId('tokens-claude-opus-5-6')).textContent).toMatch(/≈\u202f\d/)
   })
 
   // Pass 11 final QA P3-6: counts carry the same separator as the chip rows.
@@ -257,8 +257,8 @@ describe('CostCalculator (§8)', () => {
     }) as typeof fetch
     const { findByTestId } = render(CostCalculator, { props: { fetchFn } })
     const note = await findByTestId('live-prices-note')
-    // The fixture lists all 18; the dated-change row is held back, not refreshed.
-    expect(note.textContent).toMatch(/Rates for 17 of our 18 models were refreshed/)
+    // The fixture lists all 20; the dated-change row is held back, not refreshed.
+    expect(note.textContent).toMatch(/Rates for 19 of our 20 models were refreshed/)
     // Codex review P3-4: the dated-change row the overlay skips is named.
     expect(note.textContent).toContain('Gemini 3.8 Flash keeps its verified rate')
     expect(urls).toEqual([LITELLM_URL])

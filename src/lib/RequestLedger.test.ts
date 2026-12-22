@@ -34,6 +34,15 @@ describe('RequestLedger', () => {
     await waitFor(() => expect(container.querySelector('.slice-2')?.getAttribute('title')).toContain('0 tokens'))
   })
 
+  // Anthropic lists 285 tokens for the 5.6 models (286 for 5.5) and no any/tool figure for Opus and Sonnet.
+  it('uses the 285-token tool prompt on Opus 5.6 and Sonnet 5.6', async () => {
+    const { getByTestId, container } = render(RequestLedger)
+    for (const id of ['claude-opus-5-6', 'claude-sonnet-5-6']) {
+      await fireEvent.change(getByTestId('ledger-model'), { target: { value: id } })
+      await waitFor(() => expect(container.querySelector('.slice-2')?.getAttribute('title')).toContain('285 tokens'))
+    }
+  })
+
   // Technical review P2-2: the ledger agreed with the table for o200k models only.
   it('counts the message with the selected model’s own tokenizer', async () => {
     const { getByTestId, container } = render(RequestLedger)
@@ -41,7 +50,7 @@ describe('RequestLedger', () => {
     // Default text: 30 cl100k tokens against 20 o200k (facts.md #52; technical P2-2).
     await waitFor(() => expect(getByTestId('ledger-user-tokens')).toHaveTextContent('30'))
     expect(container.textContent).toContain('User message (cl100k_base)')
-    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-5' } })
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-6' } })
     await waitFor(() => expect(getByTestId('ledger-user-tokens')).toHaveTextContent('20'))
     expect(container.textContent).toContain('User message (o200k estimate)')
   })
@@ -49,7 +58,7 @@ describe('RequestLedger', () => {
   // Technical review P1-3: the ledger priced from the snapshot while the
   // table above used the live rates.
   it('prices through the same live overlay as the table', async () => {
-    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+    const opus = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
     liveOverlay.prices = { [opus.id]: { inputPerM: opus.inputPerM * 2, outputPerM: opus.outputPerM * 2 } }
     const { getByTestId } = render(RequestLedger)
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: opus.id } })
@@ -143,7 +152,7 @@ describe('§8 states each counting caveat once', () => {
     const { getByTestId, container } = render(RequestLedger)
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-sonnet-4-6' } })
     await waitFor(() => expect(getByTestId('ledger-tool-note').textContent).toContain('497 tokens with tool choice auto or none; 589 with any or tool'))
-    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-5' } })
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-opus-5-6' } })
     await fireEvent.change(getByTestId('ledger-tool-choice'), { target: { value: 'any' } })
     await waitFor(() => expect(getByTestId('ledger-tool-note').textContent).toMatch(/entered as zero.*real total can be higher/))
     expect(container.querySelector('.sources')?.previousElementSibling?.textContent).not.toMatch(/497|589|286/)
@@ -153,7 +162,7 @@ describe('§8 states each counting caveat once', () => {
   // that selects between its figures shows only where a figure exists.
   it('offers the tool-choice control only for models with a published tool-prompt figure', async () => {
     const { getByTestId, queryByTestId } = render(RequestLedger)
-    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-6.2-astra' } })
+    await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'gpt-6.3-astra' } })
     await waitFor(() => expect(queryByTestId('ledger-tool-choice')).toBeNull())
     await fireEvent.change(getByTestId('ledger-model'), { target: { value: 'claude-haiku-5-5' } })
     await waitFor(() => expect(queryByTestId('ledger-tool-choice')).not.toBeNull())

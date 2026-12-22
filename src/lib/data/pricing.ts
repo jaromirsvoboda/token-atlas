@@ -13,7 +13,8 @@
 //  • EXACT: models whose tokenizer is published and shipped here: GPT-5
 //    family and GPT-4o (o200k_base), GPT-3.5 (cl100k_base), DeepSeek V4.1
 //    Flash (the open DeepSeek V4 tokenizer.json; deepseek-flash serves
-//    DeepSeek-V4.1-Flash-1017, an open-weight model).
+//    DeepSeek-V4.1-Flash-1214, an open-weight model
+//    with the same tokenizer.json as the pinned V4.1 Flash).
 //  • ESTIMATED: everything else, counted with a labeled PROXY.
 //    Anthropic publishes no tokenizer for current Claude models, and its docs
 //    say Claude 4.7 and later use a newer tokenizer that produces about 30%
@@ -64,7 +65,7 @@ export interface ModelPrice {
   note?: string
 }
 
-export const PRICING_VERIFIED = '2026-12-11'
+export const PRICING_VERIFIED = '2026-12-22'
 
 // The verification date and "each provider’s pricing page" are in the
 // freshness line (livePricing.ts `freshnessNote`), which renders just before
@@ -81,8 +82,9 @@ export const PRICING_SOURCES =
 // (GPT-3.5's cl100k_base, Claude Sonnet 4.6's pre-4.7 tokenizer).
 export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
   // OpenAI: GPT-5 family and GPT-4o exact (o200k_base), GPT-6 estimated
-  { id: 'gpt-6.2-astra', name: 'GPT-6.2 Astra', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 8, outputPerM: 40, cachedInputPerM: 0.4, cacheWritePerM: 10, estimated: true, note: 'OpenAI’s flagship as of 2026-12-08. Short-context (≤272K) rate; longer prompts cost $16 / $60.' },
+  { id: 'gpt-6.3-astra', name: 'GPT-6.3 Astra', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 8, outputPerM: 40, cachedInputPerM: 0.4, cacheWritePerM: 10, estimated: true, note: 'OpenAI’s flagship as of 2026-12-22. Short-context (≤272K) rate; longer prompts cost $16 / $60.' },
   { id: 'gpt-6.2-sol', name: 'GPT-6.2 Sol', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, cacheWritePerM: 2.5, estimated: true, note: 'Short-context (≤272K) rate; longer prompts cost $4 / $15.' },
+  { id: 'gpt-6.1-terra', name: 'GPT-6.1 Terra', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 1, outputPerM: 5, cachedInputPerM: 0.05, cacheWritePerM: 1.25, estimated: true, note: 'Short-context (≤272K) rate; longer prompts cost $2 / $7.50.' },
   { id: 'gpt-6-luna', name: 'GPT-6 Luna', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'unpublished', inputPerM: 0.1, outputPerM: 0.5, cachedInputPerM: 0.01, cacheWritePerM: 0.125, estimated: true, note: 'Short-context (≤272K) rate; longer prompts cost $0.20 / $0.75.' },
   { id: 'gpt-5.5', name: 'GPT-5.5', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 5, outputPerM: 30, cachedInputPerM: 0.5, note: 'Short-context (≤272K) rate; longer prompts cost $10 / $45.' },
   { id: 'gpt-5.4-mini', name: 'GPT-5.4 mini', provider: 'OpenAI', encoding: 'o200k', tokenizerLabel: 'o200k_base', inputPerM: 0.75, outputPerM: 4.5, cachedInputPerM: 0.075 },
@@ -100,15 +102,16 @@ export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
   },
 
   // Anthropic: ESTIMATED (no published tokenizer; o200k proxy)
-  { id: 'claude-fable-5-2', name: 'Claude Fable 5.2', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 8, outputPerM: 40, cachedInputPerM: 0.2, cacheWritePerM: 10, estimated: true, note: 'Anthropic’s top tier as of 2026-12-08. Cache reads cost 2.5% of the input rate.' },
-  { id: 'claude-opus-5-5', name: 'Claude Opus 5.5', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 4, outputPerM: 20, cachedInputPerM: 0.2, cacheWritePerM: 5, estimated: true, note: 'Anthropic’s recommended starting point as of 2026-12-08, and cheaper per token than Opus 4.8 ($5 / $25).' },
-  { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, cacheWritePerM: 2.5, estimated: true },
+  { id: 'claude-fable-5-2', name: 'Claude Fable 5.2', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 8, outputPerM: 40, cachedInputPerM: 0.2, cacheWritePerM: 10, estimated: true, note: 'Anthropic’s top tier as of 2026-12-22. Cache reads cost 2.5% of the input rate.' },
+  { id: 'claude-opus-5-6', name: 'Claude Opus 5.6', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 4, outputPerM: 20, cachedInputPerM: 0.2, cacheWritePerM: 5, estimated: true, note: 'Anthropic’s recommended starting point as of 2026-12-22, and cheaper per token than Opus 4.8 ($5 / $25).' },
+  { id: 'claude-sonnet-5-6', name: 'Claude Sonnet 5.6', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 2, outputPerM: 10, cachedInputPerM: 0.1, cacheWritePerM: 2.5, estimated: true },
   { id: 'claude-haiku-5-5', name: 'Claude Haiku 5.5', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 0.1, outputPerM: 0.5, cachedInputPerM: 0.01, cacheWritePerM: 0.125, estimated: true, note: 'Rate for prompts up to 100K tokens; longer prompts cost $0.50 / $2.50.' },
   { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', provider: 'Anthropic', encoding: 'o200k', tokenizerLabel: 'proprietary', inputPerM: 3, outputPerM: 15, cachedInputPerM: 0.3, cacheWritePerM: 3.75, estimated: true, legacy: true, note: 'Kept for comparison as the last Claude generation on the previous tokenizer.' },
 
   // Google: ESTIMATED (counted with the Gemma 4 tokenizer as a proxy)
-  { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 4, outputPerM: 20, cachedInputPerM: 0.2, estimated: true, note: 'Google’s strongest reasoning model as of 2026-12-08. Cache reads cost 5% of the input rate.' },
+  { id: 'gemini-4-carbon', name: 'Gemini 4 Carbon', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 4, outputPerM: 20, cachedInputPerM: 0.2, estimated: true, note: 'Google’s strongest reasoning model as of 2026-12-22. Cache reads cost 5% of the input rate.' },
   { id: 'gemini-4-neon', name: 'Gemini 4 Neon', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 3, outputPerM: 15, cachedInputPerM: 0.15, estimated: true },
+  { id: 'gemini-helium', name: 'Gemini Helium', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 1.5, outputPerM: 7.5, cachedInputPerM: 0.075, estimated: true, note: 'Google’s successor to Gemini 4 Hydrogen, at the same rates.' },
   { id: 'gemini-4-hydrogen', name: 'Gemini 4 Hydrogen', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 1.5, outputPerM: 7.5, cachedInputPerM: 0.075, estimated: true },
   // Introductory rate through 2026-12-31 (the row shows the change while it is pending).
   { id: 'gemini-3.8-flash', name: 'Gemini 3.8 Flash', provider: 'Google', encoding: 'gemma4', tokenizerLabel: 'SentencePiece', inputPerM: 0.75, outputPerM: 3.75, cachedInputPerM: 0.075, priceChange: { from: '2027-01-01', inputPerM: 1.5, outputPerM: 7.5, cachedInputPerM: 0.15 }, estimated: true },
@@ -117,6 +120,13 @@ export const PRICE_SNAPSHOT: readonly ModelPrice[] = [
   // DeepSeek: EXACT (open tokenizer). Peak rates; off-peak hours cost half.
   { id: 'deepseek-flash', name: 'DeepSeek V4.1 Flash', provider: 'DeepSeek', encoding: 'deepseek4', tokenizerLabel: 'DeepSeek V4', inputPerM: 0.3, outputPerM: 1.2, cachedInputPerM: 0.006, note: 'Peak rate, which applies 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays (35 hours a week) except Chinese public holidays. All other hours cost half.' },
 ]
+
+/** The rows that widgets open on or draw by name. Change a model generation here. */
+export const FEATURED = {
+  opus: 'claude-opus-5-6',
+  sonnet: 'claude-sonnet-5-6',
+  openai: 'gpt-6.3-astra',
+} as const
 
 /** The viewer's local calendar date as YYYY-MM-DD. */
 export function todayIso(now: Date = new Date()): string {
