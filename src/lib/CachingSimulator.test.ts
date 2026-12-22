@@ -65,7 +65,7 @@ describe('CachingSimulator (§8 companion)', () => {
     const { getByTestId } = render(CachingSimulator)
     expect((getByTestId('cache-hit-rate') as HTMLInputElement).value).toBe('80')
     const before = usd(getByTestId('cache-cached'))
-    const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+    const claude = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
     await fireEvent.change(getByTestId('cache-model'), { target: { value: claude.id } })
     await waitFor(() => expect(usd(getByTestId('cache-cached'))).not.toBe(before))
   })
@@ -230,7 +230,7 @@ describe('CachingSimulator (§8 companion)', () => {
   // An exact tie (here at request 6) is a break-even request, not the next one.
   it('puts break-even on the request where the costs tie', async () => {
     const { getByTestId, container } = render(CachingSimulator)
-    await fireEvent.change(getByTestId('cache-model'), { target: { value: 'gpt-6.2-astra' } })
+    await fireEvent.change(getByTestId('cache-model'), { target: { value: 'gpt-6.3-astra' } })
     await fireEvent.input(getByTestId('cache-prefix'), { target: { value: '1024' } })
     await fireEvent.input(getByTestId('cache-unique'), { target: { value: '120' } })
     await fireEvent.input(getByTestId('cache-hit-rate'), { target: { value: '25' } })

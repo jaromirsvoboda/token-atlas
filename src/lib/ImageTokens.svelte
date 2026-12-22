@@ -1,15 +1,15 @@
 <script lang="ts">
   import { GEMINI_DEFAULT_TOKENS, claudeTokens, openaiTokens } from './imageTokens'
   import { formatUsd } from './cost'
-  import { PRICE_SNAPSHOT } from './data/pricing'
+  import { FEATURED, PRICE_SNAPSHOT } from './data/pricing'
   import { livePriceRows } from './data/livePrices.svelte'
 
-  // The prose prices the phone photo on GPT-6.2 Astra at the snapshot rate
+  // The prose prices the phone photo on OpenAI’s flagship at the snapshot rate
   // (images are input tokens; ledger C-179), at the live rate once the §8
   // refresh lands, like the rest of §8.
   const astraRate = $derived(
-    livePriceRows().find((m) => m.id === 'gpt-6.2-astra')?.inputPerM ??
-      PRICE_SNAPSHOT.find((m) => m.id === 'gpt-6.2-astra')?.inputPerM ??
+    livePriceRows().find((m) => m.id === FEATURED.openai)?.inputPerM ??
+      PRICE_SNAPSHOT.find((m) => m.id === FEATURED.openai)?.inputPerM ??
       0,
   )
   const perThousand = (tokens: number) => formatUsd((tokens * astraRate * 1000) / 1e6)
@@ -18,6 +18,10 @@
   const phoneClaude = claudeTokens(4032, 3024, 'high').tokens
   const phoneClaudeSmall = claudeTokens(1024, 768, 'high').tokens
 
+  const nameOf = (id: string) => PRICE_SNAPSHOT.find((m) => m.id === id)!.name
+  const openaiName = nameOf(FEATURED.openai)
+  const claudeName = nameOf(FEATURED.opus)
+
   const IMAGES = [
     { id: 'phone', label: 'Phone photo, 4032 × 3024', w: 4032, h: 3024 },
     { id: 'screenshot', label: 'Full-HD screenshot, 1920 × 1080', w: 1920, h: 1080 },
@@ -25,9 +29,9 @@
     { id: 'thumb', label: 'Thumbnail, 512 × 512', w: 512, h: 512 },
   ]
   const MODELS = [
-    { id: 'claude', label: 'Claude Opus 5.5', cls: 'm-claude' },
-    { id: 'astra', label: 'GPT-6.2 Astra, default', cls: 'm-astra' },
-    { id: 'astrahigh', label: 'GPT-6.2 Astra, detail high', cls: 'm-astrahigh' },
+    { id: 'claude', label: claudeName, cls: 'm-claude' },
+    { id: 'astra', label: `${openaiName}, default`, cls: 'm-astra' },
+    { id: 'astrahigh', label: `${openaiName}, detail high`, cls: 'm-astrahigh' },
     { id: 'gemini', label: 'Gemini 4, default', cls: 'm-gemini' },
   ]
 
@@ -68,7 +72,7 @@
 
 <div class="imgtok">
   <h3>A picture is tokens too</h3>
-  <p data-testid="image-intro">Anthropic and OpenAI shrink an image that exceeds their size cap, cut it into squares (28 pixels a side for Claude, 32 for OpenAI) and charge for each square; GPT-6.2 Astra’s default cap is so large that a phone photo goes through whole. Gemini 4 charges a flat {GEMINI_DEFAULT_TOKENS.toLocaleString('en-US')} tokens per image at its default setting, so a thumbnail costs more there than anywhere else.</p>
+  <p data-testid="image-intro">Anthropic and OpenAI shrink an image that exceeds their size cap, cut it into squares (28 pixels a side for Claude, 32 for OpenAI) and charge for each square; {openaiName}’s default cap is so large that a phone photo goes through whole. Gemini 4 charges a flat {GEMINI_DEFAULT_TOKENS.toLocaleString('en-US')} tokens per image at its default setting, so a thumbnail costs more there than anywhere else.</p>
 
   <figure data-testid="image-tokens" role="img" aria-label={label} bind:this={figure}>
     <ul class="legend" aria-hidden="true">
@@ -94,7 +98,7 @@
     {/each}
     <figcaption data-testid="image-caption">Input tokens per image; outlines drawn to scale.</figcaption>
   </figure>
-  <p data-testid="image-phone">The phone photo is the trap. At GPT-6.2 Astra’s default setting one photo costs {phoneDefault.toLocaleString('en-US')} tokens, or {perThousand(phoneDefault)} per thousand photos; asking for <code>detail: "high"</code> caps it at {phoneHigh.toLocaleString('en-US')} tokens, {perThousand(phoneHigh)} per thousand. On Claude Opus 5.5 the same photo costs {phoneClaude.toLocaleString('en-US')} tokens, and {phoneClaudeSmall.toLocaleString('en-US')} if you shrink it to 1024 × 768 pixels before sending.</p>
+  <p data-testid="image-phone">The phone photo is the trap. At {openaiName}’s default setting one photo costs {phoneDefault.toLocaleString('en-US')} tokens, or {perThousand(phoneDefault)} per thousand photos; asking for <code>detail: "high"</code> caps it at {phoneHigh.toLocaleString('en-US')} tokens, {perThousand(phoneHigh)} per thousand. On {claudeName} the same photo costs {phoneClaude.toLocaleString('en-US')} tokens, and {phoneClaudeSmall.toLocaleString('en-US')} if you shrink it to 1024 × 768 pixels before sending.</p>
   <p data-testid="image-pdf">A PDF sent to Claude is billed twice over: the text of each page, typically 1,500 to 3,000 tokens, and a picture of the page, up to 1,568 more.</p>
   <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/vision">Anthropic vision</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/pdf-support">Anthropic PDF support</a>, <a href="https://developers.openai.com/api/docs/guides/images-vision">OpenAI images and vision</a>, <a href="https://aistudio.google.com/docs/media-resolution">Gemini media resolution</a>.</p>
 </div>

@@ -15,7 +15,7 @@ describe('ImageTokens', () => {
   })
   it('has a legend, a caption and a spoken label', () => {
     const { container } = render(ImageTokens)
-    expect(container.textContent).toContain('GPT-6.2 Astra, detail high')
+    expect(container.textContent).toContain('GPT-6.3 Astra, detail high')
     expect(screen.getByTestId('image-caption').textContent).toContain('Input tokens per image')
     expect(screen.getByTestId('image-tokens').getAttribute('aria-label')).toContain('14,364')
   })

@@ -20,7 +20,7 @@ describe('ChatMeter (§8)', () => {
     expect(getByTestId('chat-billed').textContent).toBe('832,000')
   })
 
-  it('offers the current non-legacy rows with a cache price, defaulting to Claude Opus 5.5', () => {
+  it('offers the current non-legacy rows with a cache price, defaulting to Claude Opus 5.6', () => {
     const { getByTestId } = render(ChatMeter)
     const options = [...getByTestId('chat-model').querySelectorAll('option')].map((o) => o.value)
     expect(options).toEqual(
@@ -28,7 +28,7 @@ describe('ChatMeter (§8)', () => {
         .filter((m) => !m.legacy && m.cachedInputPerM != null)
         .map((m) => m.id),
     )
-    expect((getByTestId('chat-model') as HTMLSelectElement).value).toBe('claude-opus-5-5')
+    expect((getByTestId('chat-model') as HTMLSelectElement).value).toBe('claude-opus-5-6')
   })
 
   it('prices the defaults at $3.89 without caching and $0.92 with a warm cache', () => {
@@ -183,7 +183,7 @@ describe('ChatMeter (§8)', () => {
   it('re-prices through the same live overlay as the table', async () => {
     const { getByTestId } = render(ChatMeter)
     const before = usd(getByTestId('chat-cost-naive'))
-    liveOverlay.prices = { 'claude-opus-5-5': { inputPerM: 8, outputPerM: 40 } }
+    liveOverlay.prices = { 'claude-opus-5-6': { inputPerM: 8, outputPerM: 40 } }
     try {
       await waitFor(() => expect(usd(getByTestId('chat-cost-naive'))).toBeCloseTo(before * 2))
     } finally {

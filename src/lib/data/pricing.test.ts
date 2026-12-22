@@ -22,8 +22,8 @@ const byId = (id: string) => MODEL_PRICES.find((m) => m.id === id)
 const snapshotRow = (id: string) => PRICE_SNAPSHOT.find((m) => m.id === id)!
 
 describe('MODEL_PRICES dataset', () => {
-  it('was re-verified on 2026-12-11', () => {
-    expect(PRICING_VERIFIED).toBe('2026-12-11')
+  it('was re-verified on 2026-12-22', () => {
+    expect(PRICING_VERIFIED).toBe('2026-12-22')
   })
 
   // Regression guard: a 2026-06 edit bumped PRICING_VERIFIED without touching
@@ -48,22 +48,24 @@ describe('MODEL_PRICES dataset', () => {
   // published on 2026-12-08, plus DeepSeek V4.1 Flash), standard tier:
   // [input, output, cache read, cache write].
   // Pinned so a transcription slip in pricing.ts cannot pass silently.
-  it('carries the published rates for all 18 rows', () => {
+  it('carries the published rates for all 20 rows', () => {
     const published: Record<string, [number, number, number?, number?]> = {
-      'gpt-6.2-astra': [8, 40, 0.4, 10],
+      'gpt-6.3-astra': [8, 40, 0.4, 10],
       'gpt-6.2-sol': [2, 10, 0.1, 2.5],
+      'gpt-6.1-terra': [1, 5, 0.05, 1.25],
       'gpt-6-luna': [0.1, 0.5, 0.01, 0.125],
       'gpt-5.5': [5, 30, 0.5],
       'gpt-5.4-mini': [0.75, 4.5, 0.075],
       'gpt-4o': [2.5, 10, 1.25],
       'gpt-3.5-turbo': [0.5, 1.5],
       'claude-fable-5-2': [8, 40, 0.2, 10],
-      'claude-opus-5-5': [4, 20, 0.2, 5],
-      'claude-sonnet-5-5': [2, 10, 0.1, 2.5],
+      'claude-opus-5-6': [4, 20, 0.2, 5],
+      'claude-sonnet-5-6': [2, 10, 0.1, 2.5],
       'claude-haiku-5-5': [0.1, 0.5, 0.01, 0.125],
       'claude-sonnet-4-6': [3, 15, 0.3, 3.75],
       'gemini-4-carbon': [4, 20, 0.2],
       'gemini-4-neon': [3, 15, 0.15],
+      'gemini-helium': [1.5, 7.5, 0.075],
       'gemini-4-hydrogen': [1.5, 7.5, 0.075],
       'gemini-3.8-flash': [0.75, 3.75, 0.075],
       'gemini-3.5-flash-lite': [0.3, 2.5, 0.03],
@@ -82,7 +84,7 @@ describe('MODEL_PRICES dataset', () => {
   })
 
   it('drops the superseded and deprecated rows', () => {
-    for (const id of ['gpt-6-astra', 'gpt-6.1-sol', 'claude-fable-5-1', 'gemini-4-argon']) {
+    for (const id of ['gpt-6-astra', 'gpt-6.2-astra', 'gpt-6.1-sol', 'claude-fable-5-1', 'claude-opus-5-5', 'claude-sonnet-5-5', 'gemini-4-argon']) {
       expect(byId(id), id).toBeUndefined()
     }
   })
@@ -148,7 +150,7 @@ describe('MODEL_PRICES dataset', () => {
       expect(m.tokenizerLabel?.length, `${m.id} missing tokenizerLabel`).toBeGreaterThan(0)
     }
     // estimated models name their unshipped tokenizer, not the o200k proxy
-    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!.tokenizerLabel).not.toBe(
+    expect(MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!.tokenizerLabel).not.toBe(
       'o200k_base',
     )
   })
@@ -197,7 +199,7 @@ describe('MODEL_PRICES dataset', () => {
     expect(section).not.toMatch(/\d+ times as much per input token/)
     const rates = MODEL_PRICES.map((m) => m.inputPerM)
     expect(PRICE_SPREAD).toBe(Math.round(Math.max(...rates) / Math.min(...rates)))
-    // 2026-12-08 lineup: $8 (Fable 5.2, GPT-6.2 Astra) over $0.10 (Haiku 5.5, GPT-6 Luna).
+    // 2026-12-08 lineup: $8 (Fable 5.2, GPT-6.3 Astra) over $0.10 (Haiku 5.5, GPT-6 Luna).
     expect(priceSpread(pricesOn('2026-12-08'))).toBe(80)
   })
 })

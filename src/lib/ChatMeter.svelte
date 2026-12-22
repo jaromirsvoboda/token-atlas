@@ -16,13 +16,13 @@
     type ChatShape,
   } from './chatCost'
   import Announce from './Announce.svelte'
-  import { pricesOn, todayIso } from './data/pricing'
+  import { FEATURED, pricesOn, todayIso } from './data/pricing'
   import { liveOverlay, priced } from './data/livePrices.svelte'
 
   // The current, non-legacy rows with a cache-read price: the ones a warm
   // cache can actually help.
   const rows = pricesOn(todayIso()).filter((m) => !m.legacy && m.cachedInputPerM != null)
-  let modelId = $state(rows.find((m) => m.id === 'claude-opus-5-5')?.id ?? rows[0]?.id ?? '')
+  let modelId = $state(rows.find((m) => m.id === FEATURED.opus)?.id ?? rows[0]?.id ?? '')
   let rawTurns = $state(DEFAULT_TURNS)
   let rawSystem = $state(DEFAULT_CHAT.S)
   let rawMessage = $state(DEFAULT_CHAT.U)

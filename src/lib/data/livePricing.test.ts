@@ -21,6 +21,9 @@ import { liveOverlay, priced } from './livePrices.svelte'
 // Gemini 4 models exist there only under a `gemini/` prefix.
 // The `deepseek-flash` entry was added later, verbatim from the map downloaded
 // on 2026-12-09, when the DeepSeek row joined the table; the rest is unchanged.
+// Five entries (Opus 5.6, Sonnet 5.6, GPT-6.3 Astra, GPT-6.1 Terra, Gemini
+// Helium) hold the input and output costs the page itself received on
+// 2026-12-22.
 const REAL_MAP: Record<string, unknown> = JSON.parse(
   readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'litellm-2026-12-08.fixture.json'), 'utf8'),
 )
@@ -91,6 +94,11 @@ describe('the overlay against the real LiteLLM map', () => {
     for (const id of ['gemini-4-carbon', 'gemini-4-neon', 'gemini-4-hydrogen']) {
       expect(REAL_MAP[id], `${id} has no bare key in LiteLLM`).toBeUndefined()
     }
+  })
+
+  it('looks Gemini Helium up under its prefixed LiteLLM key', () => {
+    const map = { 'gemini/gemini-helium': { input_cost_per_token: 1.5e-6, output_cost_per_token: 7.5e-6 } }
+    expect(parseLiteLlm(map, ['gemini-helium'])).toEqual({ 'gemini-helium': { inputPerM: 1.5, outputPerM: 7.5 } })
   })
 
   it('matches the snapshot rates on the verification date', () => {
@@ -178,7 +186,7 @@ describe('priced (shared overlay)', () => {
       expect([p.inputPerM, p.outputPerM]).toEqual([8, 40])
       expect(p.cachedInputPerM).toBeCloseTo(0.4)
       expect(p.cacheWritePerM).toBeUndefined()
-      const sonnet = MODEL_PRICES.find((m) => m.id === 'claude-sonnet-5-5')!
+      const sonnet = MODEL_PRICES.find((m) => m.id === 'claude-sonnet-5-6')!
       expect(priced(sonnet)).toBe(sonnet)
     } finally {
       liveOverlay.prices = null

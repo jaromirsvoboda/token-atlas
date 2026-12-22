@@ -125,12 +125,15 @@ describe('ContextRot label spacing', () => {
 })
 
 describe('ContextRot prose', () => {
-  it('states the drop with numbers for current models and the counterexample', () => {
+  it('states the drop with numbers for the October 2026 flagships and the counterexample', () => {
     const { getByTestId } = render(ContextRot)
     expect(getByTestId('rot-intro').textContent).toContain('42.5%')
     const cur = getByTestId('rot-current').textContent ?? ''
     expect(cur).toContain('90.6% up to 128,000 tokens and 66.8%')
     expect(cur).toContain('98.7% to 71.8%')
     expect(cur).toContain('96.3%')
+    // The three models are superseded, so the sentence dates the measurement.
+    expect(cur).toContain('flagships of October 2026')
+    expect(cur).not.toMatch(/current/i)
   })
 })

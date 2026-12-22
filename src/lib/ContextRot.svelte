@@ -179,7 +179,7 @@
     </div>
 
     <div class="panel" bind:this={elB}>
-      <div class="cap">Current flagships, two lengths</div>
+      <div class="cap">Flagships of October 2026, two lengths</div>
       <svg viewBox={`0 0 ${WB} ${H}`} width={WB} height={H} role="img" aria-label={labelB} data-testid="rot-panel-b">
         <line class="ref" x1={bx0} x2={bx1} y1={by(50)} y2={by(50)} />
         <text class="tick" x={bx0 + 4} y={by(50) - 3}>50</text>
@@ -216,10 +216,10 @@
     </div>
   {/if}
   <figcaption data-testid="context-rot-caption">
-    Left: how closely each reply matches the right one on the same retrieval test (MRCR v2, eight hidden requests) at each length, run independently by <a href="https://contextarena.ai/">Context Arena</a>; models one generation older than the price table, as the newest are not yet tested there. Right: OpenAI’s graph-search test GraphWalks on current models, run by Google on Gemini 4 Argon, GPT-6 Astra and Claude Opus 5.5 and published on the <a href="https://deepmind.google/models/model-cards/gemini-4-argon/">Gemini 4 Argon model card</a>.
+    Left: how closely each reply matches the right one on the same retrieval test (MRCR v2, eight hidden requests) at each length, run independently by <a href="https://contextarena.ai/">Context Arena</a> and read on 11 December 2026; these models are older than the newest ones in the price table. Right: OpenAI’s graph-search test GraphWalks, run by Google on Gemini 4 Argon, GPT-6 Astra and Claude Opus 5.5 and published in October 2026 on the <a href="https://deepmind.google/models/model-cards/gemini-4-argon/">Gemini 4 Argon model card</a>. All three have newer successors, which this comparison does not cover.
   </figcaption>
 </figure>
-<p data-testid="rot-current">The current flagships hold up better. On GraphWalks, Claude Opus 5.5 scores 90.6% up to 128,000 tokens and 66.8% from 256,000 to a million, and GPT-6 Astra falls from 98.7% to 71.8%; Google’s own Gemini 4 Argon falls least, from 99.7% to 84.2%. On OpenAI’s version of the retrieval test at the left, OpenAI reports 96.3% for GPT-6 Astra from 512,000 to a million tokens, its best run across effort settings and the one result here that stays flat. Send the part of a document the question needs, not the archive.</p>
+<p data-testid="rot-current">The flagships of October 2026 held up better. On GraphWalks, Claude Opus 5.5 scored 90.6% up to 128,000 tokens and 66.8% from 256,000 to a million, and GPT-6 Astra fell from 98.7% to 71.8%; Google’s own Gemini 4 Argon fell least, from 99.7% to 84.2%. On OpenAI’s version of the retrieval test at the left, OpenAI reported 96.3% for GPT-6 Astra from 512,000 to a million tokens, its best run across effort settings and the one result here that stayed flat. Send the part of a document the question needs, not the archive.</p>
 <p class="sources">Sources: <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">Anthropic context windows</a>, <a href="https://openai.com/index/gpt-6-astra/">OpenAI GPT-6 Astra</a> (“Evaluation scores are the maximum at any effort”).</p>
 
 <style>

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { countTokens } from './tokenize'
   import { clampCount, formatUsd } from './cost'
-  import { pricesOn, todayIso } from './data/pricing'
+  import { pricesOn, todayIso, FEATURED } from './data/pricing'
   import { priced } from './data/livePrices.svelte'
   import { readTextParam } from './urlState'
   import { whenSectionNear } from './inView'
@@ -46,8 +46,8 @@
   const TOOL_PROMPT: Record<string, [number, number | null]> = {
     // Anthropic pricing page, "Tool use system prompt tokens" (auto/none, any/tool);
     // null where the page lists no figure. Only rows that exist in the table.
-    'claude-opus-5-5': [286, null],
-    'claude-sonnet-5-5': [286, null],
+    [FEATURED.opus]: [285, null],
+    [FEATURED.sonnet]: [285, null],
     'claude-sonnet-4-6': [497, 589],
     'claude-haiku-5-5': [286, 406],
   }

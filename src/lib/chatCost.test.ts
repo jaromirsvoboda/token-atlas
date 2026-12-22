@@ -2,9 +2,9 @@ import { describe, it, expect } from 'vitest'
 import { billedInput, chatLength, costNoCache, costWarmCache, compactTokens, DEFAULT_CHAT, prompt, turnCost } from './chatCost'
 import { MODEL_PRICES } from './data/pricing'
 
-// gpt-5.5 has a cache-read price but no write price; claude-opus-5-5 has both.
+// gpt-5.5 has a cache-read price but no write price; claude-opus-5-6 has both.
 const noWrite = MODEL_PRICES.find((m) => m.id === 'gpt-5.5')!
-const withWrite = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-5')!
+const withWrite = MODEL_PRICES.find((m) => m.id === 'claude-opus-5-6')!
 
 describe('the chat shape', () => {
   it('grows the prompt by one exchange per turn', () => {
@@ -48,7 +48,7 @@ describe('costWarmCache', () => {
     expect(costWarmCache(noWrite, DEFAULT_CHAT, 3)).toBeCloseTo(0.0813, 12)
   })
 
-  it('hand-computed for a model with a write price (Claude Opus 5.5)', () => {
+  it('hand-computed for a model with a write price (Claude Opus 5.6)', () => {
     // Writes at $5/M, reads at $0.2/M, replies at $20/M.
     const expected = (1300 * 5 + 1300 * 0.2 + 1000 * 5 + 2300 * 0.2 + 1000 * 5 + 3 * 700 * 20) / 1e6
     expect(costWarmCache(withWrite, DEFAULT_CHAT, 3)).toBeCloseTo(expected, 12)
